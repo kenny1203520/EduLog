@@ -20,6 +20,8 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; assigned: [] }>()
 const { t } = useI18n()
 const { success, reportError } = useFeedback()
+// The parent owns this composable; its selection refs are the dialog's form state.
+const { occurrence, includeInternal, overwrite } = props.reports
 
 type Form = Required<Omit<UnscheduledReportFields, 'attendance_status'>> & { attendance_status: '' | 'present' | 'absent' | 'pending' }
 const form = ref<Form>(emptyForm())
@@ -174,7 +176,7 @@ const labelClass = 'block text-sm font-bold text-gray-700'
                     {{ t(reports.bindMessage.value.i18nKey, reports.bindMessage.value.i18nParams ?? {}) }}
                 </p>
                 <label v-if="reports.candidates.value.length" :class="[labelClass, 'mt-3']">{{ t('report.unscheduled.occurrence') }}
-                    <select v-model="reports.occurrence.value" :class="inputClass">
+                    <select v-model="occurrence" :class="inputClass">
                         <option value="">{{ t('report.unscheduled.occurrence_placeholder') }}</option>
                         <option v-for="item in reports.candidates.value" :key="item.id" :value="item.id">
                             {{ item.occurrence_date }} · {{ item.class_name }}<template v-if="item.start_time"> · {{ item.start_time.slice(0, 5) }}–{{ item.end_time?.slice(0, 5) }}</template>
@@ -187,13 +189,13 @@ const labelClass = 'block text-sm font-bold text-gray-700'
                     {{ t('report.unscheduled.more_occurrences') }}
                 </button>
                 <label v-if="reports.occurrence.value && report.class_notes" class="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-gray-700">
-                    <input v-model="reports.includeInternal.value" type="checkbox" class="h-5 w-5 accent-emerald-600">
+                    <input v-model="includeInternal" type="checkbox" class="h-5 w-5 accent-emerald-600">
                     {{ t('report.unscheduled.include_internal') }}
                 </label>
                 <fieldset v-if="reports.conflicts.value.length" class="mt-3">
                     <legend class="text-sm font-black text-gray-800">{{ t('report.unscheduled.conflicts_title') }}</legend>
                     <label v-for="conflict in reports.conflicts.value" :key="conflict.field" class="mt-2 flex cursor-pointer items-start gap-3 text-sm text-gray-700">
-                        <input v-model="reports.overwrite.value" type="checkbox" :value="conflict.field" class="mt-0.5 h-5 w-5 shrink-0 accent-emerald-600">
+                        <input v-model="overwrite" type="checkbox" :value="conflict.field" class="mt-0.5 h-5 w-5 shrink-0 accent-emerald-600">
                         <span><strong>{{ fieldLabels[conflict.field] ?? conflict.field }}</strong>：{{ conflict.before ?? '—' }} → {{ conflict.after ?? '—' }}</span>
                     </label>
                     <p class="mt-2 text-xs text-gray-600">{{ t('report.unscheduled.conflicts_hint') }}</p>

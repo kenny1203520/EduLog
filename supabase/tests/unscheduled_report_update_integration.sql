@@ -45,7 +45,7 @@ INSERT INTO public.enrollment_history_reports(id, user_id, enrollment_id, report
 SET LOCAL ROLE authenticated;
 
 DO $$
-DECLARE v_result jsonb;
+DECLARE v_result jsonb; v_case record;
 BEGIN
   -- A user without teaching access cannot edit.
   PERFORM set_config('request.jwt.claim.sub', 'e1000000-0000-4000-8000-000000000103', true);
@@ -65,41 +65,22 @@ BEGIN
     RAISE EXCEPTION 'unexpected update result: %', v_result;
   END IF;
 
-  -- A stale version is rejected.
-  BEGIN
-    PERFORM public.update_enrollment_history_report('{"history_id":"ed000000-0000-4000-8000-000000000101","history_version":1,"fields":{"content":"stale"}}');
-    RAISE EXCEPTION 'stale version accepted';
-  EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM <> 'VERSION_CONFLICT' THEN RAISE; END IF;
-  END;
-
-  -- A history already bound to an occurrence report is read-only here.
-  BEGIN
-    PERFORM public.update_enrollment_history_report('{"history_id":"ed000000-0000-4000-8000-000000000102","history_version":1,"fields":{"content":"x"}}');
-    RAISE EXCEPTION 'linked history edited';
-  EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM <> 'HISTORY_ALREADY_LINKED_CONFLICT' THEN RAISE; END IF;
-  END;
-
-  -- Fields outside the editable set, lessons of another course and non-http links are rejected.
-  BEGIN
-    PERFORM public.update_enrollment_history_report('{"history_id":"ed000000-0000-4000-8000-000000000101","history_version":2,"fields":{"linked_report_id":"eb000000-0000-4000-8000-000000000101"}}');
-    RAISE EXCEPTION 'non-editable field accepted';
-  EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM <> 'INVALID_ARGUMENT_FIELD' THEN RAISE; END IF;
-  END;
-  BEGIN
-    PERFORM public.update_enrollment_history_report('{"history_id":"ed000000-0000-4000-8000-000000000101","history_version":2,"fields":{"lesson_id":"e5000000-0000-4000-8000-000000000102"}}');
-    RAISE EXCEPTION 'lesson of another course accepted';
-  EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM <> 'INVALID_REFERENCE' THEN RAISE; END IF;
-  END;
-  BEGIN
-    PERFORM public.update_enrollment_history_report('{"history_id":"ed000000-0000-4000-8000-000000000101","history_version":2,"fields":{"external_link":"javascript:alert(1)"}}');
-    RAISE EXCEPTION 'non-http link accepted';
-  EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM <> 'INVALID_EXTERNAL_LINK' THEN RAISE; END IF;
-  END;
+  -- Rejected updates: a stale version, a history already bound to a report,
+  -- a non-editable field, a lesson of another course and a non-http link.
+  FOR v_case IN SELECT * FROM (VALUES
+    ('{"history_id":"ed000000-0000-4000-8000-000000000101","history_version":1,"fields":{"content":"stale"}}', 'VERSION_CONFLICT'),
+    ('{"history_id":"ed000000-0000-4000-8000-000000000102","history_version":1,"fields":{"content":"x"}}', 'HISTORY_ALREADY_LINKED_CONFLICT'),
+    ('{"history_id":"ed000000-0000-4000-8000-000000000101","history_version":2,"fields":{"linked_report_id":"eb000000-0000-4000-8000-000000000101"}}', 'INVALID_ARGUMENT_FIELD'),
+    ('{"history_id":"ed000000-0000-4000-8000-000000000101","history_version":2,"fields":{"lesson_id":"e5000000-0000-4000-8000-000000000102"}}', 'INVALID_REFERENCE'),
+    ('{"history_id":"ed000000-0000-4000-8000-000000000101","history_version":2,"fields":{"external_link":"javascript:alert(1)"}}', 'INVALID_EXTERNAL_LINK')
+  ) AS rejected(input, expected) LOOP
+    BEGIN
+      PERFORM public.update_enrollment_history_report(v_case.input::jsonb);
+      RAISE EXCEPTION 'accepted: %', v_case.input;
+    EXCEPTION WHEN raise_exception THEN
+      IF SQLERRM <> v_case.expected THEN RAISE; END IF;
+    END;
+  END LOOP;
 END $$;
 
 ROLLBACK;
