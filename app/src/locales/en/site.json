@@ -1,0 +1,29 @@
+{
+    "home_link": "EduLog home",
+    "skip_to_content": "Skip to main content",
+    "nav": {
+        "label": "On this page",
+        "menu": "Menu"
+    },
+    "sign_in": "Sign in",
+    "open_app": "Open EduLog",
+    "open_app_as": "Open EduLog as {name}",
+    "signin_agreement": "By signing in, you agree to the {terms} and the {privacy}.",
+    "links": {
+        "privacy": "Privacy Policy",
+        "terms": "Terms of Service",
+        "accessibility": "Accessibility Statement"
+    },
+    "footer": {
+        "tagline": "Lesson records and progress reports for tutors and cram schools.",
+        "legal_heading": "Policies",
+        "project_heading": "Open source",
+        "cookie_settings": "Cookie settings",
+        "operated_by": "Operated by {name}",
+        "contact": "Contact this site",
+        "source": "Source code on GitHub",
+        "license": "Apache-2.0 license",
+        "new_tab": "(opens in a new tab)",
+        "copyright": "© {year} EduLog"
+    }
+}

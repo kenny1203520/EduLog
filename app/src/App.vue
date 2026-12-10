@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import { useAppUpdatePrompt } from '@/composables/useAppUpdatePrompt'
+import ConsentBanner from '@/components/consent/ConsentBanner.vue'
+import ConsentDialog from '@/components/consent/ConsentDialog.vue'
 
 const auth = useAuthStore()
 const { t } = useI18n()
@@ -58,4 +60,6 @@ onBeforeUnmount(() => {
     @confirm="updatePrompt.confirm()"
     @close="updatePrompt.dismiss()"
   />
+  <ConsentBanner />
+  <ConsentDialog />
 </template>

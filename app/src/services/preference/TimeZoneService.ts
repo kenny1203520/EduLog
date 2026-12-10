@@ -1,4 +1,5 @@
 import timeZoneIds from '@/data/timeZoneIds.json'
+import { preferenceStorage } from '@/consent/preferenceStorage'
 
 const fallbackTimeZone = 'Asia/Taipei'
 const stableTimeZoneIds = timeZoneIds as string[]
@@ -34,7 +35,7 @@ export class TimeZoneService {
     }
 
     static getDefaultTimeZone(): string {
-        const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('timeZone') : null
+        const stored = preferenceStorage.getItem('timeZone')
         if (stored && this.isValid(stored)) return stored
         return this.getBrowserTimeZone()
     }

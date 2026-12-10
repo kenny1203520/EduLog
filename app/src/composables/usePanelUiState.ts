@@ -1,7 +1,8 @@
 import { reactive, watch } from 'vue'
+import { preferenceStorage } from '@/consent/preferenceStorage'
 
-// What the extension side panel keeps open or closed, remembered in this browser only.
-// Storage can be unavailable (private windows, blocked site data): defaults are used then.
+// What the extension side panel keeps open or closed, remembered in this browser only
+// once functional storage is allowed (see consent/preferenceStorage).
 export type PanelToolbar = 'contact' | 'class' | 'learning'
 export interface PanelUiState {
   calendarOpen: boolean
@@ -15,7 +16,7 @@ const defaults = (): PanelUiState => ({ calendarOpen: false, progressOpen: false
 function read(): PanelUiState {
   const state = defaults()
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || 'null') as Partial<PanelUiState> | null
+    const saved = JSON.parse(preferenceStorage.getItem(KEY) || 'null') as Partial<PanelUiState> | null
     if (!saved || typeof saved !== 'object') return state
     if (typeof saved.calendarOpen === 'boolean') state.calendarOpen = saved.calendarOpen
     if (typeof saved.progressOpen === 'boolean') state.progressOpen = saved.progressOpen
@@ -31,7 +32,7 @@ export function usePanelUiState(): PanelUiState {
   if (shared) return shared
   shared = reactive(read())
   watch(shared, value => {
-    try { localStorage.setItem(KEY, JSON.stringify(value)) } catch { /* Not remembered this time. */ }
+    preferenceStorage.setItem(KEY, JSON.stringify(value))
   }, { deep: true })
   return shared
 }

@@ -1,23 +1,58 @@
-import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized, type RouterScrollBehavior } from 'vue-router'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useCapabilityStore } from '@/stores/useCapabilityStore'
 import LoginView from '@/views/LoginView.vue'
 import { getSafePostLoginTarget } from './authRedirect'
 
+/**
+ * Back and forward restore the old position. An anchor (/privacy#cookies)
+ * scrolls into view natively, so the target's scroll-margin clears the sticky
+ * site header. A new public site page opens at the top. Other navigation keeps
+ * the scroll position, as before.
+ */
+const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
+  if (savedPosition) return savedPosition
+  if (to.hash) {
+    document.getElementById(decodeURIComponent(to.hash.slice(1)))?.scrollIntoView()
+    return false
+  }
+  if (to.meta.themeAuto && to.path !== from.path) return { top: 0 }
+  return false
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior,
   routes: [
     {
       path: '/',
       name: 'landing',
       component: () => import('@/views/LandingView.vue'),
-      meta: { requiresAuth: false, title: 'nav.home', description: 'nav.subtitle' }
+      meta: { requiresAuth: false, themeAuto: true, title: 'nav.home', description: 'nav.subtitle' }
+    },
+    {
+      path: '/privacy',
+      name: 'privacy',
+      component: () => import('@/views/legal/PrivacyView.vue'),
+      meta: { requiresAuth: false, themeAuto: true, title: 'legal.privacy.title', description: 'legal.privacy.description' }
+    },
+    {
+      path: '/terms',
+      name: 'terms',
+      component: () => import('@/views/legal/TermsView.vue'),
+      meta: { requiresAuth: false, themeAuto: true, title: 'legal.terms.title', description: 'legal.terms.description' }
+    },
+    {
+      path: '/accessibility',
+      name: 'accessibility',
+      component: () => import('@/views/legal/AccessibilityView.vue'),
+      meta: { requiresAuth: false, themeAuto: true, title: 'legal.accessibility.title', description: 'legal.accessibility.description' }
     },
     {
       path: '/login',
       name: 'login',
       component: LoginView,
-      meta: { title: 'nav.login', description: 'nav.subtitle' }
+      meta: { themeAuto: true, title: 'nav.login', description: 'nav.subtitle' }
     },
     {
       path: '/account-disabled',
@@ -142,12 +177,15 @@ const router = createRouter({
     },
     {
       path: '/:pathMatch(.*)*',
-      redirect: '/dashboard'
+      name: 'not-found',
+      component: () => import('@/views/NotFoundView.vue'),
+      meta: { themeAuto: true, noindex: true, title: 'legal.not_found.title', description: 'legal.not_found.body' }
     }
   ]
 })
 
-const PENDING_ALLOWED = new Set(['account-pending', 'set-password', 'landing'])
+/** Public pages an account waiting for approval may still open. */
+const PENDING_ALLOWED = new Set(['account-pending', 'set-password', 'landing', 'privacy', 'terms', 'accessibility', 'not-found'])
 
 // Navigation Guard
 router.beforeEach(async (to: RouteLocationNormalized) => {
@@ -167,7 +205,8 @@ router.beforeEach(async (to: RouteLocationNormalized) => {
   }
   
   // An account waiting for approval sees only its waiting page (and may set a
-  // password from an email link, or sign out from the waiting page).
+  // password from an email link, sign out from the waiting page, or read the
+  // public pages).
   if (authStore.accountPending) {
     return PENDING_ALLOWED.has(String(to.name)) ? true : { name: 'account-pending' }
   }

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
+import { legalVersion } from '@/config/siteConfig'
+import { resetPreferenceStorageForTests } from '@/consent/preferenceStorage'
 import { resetPanelUiStateForTests, usePanelUiState } from './usePanelUiState'
 
 // An in-memory Storage, as in usePreferencesStore.spec.ts; `broken` makes every call throw.
@@ -17,15 +19,17 @@ const storage: Storage = {
 
 describe('usePanelUiState', () => {
   beforeEach(() => { Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage }) })
-  afterEach(() => { data.clear(); broken = false; resetPanelUiStateForTests() })
+  afterEach(() => { data.clear(); broken = false; resetPanelUiStateForTests(); resetPreferenceStorageForTests() })
 
-  it('starts collapsed and remembers changes in this browser', async () => {
+  it('starts collapsed and remembers changes in this browser once functional storage is allowed', async () => {
+    data.set('edulog.consent', JSON.stringify({ version: legalVersion(), functional: true, decidedAt: '2026-12-10T00:00:00.000Z' }))
     const state = usePanelUiState()
     expect(JSON.parse(JSON.stringify(state))).toEqual({ calendarOpen: false, progressOpen: false, toolbars: { contact: false, class: false, learning: false } })
     state.progressOpen = true
     state.toolbars.learning = true
     await nextTick()
     resetPanelUiStateForTests()
+    resetPreferenceStorageForTests()
     const reloaded = usePanelUiState()
     expect(reloaded.progressOpen).toBe(true)
     expect(reloaded.toolbars.learning).toBe(true)

@@ -1,16 +1,121 @@
 {
-    "title_prefix": "Streamline Your",
-    "title_highlight": "Student Reports",
-    "subtitle": "The professional tool for tutors. Write reports in real-time, sync across devices, and access student history instantly while you type.",
-    "realtime_title": "Real-time Sync",
-    "realtime_desc": "Write on your tablet during class, finish on your desktop later. Never lose progress.",
-    "split_title": "Split-Pane View",
-    "split_desc": "Reference past reports side-by-side while writing new ones. No more tab switching.",
-    "private_title": "Private & Secure",
-    "private_desc": "Your data belongs to you. Self-hosted database ensures complete privacy.",
-    "copyright": "© {year} EduLog.",
-    "get_started": "Get Started",
-    "cta_title": "Ready to elevate your teaching efficiency?",
-    "enter_app": "Open EduLog",
-    "enter_app_as": "Open EduLog as {name}"
+    "nav": {
+        "features": "Features",
+        "audiences": "Who it's for",
+        "workflow": "How it works",
+        "privacy": "Privacy & self-hosting"
+    },
+    "hero": {
+        "eyebrow": "Open-source lesson records you can host yourself",
+        "title": "Turn every lesson into a progress record {highlight}",
+        "title_highlight": "parents can follow",
+        "subtitle": "Scheduling, attendance and lesson reports live in one place. Jot notes during class, finish the report afterwards, and keep past reports open beside you instead of digging for them.",
+        "primary_cta": "Get started",
+        "secondary_cta": "See the features",
+        "points": {
+            "autosave": "Autosave and multi-device sync",
+            "bilingual": "Traditional Chinese and English",
+            "pwa": "Installs as an app"
+        }
+    },
+    "visual": {
+        "label": "EduLog interface preview: the report editor shows last lesson's report on the left and today's report being written on the right, marked as autosaved. Beside it are today's schedule, quick attendance, and an AI draft waiting for the teacher's review.",
+        "editor_title": "Lesson report",
+        "student": "Ann · Grade 8 Math",
+        "autosaved": "Autosaved",
+        "past_label": "Last lesson · Mar 4",
+        "past_text": "Reads linear graphs well; sometimes flips the sign when finding the slope.",
+        "today_label": "Today · Mar 11",
+        "today_text": "Slope signs are now steady. Started word problems and solved #3 alone.",
+        "today_next": "Next week: the equation of a line through two points.",
+        "schedule_title": "Today",
+        "schedule_1": "Grade 8 Math, Group A",
+        "schedule_2": "English conversation",
+        "schedule_3": "Grade 9 Science · makeup",
+        "attendance_title": "Quick attendance",
+        "present": "Present",
+        "leave": "On leave",
+        "ai_title": "AI draft",
+        "ai_student": "Student A",
+        "ai_text": "Clear progress with slope this week; more word problems next week.",
+        "ai_review": "Needs your review"
+    },
+    "features": {
+        "heading": "From the timetable to the report, in one flow",
+        "intro": "EduLog keeps a teacher's daily work together, so you stop jumping between spreadsheets, chat apps and documents.",
+        "editor": {
+            "title": "An editor that saves itself",
+            "desc": "Reports save as you type. If the connection drops, the draft stays on this device and is sent once you're back online."
+        },
+        "split": {
+            "title": "Side-by-side reference",
+            "desc": "While writing today's report, read this student's past reports or a classmate's records beside it."
+        },
+        "sync": {
+            "title": "Real-time sync across devices",
+            "desc": "Take notes on a tablet in class and finish on your computer at home. Everything stays in sync."
+        },
+        "classes": {
+            "title": "Classes, sessions and calendar",
+            "desc": "Scheduling, attendance, makeup lessons and transfers are all recorded, and the calendar shows your week at a glance."
+        },
+        "incomplete": {
+            "title": "Incomplete reports list",
+            "desc": "Every report still to write is listed in one place, so no lesson slips through."
+        },
+        "ai": {
+            "title": "AI report assistant",
+            "desc": "Bring your own AI provider key. Student names and details are de-identified on the server first, and the AI only drafts: you review before anything is used."
+        },
+        "people": {
+            "title": "People and permissions",
+            "desc": "Manage students, courses, teachers and holidays, with role-based permissions for who can view and who can edit."
+        }
+    },
+    "audiences": {
+        "heading": "For one teacher or a whole team",
+        "teachers": {
+            "title": "Independent tutors",
+            "intro": "Keep your timetable, attendance and reports in order on your own.",
+            "point_1": "Note things down on a phone or tablet in class, finish on your computer later.",
+            "point_2": "Compare with the last lesson while you write, so progress is easy to see.",
+            "point_3": "Install it as an app and open straight to today's lessons."
+        },
+        "institutions": {
+            "title": "Cram schools and teaching teams",
+            "intro": "Teachers, students and courses in one place, so progress no longer depends on word of mouth.",
+            "point_1": "Use roles to decide what teachers, assistants and office staff can do.",
+            "point_2": "The incomplete reports list shows directors where every teacher stands.",
+            "point_3": "Makeup lessons, transfers and holidays all leave a record."
+        }
+    },
+    "workflow": {
+        "heading": "Get going in three steps",
+        "step_1": {
+            "title": "Set up classes and a timetable",
+            "desc": "Add students, courses and classes, and the sessions appear on your calendar."
+        },
+        "step_2": {
+            "title": "Take attendance and notes in class",
+            "desc": "Mark attendance and jot notes on the session page. It saves itself and syncs to your other devices."
+        },
+        "step_3": {
+            "title": "Finish the report after class",
+            "desc": "Write today's record with past reports beside you. Ask the AI for a draft when you want one, and use it only after you review it."
+        }
+    },
+    "privacy": {
+        "heading": "Your data stays on your server",
+        "intro": "EduLog is open-source software that you or your school deploys yourselves. Student data is not handed to a third party to keep.",
+        "self_host": "A self-hosted Supabase database, with an Express backend in front of it.",
+        "cookies": "Sign-in state lives in HttpOnly cookies that page scripts cannot read.",
+        "no_tracking": "No ads and no tracking scripts.",
+        "ai": "When you use AI, student names and details are de-identified on the server before anything is sent.",
+        "open_source": "Source code is open under the Apache-2.0 license for anyone to inspect.",
+        "source_link": "View the source on GitHub"
+    },
+    "cta": {
+        "heading": "Ready to record your next lesson?",
+        "subtitle": "Sign in to your EduLog, or deploy it on your own server."
+    }
 }
