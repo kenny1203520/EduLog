@@ -50,10 +50,10 @@ const error = ref('')
 const notice = ref('')
 const actionForm = ref<HTMLFormElement>()
 const callbackField = ref<HTMLInputElement>()
-// Example values shown beside each missing deployment variable.
+// Example values shown beside each missing deployment variable. The internal
+// GoTrue URL has no example here; its value for the bundled stack is in .env.example.
 const missingExamples: Record<string, string> = {
     EDULOG_AUTH_PROVIDER_ADMIN_ENABLED: 'true',
-    EDULOG_GOTRUE_INTERNAL_URL: 'http://auth:9999',
     EDULOG_AUTH_PROVIDER_ALLOWED_ORIGINS: 'https://auth.example.com',
 }
 const missingSettings = computed(() => {
