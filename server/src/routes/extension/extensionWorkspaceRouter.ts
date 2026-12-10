@@ -65,6 +65,8 @@ export const memoryConfirmation = z.object({
 // Source rows without a reportId are attendance evidence: date, count and class only.
 const evidenceCount = z.number().int().min(0).max(20)
 export const attendanceEvidence = z.object({ source_origin: source, items: z.array(z.object({ enrollment_id: uuid, source_admission_id: z.string().regex(/^\d+$/).max(40), source_class_id: z.string().regex(/^\d+$/).max(40).optional(), evidence_date: date, attendance_count: evidenceCount.min(1), present_count: evidenceCount.default(0), absent_count: evidenceCount.default(0) }).strict().refine(item => item.present_count + item.absent_count <= item.attendance_count, 'Attendance counts exceed the row count')).min(1).max(50) }).strict()
+// A source admission that matches no EduLog class is kept as an enrollment without a class.
+export const sourceEnrollment = z.object({ source_origin: source, source_admission_id: z.string().regex(/^\d{1,40}$/), source_class_id: z.string().regex(/^\d{1,40}$/).optional(), source_identity: identity.optional(), student_id: uuid, course_id: uuid, enrollment_id: uuid, start_date: date, status: z.enum(['regular', 'trial', 'completed', 'dropped']).default('completed'), external_link: url }).strict().refine(value => value.external_link === `https://corp.orangeapple.co/dt_admissions/${value.source_admission_id}`, 'The link must point at the admission')
 const wrap = (fn: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) => void fn(req, res).catch(next)
 const mappingField = z.enum(['attendance_status','absence_reason','is_completed','class_participation','classroom_behavior','lesson_id','progress_start','progress_end'])
 const fieldReference = z.object({ field_key: mappingField, course_id: uuid.optional(), class_session_id: uuid.optional(), options_signature: z.string().min(2).max(16000).refine(value => {
@@ -210,6 +212,7 @@ export function createExtensionWorkspaceRouter(admin: SupabaseClient) {
   router.get('/history-reports/:id', wrap(async (req,res) => reply(req,res,await run(req,'detail',{ id: uuid.parse(req.params.id) },'web_extension_history'))))
   router.get('/history-reports/:id/candidates', wrap(async (req,res) => reply(req,res,await run(req,'candidates',{ history_id: uuid.parse(req.params.id), ...z.object({cursor:uuid.optional(),limit:z.coerce.number().int().min(1).max(50).default(50)}).strict().parse(req.query) },'web_extension_history'))))
   for (const action of ['preview','apply'] as const) router.post(`/history-reports/:id/bind/${action}`,wrap(async (req,res) => reply(req,res,await run(req,`bind-${action}`,{history_id:uuid.parse(req.params.id),...historyBinding.parse(req.body)},'web_extension_history'))))
+  router.post('/source-enrollments', wrap(async (req, res) => reply(req, res, await run(req, 'ensure', sourceEnrollment.parse(req.body), 'web_extension_source_enrollment'))))
   router.post('/attendance-evidence', wrap(async (req, res) => reply(req, res, await run(req, 'record', attendanceEvidence.parse(req.body), 'web_extension_attendance_evidence'))))
   router.get('/reports', wrap(async (req, res) => {
     const summary = z.enum(['true','false']).default('false').parse(req.query.summary) === 'true'

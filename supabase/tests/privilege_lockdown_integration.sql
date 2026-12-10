@@ -110,6 +110,7 @@ DECLARE
     'public.sync_suspension_attendance(uuid,date,date,boolean)',
     'public.transfer_enrollment_class(uuid,uuid,date,text)',
     'public.transfer_single_lesson(uuid,uuid,uuid,uuid)',
+    'public.update_enrollment_history_report(jsonb)',
     'public.update_student_sensitive(uuid,jsonb)',
     'public.update_teacher_profile(uuid,jsonb)',
     'public.update_teacher_sensitive(uuid,jsonb)'

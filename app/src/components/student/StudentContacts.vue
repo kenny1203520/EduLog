@@ -82,7 +82,12 @@ async function saveContact() {
     if (!editingContactId.value) return
     try {
         isModifying.value = true
-        await StudentCommandService.updateContact(editingContactId.value, editContactForm.value)
+        await StudentCommandService.updateContact(editingContactId.value, {
+            name: editContactForm.value.name,
+            relation: editContactForm.value.relation,
+            phone: editContactForm.value.phone,
+            email: editContactForm.value.email
+        })
         cancelEditContact()
         await studentStore.loadStudent(props.studentId)
         toast.success(t('common.save_success'))

@@ -91,6 +91,29 @@ describe('enrollment history access route', () => {
     expect(db.rpc).not.toHaveBeenCalled()
   })
 
+  it('edits an unscheduled report through its own version-checked RPC', async () => {
+    const { app, db } = historyApp({ data: { id: enrollment, version: 3 }, error: null })
+    const input = { history_id: enrollment, history_version: 2, fields: { content: 'Reviewed loops', class_participation: 4.5, attendance_status: 'present', external_link: '' } }
+    const response = await request(app).post('/api/enrollment-history/update').set('Idempotency-Key', 'history-update-1').send(input)
+    expect(response.status).toBe(200)
+    expect(db.rpc).toHaveBeenCalledWith('update_enrollment_history_report', { p_input: input })
+  })
+
+  it('rejects unscheduled report edits with unknown fields or invalid values before the database', async () => {
+    const { app, db } = historyApp()
+    const send = (body: object, key: string) => request(app).post('/api/enrollment-history/update').set('Idempotency-Key', key).send(body)
+    expect((await send({ history_id: enrollment, history_version: 1, fields: { linked_report_id: enrollment } }, 'u-1')).status).toBe(422)
+    expect((await send({ history_id: enrollment, history_version: 1, fields: { class_participation: 4.2 } }, 'u-2')).status).toBe(422)
+    expect((await send({ history_id: enrollment, history_version: 1, fields: { external_link: 'javascript:alert(1)' } }, 'u-3')).status).toBe(422)
+    expect(db.rpc).not.toHaveBeenCalled()
+  })
+
+  it('maps a stale unscheduled report version to a conflict', async () => {
+    const { app } = historyApp({ data: null, error: { code: 'P0001', message: 'VERSION_CONFLICT' } })
+    const response = await request(app).post('/api/enrollment-history/update').set('Idempotency-Key', 'history-update-2').send({ history_id: enrollment, history_version: 1, fields: { content: 'x' } })
+    expect(response.status).toBe(409)
+  })
+
   it('surfaces RPC authorization failures', async () => {
     const { app } = historyApp({ data: null, error: { code: '42501', message: 'PERMISSION_DENIED' } })
     const response = await request(app).post('/api/enrollment-history/candidates').set('Idempotency-Key', 'history-candidates-1').send({ history_id: enrollment, limit: 50 })
