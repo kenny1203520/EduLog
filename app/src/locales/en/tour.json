@@ -180,8 +180,12 @@
           "body": "When the draft is ready, select \"Insert all\" to put it into the learning report."
         },
         "5": {
+          "title": "Close the panel to see the result",
+          "body": "Close the AI assistant with the button in its top corner to see what was inserted into the report. The tutorial then moves on."
+        },
+        "6": {
           "title": "Review and adjust",
-          "body": "You can edit the inserted text freely. The AI is a starting point; the final words are yours."
+          "body": "The draft is now in the learning report. You can edit it freely. The AI is a starting point; the final words are yours."
         }
       }
     },

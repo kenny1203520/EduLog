@@ -58,8 +58,9 @@ export const LESSONS: readonly Lesson[] = [
     { kind: 'action', anchor: 'ai.acknowledge', until: { on: 'request', method: 'POST', path: /^\/ai\/report-assist\/notice\/acknowledge$/ } },
     { kind: 'action', anchor: 'ai.generate', until: { on: 'request', method: 'POST', path: /^\/ai\/report-assist\/reports\/[^/]+\/generations$/ } },
     { kind: 'action', anchor: 'ai.insert-all', until: { on: 'click' } },
-    // The AI panel stays open over the report, so this closing note highlights nothing.
-    { kind: 'explain' },
+    // The AI panel stays open over the report; closing it shows the inserted draft.
+    { kind: 'action', anchor: 'ai.close', until: { on: 'click' } },
+    { kind: 'explain', anchor: 'report.content' },
   ]),
   lesson('teaching.incomplete', { group: 'teaching', minutes: 2, capability: 'teaching.reports.access', pageRoute: 'incomplete-reports', start: { name: 'incomplete-reports' } }, [
     { kind: 'explain', anchor: 'incomplete.list' },

@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
                     </div>
                     <button type="button"
                         class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
-                        :aria-label="$t('common.close')" @click="emit('close')">
+                        :aria-label="$t('common.close')" data-tour="ai.close" @click="emit('close')">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
                         </svg>
