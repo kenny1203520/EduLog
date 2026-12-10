@@ -7,6 +7,7 @@ import TimeZoneSelect from '@/components/ui/TimeZoneSelect.vue'
 import { DateUtils } from '@/utils/dateUtils'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
 import { useAuthStore } from '@/stores/useAuthStore'
+import { useConsentStore } from '@/consent/useConsentStore'
 import { AccountSettingsService, type PersonProfileForm } from '@/services/auth/AccountSettingsService'
 import type { SettingsOverview } from '@/models/Rbac'
 import { useFeedback } from '@/composables/useFeedback'
@@ -22,6 +23,7 @@ const route = useRoute()
 const router = useRouter()
 const preferences = usePreferencesStore()
 const auth = useAuthStore()
+const consent = useConsentStore()
 const { reportError, success } = useFeedback()
 const loading = ref(true)
 const overview = ref<SettingsOverview | null>(null)
@@ -118,7 +120,7 @@ onMounted(async () => { await Promise.all([loadOverview(), loadPersonProfile()])
                         <div class="border-t border-gray-100 pt-6"><LinkedIdentities :can-manage-providers="canManageProviders" /></div>
                     </section>
                     <section id="timezone" class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-4"><div><h2 class="text-xl font-black">{{ $t('settings.timezone.title') }}</h2><p class="mt-1 text-sm font-bold text-gray-400">{{ $t('settings.timezone.description') }}</p></div><button class="rounded-xl border border-emerald-200 px-4 py-2 text-sm font-black text-emerald-700" @click="useBrowserTimeZone">{{ $t('settings.timezone.use_browser') }}</button></div><div class="mt-5 rounded-2xl bg-emerald-50 p-5"><p class="text-xs font-black uppercase tracking-widest text-emerald-600">{{ $t('settings.timezone.current') }}</p><p class="mt-1 text-xl font-black text-gray-900">{{ preferences.timeZoneLabel }}</p><p class="text-sm font-bold text-gray-500">{{ preferences.timeZone }}</p></div><div class="mt-5"><TimeZoneSelect :label="$t('common.time_zone')" dense /></div></section>
-                    <section id="appearance" class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm"><h2 class="text-xl font-black">{{ $t('settings.appearance.title') }}</h2><div class="mt-5 flex items-center gap-4"><button class="h-12 w-12 rounded-xl bg-gray-50 text-xl font-black" @click="preferences.adjustGlobalScale(-preferences.STEP)" :aria-label="$t('settings.appearance.decrease_font')">&minus;</button><span class="font-black">{{ preferences.globalFontScale }}%</span><button class="h-12 w-12 rounded-xl bg-gray-50 text-xl font-black" @click="preferences.adjustGlobalScale(preferences.STEP)" :aria-label="$t('settings.appearance.increase_font')">&plus;</button></div><div class="mt-6 border-t border-gray-100 pt-5"><LanguageSwitcher full-width label-on-mobile align="left" /></div></section>
+                    <section id="appearance" class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm"><h2 class="text-xl font-black">{{ $t('settings.appearance.title') }}</h2><div class="mt-5 flex items-center gap-4"><button class="h-12 w-12 rounded-xl bg-gray-50 text-xl font-black" @click="preferences.adjustGlobalScale(-preferences.STEP)" :aria-label="$t('settings.appearance.decrease_font')">&minus;</button><span class="font-black">{{ preferences.globalFontScale }}%</span><button class="h-12 w-12 rounded-xl bg-gray-50 text-xl font-black" @click="preferences.adjustGlobalScale(preferences.STEP)" :aria-label="$t('settings.appearance.increase_font')">&plus;</button></div><div class="mt-6 border-t border-gray-100 pt-5"><LanguageSwitcher full-width label-on-mobile align="left" /></div><div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-5"><div><h3 class="font-black">{{ $t('consent.settings_entry.title') }}</h3><p class="mt-1 text-sm text-gray-500">{{ $t('consent.settings_entry.description') }}</p></div><button type="button" class="min-h-11 rounded-xl border border-emerald-200 px-4 py-2 text-sm font-black text-emerald-700" @click="consent.openSettings()">{{ $t('consent.settings_entry.button') }}</button></div></section>
                     <section id="integrations" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"><div class="mb-5"><h2 class="text-xl font-black text-slate-900">{{ $t('settings.extension.title') }}</h2></div><WebExtensionIntegrations /></section>
                     <section id="ai-credentials" class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm"><h2 class="mb-4 text-xl font-black">{{ $t('ai.settings.personal_title') }}</h2><MyAiCredentials /></section>
                 </div>

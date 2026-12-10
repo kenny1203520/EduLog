@@ -27,12 +27,16 @@ export default defineConfig(({ mode }) => {
         devOptions: {
           enabled: true
         },
-        includeAssets: ['favicon.svg', 'robots.txt', 'apple-touch-icon.png'],
+        includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+        workbox: {
+          // Rendered per deployment by the nginx entrypoint; a precached copy would go stale.
+          globIgnores: ['**/runtime-config.js', '**/robots.txt', '**/sitemap.xml'],
+        },
         manifest: {
           name: 'EduLog',
           short_name: 'EduLog',
-          description: 'Professional Tutor Report System for managing students, courses, and progress.',
-          theme_color: '#10b981',
+          description: 'Report writing, attendance and scheduling for tutors and teaching teams.',
+          theme_color: '#0F766E',
           background_color: '#ffffff',
           display: 'standalone',
           icons: [

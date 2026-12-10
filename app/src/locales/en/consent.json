@@ -1,0 +1,83 @@
+{
+  "banner": {
+    "title": "Cookies and storage on this device",
+    "body": "EduLog uses cookies and browser storage that sign-in and security need. With your permission it also remembers display preferences, such as language and font size, on this device. There is no analytics or advertising tracking.",
+    "accept_all": "Accept all",
+    "necessary_only": "Necessary only",
+    "customize": "Customize"
+  },
+  "dialog": {
+    "title": "Cookie and storage settings",
+    "intro": "Choose what EduLog may keep on this device. You can change this at any time from the site footer or your personal settings.",
+    "necessary_title": "Necessary",
+    "necessary_body": "Needed for signing in, keeping your account secure, and not losing unsaved work. These cannot be turned off.",
+    "necessary_state": "Always on",
+    "functional_title": "Preferences",
+    "functional_body": "Remembers your display choices on this device. If you turn this off, your choices still work until you leave or reload the page, and nothing is written to this device's storage. When you are signed in, your time zone and editor settings are also saved to your account; this setting only covers this device.",
+    "functional_toggle": "Remember preferences on this device",
+    "details": "Show what is stored ({count})",
+    "table_caption": "{category}: cookies and storage",
+    "col_name": "Name",
+    "col_kind": "Type",
+    "col_purpose": "Purpose",
+    "col_lifetime": "Kept for",
+    "privacy_link": "Read the cookie section of the privacy policy",
+    "save": "Save choices",
+    "accept_all": "Accept all",
+    "necessary_only": "Necessary only",
+    "close": "Close"
+  },
+  "kind": {
+    "cookie": "Cookie",
+    "localStorage": "Local storage",
+    "sessionStorage": "Session storage",
+    "indexedDB": "IndexedDB"
+  },
+  "storage": {
+    "session": {
+      "purpose": "Keeps you signed in. Set only after you sign in.",
+      "lifetime": "Access cookie: about 1 hour, then renewed. Refresh cookie: until the session ends, after 8 idle hours or at most 30 days."
+    },
+    "csrf": {
+      "purpose": "Protects your account against cross-site request forgery.",
+      "lifetime": "Until the session ends, after 8 idle hours or at most 30 days."
+    },
+    "sign_in_flow": {
+      "purpose": "Carries a sign-in, account setup, or account linking step between EduLog and the sign-in provider.",
+      "lifetime": "10 to 15 minutes, or until that step finishes."
+    },
+    "idle_sign_out": {
+      "purpose": "Records when you were last active so every open tab signs you out after a period of inactivity.",
+      "lifetime": "Until you sign out or clear this site's data."
+    },
+    "consent_record": {
+      "purpose": "Remembers the choice you make here.",
+      "lifetime": "Until you clear this site's data. You are asked again when the privacy policy changes."
+    },
+    "ai_oauth": {
+      "purpose": "Finishes connecting your AI provider account after you return from its sign-in page.",
+      "lifetime": "Until the tab is closed; removed as soon as the connection finishes."
+    },
+    "report_drafts": {
+      "purpose": "Keeps unsaved report drafts on this device so a lost connection or closed tab does not lose your work.",
+      "lifetime": "Until the report is saved, at most 7 days."
+    },
+    "display_preferences": {
+      "purpose": "Remembers your language, font sizes, and editor settings.",
+      "lifetime": "Until you clear this site's data or turn off preferences."
+    },
+    "time_zone": {
+      "purpose": "Remembers the time zone used to show dates and times.",
+      "lifetime": "Until you clear this site's data or turn off preferences."
+    },
+    "panel_ui": {
+      "purpose": "Remembers which sections of the browser extension side panel are open.",
+      "lifetime": "Until you clear this site's data or turn off preferences."
+    }
+  },
+  "settings_entry": {
+    "title": "Cookies and storage",
+    "description": "Choose whether EduLog remembers your preferences on this device.",
+    "button": "Cookie and storage settings"
+  }
+}
