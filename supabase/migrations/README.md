@@ -409,3 +409,7 @@ Apply this migration before deploying the extension and API changes. Run the ext
 ## Koding comparison candidates (1000187)
 
 `1000187_koding_comparison_candidates.sql` adds the authenticated `koding_comparison_candidates()` RPC used by `GET /api/koding/comparison-candidates` for the homework check comparison group. It lists every student the caller may read credentials for (`teaching.student_credentials.read`), with the non-dropped enrollments in classes the caller may read and only the Orange Apple usernames (`Koding School (Orange Apple)`, `Koding School`, `Orange Apple`, non-blank). Passwords and other platforms are never returned. Apply it before deploying the API. Run `supabase/tests/koding_comparison_candidates_integration.sql` after applying it.
+
+## Tutorial progress (1000188)
+
+`1000188_user_tutorial_state.sql` adds `user_preferences.tutorial_state`, a JSON object (at most 16 KiB) holding the guided-tutorial progress and welcome-card state for the owner. It reuses the table's owner-only RLS policies and changes no existing rows. The API accepts it through `PATCH /api/v1/user-preferences/me` and returns it in the preferences and settings aggregates. Apply it before deploying the API.

@@ -170,7 +170,7 @@ function formatReportDate(date: string | Date | undefined): string {
             <div class="lg:col-span-8 space-y-8">
 
                 <!-- Next Class Highlight -->
-                <div v-if="nextClass"
+                <div v-if="nextClass" data-tour="dashboard.next-class"
                     class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-[2.5rem] border border-emerald-100 p-8 shadow-sm relative overflow-hidden group">
                     <div
                         class="absolute top-0 right-0 w-64 h-64 bg-emerald-200/40 rounded-full blur-3xl -mr-20 -mt-20 transition-transform group-hover:scale-110">
@@ -214,7 +214,7 @@ function formatReportDate(date: string | Date | undefined): string {
                                 </div>
                             </div>
                         </div>
-                        <router-link :to="{ name: 'session-details', params: { id: nextClass.classSessionId } }"
+                        <router-link :to="{ name: 'session-details', params: { id: nextClass.classSessionId } }" data-tour="dashboard.open-class"
                             class="bg-gray-900 text-white px-6 py-4 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-gray-800 transition-all active:scale-95 shrink-0 shadow-lg">
                             {{ $t('dashboard.schedule.open_session') }}
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -227,7 +227,7 @@ function formatReportDate(date: string | Date | undefined): string {
                 </div>
 
                 <!-- Today's Classes List -->
-                <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-8">
+                <div data-tour="dashboard.today" class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-8">
                     <div class="flex items-center justify-between mb-8">
                         <div>
                             <h3 class="text-2xl font-black text-gray-900 tracking-tight">{{
@@ -376,7 +376,7 @@ function formatReportDate(date: string | Date | undefined): string {
                 </div>
 
                 <!-- Pending Reports Widget -->
-                <div v-if="pendingReportsCount > 0"
+                <div v-if="pendingReportsCount > 0" data-tour="dashboard.pending"
                     class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-6">
                     <div class="flex items-center justify-between mb-6">
                         <h3 class="text-lg font-black text-gray-900 tracking-tight flex items-center gap-2">

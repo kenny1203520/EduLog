@@ -47,7 +47,8 @@
         "STUDENT_ACCESS_DENIED": "You don't have access to this student.",
         "GRANT_EXCEEDS_CALLER": "You can't grant access that you don't have yourself. Ask someone who holds this access to do it.",
         "OWNER_ROLE_REQUIRED": "Only an owner can assign or remove an owner role.",
-        "PROTECTED_ROLE_PARENT": "A role can't inherit from an owner role."
+        "PROTECTED_ROLE_PARENT": "A role can't inherit from an owner role.",
+        "TUTORIAL_UNSUPPORTED": "This action is not available in tutorial mode. Leave the tutorial to use it with your real data."
     },
     "rate_limited": "Too many requests. Please wait a moment and try again.",
     "service_unavailable": "The service is temporarily unavailable.",

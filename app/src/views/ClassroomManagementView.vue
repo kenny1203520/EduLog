@@ -988,7 +988,7 @@ function clearTeacherSelection() {
                             :class="activeTab === 'rooms' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'">
                             {{ t('classroom.rooms_tab') }}
                         </button>
-                        <button @click="activeTab = 'sessions'"
+                        <button data-tour="classrooms.sessions-tab" @click="activeTab = 'sessions'"
                             class="flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl text-[10px] sm:text-xs font-black transition-all uppercase tracking-widest whitespace-nowrap"
                             :class="activeTab === 'sessions' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'">
                             {{ t('classroom.sessions_tab') }}
@@ -1051,7 +1051,7 @@ function clearTeacherSelection() {
         </div>
 
         <!-- ROOMS TAB -->
-        <div v-if="activeTab === 'rooms'" :aria-busy="roomsLoading">
+        <div v-if="activeTab === 'rooms'" data-tour="classrooms.rooms" :aria-busy="roomsLoading">
 
             <div v-if="showRoomsSkeleton" data-test="rooms-skeleton" role="status" aria-live="polite"
                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -1302,7 +1302,7 @@ function clearTeacherSelection() {
                     </div>
 
                     <div class="px-5 py-4">
-                        <router-link :to="{ name: 'session-details', params: { id: session.id! } }"
+                        <router-link data-tour="classrooms.open-session" :to="{ name: 'session-details', params: { id: session.id! } }"
                             class="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-black text-white shadow-md transition-all active:scale-95"
                             :style="{ backgroundColor: getDayColor(primaryScheduleDay(session)) }">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>

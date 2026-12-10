@@ -89,7 +89,7 @@
                 </div>
 
                 <!-- Search/Filter Bar for List -->
-                <div class="p-4 border-b border-gray-50 bg-gray-50/30 flex items-center gap-2">
+                <div class="p-4 border-b border-gray-50 bg-gray-50/30 flex items-center gap-2" data-tour="incomplete.search">
                     <div class="relative group flex-1">
                         <div
                             class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-300 group-focus-within:text-emerald-500 transition-colors">
@@ -150,7 +150,7 @@
                         $t('report.no_incomplete_reports') }}</p>
                 </div>
 
-                <div v-else class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50/30 custom-scrollbar">
+                <div v-else class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50/30 custom-scrollbar" data-tour="incomplete.list">
                     <div v-for="report in filteredReports" :key="report.id" @click="selectReport(report)"
                         @keydown.enter="selectReport(report)" @keydown.space="selectReport(report)" role="button"
                         :tabindex="0"

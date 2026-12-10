@@ -186,7 +186,7 @@ async function refreshData() {
 </script>
 
 <template>
-    <section class="min-w-0 overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all hover:shadow-md sm:p-6">
+    <section data-tour="student.enrollments" class="min-w-0 overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all hover:shadow-md sm:p-6">
         <div class="flex justify-between items-center mb-8">
             <h2 class="text-2xl font-bold flex items-center gap-3 text-gray-800">
                 <div class="p-2 bg-emerald-50 rounded-lg text-emerald-600">

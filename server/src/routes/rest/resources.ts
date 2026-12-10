@@ -62,7 +62,7 @@ export const listQuerySchema = z.object({
 export const idSchema = z.object({ id }).strict()
 
 export const resources: Record<string, ResourceDefinition> = {
-  'user-preferences': { route: 'user-preferences', table: 'user_preferences', idColumn: 'user_id', fields: ['user_id', 'time_zone', 'editor_settings', 'ai_settings', 'created_at', 'updated_at'], writable: ['time_zone', 'editor_settings', 'ai_settings'], sortable: ['updated_at', 'created_at'], searchable: [], permission: 'system.users.read', scope: 'self', selfAuthorization: true },
+  'user-preferences': { route: 'user-preferences', table: 'user_preferences', idColumn: 'user_id', fields: ['user_id', 'time_zone', 'editor_settings', 'ai_settings', 'tutorial_state', 'created_at', 'updated_at'], writable: ['time_zone', 'editor_settings', 'ai_settings', 'tutorial_state'], sortable: ['updated_at', 'created_at'], searchable: [], permission: 'system.users.read', scope: 'self', selfAuthorization: true },
   'visibility-preferences': { route: 'visibility-preferences', table: 'user_entity_visibility_preferences', idColumn: 'id', fields: ['id', 'user_id', 'entity_type', 'entity_id', 'is_hidden', 'created_at', 'updated_at'], writable: ['entity_type', 'entity_id', 'is_hidden'], sortable: ['created_at', 'updated_at'], searchable: ['entity_type', 'entity_id'], permission: 'system.users.read', scope: 'self', selfAuthorization: true },
   users: { route: 'users', table: 'user_accounts', idColumn: 'id', fields: ['id', 'email', 'display_name', 'avatar_url', 'account_status', 'disabled_at', 'disabled_by', 'disabled_reason', 'created_at', 'updated_at'], writable: [], sortable: [...commonSort, 'display_name', 'email', 'account_status'], searchable: ['display_name', 'email'], permission: 'system.users.list', permissions: { list: 'system.users.list', read: 'system.users.read' }, scope: 'system', genericOperations: ['list', 'read'] },
   permissions: { route: 'permissions', table: 'permissions', idColumn: 'id', fields: ['id', 'key', 'name', 'description', 'domain', 'resource', 'action', 'conditions', 'created_at', 'updated_at'], writable: [], sortable: ['key', 'domain', 'resource', 'action', 'created_at'], searchable: ['key', 'name'], permission: 'system.permissions.read', permissions: { list: 'system.permissions.read', read: 'system.permissions.read' }, scope: 'system', genericOperations: ['list', 'read'] },
@@ -148,6 +148,16 @@ const optionalDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional
 const optionalUrl = optionalExternalLink
 const optionalTime = z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).nullable().optional()
 const optionalDocument = z.record(z.string(), z.unknown()).nullable().optional()
+const isoTimestamp = z.string().datetime({ offset: true })
+/** Guided-tutorial progress kept on the user's own preferences row. */
+export const tutorialState = z.object({
+  v: z.literal(1),
+  welcomeDismissedAt: isoTimestamp.optional(),
+  lessons: z.record(
+    z.string().regex(/^[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)*$/).max(80),
+    z.object({ completedAt: isoTimestamp.optional(), lastStep: z.number().int().min(0).max(200).optional() }).strict(),
+  ).refine((lessons) => Object.keys(lessons).length <= 100, 'Too many lessons'),
+}).strict()
 /**
  * Runtime request schemas are exported so the OpenAPI document can be built
  * from the same contract that runs before a database call.  Keeping these in
@@ -180,8 +190,8 @@ export const resourceSchemas: Record<string, { createSchema?: z.ZodType<Record<s
     updateSchema: z.object({ name: z.string().trim().min(1).max(200).optional(), content: optionalText, contact_notes: optionalText, class_notes: optionalText, content_document: z.record(z.string(), z.unknown()).nullable().optional(), contact_notes_document: z.record(z.string(), z.unknown()).nullable().optional(), class_notes_document: z.record(z.string(), z.unknown()).nullable().optional(), instructor_id: z.string().uuid().nullable().optional(), teaching_id: z.string().uuid().nullable().optional() }).strict(),
   },
   'user-preferences': {
-    createSchema: z.object({ time_zone: z.string().min(1).max(100), editor_settings: z.record(z.string(), z.unknown()).optional(), ai_settings: z.record(z.string(), z.unknown()).optional() }).strict(),
-    updateSchema: z.object({ time_zone: z.string().min(1).max(100).optional(), editor_settings: z.record(z.string(), z.unknown()).optional(), ai_settings: z.record(z.string(), z.unknown()).optional() }).strict(),
+    createSchema: z.object({ time_zone: z.string().min(1).max(100), editor_settings: z.record(z.string(), z.unknown()).optional(), ai_settings: z.record(z.string(), z.unknown()).optional(), tutorial_state: tutorialState.optional() }).strict(),
+    updateSchema: z.object({ time_zone: z.string().min(1).max(100).optional(), editor_settings: z.record(z.string(), z.unknown()).optional(), ai_settings: z.record(z.string(), z.unknown()).optional(), tutorial_state: tutorialState.optional() }).strict(),
   },
   'visibility-preferences': {
     createSchema: z.object({ entity_type: z.string().trim().min(1).max(100), entity_id: z.string().uuid(), is_hidden: z.boolean() }).strict(),
