@@ -39,11 +39,26 @@ const createSchema = z.discriminatedUnion('provider_type', [
     userinfo_url: url,
   }).strict(),
 ])
+// Editable fields; identifier and provider_type are immutable in GoTrue.
+// Omitted fields stay unchanged (GoTrue treats empty strings the same way).
+const editableFields = {
+  name: credentials.name.optional(),
+  client_id: credentials.client_id.optional(),
+  issuer: url.optional(),
+  discovery_url: url.optional(),
+  authorization_url: url.optional(),
+  token_url: url.optional(),
+  userinfo_url: url.optional(),
+}
 const updateSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('enable'), callback_confirmed: z.literal(true) }).strict(),
   z.object({ action: z.literal('disable') }).strict(),
   z.object({ action: z.literal('rotate_secret'), client_secret: credentials.client_secret }).strict(),
+  z.object({ action: z.literal('edit'), ...editableFields }).strict(),
 ])
+const deleteSchema = z.object({ confirm_identifier: identifier }).strict()
+const oidcFields = ['issuer', 'discovery_url'] as const
+const oauth2Fields = ['authorization_url', 'token_url', 'userinfo_url'] as const
 const providerMetadata = z.object({
   id: z.uuid().optional(),
   identifier,
@@ -153,7 +168,7 @@ async function callProviderAdmin<T>(config: ApiConfig, path: string, schema: z.Z
   }
   if (!response.ok) throw unavailable()
   try {
-    return schema.parse(await response.json())
+    return schema.parse(response.status === 204 ? null : await response.json())
   } catch {
     throw unavailable()
   }
@@ -182,7 +197,14 @@ export function createProviderAdminRouter(clients: SupabaseClients, config: ApiC
   const allowedOrigins = config.AUTH_PROVIDER_ALLOWED_ORIGINS ?? []
   // Enabling this option asserts that the deployment confines GoTrue egress to
   // the same trusted upstreams. GoTrue separately resolves discovery at login.
-  const enabled = Boolean(config.AUTH_PROVIDER_ADMIN_ENABLED && config.GOTRUE_INTERNAL_URL && allowedOrigins.length)
+  // Deployment variable names (never values) still blocking management, so the
+  // settings page can name the one that is actually missing.
+  const missing = [
+    ...(config.AUTH_PROVIDER_ADMIN_ENABLED ? [] : ['EDULOG_AUTH_PROVIDER_ADMIN_ENABLED']),
+    ...(config.GOTRUE_INTERNAL_URL ? [] : ['EDULOG_GOTRUE_INTERNAL_URL']),
+    ...(allowedOrigins.length ? [] : ['EDULOG_AUTH_PROVIDER_ALLOWED_ORIGINS']),
+  ]
+  const enabled = missing.length === 0
   router.use(rateLimit(limitOptions), requireAuth(clients, config), async (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store')
     const decision = req.db!.rpc('has_api_permission', {
@@ -198,7 +220,7 @@ export function createProviderAdminRouter(clients: SupabaseClients, config: ApiC
       enabled ? callProviderAdmin(config, '', providersList).then(list => list.providers).catch(() => null) : null,
     ])
     return sendData(req, res, {
-      enabled, builtin, custom,
+      enabled, missing, builtin, custom,
       callback_url: new URL('/api/auth/bridge/callback', config.EDULOG_WEB_BASE_URL).href,
     })
   })
@@ -230,13 +252,75 @@ export function createProviderAdminRouter(clients: SupabaseClients, config: ApiC
     return sendData(req, res, draft)
   })
 
+  const providerDetails = providerMetadata.extend(providerEndpoints.shape)
+  // GoTrue's router validates the raw segment. The identifier schema excludes URL delimiters.
+  const providerPath = (req: Request) => '/' + identifier.parse(req.params.identifier)
+
+  // Current name and endpoints for the edit form. Client credentials are never returned.
+  router.get('/:identifier', async (req, res) => {
+    if (!enabled) throw new ApiError(403, 'AUTH_PROVIDER_ADMIN_DISABLED', 'Provider management is disabled')
+    return sendData(req, res, await callProviderAdmin(config, providerPath(req), providerDetails))
+  })
+
+  // Accounts that would lose this sign-in method if the provider were deleted.
+  router.get('/:identifier/usage', async (req, res) => {
+    if (!enabled) throw new ApiError(403, 'AUTH_PROVIDER_ADMIN_DISABLED', 'Provider management is disabled')
+    const key = identifier.parse(req.params.identifier)
+    const { data, error } = await clients.adminClient.rpc('auth_provider_identity_usage', { p_provider: key })
+    if (error) throw new ApiError(503, 'AUTH_PROVIDER_USAGE_UNAVAILABLE', 'Linked account counts are unavailable')
+    const row = (Array.isArray(data) ? data[0] : data) as { linked?: unknown; sole_method?: unknown } | null
+    return sendData(req, res, { linked: Number(row?.linked ?? 0), sole_method: Number(row?.sole_method ?? 0) })
+  })
+
+  router.delete('/:identifier', rateLimit(limitOptions), async (req, res) => {
+    requireWrite(req)
+    const path = providerPath(req)
+    const key = path.slice(1)
+    const { confirm_identifier } = deleteSchema.parse(req.body)
+    setAuditContext(req, { resource, action: 'delete', metadata: { provider: key } })
+    if (confirm_identifier !== key) throw new ApiError(422, 'AUTH_PROVIDER_CONFIRMATION_MISMATCH', 'Type the provider identifier to confirm')
+    const current = await callProviderAdmin(config, path, providerMetadata)
+    if (current.enabled) throw new ApiError(409, 'AUTH_PROVIDER_MUST_BE_DISABLED', 'Disable the provider first')
+    setAuditContext(req, { resourceId: current.id })
+    // GoTrue removes only the provider row; linked identities stay and match again
+    // if a provider with the same identifier is created later.
+    await callProviderAdmin(config, path, z.null(), { method: 'DELETE' })
+    resetProviderCache()
+    res.sendStatus(204)
+  })
+
   router.patch('/:identifier', rateLimit(limitOptions), async (req, res) => {
     requireWrite(req)
-    const key = identifier.parse(req.params.identifier)
+    const path = providerPath(req)
+    const key = path.slice(1)
     const input = updateSchema.parse(req.body)
-    // GoTrue's router validates the raw segment. The schema above excludes URL delimiters.
-    const path = '/' + key
     setAuditContext(req, { resource, action: input.action, metadata: { provider: key } })
+    if (input.action === 'edit') {
+      const { action: _action, ...changes } = input
+      const fields = Object.keys(changes) as Array<keyof typeof changes>
+      if (!fields.length) throw new ApiError(422, 'AUTH_PROVIDER_NO_CHANGES', 'Change at least one field')
+      const current = await callProviderAdmin(config, path, providerDetails)
+      const wrongType = current.provider_type === 'oidc' ? oauth2Fields : oidcFields
+      if (fields.some(field => (wrongType as readonly string[]).includes(field))) {
+        throw new ApiError(422, 'AUTH_PROVIDER_URL_INVALID', 'These endpoints do not apply to this provider type')
+      }
+      // Renaming is safe while people sign in; credentials and endpoints are not.
+      if (current.enabled && fields.some(field => field !== 'name')) {
+        throw new ApiError(409, 'AUTH_PROVIDER_MUST_BE_DISABLED', 'Disable the provider before changing its connection settings')
+      }
+      let body: Record<string, unknown> = { ...changes }
+      if (current.provider_type === 'oidc' && (changes.issuer || changes.discovery_url)) {
+        body = { ...body, ...await validateOidc(changes.issuer ?? current.issuer, changes.discovery_url ?? current.discovery_url, allowedOrigins) }
+      }
+      if (current.provider_type === 'oauth2' && oauth2Fields.some(field => changes[field])) {
+        validateOAuth2({ ...current, ...changes }, allowedOrigins)
+      }
+      setAuditContext(req, { metadata: { provider: key, fields: fields.join(',') } })
+      const provider = await callProviderAdmin(config, path, providerMetadata, { method: 'PUT', body: JSON.stringify(body) })
+      setAuditContext(req, { resourceId: provider.id })
+      resetProviderCache()
+      return sendData(req, res, provider)
+    }
     if (input.action === 'enable') {
       const draft = await callProviderAdmin(config, path, providerMetadata.extend(providerEndpoints.shape))
       if (draft.provider_type === 'oidc') await validateOidc(draft.issuer, draft.discovery_url, allowedOrigins)
