@@ -196,3 +196,40 @@ describe('collapsed add forms', () => {
     expect(wrapper.find('[data-testid="teacher-credential-add-form"]').exists()).toBe(true)
   })
 })
+
+describe('edit saves send only writable fields', () => {
+  const stored = { id: 'row-1', student_id: 'student-1', created_at: '2026-02-02T00:00:00Z', updated_at: '2026-09-24T00:00:00Z' }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(StudentCommandService.updateCredential).mockResolvedValue({} as any)
+    vi.mocked(StudentCommandService.updateContact).mockResolvedValue({} as any)
+  })
+
+  it('patches a student credential without id or timestamps', async () => {
+    const credential = { ...stored, platform: 'Koding School (Orange Apple)', username: 'kid', password: 'pw', url: 'https://corp.orangeapple.co/students/1/accounts' }
+    const wrapper = mount(StudentCredentials, { props: { studentId: 'student-1', credentials: [credential] }, global: globalOptions })
+    const vm = wrapper.vm as any
+    vm.startEditCredential(credential)
+    await vm.saveCredential()
+    await flushPromises()
+
+    expect(StudentCommandService.updateCredential).toHaveBeenCalledWith('row-1', {
+      platform: expect.any(String),
+      username: 'kid',
+      password: 'pw',
+      url: 'https://corp.orangeapple.co/students/1/accounts'
+    })
+  })
+
+  it('patches a student contact without id or timestamps', async () => {
+    const contact = { ...stored, name: 'Parent', relation: 'mother', phone: '0900', email: 'p@example.com' }
+    const wrapper = mount(StudentContacts, { props: { studentId: 'student-1', contacts: [contact] }, global: globalOptions })
+    const vm = wrapper.vm as any
+    vm.startEditContact(contact)
+    await vm.saveContact()
+    await flushPromises()
+
+    expect(StudentCommandService.updateContact).toHaveBeenCalledWith('row-1', { name: 'Parent', relation: 'mother', phone: '0900', email: 'p@example.com' })
+  })
+})
