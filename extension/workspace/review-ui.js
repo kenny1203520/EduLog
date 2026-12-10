@@ -7,6 +7,8 @@ const phrases={
   'diff.skip':['不同步','Do not sync'],'diff.text':['文字差異：刪除／新增','Text changes: removed / added'],
   'diff.removed':['刪除內容','Removed text'],'diff.added':['新增內容','Added text'],
   'diff.raw':['原始值','Raw values'],
+  'diff.sameFields':['其餘 {count} 個欄位一致','{count} matching fields'],'diff.changedCount':['{count} 個欄位不同','{count} fields differ'],
+  'diff.showIdentifier':['顯示識別碼','Show identifier'],
   'diff.value':['{value}','{value}'],'diff.resultValue':['{decision} · {value}','{decision} · {value}'],
   'outcome.saved':['已保存歷史','History saved'],'outcome.bound':['已綁定課次','Sessions linked'],
   'outcome.kept':['保留原值','Existing values kept'],'outcome.skipped':['明確略過','Explicitly skipped'],
