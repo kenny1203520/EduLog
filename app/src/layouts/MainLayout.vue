@@ -386,6 +386,8 @@ async function handleLogout() {
             <div class="min-w-0 px-3 pb-4 lg:px-6 lg:pb-6">
                 <router-view />
             </div>
+            <!-- Room to scroll the last items on a page above the tutorial card. -->
+            <div v-if="tutorial.active" class="h-64" aria-hidden="true" data-testid="tutorial-scroll-space"></div>
         </main>
         <TutorialOverlay v-if="tutorial.active" />
         <WelcomeCard v-else-if="tutorial.welcomeDue && !panel && route.name !== 'tutorials'" />

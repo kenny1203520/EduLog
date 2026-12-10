@@ -49,8 +49,14 @@ export interface Lesson {
   summaryKey: string
   /** Rough length, shown in the tutorial centre. */
   minutes: number
-  /** Hidden for users without this capability (see useCapabilityStore.can). */
-  capability?: string
+  /**
+   * Permissions the real version of this lesson needs: opening its pages and
+   * doing its action steps. The lesson is hidden unless every one holds
+   * (see useCapabilityStore.can).
+   */
+  requires: readonly string[]
+  /** Permissions in `requires` whose controls check them platform-wide (see useCapabilityStore.canPlatform). */
+  requiresPlatform?: readonly string[]
   /** Route name whose page-header help button opens this lesson. */
   pageRoute?: string
   /** Where the lesson begins, using demo-data ids. */

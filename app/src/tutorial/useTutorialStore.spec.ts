@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const capabilities = vi.hoisted(() => ({ granted: new Set<string>() }))
-vi.mock('@/stores/useCapabilityStore', () => ({ useCapabilityStore: () => ({ can: (key: string) => capabilities.granted.has(key) }) }))
+const capabilities = vi.hoisted(() => ({ granted: new Set<string>(), platform: new Set<string>() }))
+vi.mock('@/stores/useCapabilityStore', () => ({
+  useCapabilityStore: () => ({ can: (key: string) => capabilities.granted.has(key), canPlatform: (key: string) => capabilities.platform.has(key) }),
+}))
 const saved = vi.hoisted(() => ({ states: [] as unknown[] }))
 vi.mock('./TutorialProgressService', () => ({
   TutorialProgressService: { load: vi.fn(async () => ({ v: 1, lessons: {} })), save: vi.fn(async (state: unknown) => { saved.states.push(state) }) },
@@ -19,17 +21,34 @@ describe('useTutorialStore', () => {
   beforeEach(() => {
     sessionStorage.clear()
     capabilities.granted = new Set()
+    capabilities.platform = new Set()
     saved.states = []
     navigation.assigned = []
     setActivePinia(createPinia())
   })
 
-  it('hides lessons the account has no capability for', () => {
-    const store = useTutorialStore()
-    expect(store.availableLessons.map(item => item.id)).not.toContain('teaching.incomplete')
+  it('shows a lesson only when every permission it needs holds', () => {
+    const ids = () => { setActivePinia(createPinia()); return useTutorialStore().availableLessons.map(item => item.id) }
+    expect(ids()).toEqual(['basics.layout', 'basics.settings'])
     capabilities.granted.add('teaching.reports.access')
-    setActivePinia(createPinia())
-    expect(useTutorialStore().availableLessons.map(item => item.id)).toContain('teaching.incomplete')
+    expect(ids()).not.toContain('teaching.incomplete')
+    capabilities.granted.add('teaching.reports.list').add('teaching.reports.update')
+    expect(ids()).toEqual(expect.arrayContaining(['teaching.incomplete', 'teaching.report', 'teaching.report-ai']))
+    expect(ids()).not.toContain('teaching.attendance')
+  })
+
+  it('shows a lesson whose controls check a permission platform-wide only when it holds platform-wide', () => {
+    const ids = () => { setActivePinia(createPinia()); return useTutorialStore().availableLessons.map(item => item.id) }
+    capabilities.granted.add('teaching.courses.access').add('teaching.lessons.create')
+    expect(ids()).not.toContain('scheduling.courses')
+    capabilities.platform.add('teaching.lessons.create')
+    expect(ids()).toContain('scheduling.courses')
+  })
+
+  it('refuses to start a lesson the account may not see', () => {
+    useTutorialStore().start(lessonId('teaching.incomplete'), '/dashboard')
+    expect(readTutorialSession()).toBeNull()
+    expect(navigation.assigned).toEqual([])
   })
 
   it('starts a lesson with a page load into tutorial mode', () => {

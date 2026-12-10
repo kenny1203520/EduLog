@@ -28,7 +28,8 @@ export const useTutorialStore = defineStore('tutorial', () => {
   const stepIndex = computed(() => session.value?.step ?? 0)
   const step = computed<Step | null>(() => lesson.value?.steps[stepIndex.value] ?? null)
   const stepCount = computed(() => lesson.value?.steps.length ?? 0)
-  const availableLessons = computed(() => LESSONS.filter(item => !item.capability || capabilities.can(item.capability)))
+  const availableLessons = computed(() => LESSONS.filter(item =>
+    item.requires.every(key => capabilities.can(key)) && (item.requiresPlatform ?? []).every(key => capabilities.canPlatform(key))))
   const welcomeDue = computed(() => progressLoaded.value && !progress.value.welcomeDismissedAt && !active.value)
 
   function statusOf(id: LessonId) { return lessonStatus(progress.value, id) }
@@ -53,7 +54,7 @@ export const useTutorialStore = defineStore('tutorial', () => {
 
   /** Enters tutorial mode at the lesson's first page (a full page load into the sandbox). */
   function start(id: LessonId, returnTo: string) {
-    const target = findLesson(id)
+    const target = availableLessons.value.find(item => item.id === id)
     if (!target) return
     writeTutorialSession({ lessonId: id, step: 0, returnTo })
     resetSandboxData()

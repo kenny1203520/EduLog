@@ -1,6 +1,6 @@
 /**
  * Demo data for tutorial mode: one classroom, one weekly class meeting today,
- * one course and five students. Ids are fixed so lessons can link to them.
+ * one course, one teacher, five students and one closure. Ids are fixed so lessons can link to them.
  */
 
 export const DEMO_TIME_ZONE = 'Asia/Taipei'
@@ -18,6 +18,7 @@ export const DEMO_IDS = {
   occurrence: (n: number) => id(8, n),
   report: (n: number) => id(9, n),
   template: (n: number) => id(10, n),
+  holiday: (n: number) => id(12, n),
 } as const
 
 /** The enrollment the report lessons open (first student). */
@@ -38,6 +39,9 @@ export interface DemoData {
   occurrences: Row[]
   reports: Row[]
   reportTemplates: Row[]
+  holidays: Row[]
+  /** The signed-in person's profile on the settings page (demo values, never the real profile). */
+  personProfile: Record<string, string | null>
   aiNoticeAcknowledged: boolean
   aiGenerations: number
 }
@@ -135,5 +139,10 @@ export function createDemoData(now = new Date()): DemoData {
     content: '今天學習了＿＿，孩子能夠＿＿。下次可以加強＿＿。', content_document: null,
     contact_notes: '', contact_notes_document: null, class_notes: '上課專注度：＿＿', class_notes_document: null, created_at: at, updated_at: at,
   }]
-  return { today, timeZone: DEMO_TIME_ZONE, classroom, session, course, teacher, lessons, students, enrollments, occurrences, reports, reportTemplates, aiNoticeAcknowledged: false, aiGenerations: 0 }
+  const holidays: Row[] = [{
+    id: DEMO_IDS.holiday(1), name: '示範連假', kind: 'closure', start_date: addDays(today, 21), end_date: addDays(today, 23), time_zone: DEMO_TIME_ZONE,
+    classroom_ids: [], class_session_ids: [], teacher_ids: [], created_at: at, updated_at: at,
+  }]
+  const personProfile = { full_name: '示範老師', nickname: null, contact_email: null, phone: null, birthday: null, address: null, mailing_address: null, government_id: null, bio: null }
+  return { today, timeZone: DEMO_TIME_ZONE, classroom, session, course, teacher, lessons, students, enrollments, occurrences, reports, reportTemplates, holidays, personProfile, aiNoticeAcknowledged: false, aiGenerations: 0 }
 }

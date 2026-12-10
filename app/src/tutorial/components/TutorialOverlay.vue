@@ -31,6 +31,22 @@ const floating = computed(() => {
   const r = rect.value
   return !!hole.value && !!r && r.top >= 0 && r.bottom <= viewport.value.height
 })
+const SUPPORTS_ANCHOR = typeof CSS !== 'undefined' && CSS.supports?.('position-area: block-end') === true
+/** The card is a bottom sheet rather than floating beside the target (see the styles). */
+const sheet = computed(() => !floating.value || viewport.value.width < 768 || !SUPPORTS_ANCHOR)
+/**
+ * A sheet can hide part of a dialog the step asks the user to fill in, and a
+ * dialog cannot be scrolled out from under it. The card then shrinks to a bar
+ * at the top with the step title; the user can expand it again.
+ */
+const minimized = ref(false)
+const compact = computed(() => minimized.value && sheet.value && isAction.value)
+function inFixedLayer(element: HTMLElement) {
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    if (getComputedStyle(node).position === 'fixed') return true
+  }
+  return false
+}
 const blockers = computed(() => {
   const h = hole.value
   const { width, height } = viewport.value
@@ -52,6 +68,19 @@ let frame = 0
 const SETTLE_MS = 2000
 let settleUntil = 0
 
+/**
+ * Short targets are centred. A target taller than most of the screen starts at
+ * the top, under the sticky header and banner, so its heading and the controls
+ * near it (often the Save button) are in view.
+ */
+function bringIntoView(element: HTMLElement, behavior: ScrollBehavior) {
+  const tall = element.getBoundingClientRect().height > window.innerHeight * 0.6
+  const margin = element.style.scrollMarginTop
+  if (tall) element.style.scrollMarginTop = '9rem'
+  element.scrollIntoView({ block: tall ? 'start' : 'center', inline: 'nearest', behavior })
+  element.style.scrollMarginTop = margin
+}
+
 function measure() {
   frame = 0
   viewport.value = { width: window.innerWidth, height: window.innerHeight }
@@ -59,7 +88,7 @@ function measure() {
   if (target.value && !target.value.isConnected) { findTarget(); return }
   const r = rect.value
   if (target.value && r && Date.now() < settleUntil && (r.bottom < 0 || r.top > window.innerHeight)) {
-    target.value.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' })
+    bringIntoView(target.value, 'auto')
   }
 }
 function scheduleMeasure() { if (!frame) frame = requestAnimationFrame(measure) }
@@ -71,9 +100,10 @@ function attach(element: HTMLElement) {
   resizeObserver?.disconnect()
   resizeObserver = new ResizeObserver(scheduleMeasure)
   resizeObserver.observe(element)
+  if (isAction.value && inFixedLayer(element)) minimized.value = true
   settleUntil = Date.now() + SETTLE_MS
   for (const delay of [300, 800, 1400, SETTLE_MS - 50]) window.setTimeout(scheduleMeasure, delay)
-  element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  bringIntoView(element, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth')
   scheduleMeasure()
 }
 
@@ -140,6 +170,7 @@ const removeAfterEach = router.afterEach(to => { tutorial.noticeRoute(typeof to.
 
 watch(() => [tutorial.lesson?.id, tutorial.stepIndex, tutorial.finished] as const, () => {
   confirmingLeave.value = false
+  minimized.value = false
   if (tutorial.finished) { observer?.disconnect(); target.value = null; rect.value = null; targetMissing.value = false }
   else findTarget()
   void showCard()
@@ -187,7 +218,7 @@ function restart() {
     aria-labelledby="tutorial-card-title"
     aria-describedby="tutorial-card-body"
     class="tutorial-card"
-    :class="{ 'tutorial-card--floating': floating }"
+    :class="{ 'tutorial-card--floating': floating && !compact, 'tutorial-card--compact': compact }"
     data-testid="tutorial-card"
     @keydown="onCardKeydown"
   >
@@ -209,11 +240,16 @@ function restart() {
         <button type="button" class="tutorial-button tutorial-button--primary" data-testid="tutorial-finish" @click="tutorial.leave('/dashboard/tutorials')">{{ t('tour.card.back_to_center') }}</button>
       </div>
     </template>
+    <template v-else-if="step && tutorial.lesson && compact">
+      <h2 id="tutorial-card-title" ref="heading" tabindex="-1" class="tutorial-card__title tutorial-card__title--compact">{{ t(step.titleKey) }}</h2>
+      <button type="button" class="tutorial-button tutorial-button--secondary" data-testid="tutorial-expand" @click="minimized = false">{{ t('tour.card.expand') }}</button>
+    </template>
     <template v-else-if="step && tutorial.lesson">
       <p class="tutorial-card__meta">
         <span>{{ t(tutorial.lesson.titleKey) }}</span>
         <span aria-hidden="true">·</span>
         <span>{{ t('tour.card.step_of', { current: tutorial.stepIndex + 1, total: tutorial.stepCount }) }}</span>
+        <button v-if="isAction && sheet" type="button" class="tutorial-card__minimize" data-testid="tutorial-minimize" @click="minimized = true">{{ t('tour.card.minimize') }}</button>
       </p>
       <h2 id="tutorial-card-title" ref="heading" tabindex="-1" class="tutorial-card__title">{{ t(step.titleKey) }}</h2>
       <p id="tutorial-card-body" class="tutorial-card__body">{{ t(step.bodyKey) }}</p>
@@ -284,7 +320,17 @@ function restart() {
     }
   }
 }
-.tutorial-card__meta { display: flex; flex-wrap: wrap; gap: 0.375rem; font-size: 0.8125rem; font-weight: 600; color: rgb(4 120 87); }
+.tutorial-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; font-size: 0.8125rem; font-weight: 600; color: rgb(4 120 87); }
+.tutorial-card__minimize { margin-left: auto; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: 0.5rem; font-weight: 700; color: rgb(71 85 105); }
+.tutorial-card__minimize:hover { background: rgb(241 245 249); }
+.tutorial-card--compact {
+  inset: 0.75rem 0.75rem auto 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+}
+.tutorial-card__title--compact { margin-top: 0; flex: 1; min-width: 0; font-size: 1rem; }
 .tutorial-card__title { margin-top: 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.35; outline: none; }
 .tutorial-card__body { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.6; color: rgb(51 65 85); }
 .tutorial-card__hint { margin-top: 0.75rem; border-radius: 0.5rem; background: rgb(254 243 199); padding: 0.5rem 0.75rem; font-size: 0.8125rem; color: rgb(120 53 15); }

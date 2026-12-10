@@ -36,6 +36,27 @@ describe('tutorial sandbox backend', () => {
     expect(failure).toMatchObject({ status: 501, code: 'TUTORIAL_UNSUPPORTED' })
   })
 
+  it('keeps what the module lessons create and lists it back', async () => {
+    const { call, writes } = setup()
+    await call('POST', '/students', { name: '新同學' })
+    expect((await call('GET', '/pages/students/overview?search=新')).map((row: { name: string }) => row.name)).toEqual(['新同學'])
+    await call('POST', '/lessons', { course_id: DEMO_IDS.course, title: '加分題', sequence: 13 })
+    const [course] = await call('GET', '/pages/courses/overview')
+    expect(course.lessons.at(-1)).toMatchObject({ title: '加分題', sequence: 13 })
+    await call('POST', '/holidays', { name: '颱風假', kind: 'closure', start_date: '2026-12-11', end_date: '2026-12-11' })
+    expect((await call('GET', '/pages/holidays/overview')).map((row: { name: string }) => row.name)).toContain('颱風假')
+    await call('PATCH', '/pages/me/person-profile', { nickname: '小林', unknown: 'ignored' })
+    expect(await call('GET', '/pages/me/person-profile')).toMatchObject({ nickname: '小林' })
+    expect(await call('GET', '/pages/me/person-profile')).not.toHaveProperty('unknown')
+    expect(writes).toEqual(['POST /students', 'POST /lessons', 'POST /holidays', 'PATCH /pages/me/person-profile'])
+  })
+
+  it('rejects a holiday that ends before it starts', async () => {
+    const { sandbox } = setup()
+    const failure = await sandbox({ method: 'POST', path: '/holidays', body: { start_date: '2026-12-11', end_date: '2026-12-10' } }).catch(error => error)
+    expect(failure).toMatchObject({ status: 400 })
+  })
+
   it('serves the option lists the report reference panel filters by', async () => {
     const { call } = setup()
     expect((await call('GET', '/courses?limit=1000&offset=0')).map((row: any) => row.id)).toHaveLength(1)

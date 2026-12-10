@@ -19,7 +19,8 @@ export class SandboxData {
   static load(today = new Date()): SandboxData {
     try {
       const saved = storage()?.getItem(DATA_KEY)
-      if (saved) return new SandboxData(JSON.parse(saved) as DemoData)
+      // Fields added to the demo data later are filled from a fresh copy.
+      if (saved) return new SandboxData({ ...createDemoData(today), ...JSON.parse(saved) as DemoData })
     } catch { /* fall back to fresh demo data */ }
     return new SandboxData(createDemoData(today))
   }

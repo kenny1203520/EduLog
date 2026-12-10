@@ -37,7 +37,9 @@
     "lesson_done_title": "You finished \"{lesson}\"",
     "lesson_done_body": "Your practice changes stay in tutorial mode only. Go back to Tutorials to pick the next lesson, or practise again any time.",
     "practice_again": "Practise again",
-    "back_to_center": "Back to Tutorials"
+    "back_to_center": "Back to Tutorials",
+    "expand": "Show steps",
+    "minimize": "Minimize"
   },
   "center": {
     "title": "Tutorials",
@@ -208,6 +210,142 @@
         "3": {
           "title": "All done!",
           "body": "Completed reports leave the list automatically. Check back regularly so nothing is missed."
+        }
+      }
+    },
+    "basics_settings": {
+      "title": "Personal settings",
+      "summary": "Keep your profile, time zone and display the way you want.",
+      "steps": {
+        "0": {
+          "title": "Settings sections",
+          "body": "Personal settings are split into sections. Select an item in the menu to jump to it."
+        },
+        "1": {
+          "title": "Update your profile",
+          "body": "Change your name or nickname, then select \"Save\". The tutorial moves on once it is saved."
+        },
+        "2": {
+          "title": "Account security",
+          "body": "Changing your sign-in email or password asks for your current password first. Tutorial mode never changes your account."
+        },
+        "3": {
+          "title": "Time zone",
+          "body": "Dates and class times are shown in this time zone. When you teach elsewhere, you can switch to your browser's time zone."
+        },
+        "4": {
+          "title": "Appearance and language",
+          "body": "Adjust the text size, switch the language, or review your cookie choices here."
+        }
+      }
+    },
+    "students_directory": {
+      "title": "Student list",
+      "summary": "Search for students, add a student and open a student profile.",
+      "steps": {
+        "0": {
+          "title": "Search students",
+          "body": "Type a name to filter the student list."
+        },
+        "1": {
+          "title": "Add a student",
+          "body": "Select \"Add Student\" to open the form."
+        },
+        "2": {
+          "title": "Enter the name",
+          "body": "Type the student's name and select \"Add\". The tutorial moves on once the student is added."
+        },
+        "3": {
+          "title": "Open a profile",
+          "body": "Select \"View\" on a student card to see that student's full profile."
+        },
+        "4": {
+          "title": "Internal courses",
+          "body": "The courses and classes the student is enrolled in are listed here. You can also open reports or transfer classes from here. School and contact details need extra permissions and are not shown in tutorial mode."
+        }
+      }
+    },
+    "scheduling_classrooms": {
+      "title": "Classrooms and classes",
+      "summary": "Look through classrooms and open a class from its schedule.",
+      "steps": {
+        "0": {
+          "title": "Classrooms",
+          "body": "Every classroom is listed here with its address and color."
+        },
+        "1": {
+          "title": "Switch to sessions",
+          "body": "Select \"Sessions\" to see when each class meets."
+        },
+        "2": {
+          "title": "Open a class",
+          "body": "Select \"View Students\" on a class card to open that class."
+        },
+        "3": {
+          "title": "Class page",
+          "body": "This page shows the class's classroom and meeting time. It is also where you take attendance and write reports."
+        }
+      }
+    },
+    "scheduling_courses": {
+      "title": "Courses and lessons",
+      "summary": "Add lessons to a course to plan what is taught.",
+      "steps": {
+        "0": {
+          "title": "Add a lesson",
+          "body": "The page opens the first course in the catalog; select another course there to switch. Select \"Add Lesson\" to add a row above the lesson list."
+        },
+        "1": {
+          "title": "Fill in the lesson",
+          "body": "Enter the number and title, then select \"Save\". The tutorial moves on once it is saved."
+        },
+        "2": {
+          "title": "What lessons are for",
+          "body": "When you write a class report, you pick the class's progress from this lesson list."
+        }
+      }
+    },
+    "scheduling_holidays": {
+      "title": "Holidays",
+      "summary": "Set closure days so schedules and attendance follow automatically.",
+      "steps": {
+        "0": {
+          "title": "Closure list",
+          "body": "Closures you have set are listed here with their dates and scope."
+        },
+        "1": {
+          "title": "Closures and teacher leave",
+          "body": "\"Closures\" close the whole school or chosen classes; \"Teacher Leave\" records a teacher's own time off."
+        },
+        "2": {
+          "title": "Add a closure",
+          "body": "Select \"Add Closure\" to open the form."
+        },
+        "3": {
+          "title": "Set the closure",
+          "body": "Choose the dates and scope, add a name, then select \"Add\". The tutorial moves on once it is added."
+        },
+        "4": {
+          "title": "Done",
+          "body": "Classes on closure days are closed and students are marked as on holiday, so you do not need to change each class."
+        }
+      }
+    },
+    "admin_teachers": {
+      "title": "Teacher management",
+      "summary": "Look through teachers, their accounts and class assignments.",
+      "steps": {
+        "0": {
+          "title": "Teacher overview",
+          "body": "The figures at the top count active teachers, linked accounts and teachers without a class."
+        },
+        "1": {
+          "title": "Open a teacher",
+          "body": "Select a teacher in the list to see their details."
+        },
+        "2": {
+          "title": "Teacher details",
+          "body": "Edit details, link a sign-in account and see the teacher's role in each class here."
         }
       }
     }

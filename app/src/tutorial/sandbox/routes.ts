@@ -144,6 +144,16 @@ const page = (rows: unknown[], query: URLSearchParams) => {
   return { data: rows.slice(offset, offset + limit), meta: { limit, offset, total: rows.length } }
 }
 
+const byName = (a: Row, b: Row) => String(a.name).localeCompare(String(b.name), 'zh-Hant')
+const matches = (value: unknown, search: string | null) => !search?.trim() || String(value ?? '').toLowerCase().includes(search.trim().toLowerCase())
+const courseOut = (data: DemoData) => ({ ...data.course, lessons: data.lessons.filter(row => row.course_id === data.course.id).sort((a, b) => Number(a.sequence) - Number(b.sequence)) })
+const NO_SENSITIVE_SECTIONS = { schools: { read: false, update: false }, personal: { read: false, update: false }, contacts: { read: false, update: false }, credentials: { read: false, update: false } }
+
+function teacherOut(data: DemoData) {
+  const { teacher } = data
+  return { id: teacher.id, user_id: null, name: teacher.name, bio: teacher.bio, bio_document: null, email: null, phone: null, class_count: 1, archived_at: null, created_at: teacher.created_at, updated_at: teacher.updated_at }
+}
+
 const aiBootstrap = (data: DemoData) => ({
   enabled: true,
   notice: { version: 1, acknowledged: data.aiNoticeAcknowledged },
@@ -399,4 +409,122 @@ export const SANDBOX_ROUTES: readonly SandboxRoute[] = [
       return page(rows, request.query)
     },
   },
+
+  // Students
+  {
+    method: 'GET', path: '/pages/students/overview', envelope: true, handler: (request) => {
+      const rows = db(request).students.filter(row => matches(row.name, request.query.get('search'))).sort(byName)
+      return page(rows.map(row => ({ ...row, notes_document: null, current_school: null })), request.query)
+    },
+  },
+  {
+    method: 'POST', path: '/students', handler: (request) => {
+      const name = String(request.body.name ?? '').trim()
+      if (!name) throw sandboxError(400, 'VALIDATION_ERROR', 'Name is required')
+      const student: Row = { id: crypto.randomUUID(), name, notes: '', external_link: null, created_at: now(), updated_at: now() }
+      db(request).students.push(student)
+      return student
+    },
+  },
+  {
+    method: 'GET', path: '/pages/students/:id/profile', handler: (request) => {
+      const data = db(request)
+      const student = data.students.find(row => row.id === request.params.id)
+      if (!student) throw sandboxError(404, 'NOT_FOUND', 'Student was not found')
+      const enrollments = data.enrollments.filter(row => row.student_id === student.id).map(row => enrollmentOut(data, row))
+      // The demo profile has no private sections, so none of their endpoints are needed.
+      return { ...student, notes_document: null, current_school: null, enrollments, capabilities: NO_SENSITIVE_SECTIONS }
+    },
+  },
+
+  // Courses
+  { method: 'GET', path: '/pages/courses/overview', envelope: true, handler: (request) => page([courseOut(db(request))], request.query) },
+  {
+    method: 'POST', path: '/lessons', handler: (request) => {
+      const data = db(request)
+      const title = String(request.body.title ?? '').trim()
+      if (!title || request.body.course_id !== data.course.id) throw sandboxError(400, 'VALIDATION_ERROR', 'A course and a title are required')
+      const sequence = Number(request.body.sequence) || data.lessons.length + 1
+      const row: Row = { id: crypto.randomUUID(), course_id: data.course.id, title, sequence, created_at: now(), updated_at: now() }
+      data.lessons.push(row)
+      return row
+    },
+  },
+
+  // Holidays
+  {
+    method: 'GET', path: '/pages/holidays/overview', envelope: true, handler: (request) => {
+      const rows = db(request).holidays.filter(row => matches(row.name, request.query.get('search')))
+        .sort((a, b) => String(a.start_date).localeCompare(String(b.start_date)))
+      return page(rows, request.query)
+    },
+  },
+  { method: 'GET', path: '/holidays', envelope: true, handler: (request) => page(db(request).holidays, request.query) },
+  {
+    method: 'POST', path: '/holidays', handler: (request) => {
+      const { body } = request
+      const ids = (value: unknown) => Array.isArray(value) ? value.map(String) : []
+      if (!body.start_date || !body.end_date || String(body.end_date) < String(body.start_date)) throw sandboxError(400, 'VALIDATION_ERROR', 'A valid date range is required')
+      const kind = body.kind === 'teacher_leave' ? 'teacher_leave' : 'closure'
+      const row: Row = {
+        id: crypto.randomUUID(), name: String(body.name ?? '').trim() || null, kind, start_date: body.start_date, end_date: body.end_date,
+        time_zone: body.time_zone ?? db(request).timeZone, classroom_ids: ids(body.classroom_ids), class_session_ids: ids(body.class_session_ids),
+        teacher_ids: kind === 'teacher_leave' ? ids(body.teacher_ids) : [], created_at: now(), updated_at: now(),
+      }
+      db(request).holidays.push(row)
+      return row
+    },
+  },
+
+  // Teachers
+  { method: 'GET', path: '/teachers', envelope: true, handler: (request) => page([db(request).teacher], request.query) },
+  {
+    method: 'GET', path: '/pages/teachers/overview', envelope: true, handler: (request) => {
+      const status = request.query.get('status') ?? 'active'
+      const rows = status === 'archived' ? [] : [teacherOut(db(request))].filter(row => matches(row.name, request.query.get('search')))
+      const result = page(rows, request.query)
+      return {
+        data: { teachers: result.data, statistics: { totalTeachers: 1, linkedAccounts: 0, unlinkedAccounts: 1, unassignedTeachers: 0, archivedTeachers: 0 } },
+        meta: result.meta,
+      }
+    },
+  },
+
+  {
+    method: 'GET', path: '/pages/teachers/:id/assignments', handler: (request) => {
+      const { teacher, session, classroom } = db(request)
+      if (request.params.id !== teacher.id) return []
+      return [{
+        class_session_id: session.id, class_session_name: session.name, classroom_id: classroom.id, classroom_name: classroom.name, classroom_color: classroom.color,
+        role_id: 'tutorial-instructor-role', role_code: 'instructor', role_name: '授課教師', effective_from: session.start_date, effective_to: null, is_current: true, can_manage: false,
+      }]
+    },
+  },
+
+  // Personal settings: demo values only. The account's real sign-in methods,
+  // tokens and keys are never read or shown in tutorial mode.
+  {
+    method: 'GET', path: '/pages/settings/overview', handler: () => ({
+      preferences: null, capabilities: {}, tabs: { personal: true, system: false }, sections: { teaching: { roles: false, permissions: false }, system: {} },
+    }),
+  },
+  { method: 'GET', path: '/pages/me/person-profile', handler: (request) => db(request).personProfile },
+  {
+    method: 'PATCH', path: '/pages/me/person-profile', handler: (request) => {
+      const profile = db(request).personProfile
+      for (const key of Object.keys(profile)) if (key in request.body) profile[key] = request.body[key] == null ? null : String(request.body[key])
+      return profile
+    },
+  },
+  {
+    method: 'GET', path: '/auth/capabilities', handler: () => ({
+      providers: [], methods: { password: true, emailOtp: false, magicLink: false, sms: false, saml: false, passkeys: false },
+      mfa: { totp: false, phone: false, webauthn: false, recoveryCodes: false }, unavailable: [],
+    }),
+  },
+  { method: 'GET', path: '/auth/me/factors', handler: () => [] },
+  { method: 'GET', path: '/auth/me/identities', handler: () => ({ identities: [], providers: [], manual_linking: false }) },
+  { method: 'GET', path: '/auth/outbound/grants', handler: () => [] },
+  { method: 'GET', path: '/extension/tokens', handler: () => [] },
+  { method: 'GET', path: '/ai/me/credentials', handler: () => ({ credentials: [], secret_storage_available: false }) },
 ]
