@@ -125,7 +125,7 @@ function signInWithPasskey() {
             <p v-if="submitted" role="status" class="text-sm text-ink-muted">{{ $t('auth.check_sign_in_message') }}</p>
             <label v-if="submitted && method !== 'magicLink'" class="block space-y-1">
                 <span class="block text-sm font-semibold">{{ $t('auth.verification_code') }}</span>
-                <input v-model="code" required pattern="[0-9]{4,10}" inputmode="numeric" maxlength="10" autocomplete="one-time-code"
+                <input v-model="code" name="otp" required pattern="[0-9]{4,10}" inputmode="numeric" maxlength="10" autocomplete="one-time-code"
                     class="w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-ink focus-visible:ring-2 focus-visible:ring-brand-ink">
             </label>
             <div class="flex flex-wrap gap-2">

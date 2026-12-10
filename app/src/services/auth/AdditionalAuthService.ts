@@ -31,6 +31,20 @@ const query = async <T>(path: string) => (await apiV1Client.get<T>(`/auth${path}
 const command = async <T>(path: string, data: unknown = {}) => (await apiV1Client.post<T>(`/auth${path}`, data, { changesData: false })).data
 const remove = async (path: string) => apiV1Client.delete(`/auth${path}`, {}, { changesData: false })
 
+/**
+ * Waits for a code from an SMS that ends with `@<host> #<code>` (WebOTP, Chrome on Android).
+ * Resolves undefined where WebOTP is unavailable, on abort, or when the user declines.
+ */
+export async function receiveSmsCode(signal: AbortSignal): Promise<string | undefined> {
+  if (typeof window === 'undefined' || !('OTPCredential' in window)) return undefined
+  try {
+    const credential = await navigator.credentials.get({ otp: { transport: ['sms'] }, signal } as CredentialRequestOptions)
+    return (credential as { code?: string } | null)?.code
+  } catch {
+    return undefined
+  }
+}
+
 export function supportsWebAuthn() {
   return typeof PublicKeyCredential !== 'undefined' && Boolean(navigator.credentials)
 }
