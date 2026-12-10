@@ -23,7 +23,7 @@ Deno.test('the browser runtime config carries only public site settings', () => 
     assert(name === '1' || /^EDULOG_(OPERATOR_NAME|CONTACT_EMAIL|PRIVACY_POLICY_URL|TERMS_URL|LEGAL_EFFECTIVE_DATE)$/.test(name), `runtime config must not read ${name}`)
   }
   const configType = siteConfigSource.match(/export interface SiteConfig \{([\s\S]*?)\n\}/)?.[1] ?? ''
-  const typed = [...configType.matchAll(/^\s*(\w+)\?:/gm)].map(match => match[1])
+  const typed = [...configType.matchAll(/^[ \t]*(\w+)\?:/gm)].map(match => match[1])
   assert(JSON.stringify(typed) === JSON.stringify(PUBLIC_SITE_SETTINGS), 'SiteConfig must read the same public settings the entrypoint writes')
 })
 
