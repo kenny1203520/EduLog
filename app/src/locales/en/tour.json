@@ -1,0 +1,211 @@
+{
+  "page_help": "How this page works",
+  "groups": {
+    "basics": "Getting started",
+    "teaching": "Classes and reports",
+    "students": "Students and enrollment",
+    "scheduling": "Classrooms and scheduling",
+    "admin": "Administration"
+  },
+  "banner": {
+    "title": "Tutorial mode",
+    "body": "You are looking at demo data. Nothing you change is saved to your account.",
+    "leave": "Leave tutorial"
+  },
+  "welcome": {
+    "title": "Welcome to EduLog",
+    "body": "Take a 5-minute guided tour and practise on demo data. Your real records are not touched.",
+    "start": "Start the tutorial",
+    "later": "Later",
+    "dismiss": "Don't show again",
+    "where": "You can start again any time from Tutorials in the sidebar."
+  },
+  "card": {
+    "step_of": "Step {current} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Finish",
+    "skip": "Skip this step",
+    "leave": "Leave tutorial",
+    "leave_confirm_title": "Leave the tutorial?",
+    "leave_confirm_body": "Steps you finished are kept. You can start this lesson again from Tutorials.",
+    "keep_practicing": "Keep practicing",
+    "waiting": "Do the highlighted action and the tutorial moves on by itself.",
+    "go_to_target": "Go to the control",
+    "target_missing": "This item is not on the page (your access or layout may differ). Choose Skip this step to continue.",
+    "lesson_done_meta": "Lesson complete",
+    "lesson_done_title": "You finished \"{lesson}\"",
+    "lesson_done_body": "Your practice changes stay in tutorial mode only. Go back to Tutorials to pick the next lesson, or practise again any time.",
+    "practice_again": "Practise again",
+    "back_to_center": "Back to Tutorials"
+  },
+  "center": {
+    "title": "Tutorials",
+    "subtitle": "Learn EduLog step by step, and come back to practise whenever you need to.",
+    "progress_title": "Your progress",
+    "progress_body": "Every lesson runs in tutorial mode on demo data.",
+    "progress_count": "{done} of {total} lessons done",
+    "sandbox_note": "Tutorial mode never reads or changes your real data, and returns you to where you were when you leave.",
+    "start": "Start",
+    "continue": "Continue",
+    "practice_again": "Practise again",
+    "status_done": "Done",
+    "status_started": "In progress",
+    "meta": "About {minutes} min · {steps} steps",
+    "action_label": "{action}: {lesson}"
+  },
+  "lessons": {
+    "basics_layout": {
+      "title": "Get to know the layout",
+      "summary": "Where the menu, text size, account menu and tutorials are.",
+      "steps": {
+        "0": {
+          "title": "Welcome to tutorial mode",
+          "body": "Every step here uses demo data, so click and change anything you like. Your real data stays untouched."
+        },
+        "1": {
+          "title": "Side menu",
+          "body": "Every feature starts from the side menu: home, classrooms, students, reports and more. Items you can't see need permissions your account doesn't have."
+        },
+        "2": {
+          "title": "Text size",
+          "body": "Text too small or too large? Adjust the whole app's text size here. It's remembered on this device."
+        },
+        "3": {
+          "title": "Account menu",
+          "body": "Select your name to switch language, open settings or sign out."
+        },
+        "4": {
+          "title": "Come back any time",
+          "body": "Forgot how something works? Practise any lesson again from the Tutorials page, or use \"How this page works\" at the top of a page."
+        }
+      }
+    },
+    "basics_dashboard": {
+      "title": "Home overview",
+      "summary": "See today's classes and reports to finish.",
+      "steps": {
+        "0": {
+          "title": "Next class",
+          "body": "The top card shows the class in progress or coming up, with its time and classroom."
+        },
+        "1": {
+          "title": "Today's classes",
+          "body": "All of today's classes are listed here. Select one to open it."
+        },
+        "2": {
+          "title": "Reports to finish",
+          "body": "Reports you haven't finished are collected here. Select one to complete it."
+        },
+        "3": {
+          "title": "Open the class",
+          "body": "Select \"Open Session\" to take attendance and write reports. The tutorial moves on once the page opens."
+        }
+      }
+    },
+    "teaching_attendance": {
+      "title": "Take attendance",
+      "summary": "Mark the class as held, teacher attendance and student attendance.",
+      "steps": {
+        "0": {
+          "title": "Change the class date",
+          "body": "Use the arrows or the calendar to move to another class date. Today is selected by default."
+        },
+        "1": {
+          "title": "Mark the class as held",
+          "body": "After class, turn on \"Class Conducted\". The tutorial moves on once it's saved."
+        },
+        "2": {
+          "title": "Teacher attendance",
+          "body": "This records the teaching staff's attendance. People with permission can record substitutes or leave."
+        },
+        "3": {
+          "title": "Quick attendance",
+          "body": "Choose \"Present\" or another status for any student. It's saved right away and the tutorial moves on."
+        },
+        "4": {
+          "title": "Student list",
+          "body": "Each student's card shows attendance and report status. \"Quick edit\" opens the report alongside."
+        }
+      }
+    },
+    "teaching_report": {
+      "title": "Write a class report",
+      "summary": "Pick a class, record progress and write the learning report.",
+      "steps": {
+        "0": {
+          "title": "Pick a class",
+          "body": "The calendar shows each class's report status. Select a date to switch class."
+        },
+        "1": {
+          "title": "Lesson progress",
+          "body": "Choose which lesson was covered and whether it was finished. You'll be warned if a lesson was skipped."
+        },
+        "2": {
+          "title": "Attendance",
+          "body": "Confirm the student's attendance, and add a reason for leave or absence."
+        },
+        "3": {
+          "title": "Write the learning report",
+          "body": "Type a few sentences about today's learning. It saves automatically and the tutorial moves on."
+        },
+        "4": {
+          "title": "Use templates",
+          "body": "Save formats you use often as templates and apply them in one step."
+        }
+      }
+    },
+    "teaching_report_ai": {
+      "title": "Write reports with the AI assistant",
+      "summary": "Let AI draft the report from class notes, then choose what to insert. Tutorial mode uses a fixed demo reply.",
+      "steps": {
+        "0": {
+          "title": "Learning report",
+          "body": "The AI assistant drafts the report from the lesson progress and class notes."
+        },
+        "1": {
+          "title": "Open the AI assistant",
+          "body": "Select \"AI draft\" to open the panel. The tutorial moves on once it opens."
+        },
+        "2": {
+          "title": "Read the notice",
+          "body": "Before first use, read how your data is handled, then select \"I understand, continue\"."
+        },
+        "3": {
+          "title": "Generate a draft",
+          "body": "Select \"Generate draft\". Tutorial mode plays a demo draft and uses no quota."
+        },
+        "4": {
+          "title": "Insert into the report",
+          "body": "When the draft is ready, select \"Insert all\" to put it into the learning report."
+        },
+        "5": {
+          "title": "Review and adjust",
+          "body": "You can edit the inserted text freely. The AI is a starting point; the final words are yours."
+        }
+      }
+    },
+    "teaching_incomplete": {
+      "title": "Finish incomplete reports",
+      "summary": "Find and complete reports with missing fields in one place.",
+      "steps": {
+        "0": {
+          "title": "Incomplete list",
+          "body": "Reports missing content, progress or ratings are listed here, newest first."
+        },
+        "1": {
+          "title": "Search students",
+          "body": "Type a student's name to find their reports quickly."
+        },
+        "2": {
+          "title": "Complete it here",
+          "body": "The selected report opens on this page. Add the learning report and it saves automatically; the tutorial then moves on."
+        },
+        "3": {
+          "title": "All done!",
+          "body": "Completed reports leave the list automatically. Check back regularly so nothing is missed."
+        }
+      }
+    }
+  }
+}

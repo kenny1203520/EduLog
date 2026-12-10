@@ -152,4 +152,21 @@ describe('student API resource boundaries', () => {
     expect(resources.teachers.itemFields).not.toContain('gov_id')
     expect(resources.teachers.itemFields?.join(',')).not.toContain('password')
   })
+
+  it('accepts versioned tutorial progress on the user preferences row and rejects other shapes', () => {
+    const schema = resourceSchemas['user-preferences'].updateSchema!
+    expect(resources['user-preferences'].writable).toContain('tutorial_state')
+    const state = { v: 1, welcomeDismissedAt: '2026-12-10T08:00:00.000Z', lessons: { 'teaching.report': { completedAt: '2026-12-10T08:05:00.000Z', lastStep: 4 } } }
+    expect(schema.parse({ tutorial_state: state })).toEqual({ tutorial_state: state })
+    expect(schema.safeParse({ tutorial_state: { v: 1, lessons: {} } }).success).toBe(true)
+    for (const bad of [
+      { v: 2, lessons: {} },
+      { v: 1 },
+      { v: 1, lessons: { 'Bad Id': {} } },
+      { v: 1, lessons: { ok: { lastStep: -1 } } },
+      { v: 1, lessons: { ok: { extra: true } } },
+      { v: 1, lessons: {}, welcomeDismissedAt: 'yesterday' },
+      { v: 1, lessons: Object.fromEntries(Array.from({ length: 101 }, (_, i) => [`l${i}`, {}])) },
+    ]) expect(schema.safeParse({ tutorial_state: bad }).success).toBe(false)
+  })
 })

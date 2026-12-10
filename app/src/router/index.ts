@@ -162,6 +162,12 @@ const router = createRouter({
           meta: { title: 'nav.settings', description: 'nav.description.settings' }
         },
         {
+          path: 'tutorials',
+          name: 'tutorials',
+          component: () => import('@/views/TutorialCenterView.vue'),
+          meta: { title: 'tour.center.title', description: 'tour.center.subtitle' }
+        },
+        {
           path: 'about',
           name: 'about',
           component: () => import('@/views/AboutView.vue'),

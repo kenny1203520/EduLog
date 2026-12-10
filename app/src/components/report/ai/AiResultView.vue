@@ -114,7 +114,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
                 </template>
             </div>
             <div v-if="!generating && current" class="relative flex items-center gap-2">
-                <button type="button" data-testid="ai-insert-all"
+                <button type="button" data-testid="ai-insert-all" data-tour="ai.insert-all"
                     class="min-h-[44px] cursor-pointer rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                     @click="emit('insert-all')">{{ $t('ai.panel.insert_all') }}</button>
                 <button ref="menuButton" type="button" aria-haspopup="menu" :aria-expanded="menuOpen" aria-controls="ai-result-menu" data-testid="ai-more"

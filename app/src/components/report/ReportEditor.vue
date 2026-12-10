@@ -63,7 +63,7 @@
                 <span class="hidden sm:inline">{{ $t('report.editor.version_history') }}</span>
             </button>
 
-            <button @click="openReportTemplateManagerModal"
+            <button @click="openReportTemplateManagerModal" data-tour="report.templates"
                 class="text-sm font-medium text-gray-600 hover:text-emerald-600 flex items-center gap-1 focus:outline-none"
                 :title="$t('report.editor.templates')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -165,7 +165,7 @@
                 </div>
                 <CopyClipboardFeedback :loading="courseCopyLoading" :load-failed="courseCopyLoadFailed"
                     :manual-text="courseCopyManualText" @retry="reloadCourseCopyTemplate" @dismiss="dismissCourseCopyText" />
-                <ReportLessonEntriesEditor
+                <ReportLessonEntriesEditor data-tour="report.lesson"
                     v-model:entries="lessonEntries"
                     v-model:primary-entry-id="primaryLessonEntryId"
                     :editor-id="editorId"
@@ -216,7 +216,7 @@
         </div>
 
         <!-- Attendance Section -->
-        <ReportAttendanceSection
+        <ReportAttendanceSection data-tour="report.attendance"
             v-model:attendance-status="attendanceStatus"
             v-model:absence-reason="absenceReason"
             :editor-id="editorId"
@@ -421,7 +421,7 @@
                         {{ wordCount }} {{ $t('report.editor.word_count') }} · {{ characterCount }} {{
                             $t('report.editor.character_count') }}
                     </span>
-                    <button v-if="!props.disabled" type="button" data-testid="ai-panel-open"
+                    <button v-if="!props.disabled" type="button" data-testid="ai-panel-open" data-tour="report.ai-open"
                         :disabled="!props.reportId"
                         :title="props.reportId ? $t('ai.open_button_hint') : $t('ai.open_button_disabled')"
                         class="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-sm font-semibold text-emerald-700 transition-colors duration-200 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
@@ -434,7 +434,7 @@
                     </button>
                 </span>
             </div>
-            <div class="rounded-lg transition-shadow duration-700 motion-reduce:transition-none"
+            <div class="rounded-lg transition-shadow duration-700 motion-reduce:transition-none" data-tour="report.content"
                 :class="aiInsertFlash ? 'ring-2 ring-emerald-400 ring-offset-2' : ''">
             <CollaborativeTextEditor
                 :key="'collab-content'"

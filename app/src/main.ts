@@ -16,6 +16,10 @@ import ErrorToast from './components/ui/ErrorToast.vue'
 import { usePreferencesStore } from './stores/usePreferencesStore'
 import { preventIosInputZoom } from './lib/iosViewport'
 import { localDraftStore } from './services/report/LocalDraftStore'
+import { installTutorialSandboxIfActive } from './tutorial/sandbox/install'
+
+// Must run before anything requests data: in a lesson every request is answered from demo data.
+installTutorialSandboxIfActive()
 
 preventIosInputZoom(document, navigator)
 // Unsaved report drafts are kept for at most 7 days on this device.

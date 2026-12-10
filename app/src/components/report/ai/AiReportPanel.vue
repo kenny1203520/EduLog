@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
                             <li>{{ $t('ai.notice.logged') }}</li>
                             <li>{{ $t('ai.notice.responsibility') }}</li>
                         </ul>
-                        <button type="button" :disabled="acknowledging"
+                        <button type="button" :disabled="acknowledging" data-tour="ai.acknowledge"
                             class="min-h-[44px] w-full cursor-pointer rounded-lg bg-emerald-600 px-4 font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:opacity-50"
                             @click="acknowledge">{{ $t('ai.notice.acknowledge') }}</button>
                     </section>
@@ -261,7 +261,7 @@ onBeforeUnmount(() => {
                     class="shrink-0 space-y-2 border-t border-gray-200 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
                     <AiNotice v-if="footerError" tone="error" live="alert" :message="footerError" :detail="errorReason" />
                     <div class="flex items-center gap-3">
-                        <button v-if="!generating" type="button" :disabled="!canGenerate" data-testid="ai-generate"
+                        <button v-if="!generating" type="button" :disabled="!canGenerate" data-testid="ai-generate" data-tour="ai.generate"
                             class="inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-base font-bold text-white shadow-sm transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
                             @click="assist.generate(beforeGenerate)">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">

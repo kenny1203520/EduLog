@@ -22,6 +22,7 @@ import aiDeid from './aiDeid.json'
 import legal from './legal.json'
 import consent from './consent.json'
 import site from './site.json'
+import tour from './tour.json'
 
 export default {
   nav,
@@ -47,5 +48,6 @@ export default {
   aiDeid,
   legal,
   consent,
-  site
+  site,
+  tour
 }
