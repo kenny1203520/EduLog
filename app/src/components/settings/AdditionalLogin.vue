@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import FactorChallenge from './FactorChallenge.vue'
 import { additionalAuth, supportsWebAuthn, type AuthCapabilities, type Factor, type LoginMethod } from '@/services/auth/AdditionalAuthService'
 
 const props = defineProps<{ methods?: AuthCapabilities['methods']; mfaRequired: boolean; online: boolean; returnTo?: string }>()
 const emit = defineEmits<{ verified: [redirect: string]; cancel: [] }>()
+const { t } = useI18n()
 const methods = computed(() => ([
     { id: 'email', label: 'auth.sign_in_email_code', enabled: props.methods?.emailOtp },
     { id: 'magicLink', label: 'auth.sign_in_email_link', enabled: props.methods?.magicLink },
@@ -56,6 +58,14 @@ function submit() {
         }
     })
 }
+/** Recovery codes carry GoTrue's English default name, so they always use the translated label. */
+function factorLabel(factor: Factor) {
+    return factor.factor_type === 'recovery_code' ? t('auth.factor_recovery_code') : factor.friendly_name || t(`auth.factor_${factor.factor_type}`)
+}
+const passkeyStep = computed(() => Boolean(props.methods?.passkeys) && supportsWebAuthn())
+function verifyWithPasskey() {
+    return perform(async () => emit('verified', (await additionalAuth.verifyMfaWithPasskey()).redirect))
+}
 function signInWithPasskey() {
     return perform(async () => emit('verified', (await additionalAuth.signInWithPasskey()).redirect))
 }
@@ -67,11 +77,14 @@ function signInWithPasskey() {
         <label v-if="factors.length" class="block space-y-1">
             <span class="block text-sm">{{ $t('auth.choose_factor') }}</span>
             <select v-model="selectedId" class="w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-ink focus-visible:ring-2">
-                <option v-for="factor in factors" :key="factor.id" :value="factor.id">{{ factor.friendly_name || $t(`auth.factor_${factor.factor_type}`) }}</option>
+                <option v-for="factor in factors" :key="factor.id" :value="factor.id">{{ factorLabel(factor) }}</option>
             </select>
         </label>
         <FactorChallenge v-if="selected" :key="selected.id" :factor="selected" @verified="emit('verified', $event)" />
-        <p v-else-if="!busy && !error" role="status" class="text-sm">{{ $t('auth.no_available_factor') }}</p>
+        <p v-else-if="!busy && !error && !passkeyStep" role="status" class="text-sm">{{ $t('auth.no_available_factor') }}</p>
+        <button v-if="passkeyStep" type="button" :disabled="busy || !online"
+            class="min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 text-sm font-semibold text-ink focus-visible:ring-2 focus-visible:ring-brand-ink disabled:opacity-50"
+            @click="verifyWithPasskey">{{ $t('auth.verify_with_passkey') }}</button>
         <div class="flex flex-wrap gap-3">
             <button type="button" :disabled="busy" class="min-h-11 rounded-lg px-2 text-brand-ink focus-visible:ring-2" @click="loadFactors">{{ $t('auth.retry_providers') }}</button>
             <button type="button" :disabled="busy" class="min-h-11 rounded-lg px-2 text-brand-ink focus-visible:ring-2" @click="emit('cancel')">{{ $t('common.cancel') }}</button>

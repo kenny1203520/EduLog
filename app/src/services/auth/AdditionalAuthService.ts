@@ -116,7 +116,13 @@ export const additionalAuth = {
     const { challenge_id, options } = await command<PasskeyOptions>('/session/passkey/options')
     return command<{ redirect: string }>('/session/passkey/verify', { challenge_id, credential: await publicKeyCredential('request', options) })
   },
+  /** Completes the second sign-in step with a passkey of the same account. */
+  async verifyMfaWithPasskey() {
+    const { challenge_id, options } = await command<PasskeyOptions>('/session/passkey/options')
+    return command<{ redirect: string }>('/me/mfa/passkey/verify', { challenge_id, credential: await publicKeyCredential('request', options) })
+  },
   factors: () => query<Factor[]>('/me/factors'),
+  renameFactor: (id: string, friendlyName: string) => apiV1Client.patch(`/auth/me/factors/${encodeURIComponent(id)}`, { friendly_name: friendlyName.trim() }, { changesData: false }),
   enrollFactor: (factor_type: EnrollableFactor, options: { phone?: string; friendlyName?: string } = {}) => command<EnrolledFactor>('/me/factors', {
     factor_type,
     ...(factor_type === 'phone' && options.phone ? { phone: options.phone } : {}),
@@ -134,12 +140,12 @@ export const additionalAuth = {
   },
   recoveryCodes: () => query<RecoveryCodes | null>('/me/recovery-codes'),
   generateRecoveryCodes: (regenerate: boolean) => command<RecoveryCodes>(regenerate ? '/me/recovery-codes/regenerate' : '/me/recovery-codes'),
-  removeRecoveryCodes: () => remove('/me/recovery-codes'),
   verifyRecoveryCode: (code: string) => command<{ redirect: string }>('/me/recovery-codes/verify', { code }),
   passkeys: () => query<Passkey[]>('/me/passkeys'),
   async addPasskey() {
     const { challenge_id, options } = await command<PasskeyOptions>('/me/passkeys/registration/options')
     await command('/me/passkeys/registration/verify', { challenge_id, credential: await publicKeyCredential('create', options) })
   },
+  renamePasskey: (id: string, friendlyName: string) => apiV1Client.patch(`/auth/me/passkeys/${encodeURIComponent(id)}`, { friendly_name: friendlyName.trim() }, { changesData: false }),
   removePasskey: (id: string) => remove(`/me/passkeys/${encodeURIComponent(id)}`),
 }

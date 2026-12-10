@@ -63,27 +63,27 @@ async function verify() {
 <template>
     <form class="space-y-3" :aria-busy="busy" @submit.prevent="verify">
         <div v-if="showInput" class="space-y-1.5">
-            <label :for="inputId" class="block text-sm font-bold text-gray-700">{{ $t(recovery ? 'auth.recovery_code' : 'auth.verification_code') }}</label>
+            <label :for="inputId" class="block text-sm font-bold text-ink">{{ $t(recovery ? 'auth.recovery_code' : 'auth.verification_code') }}</label>
             <input :id="inputId" ref="input" :value="code" required
                 :pattern="recovery ? undefined : '[0-9]{4,10}'" :inputmode="recovery ? 'text' : 'numeric'"
                 :maxlength="recovery ? 128 : 10" autocomplete="one-time-code" spellcheck="false" :disabled="busy"
                 :aria-invalid="error" :aria-describedby="error ? errorId : undefined"
                 :placeholder="recovery ? undefined : '000000'"
-                class="block w-full rounded-xl border bg-white px-4 py-3 text-gray-900 transition-colors duration-200 placeholder:text-gray-300 focus-visible:border-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/30 disabled:bg-gray-50"
-                :class="[recovery ? 'font-mono text-base' : 'text-center font-mono text-2xl tracking-[0.5em]', error ? 'border-rose-400' : 'border-gray-200']"
+                class="block w-full rounded-xl border bg-surface-raised px-4 py-3 text-ink transition-colors duration-200 placeholder:text-ink-muted focus-visible:border-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink/30 disabled:opacity-60"
+                :class="[recovery ? 'font-mono text-base' : 'text-center font-mono text-2xl tracking-[0.5em]', error ? 'border-danger-ink' : 'border-line-strong']"
                 @input="onInput">
-            <p v-if="error" :id="errorId" role="alert" class="text-sm font-bold text-rose-700">{{ $t('auth.method_failed') }}</p>
+            <p v-if="error" :id="errorId" role="alert" class="text-sm font-bold text-danger-ink">{{ $t('auth.method_failed') }}</p>
         </div>
-        <p v-if="webauthnBlocked" class="text-sm text-gray-600">{{ $t('auth.webauthn_unavailable') }}</p>
-        <p v-if="error && !showInput" role="alert" class="text-sm font-bold text-rose-700">{{ $t('auth.method_failed') }}</p>
+        <p v-if="webauthnBlocked" class="text-sm text-ink-muted">{{ $t('auth.webauthn_unavailable') }}</p>
+        <p v-if="error && !showInput" role="alert" class="text-sm font-bold text-danger-ink">{{ $t('auth.method_failed') }}</p>
         <div class="flex flex-wrap items-center gap-2">
             <button type="submit" :disabled="busy || webauthnBlocked"
-                class="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2 text-sm font-black text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                class="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2 text-sm font-black text-white transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
                 <svg v-if="busy" class="h-4 w-4 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25" /><path fill="currentColor" class="opacity-75" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" /></svg>
                 {{ $t(!challenge && factor.factor_type === 'phone' ? 'auth.send_code' : 'auth.verify_code') }}
             </button>
             <button v-if="challenge && factor.factor_type === 'phone'" type="button" :disabled="busy"
-                class="min-h-11 cursor-pointer rounded-xl px-3 text-sm font-bold text-emerald-700 transition-colors duration-200 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                class="min-h-11 cursor-pointer rounded-xl px-3 text-sm font-bold text-brand-ink transition-colors duration-200 hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink"
                 @click="challenge = undefined">{{ $t('auth.send_again') }}</button>
         </div>
     </form>
