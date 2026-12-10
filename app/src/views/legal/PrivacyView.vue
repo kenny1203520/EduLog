@@ -100,7 +100,7 @@ const storageGroups = CONSENT_CATEGORIES.map(category => ({
             <template v-for="group in storageGroups" :key="group.category">
                 <h3>{{ t(group.title) }}</h3>
                 <p>{{ t(group.body) }}</p>
-                <div class="table-scroll" tabindex="0" :aria-labelledby="`storage-${group.category}-caption`">
+                <div class="table-scroll" role="region" tabindex="0" :aria-labelledby="`storage-${group.category}-caption`">
                     <table>
                         <caption :id="`storage-${group.category}-caption`">
                             {{ $t('consent.dialog.table_caption', { category: t(group.title) }) }}

@@ -16,7 +16,8 @@ export interface SiteConfig {
 /** Used as the consent version when the operator has not set an effective date. */
 export const DEFAULT_LEGAL_EFFECTIVE_DATE = '2026-12-10'
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// Dots split the domain so no two quantifiers can match the same characters.
+const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 function text(value: unknown): string | undefined {

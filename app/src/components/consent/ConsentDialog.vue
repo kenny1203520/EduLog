@@ -82,7 +82,7 @@ function onClose() {
           <summary :class="['flex min-h-11 cursor-pointer items-center rounded-lg text-sm font-bold text-brand-ink', focusRing]">
             {{ t('consent.dialog.details', { count: group.entries.length }) }}
           </summary>
-          <div class="overflow-x-auto" tabindex="0" :aria-labelledby="`consent-${group.category}-caption`">
+          <div class="overflow-x-auto" role="region" tabindex="0" :aria-labelledby="`consent-${group.category}-caption`">
             <table class="mt-2 w-full min-w-[34rem] border-collapse text-left text-sm">
               <caption :id="`consent-${group.category}-caption`" class="sr-only">
                 {{ t('consent.dialog.table_caption', { category: t(titleKey[group.category]) }) }}
