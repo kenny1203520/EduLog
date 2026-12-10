@@ -11,7 +11,7 @@ INSERT INTO auth.users(id, email) VALUES
   ('f1000000-0000-4000-8000-000000000101', 'source-enrollment-teacher@example.test'),
   ('f1000000-0000-4000-8000-000000000103', 'source-enrollment-outsider@example.test');
 UPDATE public.profiles SET account_status = 'active'
-WHERE id IN ('f1000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000103');
+WHERE auth_user_id IN ('f1000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000103');
 
 INSERT INTO public.classrooms(id, name, user_id, teaching_id) VALUES
   ('f3000000-0000-4000-8000-000000000101', 'Source Classroom', 'f1000000-0000-4000-8000-000000000101', 'f2000000-0000-4000-8000-000000000101');
