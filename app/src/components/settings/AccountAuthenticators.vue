@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FactorChallenge from './FactorChallenge.vue'
 import AppDialog from '@/components/ui/AppDialog.vue'
@@ -30,6 +30,9 @@ const busy = ref(false)
 const errors = ref<string[]>([])
 const passkeyProblem = ref<Exclude<PasskeyFailure, 'cancelled'>>()
 const canCreatePasskey = ref(false)
+/** The authenticator or passkey being renamed. */
+const renaming = ref<{ kind: 'factor' | 'passkey'; id: string; current: string; name: string }>()
+const renameId = useId()
 
 const factorTypes: EnrollableFactor[] = ['totp', 'phone', 'webauthn']
 /** Every verified factor plus pending phone/security-key factors the server still lets the user finish. */
@@ -135,10 +138,17 @@ function replaceCodes() {
         issuedSaved.value = false
     })
 }
-function removeCodes() {
-    confirmChange(t('auth.remove_title'), t('auth.remove_codes_message'), t('auth.remove_authenticator'), async () => {
-        await additionalAuth.removeRecoveryCodes()
-        issuedCodes.value = []
+function startRename(kind: 'factor' | 'passkey', id: string, current: string) {
+    renaming.value = { kind, id, current, name: current }
+}
+async function saveRename() {
+    const target = renaming.value
+    if (!target?.name.trim()) return
+    await act(async () => {
+        if (target.kind === 'factor') await additionalAuth.renameFactor(target.id, target.name)
+        else await additionalAuth.renamePasskey(target.id, target.name)
+        renaming.value = undefined
+        await reload()
     })
 }
 </script>
@@ -170,6 +180,8 @@ function removeCodes() {
                         <span class="min-w-0 flex-1 truncate font-bold text-gray-800">{{ label(factor) }}</span>
                         <span v-if="factor.status === 'unverified'" class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-800">{{ $t('auth.status_pending') }}</span>
                         <button v-if="factor.status === 'unverified'" type="button" :disabled="busy" :class="ui.ghost" @click="resuming = factor">{{ $t('auth.continue_verification') }}</button>
+                        <button v-if="factor.status === 'verified'" type="button" :disabled="busy" :class="ui.ghost" :aria-label="$t('auth.rename_named', { name: label(factor) })"
+                            @click="startRename('factor', factor.id, label(factor))">{{ $t('auth.rename') }}</button>
                         <button type="button" :disabled="busy" :class="ui.danger" :aria-label="$t('auth.remove_named', { name: label(factor) })" @click="removeFactor(factor)">{{ $t('auth.remove_authenticator') }}</button>
                     </li>
                 </ul>
@@ -191,6 +203,8 @@ function removeCodes() {
                                 <template v-if="key.last_used_at"> · <time :datetime="key.last_used_at">{{ $t('auth.last_used_on', { date: formatDate(key.last_used_at) }) }}</time></template>
                             </p>
                         </div>
+                        <button type="button" :disabled="busy" :class="ui.ghost" :aria-label="$t('auth.rename_named', { name: key.friendly_name || $t('auth.passkey') })"
+                            @click="startRename('passkey', key.id, key.friendly_name || $t('auth.passkey'))">{{ $t('auth.rename') }}</button>
                         <button type="button" :disabled="busy" :class="ui.danger" :aria-label="$t('auth.remove_named', { name: key.friendly_name || $t('auth.passkey') })" @click="removePasskey(key)">{{ $t('auth.remove_authenticator') }}</button>
                     </li>
                 </ul>
@@ -208,12 +222,11 @@ function removeCodes() {
             <AuthMethodRow v-if="showRecovery" :title="$t('auth.factor_recovery_code')" :status="recovery ? 'enabled' : 'not_set'"
                 :description="recovery?.remaining !== undefined ? $t('auth.recovery_remaining', { count: recovery.remaining }) : $t('auth.recovery_description')">
                 <template #icon><MethodIcon name="recovery_code" /></template>
+                <p v-if="recovery" class="mt-2 text-xs text-gray-500">{{ $t('auth.recovery_auto_removed') }}</p>
                 <template #actions>
                     <button v-if="!recovery" type="button" :disabled="busy" :class="ui.primary" @click="generateCodes">{{ $t('auth.generate_recovery_codes') }}</button>
-                    <template v-else>
-                        <button type="button" :disabled="busy" :class="ui.secondary" @click="replaceCodes">{{ $t('auth.replace_recovery_codes') }}</button>
-                        <button type="button" :disabled="busy" :class="ui.danger" @click="removeCodes">{{ $t('auth.remove_authenticator') }}</button>
-                    </template>
+                    <!-- Codes are only replaced here; they are removed with the last authenticator. -->
+                    <button v-else type="button" :disabled="busy" :class="ui.secondary" @click="replaceCodes">{{ $t('auth.replace_recovery_codes') }}</button>
                 </template>
             </AuthMethodRow>
         </template>
@@ -222,6 +235,17 @@ function removeCodes() {
 
         <AppDialog v-if="resuming" open :title="$t('auth.continue_verification')" :description="label(resuming)" @close="resuming = undefined">
             <FactorChallenge :factor="resuming" autofocus @verified="resumed" />
+        </AppDialog>
+
+        <AppDialog v-if="renaming" open :title="$t('auth.rename_title')" :description="renaming.current" @close="renaming = undefined">
+            <form id="rename-authenticator" @submit.prevent="saveRename">
+                <label :for="renameId" :class="ui.label">{{ $t('auth.authenticator_name') }}</label>
+                <input :id="renameId" v-model="renaming.name" data-autofocus required maxlength="120" autocomplete="off" :class="ui.input">
+            </form>
+            <template #footer>
+                <button type="button" :class="ui.ghost" @click="renaming = undefined">{{ $t('common.cancel') }}</button>
+                <button type="submit" form="rename-authenticator" :class="ui.primary" :disabled="busy || !renaming.name.trim() || renaming.name.trim() === renaming.current">{{ $t('auth.save_name') }}</button>
+            </template>
         </AppDialog>
 
         <AppDialog v-if="issuedCodes.length" open :title="$t('auth.recovery_codes_title')" :dismissible="issuedSaved" @close="issuedCodes = []">

@@ -20,11 +20,12 @@ const registration = z.object({
   redirect_uris: z.array(callbackUrl).min(1).max(10),
 }).strict()
 const consent = z.object({ action: z.enum(['approve', 'deny']) }).strict()
+// GoTrue tags these fields `omitempty`, so an empty value arrives as a missing
+// key (and, from older builds, as null).
 const clientSummary = z.object({
   client_id: uuid,
-  client_name: z.string(),
-  // GoTrue (Go) serialises an empty slice as null.
-  redirect_uris: z.array(z.string()).nullable().transform(value => value ?? []),
+  client_name: z.string().nullish().transform(value => value ?? ''),
+  redirect_uris: z.array(z.string()).nullish().transform(value => value ?? []),
   client_type: z.enum(['public', 'confidential']),
 })
 const clientRegistration = clientSummary.extend({ client_secret: z.string().min(1) })
@@ -37,9 +38,9 @@ const consentDetails = z.object({
 })
 const grants = z.array(z.object({
   client: consentDetails.shape.client,
-  scopes: z.array(z.string()).nullable().transform(value => value ?? []),
+  scopes: z.array(z.string()).nullish().transform(value => value ?? []),
   granted_at: z.string(),
-})).nullable().transform(value => value ?? [])
+})).nullish().transform(value => value ?? [])
 
 function input<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value)
@@ -47,7 +48,7 @@ function input<T>(schema: z.ZodType<T>, value: unknown): T {
   return result.data
 }
 
-async function callGoTrue<T>(config: ApiConfig, path: string, schema: z.ZodType<T>, token: string, init: RequestInit = {}) {
+async function callGoTrue<T>(req: Request, config: ApiConfig, path: string, schema: z.ZodType<T>, token: string, init: RequestInit = {}) {
   if (!config.GOTRUE_INTERNAL_URL) throw new ApiError(503, 'OAUTH_SERVER_UNAVAILABLE', 'OAuth provider is unavailable')
   let response: Response
   try {
@@ -71,7 +72,10 @@ async function callGoTrue<T>(config: ApiConfig, path: string, schema: z.ZodType<
   }
   const json: unknown = response.status === 204 ? null : await response.json().catch(() => undefined)
   const result = schema.safeParse(json)
-  if (!result.success) throw new ApiError(503, 'OAUTH_SERVER_UNAVAILABLE', 'OAuth provider returned an invalid response')
+  if (!result.success) {
+    req.log.warn({ event: 'oauth_server_response_invalid', issues: result.error.issues.map(issue => issue.path.join('.') || '(root)') }, 'oauth_server_response_invalid')
+    throw new ApiError(503, 'OAUTH_SERVER_UNAVAILABLE', 'OAuth provider returned an invalid response')
+  }
   return result.data
 }
 
@@ -96,14 +100,15 @@ export function createOutboundOAuthRouter(config: ApiConfig, activeAccount: Requ
   router.get('/clients', async (req, res) => {
     await requireManagement(req)
     const page = input(z.coerce.number().int().min(1).max(1000).default(1), req.query.page)
-    const data = await callGoTrue(config, `/admin/oauth/clients?page=${page}&per_page=50`,
-      z.object({ clients: z.array(clientSummary).nullable().transform(value => value ?? []) }), config.SUPABASE_SERVICE_ROLE_KEY)
+    // GoTrue v2.197 ignores pagination and returns every client.
+    const data = await callGoTrue(req, config, `/admin/oauth/clients?page=${page}`,
+      z.object({ clients: z.array(clientSummary).nullish().transform(value => value ?? []) }), config.SUPABASE_SERVICE_ROLE_KEY)
     sendData(req, res, data)
   })
   router.post('/clients', rateLimit(limitOptions), async (req, res) => {
     await requireManagement(req)
     requireRecentProviderAdminAuthentication(req)
-    const data = await callGoTrue(config, '/admin/oauth/clients', clientRegistration,
+    const data = await callGoTrue(req, config, '/admin/oauth/clients', clientRegistration,
       config.SUPABASE_SERVICE_ROLE_KEY, {
         method: 'POST',
         body: JSON.stringify({ ...input(registration, req.body), token_endpoint_auth_method: 'client_secret_basic' }),
@@ -116,13 +121,13 @@ export function createOutboundOAuthRouter(config: ApiConfig, activeAccount: Requ
     requireRecentProviderAdminAuthentication(req)
     const id = input(uuid, req.params.id)
     setAuditContext(req, { domain: 'system', resource: 'oauth_clients', action: 'delete', resourceId: id })
-    await callGoTrue(config, `/admin/oauth/clients/${id}`, z.null(), config.SUPABASE_SERVICE_ROLE_KEY, { method: 'DELETE' })
+    await callGoTrue(req, config, `/admin/oauth/clients/${id}`, z.null(), config.SUPABASE_SERVICE_ROLE_KEY, { method: 'DELETE' })
     res.sendStatus(204)
   })
 
   router.get('/authorizations/:id', async (req, res) => {
     const id = input(authorizationId, req.params.id)
-    const data = await callGoTrue(config, `/oauth/authorizations/${id}`,
+    const data = await callGoTrue(req, config, `/oauth/authorizations/${id}`,
       z.union([consentRedirect, consentDetails]), req.accessToken!)
     if ('user' in data && data.user.id !== req.user!.id) throw new ApiError(404, 'OAUTH_REQUEST_NOT_FOUND', 'The OAuth request or app was not found')
     sendData(req, res, data)
@@ -130,18 +135,18 @@ export function createOutboundOAuthRouter(config: ApiConfig, activeAccount: Requ
   router.post('/authorizations/:id/consent', async (req, res) => {
     const id = input(authorizationId, req.params.id)
     const decision = input(consent, req.body)
-    const data = await callGoTrue(config, `/oauth/authorizations/${id}/consent`, consentRedirect,
+    const data = await callGoTrue(req, config, `/oauth/authorizations/${id}/consent`, consentRedirect,
       req.accessToken!, { method: 'POST', body: JSON.stringify(decision) })
     setAuditContext(req, { domain: 'system', resource: 'oauth_grants', action: decision.action })
     sendData(req, res, data)
   })
   router.get('/grants', async (req, res) => {
-    sendData(req, res, await callGoTrue(config, '/user/oauth/grants', grants, req.accessToken!))
+    sendData(req, res, await callGoTrue(req, config, '/user/oauth/grants', grants, req.accessToken!))
   })
   router.delete('/grants/:id', async (req, res) => {
     const id = input(uuid, req.params.id)
     setAuditContext(req, { domain: 'system', resource: 'oauth_grants', action: 'revoke', resourceId: id })
-    await callGoTrue(config, `/user/oauth/grants?client_id=${id}`, z.null(), req.accessToken!, { method: 'DELETE' })
+    await callGoTrue(req, config, `/user/oauth/grants?client_id=${id}`, z.null(), req.accessToken!, { method: 'DELETE' })
     res.sendStatus(204)
   })
   return router

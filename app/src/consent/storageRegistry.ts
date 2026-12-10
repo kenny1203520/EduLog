@@ -37,6 +37,7 @@ export const storageRegistry: readonly StorageEntry[] = [
     { id: 'display_preferences', names: ['locale', 'globalFontScale', 'editorFontScale', 'editorSettings'], kind: 'localStorage', category: 'functional' },
     { id: 'time_zone', names: ['timeZone'], kind: 'localStorage', category: 'functional' },
     { id: 'panel_ui', names: ['edulog.panelUi'], kind: 'localStorage', category: 'functional' },
+    { id: 'mfa_method', names: ['edulog.mfaMethod'], kind: 'localStorage', category: 'functional' },
 ]
 
 /** localStorage keys that may only be written after functional consent. */

@@ -63,7 +63,9 @@ function taskStatus() {
   else ui?.text($('task-status'),'diff.value',{value:work?.status||''})
 }
 const params = new URLSearchParams(location.search)
-const fieldLabels = { report_date: '上課日期', source_fields: '允許的教學原文', source_evidence: '來源位置', identity_status: '來源身份', source_key: '來源紀錄識別', name: '名稱', subject: '科目', stage: '階段', display_name: '課程名稱', external_link: '原站連結', classroom_id: '教室', course_ids: '班級可上課程', student_id: '學生', course_id: '課程', class_session_id: '班級', enrollment_id: '報名', class_occurrence_id: '課次', start_date: '開始日期', day_of_week: '星期', start_time: '開始時間', end_time: '結束時間', original_start_time: '課次開始時間', original_end_time: '課次結束時間', occurrence_date: '課次日期', time_zone: '時區', status: '報名狀態', content: '學習表現', is_completed: '課程完成狀況', progress_letter: '章節進度', attendance_status: '出席', absence_reason: '缺席原因', lesson_id: '教材', class_participation: '課程參與', classroom_behavior: '課堂秩序', contact_notes: '聯絡欄', class_notes: '內部紀錄' }
+const fieldLabels = { report_date: '上課日期', source_fields: '允許的教學原文', source_evidence: '來源位置', identity_status: '來源身份', source_key: '來源紀錄識別', name: '名稱', subject: '科目', stage: '階段', display_name: '課程名稱', external_link: '原站連結', classroom_id: '教室', course_ids: '班級可上課程', student_id: '學生', course_id: '課程', class_session_id: '班級', enrollment_id: '報名', class_occurrence_id: '課次', start_date: '開始日期', day_of_week: '星期', start_time: '開始時間', end_time: '結束時間', original_start_time: '課次開始時間', original_end_time: '課次結束時間', occurrence_date: '課次日期', time_zone: '時區', status: '報名狀態', content: '學習表現', is_completed: '課程完成狀況', progress_letter: '章節進度', attendance_status: '出席', absence_reason: '缺席原因', lesson_id: '教材', class_participation: '課程參與', classroom_behavior: '課堂秩序', contact_notes: '聯絡欄', class_notes: '內部紀錄', source_origin: '來源網站', source_admission_id: '來源報名識別', source_report_id: '來源報告識別' }
+// UUID reference fields: the card shows readable names; the raw identifier stays in a closed disclosure.
+const identifierFields = ['enrollment_id','student_id','course_id','course_ids','classroom_id','class_session_id','class_occurrence_id','lesson_id']
 const node = (tag, text, className) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (className) n.className = className; return n }
 function notice(message = '', error = false) { $('notice').textContent = message; $('notice').dataset.error = String(error) }
 function localizeBridgeError(error){if(['CONTEXT_INVALIDATED','BRIDGE_MESSAGE_TOO_LARGE','BRIDGE_CHANNEL_CLOSED','BRIDGE_NO_RECEIVER','BRIDGE_UNAVAILABLE'].includes(error?.code)){const message=globalThis.edulogUi?.t(`error.bridge.${error.code}`);if(message)error.message=message}return error}
@@ -856,6 +858,21 @@ function staleTargetNames(record,pending){
   const student=context?.students?.find(item=>item.id===studentId),course=context?.courses?.find(item=>item.id===courseId)
   return {student:student?.name||student?.display_name||'',course:course?.display_name||course?.name||''}
 }
+// Name shown beside the source ID in a preview row title; empty when nothing readable is known.
+function rowDisplayName(row){
+  const value=key=>row?.after?.[key]??row?.before?.[key],find=(list,id)=>id==null?undefined:context?.[list]?.find(item=>item.id===id),named=item=>item?.name||item?.display_name||(item?.subject?`${item.subject} ${item.stage||''}`.trim():'')
+  const kind=row?.kind==='history_report'?'report':row?.kind,record=work?.snapshot?.records?.find(candidate=>candidate.kind===kind&&(kind==='report'?historyIdentity(candidate):candidate.source_id)===row?.source_id)
+  let names=[]
+  if(row?.kind==='student')names=[value('name')||named(find('students',row.target_id))]
+  else if(row?.kind==='history_report'||row?.kind==='report'){const enrollment=find('enrollments',value('enrollment_id'));names=enrollment?[named(find('students',enrollment.student_id)),named(find('courses',enrollment.course_id))]:[]}
+  else if(row?.kind==='enrollment')names=[named(find('students',value('student_id'))),named(find('courses',value('course_id')))]
+  else if(['course','class_session','classroom'].includes(row?.kind))names=[value('display_name')||value('name')||(value('subject')?`${value('subject')} ${value('stage')||''}`.trim():'')]
+  names=names.filter(Boolean)
+  if(!names.length)names=[record?.sourceStudentName,kind==='report'?record?.sourceCourseLabel:''].filter(Boolean)
+  if(!names.length)return ''
+  if(kind==='report'&&value('report_date'))names.push(value('report_date'))
+  return names.join(' · ')
+}
 function groupStaleReviewPending(pendingRows=[]){
   const grouped=new Map()
   for(const pending of pendingRows){const key=`${pending.kind}:${pending.source_id}`;if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(pending)}
@@ -883,18 +900,26 @@ function renderDifferences() {
   renderAutoDecisions($('diff-list'))
   previewResults.forEach(result => result.rows.forEach((row, rowIndex) => {
     const batchIndex = result.batchIndex
-    totals[row.status]++; const details = node('details'), summary = node('summary', `${labels[row.kind]} · ${row.source_id} · ${labels[row.status]}`); details.append(summary)
-    if (row.status === 'conflict') details.open = true
+    totals[row.status]++
+    const fields=Object.keys(row.after),isChanged=key=>row.status==='added'||JSON.stringify(row.before[key])!==JSON.stringify(row.after[key]),changed=fields.filter(isChanged),same=fields.filter(key=>!isChanged(key)),name=rowDisplayName(row),t=(key,params)=>globalThis.edulogUi?.t(key,params)
+    const changedText=row.status!=='added'&&changed.length?(t('diff.changedCount',{count:changed.length})||`${changed.length} 個欄位不同`):''
+    const details = node('details'), summary = node('summary', [labels[row.kind], row.source_id, name, labels[row.status], changedText].filter(Boolean).join(' · ')); details.append(summary)
+    details.open = row.status === 'conflict' || changed.length > 0
     if (row.kind === 'class_session' && row.status !== 'added' && JSON.stringify(row.before.course_ids) !== JSON.stringify(row.after.course_ids)) { details.open = true; summary.textContent = '加入班級可上課程 · 需要明確確認'; details.append(node('p','只追加本次確認的課程，保留班級原有課程與排程。','hint')) }
-    for (const key of Object.keys(row.after)) {
+    let sameFields=null
+    if(same.length){sameFields=node('details',undefined,'diff-same-fields');const sameSummary=node('summary');if(globalThis.edulogUi)globalThis.edulogUi.text(sameSummary,'diff.sameFields',{count:same.length});else sameSummary.textContent=`其餘 ${same.length} 個欄位一致`;sameFields.append(sameSummary)}
+    for (const key of [...changed, ...same]) {
+      const host = changed.includes(key) ? details : sameFields
       const diff=comparison(document,{label:fieldLabels[key]||key,source:row.after[key],target:row.before[key],sourceDisplay:()=>displayValue(key,row.after[key]),targetDisplay:()=>displayValue(key,row.before[key]),text:['content','contact_notes','class_notes'].includes(key)})
-      details.append(diff)
+      host.append(diff)
+      if(identifierFields.includes(key))diff.append(identifierDetails(row.after[key],row.before[key]))
       if (!['report_date','source_origin','source_admission_id','source_report_id','source_key','identity_status'].includes(key) && row.status !== 'added' && JSON.stringify(row.before[key]) !== JSON.stringify(row.after[key]) && (!['student_id','course_id','classroom_id','class_session_id','course_ids','enrollment_id','class_occurrence_id','start_date','day_of_week','start_time','end_time','time_zone','occurrence_date','original_start_time','original_end_time'].includes(key) || row.kind === 'class_session' && key === 'course_ids' && context.permissions.session?.class_update)) {
         const label = node('label', undefined, 'check'), check = node('input'); check.type = 'checkbox'; check.checked = work.batches[batchIndex].rows[rowIndex].overwrite.includes(key)
         label.append(check, node('span', key === 'course_ids' ? '我確認追加選定課程到班級可上課程（保留原有課程與排程）' : `明確改用來源「${fieldLabels[key] || key}」`));diff.append(label);decisionResult(diff,()=>displayValue(key,check.checked?row.after[key]:row.before[key]),check.checked?'source':'keep')
         check.addEventListener('change', () => { const target = work.batches[batchIndex].rows[rowIndex]; target.overwrite = check.checked ? [...new Set([...target.overwrite, key])] : target.overwrite.filter(k => k !== key); work.previewDirty = true; $('apply').disabled = true;decisionResult(diff,()=>displayValue(key,check.checked?row.after[key]:row.before[key]),check.checked?'source':'keep'); notice('欄位選擇已變更，請按「更新差異」。') })
       }
     }
+    if(sameFields)details.append(sameFields)
     $('diff-list').append(details)
   }))
   work.batchSummaries ||= {}
@@ -1059,6 +1084,13 @@ async function loadSubmissionRoundResults() {
   renderImportOutcome()
   notice('已更新伺服器批次檢查點；草稿狀態與教學資料同步結果分開顯示。')
 }
+function identifierDetails(source,target){
+  const box=node('details',undefined,'diff-identifier'),head=node('summary'),values=[...new Set([source,target].filter(value=>value!=null).map(value=>Array.isArray(value)?value.join('、'):String(value)))]
+  if(globalThis.edulogUi)globalThis.edulogUi.text(head,'diff.showIdentifier');else head.textContent='顯示識別碼'
+  box.append(head)
+  for(const value of values){const code=node('code',value);code.setAttribute('translate','no');code.dataset.sourceRaw='true';box.append(code)}
+  return box
+}
 function displayValue(key, value) {
   if(['is_completed','attendance_status','class_participation','classroom_behavior'].includes(key))return semanticValue(key,value)
   if (value == null) return '—'
@@ -1067,6 +1099,7 @@ function displayValue(key, value) {
   if(key==='attendance_status')return ({present:'出席',absent:'不出席',pending:'待確認'})[value]||'待確認選項'
   if(key==='identity_status')return value==='verified'?'已驗證報告 ID／編輯連結':'來源身份不足，依教學內容保存歷史'
   if (key === 'is_completed') return value ? '課程已完成' : '課程未完成'
+  if (key === 'enrollment_id') { const enrollment = context.enrollments?.find(item => item.id === value), find = (list, id) => context[list]?.find(item => item.id === id), parts = enrollment ? [find('students', enrollment.student_id), find('courses', enrollment.course_id)].map(item => item?.name || item?.display_name || '').filter(Boolean) : []; return parts.length ? parts.join(' · ') : `待建立／對應 ${String(value).slice(0, 8)}` }
   if (key === 'status') return ({ regular: '正式', trial: '試讀', completed: '完課', dropped: '退班' })[value] || String(value)
   const resource = { classroom_id: 'classrooms', course_id: 'courses', course_ids: 'courses', student_id: 'students', class_session_id: 'class_sessions', lesson_id: 'lessons' }[key]
   if (resource) return (Array.isArray(value) ? value : [value]).map(id => { const item = context[resource].find(r => r.id === id); if(key==='lesson_id'&&item)return globalThis.edulogFieldMappings.lessonLabel(item);return item?.name || item?.display_name || item?.title || (item?.subject ? `${item.subject} ${item.stage}` : `待建立／對應 ${String(id).slice(0, 8)}`) }).join('、')
