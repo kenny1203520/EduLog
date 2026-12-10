@@ -2,7 +2,7 @@ import express from 'express'
 import request from 'supertest'
 import { describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { createExtensionWorkspaceRouter, importBatch, importRow, pendingPush, importJob, memoryConfirmation, fieldMappingResolve, fieldMappingConfirm, reportDecisionResolve, reportDecisionConfirm, attendanceEvidence } from './extensionWorkspaceRouter.js'
+import { createExtensionWorkspaceRouter, importBatch, importRow, pendingPush, importJob, memoryConfirmation, fieldMappingResolve, fieldMappingConfirm, reportDecisionResolve, reportDecisionConfirm, attendanceEvidence, sourceEnrollment } from './extensionWorkspaceRouter.js'
 import { errorHandler } from '../../http/errors.js'
 const id = '00000000-0000-4000-8000-000000000001'
 const row = { source_id: '101', target_id: id, overwrite: [], record: { kind: 'student', data: { name: 'Test A' } } }
@@ -298,6 +298,15 @@ describe('workspace API contract', () => {
     const {app,rpc}=appWith({items:[item]})
     const saved=await request(app).post('/api/extension/v1/attendance-evidence').set('Authorization','Bearer test').send(body)
     expect(saved.status).toBe(200);expect(rpc.mock.calls[0]![0]).toBe('web_extension_attendance_evidence');expect(rpc.mock.calls[0]![1]).toMatchObject({p_operation:'record',p_input:body})
+  })
+  it('creates a classless source enrollment only for the admission it links to',async()=>{
+    const body={source_origin:'https://corp.orangeapple.co',source_admission_id:'55101',source_class_id:'880',student_id:id,course_id:id,enrollment_id:id,start_date:'2025-03-01',external_link:'https://corp.orangeapple.co/dt_admissions/55101'}
+    expect(sourceEnrollment.parse(body).status).toBe('completed')
+    for(const invalid of [{...body,external_link:'https://corp.orangeapple.co/dt_admissions/1'},{...body,source_admission_id:'../1'},{...body,class_session_id:id},{...body,status:'archived'},{...body,source_origin:'https://other.example'}])
+      expect(sourceEnrollment.safeParse(invalid).success).toBe(false)
+    const {app,rpc}=appWith({created:true,enrollment:{id}})
+    const saved=await request(app).post('/api/extension/v1/source-enrollments').set('Authorization','Bearer test').send(body)
+    expect(saved.status).toBe(200);expect(rpc.mock.calls[0]![0]).toBe('web_extension_source_enrollment');expect(rpc.mock.calls[0]![1]).toMatchObject({p_operation:'ensure',p_input:{...body,status:'completed'}})
   })
   it('names the row and reason of a source report identity conflict without raw details',async()=>{
     const body={key:id,rows:[row]}

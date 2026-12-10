@@ -1,6 +1,6 @@
 \set ON_ERROR_STOP on
 
--- koding_comparison_candidates() (1000185): a teacher sees only students
+-- koding_comparison_candidates() (1000187): a teacher sees only students
 -- whose credentials they may read, only enrollments in classes they may read,
 -- and only Orange Apple usernames. Everything rolls back.
 BEGIN;

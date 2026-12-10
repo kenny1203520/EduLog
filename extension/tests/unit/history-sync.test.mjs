@@ -235,3 +235,12 @@ test('sync field preferences exclude payload and raw source text; report excepti
  const [none]=plan([{...source,syncFieldOverrides:{content:false,attendance_status:false,is_completed:false,progress_letter:false,lesson_id:false,absence_reason:false,class_participation:false,classroom_behavior:false,contact_notes:false,class_notes:false,external_link:false}}],[],[occurrence],{...options,syncFields:Object.fromEntries(['content','attendance_status','is_completed','progress_letter','lesson_id','absence_reason','class_participation','classroom_behavior','contact_notes','class_notes','external_link'].map(k=>[k,false]))})
  assert.equal(none.category,'system-excluded');assert.match(none.reason,/未選取任何可同步欄位/)
 })
+test('the source report link fills a blank EduLog link and is reviewed only when EduLog already holds a different one',()=>{
+ const link='https://corp.orangeapple.co/dt_admissions/301/reports/401/edit'
+ const [blank]=plan([record()],[],[{...occurrence,report:{id:'report',version:1,external_link:null,is_completed:false,class_participation:0,classroom_behavior:4.5}}])
+ assert.equal(blank.category,'bind');assert.equal(blank.data.external_link,link);assert.equal(blank.conflicts.includes('external_link'),false)
+ const [same]=plan([record()],[],[{...occurrence,report:{id:'report',version:1,external_link:link,is_completed:false,class_participation:0,classroom_behavior:4.5}}])
+ assert.equal(same.conflicts.includes('external_link'),false)
+ const [other]=plan([record()],[],[{...occurrence,report:{id:'report',version:1,external_link:'https://example.test/own-report',is_completed:false,class_participation:0,classroom_behavior:4.5}}])
+ assert.equal(other.category,'needs');assert.ok(other.conflicts.includes('external_link'))
+})
