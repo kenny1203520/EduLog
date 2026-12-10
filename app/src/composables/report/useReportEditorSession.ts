@@ -2,6 +2,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, inject, typ
 import { onBeforeRouteLeave, routerViewLocationKey } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
+import { apiSandboxInstalled } from '@/services/api/ApiV1Client'
 import { useAutoSave, type AutoSaveErrorContext } from '@/composables/useAutoSave'
 import { classifyDraftRecovery, mergeDraftOntoServer, useReportLocalDraft, type DraftRecoveryAction } from '@/composables/useReportLocalDraft'
 import { useReportCollab } from '@/composables/useReportCollab'
@@ -63,7 +64,8 @@ export function useReportEditorSession(
     const openConfirm = options.openConfirm
     const toast = useToast()
     const effectiveAutoSaveEnabled = computed(() => props.autoSaveEnabled ?? preferences.editorSettings.autoSave.enabled)
-    const effectiveCollaborationEnabled = computed(() => props.collaborationEnabled ?? preferences.editorSettings.collaboration.enabled)
+    // The tutorial sandbox has no collaboration server, so demo reports are edited alone.
+    const effectiveCollaborationEnabled = computed(() => !apiSandboxInstalled() && (props.collaborationEnabled ?? preferences.editorSettings.collaboration.enabled))
     const effectiveNotificationsEnabled = computed(() => props.notificationsEnabled ?? preferences.editorSettings.notificationsEnabled)
     const editorNotifier = createEditorNotifier(notification => emit('notification', notification), toast, effectiveNotificationsEnabled.value)
     watch(effectiveNotificationsEnabled, enabled => editorNotifier.setEnabled(enabled))

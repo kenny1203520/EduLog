@@ -1,1 +1,161 @@
 @import "tailwindcss";
+
+/*
+ * Brand tokens (phase 1 of the web brand migration).
+ * brand-* is the Tailwind teal scale. Semantic tokens below are what pages
+ * should style against; they switch to dark values only inside
+ * [data-theme="auto"]. Public site routes (meta.themeAuto) also put it on
+ * <html>, so the page canvas and anything teleported to <body> follow the
+ * scheme. The signed-in app has no data-theme and stays light.
+ *
+ * Measured contrast (WCAG 2.x relative luminance):
+ *   light  ink/surface 17.00  ink-muted/surface 7.22  brand-ink/surface 5.21
+ *          brand-ink/surface-raised 5.47  line-strong/surface-raised 4.76
+ *   dark   ink/surface 15.88  ink-muted/surface 9.08  brand-ink/surface 12.45
+ *          ink-muted/surface-raised 8.18  line-strong/surface-raised 3.96
+ *   white on accent 5.18, on accent-hover 7.31, on brand-700 5.47
+ *   white on brand-600 is only 3.74: never put small white text on it.
+ */
+@theme {
+    --font-sans: "Plus Jakarta Sans Variable", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+
+    --color-brand-50: #f0fdfa;
+    --color-brand-100: #ccfbf1;
+    --color-brand-200: #99f6e4;
+    --color-brand-300: #5eead4;
+    --color-brand-400: #2dd4bf;
+    --color-brand-500: #14b8a6;
+    --color-brand-600: #0d9488;
+    --color-brand-700: #0f766e;
+    --color-brand-800: #115e59;
+    --color-brand-900: #134e4a;
+    --color-brand-950: #042f2e;
+
+    /* Orange call to action. White text only. */
+    --color-accent: #c2410c;
+    --color-accent-hover: #9a3412;
+
+    /* Semantic, light values. */
+    --color-surface: #f7faf9;
+    --color-surface-raised: #ffffff;
+    --color-ink: #0f172a;
+    --color-ink-muted: #475569;
+    /* Decorative separators only. Use line-strong for control boundaries (3:1). */
+    --color-line: #e2e8f0;
+    --color-line-strong: #64748b;
+    --color-brand-ink: #0f766e;
+    --color-brand-soft: #f0fdfa;
+    --color-accent-ink: #c2410c;
+    --color-danger-ink: #b91c1c;
+}
+
+@layer base {
+    [data-theme="auto"] {
+        color-scheme: light dark;
+        background-color: var(--color-surface);
+        color: var(--color-ink);
+    }
+
+    /* Screen only: printed pages keep the light values. */
+    @media screen and (prefers-color-scheme: dark) {
+        [data-theme="auto"] {
+            --color-surface: #0b1615;
+            --color-surface-raised: #13211f;
+            --color-ink: #e7f0ee;
+            --color-ink-muted: #a7bab7;
+            --color-line: #24332f;
+            --color-line-strong: #6b807d;
+            --color-brand-ink: #5eead4;
+            --color-brand-soft: #123a36;
+            --color-accent-ink: #fdba74;
+            --color-danger-ink: #fca5a5;
+        }
+    }
+
+    /* Pins a region inside a data-theme="auto" page to the light values
+       (same literals as @theme) for content that is not themed yet. */
+    [data-theme="light"] {
+        color-scheme: light;
+        --color-surface: #f7faf9;
+        --color-surface-raised: #ffffff;
+        --color-ink: #0f172a;
+        --color-ink-muted: #475569;
+        --color-line: #e2e8f0;
+        --color-line-strong: #64748b;
+        --color-brand-ink: #0f766e;
+        --color-brand-soft: #f0fdfa;
+        --color-accent-ink: #c2410c;
+        --color-danger-ink: #b91c1c;
+    }
+
+    @media (forced-colors: active) {
+        :root,
+        [data-theme="auto"],
+        [data-theme="light"] {
+            --color-surface: Canvas;
+            --color-surface-raised: Canvas;
+            --color-brand-soft: Canvas;
+            --color-ink: CanvasText;
+            --color-ink-muted: CanvasText;
+            --color-line: CanvasText;
+            --color-line-strong: CanvasText;
+            --color-brand-ink: LinkText;
+            --color-accent-ink: CanvasText;
+            --color-danger-ink: CanvasText;
+            --color-accent: ButtonText;
+            --color-accent-hover: Highlight;
+        }
+    }
+}
+
+/* Hides content visually but keeps it in the accessibility tree. Focusable
+   content (a skip link) shows itself while it has focus. */
+.visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+}
+
+/* Skip link: pair with .visually-hidden; it appears at the top left on focus. */
+.skip-link:focus-within,
+.skip-link:active,
+.skip-link:focus {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-surface-raised);
+    color: var(--color-brand-ink);
+    font-weight: 700;
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 2px;
+    box-shadow: 0 10px 30px -10px rgb(15 23 42 / 0.4);
+}
+
+/* Decorative reveal as a section scrolls in. No fallback on purpose. */
+@media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        @keyframes reveal-in {
+            from {
+                opacity: 0;
+                translate: 0 1.5rem;
+            }
+        }
+
+        .reveal {
+            animation: reveal-in ease-out backwards;
+            /* Spelled out: minifiers drop "auto" from the shorthand. */
+            animation-duration: auto;
+            animation-timeline: view();
+            animation-range: entry 0% entry 60%;
+        }
+    }
+}

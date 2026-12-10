@@ -52,7 +52,7 @@ async function requireEnrollmentReportsPermission(req: Request, enrollmentId: st
 async function preferences(req: Request, res: Response) {
   const db = requireDb(req)
   const [preference, visibility] = await Promise.all([
-    database(req, () => db.from('user_preferences').select('user_id,time_zone,editor_settings,created_at,updated_at').eq('user_id', req.user!.id).maybeSingle()),
+    database(req, () => db.from('user_preferences').select('user_id,time_zone,editor_settings,tutorial_state,created_at,updated_at').eq('user_id', req.user!.id).maybeSingle()),
     database(req, () => db.from('user_entity_visibility_preferences').select('entity_id,entity_type').eq('user_id', req.user!.id).eq('is_hidden', true)),
   ])
   if (preference.error) throw mapDatabaseError(preference.error); if (visibility.error) throw mapDatabaseError(visibility.error)
@@ -488,7 +488,7 @@ async function settingsOverview(req: Request, res: Response) {
   if (!req.db || !req.adminDb || !req.user) throw new ApiError(401, 'AUTH_REQUIRED', 'Authentication is required')
   const systemPermission = (key: string) => req.db!.rpc('has_api_permission', { p_user_id: req.user!.id, p_permission_key: key, p_classroom_id: null, p_class_session_id: null })
   const [preferences, capabilities, aiManage, aiLogs, authProvidersManage, oauthClientsManage] = await Promise.all([
-    req.db!.from('user_preferences').select('time_zone,editor_settings,created_at,updated_at').eq('user_id', req.user!.id).maybeSingle(),
+    req.db!.from('user_preferences').select('time_zone,editor_settings,tutorial_state,created_at,updated_at').eq('user_id', req.user!.id).maybeSingle(),
     req.db!.rpc('get_rbac_capabilities', { p_teaching_id: null }),
     systemPermission('system.ai.manage'),
     systemPermission('system.ai.logs.view_all'),

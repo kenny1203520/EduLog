@@ -70,7 +70,7 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
       if (seen.get(key).fingerprint !== fingerprint) needs(seen.get(key),'source-conflict','同一來源身份出現不同內容，請補讀並核對。')
       continue
     }
-    const item = { key, record, target, fingerprint, category: 'history', reason: '沒有唯一合法課次，先保存報名歷史。' }
+    const item = { key, record, target, fingerprint, category: 'history', reason: '沒有對應的課次；存為未排課報告，會列在 EduLog 的報告列表中。' }
     seen.set(key, item); items.push(item)
     if (record.date && (record.date < options.dateFrom || record.date > options.dateTo)) {item.category='system-excluded';item.reason='日期不在本次同步範圍內。';continue}
     if(record.sourceRowType==='other-admission'||record.sourceRowType==='previous-admission'&&!record.sourceAdmissionContextVerified){item.category='other-admission';item.reason=record.sourceRowReason||'來源列屬於其他報名，無法確認學生與課程歸屬；未納入同步。';continue}

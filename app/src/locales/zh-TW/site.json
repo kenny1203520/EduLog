@@ -1,0 +1,29 @@
+{
+    "home_link": "EduLog 首頁",
+    "skip_to_content": "跳到主要內容",
+    "nav": {
+        "label": "本頁內容",
+        "menu": "選單"
+    },
+    "sign_in": "登入",
+    "open_app": "進入系統",
+    "open_app_as": "以 {name} 進入系統",
+    "signin_agreement": "登入即表示你同意《{terms}》與《{privacy}》",
+    "links": {
+        "privacy": "隱私權政策",
+        "terms": "服務條款",
+        "accessibility": "無障礙聲明"
+    },
+    "footer": {
+        "tagline": "給老師與補習班的課堂紀錄與報告工具。",
+        "legal_heading": "政策與聲明",
+        "project_heading": "開源專案",
+        "cookie_settings": "Cookie 設定",
+        "operated_by": "本站由 {name} 營運",
+        "contact": "聯絡本站",
+        "source": "GitHub 原始碼",
+        "license": "Apache-2.0 授權",
+        "new_tab": "（在新分頁開啟）",
+        "copyright": "© {year} EduLog"
+    }
+}

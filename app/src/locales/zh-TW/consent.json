@@ -1,0 +1,83 @@
+{
+  "banner": {
+    "title": "本裝置上的 Cookie 與儲存",
+    "body": "EduLog 使用登入與帳號安全所需的 Cookie 和瀏覽器儲存空間。經你同意後，也會在本裝置記住語言、字體大小等顯示偏好。本站沒有任何分析或廣告追蹤。",
+    "accept_all": "全部接受",
+    "necessary_only": "僅必要",
+    "customize": "自訂"
+  },
+  "dialog": {
+    "title": "Cookie 與儲存設定",
+    "intro": "選擇 EduLog 可以在本裝置保存哪些資料。你隨時可以從網站頁尾或個人設定變更。",
+    "necessary_title": "必要",
+    "necessary_body": "登入、保護帳號安全，以及避免未儲存的內容遺失所需，無法關閉。",
+    "necessary_state": "永遠開啟",
+    "functional_title": "偏好設定",
+    "functional_body": "在本裝置記住你的顯示選擇。關閉後，你的選擇在離開或重新整理頁面前仍然有效，但不會寫入本裝置的儲存空間。登入時，時區與編輯器設定也會存到你的帳號；這個開關只管本裝置。",
+    "functional_toggle": "在本裝置記住偏好設定",
+    "details": "查看儲存的項目（{count}）",
+    "table_caption": "{category}：Cookie 與儲存項目",
+    "col_name": "名稱",
+    "col_kind": "類型",
+    "col_purpose": "用途",
+    "col_lifetime": "保存期間",
+    "privacy_link": "閱讀隱私權政策的 Cookie 段落",
+    "save": "儲存選擇",
+    "accept_all": "全部接受",
+    "necessary_only": "僅必要",
+    "close": "關閉"
+  },
+  "kind": {
+    "cookie": "Cookie",
+    "localStorage": "本機儲存（localStorage）",
+    "sessionStorage": "工作階段儲存（sessionStorage）",
+    "indexedDB": "IndexedDB"
+  },
+  "storage": {
+    "session": {
+      "purpose": "維持你的登入狀態，只在登入後設定。",
+      "lifetime": "存取 Cookie：約 1 小時，之後自動更新。更新 Cookie：直到登入階段結束，閒置 8 小時或最長 30 天。"
+    },
+    "csrf": {
+      "purpose": "保護你的帳號，防止跨站請求偽造。",
+      "lifetime": "直到登入階段結束，閒置 8 小時或最長 30 天。"
+    },
+    "sign_in_flow": {
+      "purpose": "在 EduLog 與登入服務之間傳遞登入、帳號設定或帳號連結的步驟。",
+      "lifetime": "10 到 15 分鐘，或該步驟完成為止。"
+    },
+    "idle_sign_out": {
+      "purpose": "記錄你最後一次操作的時間，讓所有分頁在閒置一段時間後一起登出。",
+      "lifetime": "直到你登出或清除本站資料。"
+    },
+    "consent_record": {
+      "purpose": "記住你在這裡做的選擇。",
+      "lifetime": "直到你清除本站資料。隱私權政策更新時會再次詢問。"
+    },
+    "ai_oauth": {
+      "purpose": "從 AI 服務的登入頁返回後，完成 AI 帳號連結。",
+      "lifetime": "直到分頁關閉；連結完成後立即移除。"
+    },
+    "report_drafts": {
+      "purpose": "在本裝置保存尚未儲存的報告草稿，避免斷線或關閉分頁時遺失內容。",
+      "lifetime": "直到報告儲存，最長 7 天。"
+    },
+    "display_preferences": {
+      "purpose": "記住你的語言、字體大小與編輯器設定。",
+      "lifetime": "直到你清除本站資料或關閉偏好設定。"
+    },
+    "time_zone": {
+      "purpose": "記住顯示日期與時間所用的時區。",
+      "lifetime": "直到你清除本站資料或關閉偏好設定。"
+    },
+    "panel_ui": {
+      "purpose": "記住瀏覽器擴充功能側邊面板中哪些區塊是展開的。",
+      "lifetime": "直到你清除本站資料或關閉偏好設定。"
+    }
+  },
+  "settings_entry": {
+    "title": "Cookie 與儲存",
+    "description": "選擇 EduLog 是否在本裝置記住你的偏好設定。",
+    "button": "Cookie 與儲存設定"
+  }
+}

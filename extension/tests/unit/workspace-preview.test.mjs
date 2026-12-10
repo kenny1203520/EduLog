@@ -46,7 +46,7 @@ test('a late binding response cannot update a changed work context',async()=>{
 const row = n => ({source_id:String(n),target_id:`target-${n}`,overwrite:[],record:{kind:'course',data:{subject:'合成課程',stage:'初階'}}})
 function previewFixture(work, rows) {
   const calls=[],saved=[],controls={apply:{disabled:false},'preview-section':{hidden:false}}
-  const context=vm.createContext({work,rows,labels,splitBatches,validateBatches,importBatchRequest,crypto:{randomUUID:(()=>{let n=0;return()=>`new-key-${++n}`})()},integrationCapabilities:{enrollment_history_reports:true},refreshHistoryPlan:async()=>{},batchBytes:180000,previewResults:[{old:true}],saveState:'saved',saveFailureWorkId:'',unsavedWorkId:'',mappingController:{resolveFieldRules:async()=>{},verifyReportRelationships:async()=>{}},prepareRows:()=>rows,$:id=>controls[id],save:async()=>saved.push(structuredClone(context.work)),renderNoopSummary:()=>calls.push({operation:'empty-summary'}),renderDifferences:()=>calls.push({operation:'render'}),taskStatus(){},notice(){},api:async(operation,body,extra)=>{
+  const context=vm.createContext({work,rows,labels,splitBatches,validateBatches,importBatchRequest,crypto:{randomUUID:(()=>{let n=0;return()=>`new-key-${++n}`})()},integrationCapabilities:{enrollment_history_reports:true},refreshHistoryPlan:async()=>{},batchBytes:180000,previewResults:[{old:true}],saveState:'saved',saveFailureWorkId:'',unsavedWorkId:'',mappingController:{ensureSourceEnrollments:async()=>[],resolveFieldRules:async()=>{},verifyReportRelationships:async()=>{}},prepareRows:()=>rows,$:id=>controls[id],save:async()=>saved.push(structuredClone(context.work)),renderNoopSummary:()=>calls.push({operation:'empty-summary'}),renderDifferences:()=>calls.push({operation:'render'}),taskStatus(){},notice(){},api:async(operation,body,extra)=>{
     calls.push({operation,body:structuredClone(body),extra})
     if(['preview','apply'].includes(operation)&&Object.keys(body).some(key=>!['key','rows','dependencies'].includes(key)))throw Object.assign(new Error('Unrecognized key'),{code:'VALIDATION_FAILED'})
     if(operation==='job')return{id:'new-job'}
@@ -344,7 +344,7 @@ function classifiedHistoryFixture(items, overrides={}) {
   const work={id:'classified-work',type:'import',status:'collected',done:0,previewDirty:false,ids:{},includeInternalNotes:false,history:{paths:[],next:0},snapshot:{sourceOrigin:'https://corp.orangeapple.co',classId:'class-source',records:[enrollment]},...overrides}
   const controls={'include-internal-notes':{checked:false},'enrollment-course-301':{value:'course'},'class-session':{value:'session'},classroom:{value:'room'},'start-301':{value:'2026-01-01'},'status-301':{value:'regular'},'enrollment-301':{value:'enrollment-target'},apply:{disabled:false},'preview-section':{hidden:false}}
   const calls=[],saved=[]
-  const context=vm.createContext({work,historyPlan:items,context:{class_sessions:[{id:'session',course_ids:['course'],name:'Class',start_date:'2026-01-01',day_of_week:1,start_time:'10:00',end_time:'12:00'}],courses:[{id:'course',display_name:'Test course'}],enrollments:[{id:'enrollment-target',class_session_id:'old-session'}],permissions:{}},mappingController:{validateRow:()=>true,courseRows:()=>[],studentSelect:()=>({value:'student-target'}),resolveFieldRules:async()=>{}},integrationCapabilities:{enrollment_history_reports:true},generation:1,crypto:{randomUUID:(()=>{let n=0;return()=>`generated-${++n}`})()},$:id=>controls[id],admissionIdentity:()=>({}),idFor:(kind,id)=>`${kind}-${id}`,labels,splitBatches,validateBatches,importBatchRequest,batchBytes:180000,previewResults:[],saveState:'saved',saveFailureWorkId:'',unsavedWorkId:'',refreshHistoryPlan:async()=>{},save:async()=>{saved.push(structuredClone(work))},saveWorkMetadata:async()=>{},renderNoopSummary(){},renderDifferences(){},stage(){},taskStatus(){},notice(){},api:async(operation,body)=>{calls.push({operation,body:structuredClone(body)});if(operation==='job')return{id:'new-job'};if(operation==='preview')return{rows:[],counts:{},batch_fingerprint:'a'.repeat(64)};return{}}})
+  const context=vm.createContext({work,historyPlan:items,context:{class_sessions:[{id:'session',course_ids:['course'],name:'Class',start_date:'2026-01-01',day_of_week:1,start_time:'10:00',end_time:'12:00'}],courses:[{id:'course',display_name:'Test course'}],enrollments:[{id:'enrollment-target',class_session_id:'old-session'}],permissions:{}},mappingController:{ensureSourceEnrollments:async()=>[],validateRow:()=>true,courseRows:()=>[],studentSelect:()=>({value:'student-target'}),resolveFieldRules:async()=>{}},integrationCapabilities:{enrollment_history_reports:true},generation:1,crypto:{randomUUID:(()=>{let n=0;return()=>`generated-${++n}`})()},$:id=>controls[id],admissionIdentity:()=>({}),idFor:(kind,id)=>`${kind}-${id}`,labels,splitBatches,validateBatches,importBatchRequest,batchBytes:180000,previewResults:[],saveState:'saved',saveFailureWorkId:'',unsavedWorkId:'',refreshHistoryPlan:async()=>{},save:async()=>{saved.push(structuredClone(work))},saveWorkMetadata:async()=>{},renderNoopSummary(){},renderDifferences(){},stage(){},taskStatus(){},notice(){},api:async(operation,body)=>{calls.push({operation,body:structuredClone(body)});if(operation==='job')return{id:'new-job'};if(operation==='preview')return{rows:[],counts:{},batch_fingerprint:'a'.repeat(64)};return{}}})
   context.edulogUi={t:()=>''}
   context.workspaceInterfaceFailure=workspaceInterfaceFailure
   Object.assign(context,{reviewSaveCoordinator:undefined,prepareStaleReviewBatchRefresh,historyRoutes:new Map(),historyView:{updateStatus(){}}})
@@ -368,6 +368,19 @@ test('a later submission round omits source reports recorded as already saved',a
   await f.preview()
   const historyRows=f.work.batches.flatMap(batch=>batch.rows).filter(row=>row.record.kind==='history_report')
   assert.deepEqual(historyRows.map(row=>row.source_id),['history-pending'])
+})
+test('a previous admission is made a source enrollment before preview and never added to this class',async()=>{
+  const item=historyItem('history','history-previous',{data:{enrollment_id:'enrollment-target',report_date:'2026-10-04',content:'earlier class'},includedFields:['content']})
+  const f=classifiedHistoryFixture([item]),order=[]
+  f.work.snapshot.records[0].sourcePreviousAdmission=true
+  f.context.mappingController.ensureSourceEnrollments=async()=>{order.push('ensure');return []}
+  f.controls['enrollment-301'].value='new'
+  const failure=await f.preview().then(()=>null,error=>error)
+  assert.deepEqual(order,['ensure'])
+  const rows=(f.work.batches||[]).flatMap(batch=>batch.rows)
+  assert.equal(rows.some(row=>row.record.kind==='enrollment'),false)
+  assert.equal(rows.some(row=>row.record.kind==='history_report'),false)
+  assert.match([...(f.work.needs||[]),failure?.message||''].join(' '),/原站報名/)
 })
 test('server round metadata is merged with the current local checkpoint instead of replacing it',()=>{
   const roundsScript=script.slice(script.indexOf('function roundImportSummary('),script.indexOf('function renderImportOutcome('))

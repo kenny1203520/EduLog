@@ -48,8 +48,11 @@ function messageOf(error: unknown): string | undefined {
 export function describeError(error: unknown): ErrorDescription {
     const reason = stringField(error, 'reason')
     const apiCode = stringField(error, 'code')
-    const code = reason ?? apiCode
+    // A wrapped API error (AppError with an ApiV1Error cause) keeps its code and request id on the cause.
+    const cause = field(error, 'cause')
+    const code = reason ?? apiCode ?? stringField(cause, 'reason') ?? stringField(cause, 'code')
     const requestId = stringField(error, 'requestId') ?? stringField(error, 'request_id')
+        ?? stringField(cause, 'requestId') ?? stringField(cause, 'request_id')
 
     if (error instanceof AppError) {
         return { i18nKey: error.i18nKey, i18nParams: error.i18nParams, code, requestId }

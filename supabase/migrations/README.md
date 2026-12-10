@@ -395,3 +395,21 @@ Apply this migration before deploying the extension and API changes. Run the ext
 `1000176_trial_manual_reports.sql` lets `can_create_occurrence_report` accept a trial enrollment for a lesson of its own class on or after its start date, so a report can be added by hand. Trial enrollments stay off the roster until they hold a report and are still not provisioned automatically. Apply it before updating the API. Run `supabase/tests/scoped_teaching_access_integration.sql` after applying it.
 
 `1000178_scoped_makeup_report_creation.sql` adds a report-only operation for adding a regular enrollment to an individual lesson. The caller must be able to read the source enrollment and create reports in the target class. Apply it before deploying the corresponding API and frontend. Run `scripts/release-class-smoke.sh` against the candidate images.
+
+## Unscheduled reports (1000184)
+
+`1000184_unscheduled_reports.sql` adds the authenticated `update_enrollment_history_report` RPC used by `POST /api/enrollment-history/update`. Source-site reports that match no class occurrence stay in `enrollment_history_reports`; the app now lists them with the enrollment's ordinary reports as "unscheduled" (not counted for attendance) and edits them in place. The RPC requires `teaching.enrollments.read` and `teaching.reports.update` on the enrollment, checks `history_version`, rejects histories already bound to an occurrence report, and accepts only the teaching fields (lesson, completion, progress letter, attendance, absence reason, ratings, comments, notes, report link). It does not change existing rows. Apply it before deploying the API, then run `supabase/tests/unscheduled_report_update_integration.sql`.
+
+
+## Source enrollments (1000186)
+
+`1000186_source_enrollments.sql` lets an Orange Apple admission that matches no EduLog class be kept as an enrollment without a class. `can_access_enrollment` now treats an enrollment with no class session and no classroom as visible to anyone who holds the same permission for its student (through any of the student's enrollments, or globally); class-scoped enrollments keep the class scope check. The service-role `web_extension_source_enrollment` RPC (`POST /api/extension/workspace/source-enrollments`) creates such an enrollment for a student the caller can view and create enrollments for, only in a course of an institution where that student already has an enrollment visible to the caller, then records the source link and admission memory so later syncs reuse it. Retries with the same admission return the remembered enrollment. Apply it before deploying the API and extension, then run `supabase/tests/source_enrollment_integration.sql`.
+
+
+## Koding comparison candidates (1000187)
+
+`1000187_koding_comparison_candidates.sql` adds the authenticated `koding_comparison_candidates()` RPC used by `GET /api/koding/comparison-candidates` for the homework check comparison group. It lists every student the caller may read credentials for (`teaching.student_credentials.read`), with the non-dropped enrollments in classes the caller may read and only the Orange Apple usernames (`Koding School (Orange Apple)`, `Koding School`, `Orange Apple`, non-blank). Passwords and other platforms are never returned. Apply it before deploying the API. Run `supabase/tests/koding_comparison_candidates_integration.sql` after applying it.
+
+## Tutorial progress (1000188)
+
+`1000188_user_tutorial_state.sql` adds `user_preferences.tutorial_state`, a JSON object (at most 16 KiB) holding the guided-tutorial progress and welcome-card state for the owner. It reuses the table's owner-only RLS policies and changes no existing rows. The API accepts it through `PATCH /api/v1/user-preferences/me` and returns it in the preferences and settings aggregates. Apply it before deploying the API.

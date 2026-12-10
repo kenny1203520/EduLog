@@ -1,6 +1,9 @@
 import { createApp, markRaw } from 'vue'
 import { createPinia } from 'pinia'
 import i18n from './i18n'
+// Latin glyphs only: each subset has its own unicode-range, so a browser
+// fetches just the latin file for zh-TW and English text.
+import '@fontsource-variable/plus-jakarta-sans/wght.css'
 import './style.css'
 import Toast, { POSITION, useToast, type PluginOptions } from 'vue-toastification'
 import 'vue-toastification/dist/index.css'
@@ -13,6 +16,10 @@ import ErrorToast from './components/ui/ErrorToast.vue'
 import { usePreferencesStore } from './stores/usePreferencesStore'
 import { preventIosInputZoom } from './lib/iosViewport'
 import { localDraftStore } from './services/report/LocalDraftStore'
+import { installTutorialSandboxIfActive } from './tutorial/sandbox/install'
+
+// Must run before anything requests data: in a lesson every request is answered from demo data.
+installTutorialSandboxIfActive()
 
 preventIosInputZoom(document, navigator)
 // Unsaved report drafts are kept for at most 7 days on this device.

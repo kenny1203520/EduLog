@@ -28,6 +28,7 @@ import { createAggregateRouter } from './routes/pages/aggregateRouter.js'
 import { createTeacherAssignmentRouter } from './routes/rest/teacherAssignmentRouter.js'
 import { createTeacherAccountLinkRouter } from './routes/rest/teacherAccountLinkRouter.js'
 import { createTeacherRouter } from './routes/rest/teacherRouter.js'
+import { createKodingRouter } from './routes/rest/kodingRouter.js'
 import { createCopyTemplateRouter } from './routes/rest/copyTemplateRouter.js'
 import { createExtensionIntegrationRouter } from './routes/extension/extensionIntegrationRouter.js'
 import { createAiReportAssistRouter, defaultAiReportAssistDeps } from './routes/rest/aiReportAssistRouter.js'
@@ -109,6 +110,7 @@ export function createApp(config: ApiConfig, clients: SupabaseClients = createSu
   protectedApi.use(createTeacherAccountLinkRouter())
   protectedApi.use(createSessionRouter())
   protectedApi.use(createStudentRouter())
+  protectedApi.use(createKodingRouter())
   // Domain routes must precede the generic registry so page/workflow commands
   // retain their explicit validation, scope resolution, and idempotency rules.
   protectedApi.use(createTeacherRouter())

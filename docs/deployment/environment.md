@@ -33,7 +33,7 @@ The root `.env` key on the left becomes the container variable on the right.
 | Root `.env` | `api` container | `edulog` (nginx) container |
 |---|---|---|
 | `EDULOG_COOKIE_SECRET` **(required)** | `COOKIE_SECRET` | |
-| `EDULOG_WEB_BASE_URL` **(required)** | `EDULOG_WEB_BASE_URL` | |
+| `EDULOG_WEB_BASE_URL` **(required)** | `EDULOG_WEB_BASE_URL` | `EDULOG_WEB_BASE_URL` (site URL for SEO and `runtime-config.js`) |
 | `EDULOG_ALLOWED_ORIGINS` **(required in production)** | `API_ALLOWED_ORIGINS` | |
 | `API_EXTENSION_ALLOWED_ORIGINS` | `API_EXTENSION_ALLOWED_ORIGINS` | fallback for `EDULOG_FRAME_ANCESTORS` |
 | `ANON_KEY` (Supabase) | `SUPABASE_ANON_KEY` | |
@@ -53,6 +53,7 @@ The root `.env` key on the left becomes the container variable on the right.
 | `EDULOG_PRESIDIO_ANALYZER_URL` | `PRESIDIO_ANALYZER_URL` | |
 | `EDULOG_OPENAI_SIWC_CLIENT_ID` / `_SECRET` | `OPENAI_SIWC_CLIENT_ID` / `_SECRET` | |
 | `EDULOG_API_UPSTREAM` (`api:3000`) | | `EDULOG_API_UPSTREAM` |
+| `EDULOG_OPERATOR_NAME`, `EDULOG_CONTACT_EMAIL`, `EDULOG_PRIVACY_POLICY_URL`, `EDULOG_TERMS_URL`, `EDULOG_LEGAL_EFFECTIVE_DATE` | | same names |
 
 These root `.env` keys configure Compose itself (images, ports, mounts, build arguments) or only the optional proxy overlays:
 
@@ -119,6 +120,27 @@ Test-only variables (suites skip when they are unset): `PRESIDIO_ANALYZER_URL`, 
 | `EDULOG_HTTP_ENABLED`, `EDULOG_HTTPS_ENABLED`, `EDULOG_HTTPS_REDIRECT`, `EDULOG_HTTPS_PORT` | nginx (HTTPS flag also in dev) | `true`, `false`, `false`, `4174` | |
 | `EDULOG_SSL_CERT_PATH`, `EDULOG_SSL_KEY_PATH`, `EDULOG_SSL_CA_PATH` | dev server + nginx | `/app/ssl/fullchain.pem`, `/app/ssl/privkey.pem` | |
 | `EDULOG_API_UPSTREAM`, `EDULOG_API_BODY_LIMIT` | nginx | `api:3000`, `1mb` | |
+| `EDULOG_WEB_BASE_URL` | nginx | | public `http(s)://host[:port][/path]`; trailing slashes are dropped. Any other character (quotes, `&`, spaces) makes nginx ignore the value with a warning |
+| `EDULOG_OPERATOR_NAME` | nginx | | who runs this site, shown on the legal pages. Unset shows a neutral "the operator of this site" |
+| `EDULOG_CONTACT_EMAIL` | nginx | | contact address on the legal pages and footer; hidden when unset or not an email |
+| `EDULOG_PRIVACY_POLICY_URL`, `EDULOG_TERMS_URL` | nginx | | `http(s)` URL of your own policy; the footer links there instead of the built-in page |
+| `EDULOG_LEGAL_EFFECTIVE_DATE` | nginx | built-in date | `YYYY-MM-DD`. Also the cookie-consent version: changing it asks every visitor again |
+
+### Site settings and SEO
+
+At every start, the nginx entrypoint renders four files into `/etc/nginx/conf.d/edulog-site/` and serves them in place of the image's copies. The image's files under `/usr/share/nginx/html` stay unchanged, so a restart with new values always converges on them.
+
+| File | What the entrypoint does | `Cache-Control` |
+|---|---|---|
+| `/runtime-config.js` | writes `window.__EDULOG_CONFIG__ = Object.freeze({...})` from the variables above as JSON strings. `"`, `\`, `<`, `>`, newlines and U+2028/U+2029 are escaped; other control characters are dropped. Unset variables are left out | `no-store` |
+| `/index.html` | replaces `__EDULOG_SITE_URL__` in the canonical link, `og:url`, `og:image` and the JSON-LD block with `EDULOG_WEB_BASE_URL` | `no-store` |
+| `/robots.txt`, `/sitemap.xml` | same substitution in the `Sitemap:` line and each `<loc>` | `public, max-age=3600` |
+
+Without a valid `EDULOG_WEB_BASE_URL` these URLs become relative (`/`, `/sitemap.xml`). Search engines need absolute sitemap URLs, so set it on any public site. The browser app also sets the canonical link, `og:url` and `noindex` per route: it uses `EDULOG_WEB_BASE_URL` when set and the page origin otherwise, and marks signed-in routes and the 404 page `noindex`. With `npm run dev` the HTML keeps the literal placeholder until the app replaces the canonical link and `og:url` on load.
+
+`/runtime-config.js` is a same-origin script, so the default `script-src 'self'` allows it. Browsers never execute the JSON-LD data block, so `script-src` does not apply to it. A custom `EDULOG_CSP_HEADER` must keep `'self'` in `script-src`.
+
+The built-in privacy policy, terms and accessibility statement are templates, not legal advice. Review them with your own counsel, or point `EDULOG_PRIVACY_POLICY_URL` and `EDULOG_TERMS_URL` at your own documents.
 
 ## CI and release scripts
 

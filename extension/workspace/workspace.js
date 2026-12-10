@@ -199,6 +199,7 @@ const confirmView=createConfirmView({
   restore:row=>{mappingController.restoreAdmission(row);confirmView.schedule();refreshDetail()},
   blocking:count=>{const button=$('sync');if(!syncing)button.disabled=busy||count>0},
   refreshDetail:()=>refreshDetail(),
+  decideAllConflicts:decision=>void run(async()=>{await historyView.decideAllConflicts(decision);updateHistoryPlanLocal();confirmView.schedule()},{label:decision==='source'?'正在全部採用原站':'正在全部保留 EduLog'}),
   failure:error=>notice(error.message,true),
 })
 let detailItem=null
@@ -630,6 +631,8 @@ function prepareRows() {
       const sourceStudent=work.snapshot.records.find(s=>s.kind==='student'&&s.source_id===r.student_source_id)
       if(sourceStudent){add('student',r.student_source_id,studentId,sourceStudent.data);addedStudents.add(r.student_source_id)}
     }
+    // A previous admission is never added to this class; it becomes a classless source enrollment first.
+    if(r.sourcePreviousAdmission&&choice==='new'){needs.push(`報名 ${r.source_id}（${r.sourceStudentName||'姓名未辨識'}）的學生尚未在 EduLog 建立；完成本次同步後再同步一次，即可建立原站報名並保存其報告。`);continue}
     const id=choice==='new'?idFor('enrollment',r.source_id):choice;enrollments.set(r.source_id,id); enrollmentCourses.set(r.source_id,chosenCourse)
     work.sourceRosterEntries.push({ id, name:r.sourceStudentName,course:context.courses.find(c=>c.id===chosenCourse)?.display_name||r.sourceCourseLabel, start_date: start, status })
     const existingEnrollment=studentChoice!=='new'&&choice!=='new'&&context.enrollments.find(e=>e.id===choice)
@@ -691,6 +694,7 @@ async function preview(reuse = false) {
   if (!reuse) {
     await mappingController.resolveFieldRules()
     if(!integrationCapabilities.enrollment_history_reports)throw Object.assign(new Error('目前連線未提供歷史保存功能。請重新檢查連線；已讀取資料與檢查點會保留。'),{code:'CAPABILITY_UNAVAILABLE'})
+    await mappingController.ensureSourceEnrollments()
     await refreshHistoryPlan()
     const rows=prepareRows();validateHistoryRows(rows)
     const batches = splitBatches(rows, batchBytes)

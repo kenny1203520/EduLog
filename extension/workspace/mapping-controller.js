@@ -5,6 +5,7 @@ import { attachImportFields, fieldChoicesForCourse } from './import-field-mappin
 const $ = id => document.getElementById(id)
 const el = (tag,text,cls) => { const n=document.createElement(tag); if(text!==undefined)n.textContent=text; if(cls)n.className=cls; return n }
 const kinds={student:'students',course:'courses',classroom:'classrooms',class_session:'class_sessions',enrollment:'enrollments',occurrence:'occurrences',report:'report_targets'}
+const SOURCE_ENROLLMENT_LABEL='建立原站報名（無班級）'
 export function createMappingController(hooks) {
   const { run,notice:globalNotice,idFor }=hooks
   const state=()=>hooks.state(), ctx=()=>state().context, work=()=>state().work
@@ -193,7 +194,31 @@ export function createMappingController(hooks) {
     notice(`已記住此課程；更新 ${affected} 筆尚未個別設定的報名。`);$(`course-group-${index}`).open=true;$(`course-group-${index}`).querySelector('summary').textContent=`${g.label} · ${g.rows.length} 筆報名 · 已記住`
     view.refresh()
   }
+  // Previous admissions that match no EduLog class become classless enrollments.
+  // The server remembers the choice, so later syncs select the same enrollment.
+  async function ensureSourceEnrollments(only){
+    const activeWork=work(),rows=[]
+    for(const r of activeWork.snapshot.records.filter(r=>r.kind==='enrollment'&&r.sourcePreviousAdmission&&!skipped(r)&&(!only||only.includes(r.source_id)))){
+      const choice=$(`enrollment-${r.source_id}`),student=studentSelect(r)?.value,course=$(`enrollment-course-${r.source_id}`)?.value,start=$(`start-${r.source_id}`)?.value||firstLessonDate(r)
+      if(choice?.value!=='new'||!student||student==='new'||!course||courseRowsSafe().some(t=>t.id===course)||!start)continue
+      const saved=await api('source-enrollment',{source_origin:'https://corp.orangeapple.co',source_admission_id:r.source_id,source_class_id:String(activeWork.snapshot.classId),source_identity:admissionIdentity(r),student_id:student,course_id:course,enrollment_id:idFor('enrollment',r.source_id),start_date:start,status:$(`status-${r.source_id}`)?.value||'completed',external_link:`https://corp.orangeapple.co/dt_admissions/${r.source_id}`})
+      ensureActiveWork(activeWork)
+      ctx().enrollments=[...ctx().enrollments.filter(e=>e.id!==saved.enrollment.id),saved.enrollment]
+      fill(choice,ctx().enrollments,e=>e.id.slice(0,8),'略過此報名',SOURCE_ENROLLMENT_LABEL);choice.value=saved.enrollment.id
+      rows.push(r)
+    }
+    if(!rows.length)return []
+    await resolveRelevant(rows);ensureActiveWork(activeWork)
+    for(const r of rows)confirmed.set(r.source_id,signature(r))
+    summary();dirty()
+    return rows.map(r=>r.source_id)
+  }
   async function confirmRow(row) {
+    if(row.sourcePreviousAdmission&&$(`enrollment-${row.source_id}`).value==='new'){
+      if(studentSelect(row).value==='new')throw new Error('這位學生尚未在 EduLog 建立；先完成本次同步，再同步一次即可建立原站報名。')
+      if(!(await ensureSourceEnrollments([row.source_id])).length)throw new Error('請先選擇此報名的學生、課程與開始日期。')
+      notice('已建立原站報名並記住；這筆的報告會存為未排課報告。');return
+    }
     const student=studentSelect(row).value,course=$(`enrollment-course-${row.source_id}`).value,enrollment=$(`enrollment-${row.source_id}`).value,session=$('class-session').value
     if(!student||!course||!session)throw new Error('請先選擇此報名的學生、課程及目標班級。')
     if(row.student_source_id&&(!resolvedSourceRefs.has(`student:${row.student_source_id}`)||!resolvedSourceRefs.has(`enrollment:${row.source_id}`)))await resolveRelevant([row])
@@ -406,7 +431,8 @@ export function createMappingController(hooks) {
       const more=button(right,'載入更多學生候選',()=>studentPage(r,false));more.id=`more-students-${r.source_id}`;more.hidden=true
       let timer;const queryWhenReady=()=>{if(!c.isConnected)return;if(localPanel){timer=setTimeout(queryWhenReady,300);return}void localTask(()=>studentPage(r,true),c.querySelector('[data-query-student]'))};search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(queryWhenReady,300)})
       const cs=select(right,'此筆報名的課程',`enrollment-course-${r.source_id}`,ctx().courses,courseName,'請確認目標課程');cs.value=memo?.valid?memo.course_id:existing?.course_id||''
-      const es=select(right,'既有／新建報名',`enrollment-${r.source_id}`,ctx().enrollments,e=>e.id.slice(0,8),'略過此報名',createAllowed('enrollment')?'建立新報名':null);es.value=memo?.valid?memo.target_id||'':existing?.id||''
+      const es=select(right,'既有／新建報名',`enrollment-${r.source_id}`,ctx().enrollments,e=>e.id.slice(0,8),'略過此報名',r.sourcePreviousAdmission?SOURCE_ENROLLMENT_LABEL:createAllowed('enrollment')?'建立新報名':null);es.value=memo?.valid?memo.target_id||'':existing?.id||(r.sourcePreviousAdmission?'new':'')
+      if(r.sourcePreviousAdmission)right.append(el('p','這筆是學生在其他班級的報名，對不到 EduLog 班級。可掛到現有報名；或選「建立原站報名」，建立不屬於任何班級的報名，報告存為未排課報告。選擇會記住，之後同步不再詢問。','hint'))
       const queryButton=button(right,'查詢既有報名',()=>enrollmentPage(r));queryButton.id=`more-enrollments-${r.source_id}`;queryButton.dataset.enrollmentAction='true'
       const recheck=button(right,'重新核對此筆',async()=>{
         const selection=rowKey(r)
@@ -419,7 +445,7 @@ export function createMappingController(hooks) {
       const results=el('div',undefined,'enrollment-results');results.id=`enrollment-results-${r.source_id}`;right.append(results)
       const reviewLabel=el('label',undefined,'mapping-review'),review=el('input');review.type='checkbox';review.id=`review-${r.source_id}`;review.name=review.id;reviewLabel.htmlFor=review.id;reviewLabel.append(review,el('span','已核對來源與 EduLog 差異；若新建，確認需要獨立報名。'));right.append(reviewLabel)
       input(right,'報名開始日期',`start-${r.source_id}`,'date',existing?.start_date||r.data.start_date||firstLessonDate(r))
-      const status=select(right,'報名狀態',`status-${r.source_id}`,Object.entries(enrollmentStatuses).map(([id,name])=>({id,name})),r=>r.name,'請確認狀態');status.value=existing?.status||r.data.status||'regular'
+      const status=select(right,'報名狀態',`status-${r.source_id}`,Object.entries(enrollmentStatuses).map(([id,name])=>({id,name})),r=>r.name,'請確認狀態');status.value=existing?.status||r.data.status||(r.sourcePreviousAdmission?'completed':'regular')
       const error=el('p',undefined,'mapping-error');error.id=`mapping-error-${r.source_id}`;error.setAttribute('role','status');right.append(error)
       // New students, classes and courses are remembered by the import itself, so confirming them first is not offered.
       const confirmButton=button(right,'確認並記住此報名',async()=>{error.textContent='';await confirmRow(r)})
@@ -586,5 +612,5 @@ export function createMappingController(hooks) {
   $('more-sessions').addEventListener('click',()=>void run(async()=>{const old=$('class-session').value,p=await catalog('class_sessions',{classroom_id:$('classroom').value,cursor:$('more-sessions').dataset.cursor});ctx().class_sessions.push(...p.items||[]);fill($('class-session'),ctx().class_sessions,sessionLabel,'選擇目標班級',ctx().permissions.classroom?.class_create?'建立新班級…':null);$('class-session').value=old;$('more-sessions').hidden=!p.next_cursor;$('more-sessions').dataset.cursor=p.next_cursor||''},{readOnly:true,label:'正在載入更多班級'}))
   const skipAdmission=row=>{work().skippedAdmissions=[...new Set([...(work().skippedAdmissions||[]),row.source_id])];confirmed.delete(row.source_id);summary();dirty()}
   const restoreAdmission=row=>{work().skippedAdmissions=(work().skippedAdmissions||[]).filter(id=>id!==row.source_id);summary();dirty()}
-  return {confirmAdmission:row=>confirmRow(row),queryStudents:row=>studentPage(row,true),skipAdmission,restoreAdmission,resolveFieldRules,resolveReportFieldRules,appendReports,mount,resolve,destination,scoped,update,refreshCourses,courseRows,studentSelect,validateRow,validateReport,verifyReportRelationships,revealAdmission:sourceId=>{const row=work().snapshot.records.find(r=>r.kind==='enrollment'&&r.source_id===sourceId);if(!row)return false;view.revealRow(row);return true},courseFor:row=>selectedCourse(groups.find(g=>g.key===courseIdentity(row))),selectedCourseIds:()=>[...new Set(work().snapshot.records.filter(r=>r.kind==='enrollment'&&!skipped(r)&&studentSelect(r)?.value).map(r=>$(`enrollment-course-${r.source_id}`)?.value||selectedCourse(groups.find(g=>g.key===courseIdentity(r)))).filter(Boolean))]}
+  return {ensureSourceEnrollments,confirmAdmission:row=>confirmRow(row),queryStudents:row=>studentPage(row,true),skipAdmission,restoreAdmission,resolveFieldRules,resolveReportFieldRules,appendReports,mount,resolve,destination,scoped,update,refreshCourses,courseRows,studentSelect,validateRow,validateReport,verifyReportRelationships,revealAdmission:sourceId=>{const row=work().snapshot.records.find(r=>r.kind==='enrollment'&&r.source_id===sourceId);if(!row)return false;view.revealRow(row);return true},courseFor:row=>selectedCourse(groups.find(g=>g.key===courseIdentity(row))),selectedCourseIds:()=>[...new Set(work().snapshot.records.filter(r=>r.kind==='enrollment'&&!skipped(r)&&studentSelect(r)?.value).map(r=>$(`enrollment-course-${r.source_id}`)?.value||selectedCourse(groups.find(g=>g.key===courseIdentity(r)))).filter(Boolean))]}
 }
