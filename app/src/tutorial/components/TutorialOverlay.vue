@@ -148,7 +148,7 @@ const keepButton = ref<HTMLButtonElement | null>(null)
 async function onCardKeydown(event: KeyboardEvent) {
   if (event.key !== 'Escape' || tutorial.finished) return
   event.preventDefault()
-  if (confirmingLeave.value) { cancelLeave(); return }
+  if (confirmingLeave.value) { await cancelLeave(); return }
   confirmingLeave.value = true
   await nextTick()
   keepButton.value?.focus()
