@@ -404,3 +404,8 @@ Apply this migration before deploying the extension and API changes. Run the ext
 ## Source enrollments (1000186)
 
 `1000186_source_enrollments.sql` lets an Orange Apple admission that matches no EduLog class be kept as an enrollment without a class. `can_access_enrollment` now treats an enrollment with no class session and no classroom as visible to anyone who holds the same permission for its student (through any of the student's enrollments, or globally); class-scoped enrollments keep the class scope check. The service-role `web_extension_source_enrollment` RPC (`POST /api/extension/workspace/source-enrollments`) creates such an enrollment for a student the caller can view and create enrollments for, only in a course of an institution where that student already has an enrollment visible to the caller, then records the source link and admission memory so later syncs reuse it. Retries with the same admission return the remembered enrollment. Apply it before deploying the API and extension, then run `supabase/tests/source_enrollment_integration.sql`.
+
+
+## Koding comparison candidates (1000187)
+
+`1000187_koding_comparison_candidates.sql` adds the authenticated `koding_comparison_candidates()` RPC used by `GET /api/koding/comparison-candidates` for the homework check comparison group. It lists every student the caller may read credentials for (`teaching.student_credentials.read`), with the non-dropped enrollments in classes the caller may read and only the Orange Apple usernames (`Koding School (Orange Apple)`, `Koding School`, `Orange Apple`, non-blank). Passwords and other platforms are never returned. Apply it before deploying the API. Run `supabase/tests/koding_comparison_candidates_integration.sql` after applying it.

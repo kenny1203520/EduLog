@@ -72,6 +72,7 @@ DECLARE
     'public.has_system_permission(uuid,text)',
     'public.has_teaching_permission_any_scope(uuid,text)',
     'public.has_teaching_permission(uuid,text,uuid,uuid,uuid)',
+    'public.koding_comparison_candidates()',
     'public.prepare_repeatable_single_lesson_transfer(uuid,uuid,uuid)',
     'public.provision_class_reports(uuid)',
     'public.provision_occurrence_reports(uuid)',
