@@ -40,7 +40,7 @@ export const strings = {
   'ws.historyLabel': ['歷史課堂', 'Past lessons'],
   'ws.readHistory': ['一併讀取學生既有的學習紀錄', 'Read existing student reports'],
   'ws.internalLabel': ['內部紀錄', 'Internal notes'],
-  'ws.internalNotes': ['匯入教師內部紀錄（預設不匯入）', 'Include internal notes (off by default)'],
+  'ws.internalNotes': ['匯入教師內部紀錄（預設匯入）', 'Include internal notes (on by default)'],
   'ws.sourceTab': ['來源分頁', 'Source tab'],
   'ws.sourceChoose': ['選擇支援網站分頁', 'Choose a source tab'],
   'ws.readThis': ['讀取並核對', 'Read & check'],
