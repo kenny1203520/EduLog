@@ -41,7 +41,7 @@ export function applyAttendanceOverride(item) {
 export function planAutoAttendance({ sessionRoster, rosterComplete, targets, sourceStatus = () => null, dateFrom, dateTo }) {
   const days = [], skipped = []
   if (!rosterComplete || !sessionRoster) return { days, skipped }
-  for (const date of Object.keys(sessionRoster).sort()) {
+  for (const date of Object.keys(sessionRoster).sort((a,b)=>a.localeCompare(b))) {
     if (dateFrom && date < dateFrom || dateTo && date > dateTo) continue
     const cells = sessionRoster[date] || {}
     const inClass = Object.entries(cells).filter(([, cell]) => cell?.state === 'in-class')

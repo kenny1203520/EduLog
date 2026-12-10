@@ -1204,7 +1204,7 @@ async function previewAutoDecisions() {
   const targets=historyTargets(),roster=work.snapshot.sessionRoster,inRange=date=>date>=work.dateFrom&&date<=work.dateTo
   if(integrationCapabilities.makeup_reports)for(const [admission,kind] of Object.entries(work.autoMapping||{})){
     const target=targets.get(admission);if(kind!=='makeup'||!target?.id||target.isNew)continue
-    for(const date of Object.keys(roster).sort())if(inRange(date)&&roster[date]?.[admission]?.state==='in-class')work.autoDecisions.makeups.push({admission,enrollment_id:target.id,date,name:target.name||admission})
+    for(const date of Object.keys(roster).sort((a,b)=>a.localeCompare(b)))if(inRange(date)&&roster[date]?.[admission]?.state==='in-class')work.autoDecisions.makeups.push({admission,enrollment_id:target.id,date,name:target.name||admission})
   }
   if(!integrationCapabilities.attendance_autosync)return
   const sourceStatus=(admission,date,cell)=>{const status=work.snapshot.records.find(r=>r.kind==='report'&&r.source_id===cell.report_id)?.data?.attendance_status;return status==='present'||status==='absent'?status:null}
