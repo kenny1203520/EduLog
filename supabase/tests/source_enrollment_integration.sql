@@ -97,6 +97,10 @@ BEGIN
   END;
 END $$;
 
+-- An unscheduled report saved under the classless source enrollment.
+INSERT INTO public.enrollment_history_reports(id, user_id, enrollment_id, report_date, source_origin, source_admission_id, source_report_id, source_key, identity_status, content, external_link) VALUES
+  ('fe000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000101', 'f9000000-0000-4000-8000-000000000102', DATE '2025-03-08', 'https://corp.orangeapple.co', '55101', '66101', 'report:66101', 'verified', 'source comment', 'https://corp.orangeapple.co/dt_admissions/55101/reports/66101/edit');
+
 SET LOCAL ROLE authenticated;
 
 DO $$
@@ -111,6 +115,9 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.enrollments WHERE id = 'f9000000-0000-4000-8000-000000000102') THEN
     RAISE EXCEPTION 'source enrollment hidden by RLS';
   END IF;
+  IF jsonb_array_length(public.enrollment_history_access('list', jsonb_build_object('enrollment_id', 'f9000000-0000-4000-8000-000000000102'))->'items') <> 1 THEN
+    RAISE EXCEPTION 'unscheduled report of a classless enrollment is not listed';
+  END IF;
 
   -- Someone who cannot view the student cannot see it.
   PERFORM set_config('request.jwt.claim.sub', 'f1000000-0000-4000-8000-000000000103', true);
@@ -118,6 +125,9 @@ BEGIN
   IF public.can_access_enrollment('f9000000-0000-4000-8000-000000000102', 'teaching.enrollments.read')
     OR EXISTS (SELECT 1 FROM public.enrollments WHERE id = 'f9000000-0000-4000-8000-000000000102') THEN
     RAISE EXCEPTION 'outsider can read the source enrollment';
+  END IF;
+  IF jsonb_array_length(public.enrollment_history_access('list', jsonb_build_object('enrollment_id', 'f9000000-0000-4000-8000-000000000102'))->'items') <> 0 THEN
+    RAISE EXCEPTION 'outsider can list the unscheduled report';
   END IF;
 END $$;
 

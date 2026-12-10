@@ -129,5 +129,26 @@ END $$;
 REVOKE ALL ON FUNCTION public.web_extension_source_enrollment(uuid, text, text, jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.web_extension_source_enrollment(uuid, text, text, jsonb) TO service_role;
 
+-- Unscheduled reports of a classless source enrollment must still list.
+-- The list joined class_sessions with an inner join and checked the class;
+-- can_access_enrollment above already decides class-bound access.
+DO $migration$
+DECLARE
+  v_definition text;
+  v_join constant text := 'JOIN public.class_sessions cs ON cs.id=e.class_session_id';
+  v_check constant text := 'AND public.can_access_class_session(cs.id,''teaching.class_sessions.read'')';
+BEGIN
+  v_definition := pg_get_functiondef('public.enrollment_history_access(text,jsonb)'::regprocedure);
+  IF array_length(string_to_array(v_definition, v_join), 1) <> 2
+     OR array_length(string_to_array(v_definition, v_check), 1) <> 2 THEN
+    RAISE EXCEPTION 'ENROLLMENT_HISTORY_LIST_PATCH_FAILED';
+  END IF;
+  v_definition := replace(v_definition, v_join, 'LEFT ' || v_join);
+  v_definition := replace(v_definition, v_check,
+    'AND (e.class_session_id IS NULL OR public.can_access_class_session(cs.id,''teaching.class_sessions.read''))');
+  EXECUTE v_definition;
+END
+$migration$;
+
 NOTIFY pgrst, 'reload schema';
 COMMIT;
