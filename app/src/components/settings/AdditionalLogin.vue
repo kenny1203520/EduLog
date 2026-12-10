@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FactorChallenge from './FactorChallenge.vue'
+import { preferenceStorage } from '@/consent/preferenceStorage'
 import { additionalAuth, supportsWebAuthn, type AuthCapabilities, type Factor, type LoginMethod } from '@/services/auth/AdditionalAuthService'
 
 const props = defineProps<{ methods?: AuthCapabilities['methods']; mfaRequired: boolean; online: boolean; returnTo?: string }>()
@@ -35,11 +36,23 @@ async function perform(action: () => Promise<void>) {
     try { await action() } catch { error.value = true }
     finally { busy.value = false }
 }
+/** Only the random factor id is kept, and only with functional-storage consent. */
+const lastMethodKey = 'edulog.mfaMethod'
+/** The last authenticator used here if it still exists; otherwise any real authenticator before recovery codes. */
+function defaultFactor(list: Factor[]) {
+    const last = preferenceStorage.getItem(lastMethodKey)
+    return list.find(factor => factor.id === last && factor.factor_type !== 'recovery_code')
+        ?? list.find(factor => factor.factor_type !== 'recovery_code') ?? list[0]
+}
 async function loadFactors() {
     await perform(async () => {
         factors.value = (await additionalAuth.factors()).filter(factor => factor.status === 'verified' && factor.can_verify)
-        selectedId.value = factors.value[0]?.id ?? ''
+        selectedId.value = defaultFactor(factors.value)?.id ?? ''
     })
+}
+function factorVerified(redirect: string) {
+    if (selected.value && selected.value.factor_type !== 'recovery_code') preferenceStorage.setItem(lastMethodKey, selected.value.id)
+    emit('verified', redirect)
 }
 watch(() => props.mfaRequired, value => { if (value) void loadFactors() })
 onMounted(() => { if (props.mfaRequired) void loadFactors() })
@@ -80,7 +93,7 @@ function signInWithPasskey() {
                 <option v-for="factor in factors" :key="factor.id" :value="factor.id">{{ factorLabel(factor) }}</option>
             </select>
         </label>
-        <FactorChallenge v-if="selected" :key="selected.id" :factor="selected" @verified="emit('verified', $event)" />
+        <FactorChallenge v-if="selected" :key="selected.id" :factor="selected" @verified="factorVerified" />
         <p v-else-if="!busy && !error && !passkeyStep" role="status" class="text-sm">{{ $t('auth.no_available_factor') }}</p>
         <button v-if="passkeyStep" type="button" :disabled="busy || !online"
             class="min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 text-sm font-semibold text-ink focus-visible:ring-2 focus-visible:ring-brand-ink disabled:opacity-50"
