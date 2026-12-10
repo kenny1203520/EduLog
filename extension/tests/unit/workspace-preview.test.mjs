@@ -46,7 +46,7 @@ test('a late binding response cannot update a changed work context',async()=>{
 const row = n => ({source_id:String(n),target_id:`target-${n}`,overwrite:[],record:{kind:'course',data:{subject:'合成課程',stage:'初階'}}})
 function previewFixture(work, rows) {
   const calls=[],saved=[],controls={apply:{disabled:false},'preview-section':{hidden:false}}
-  const context=vm.createContext({work,rows,labels,splitBatches,validateBatches,importBatchRequest,crypto:{randomUUID:(()=>{let n=0;return()=>`new-key-${++n}`})()},integrationCapabilities:{enrollment_history_reports:true},refreshHistoryPlan:async()=>{},previewAutoDecisions:async()=>{},batchBytes:180000,previewResults:[{old:true}],saveState:'saved',saveFailureWorkId:'',unsavedWorkId:'',mappingController:{ensureSourceEnrollments:async()=>[],resolveFieldRules:async()=>{},verifyReportRelationships:async()=>{}},prepareRows:()=>rows,$:id=>controls[id],save:async()=>saved.push(structuredClone(context.work)),renderNoopSummary:()=>calls.push({operation:'empty-summary'}),renderDifferences:()=>calls.push({operation:'render'}),taskStatus(){},notice(){},api:async(operation,body,extra)=>{
+  const context=vm.createContext({work,rows,labels,splitBatches,validateBatches,importBatchRequest,crypto:{randomUUID:(()=>{let n=0;return()=>`new-key-${++n}`})()},integrationCapabilities:{enrollment_history_reports:true},refreshHistoryPlan:async()=>{},previewAutoDecisions:async()=>calls.push({operation:'auto-decisions'}),batchBytes:180000,previewResults:[{old:true}],saveState:'saved',saveFailureWorkId:'',unsavedWorkId:'',mappingController:{ensureSourceEnrollments:async()=>[],resolveFieldRules:async()=>{},verifyReportRelationships:async()=>{}},prepareRows:()=>rows,$:id=>controls[id],save:async()=>saved.push(structuredClone(context.work)),renderNoopSummary:()=>calls.push({operation:'empty-summary'}),renderDifferences:()=>calls.push({operation:'render'}),taskStatus(){},notice(){},api:async(operation,body,extra)=>{
     calls.push({operation,body:structuredClone(body),extra})
     if(['preview','apply'].includes(operation)&&Object.keys(body).some(key=>!['key','rows','dependencies'].includes(key)))throw Object.assign(new Error('Unrecognized key'),{code:'VALIDATION_FAILED'})
     if(operation==='job')return{id:'new-job'}
@@ -67,7 +67,7 @@ function previewFixture(work, rows) {
 }
 const work = () => ({id:'local-work',type:'import',status:'collected',done:0,jobId:'old-job',batches:[{key:'old-key',rows:[row(1)]}],snapshot:{sourceOrigin:'https://corp.orangeapple.co',classId:'11'},destination:{course_ids:['course']},uiState:[{id:'student',value:'kept'}]})
 test('no new data produces a review summary without cancelling or creating a server job',async()=>{
- const current=work(),original=structuredClone(current),f=previewFixture(current,[]);await f.preview(false);assert.deepEqual(current,{...original,previewDirty:true});assert.deepEqual(f.calls,[{operation:'empty-summary'}]);assert.equal(f.saved.length,1);assert.equal(f.controls.apply.disabled,true)
+ const current=work(),original=structuredClone(current),f=previewFixture(current,[]);await f.preview(false);assert.deepEqual(current,{...original,previewDirty:true});assert.deepEqual(f.calls,[{operation:'auto-decisions'},{operation:'empty-summary'}],'roster-only changes are still checked when nothing new is imported');assert.equal(f.saved.length,1);assert.equal(f.controls.apply.disabled,true)
 })
 
 test('sync stays disabled until the current preview, stale decisions, and local save are all valid',()=>{

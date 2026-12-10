@@ -713,7 +713,8 @@ async function preview(reuse = false) {
       }
       if (dependencies.size) batch.dependencies = [...dependencies.values()].map(parent => ({ key: parent.key, fingerprint: parent.previewFingerprint || '' }))
     }
-    if (!batches.length) {renderNoopSummary();return}
+    // Nothing new to import can still leave roster changes: check those against the last job.
+    if (!batches.length) {await previewAutoDecisions();renderNoopSummary();return}
     work.blockedRows = []
     work.previewDirty = true; previewResults = []; $('apply').disabled = true
     const startingNextRound=work.continuationMode&&Boolean(work.jobId)
@@ -797,6 +798,23 @@ function renderNoopSummary() {
   $('diff-list').replaceChildren(node('p','本次核對不需要建立新工作。既有報告與檢查點保留；待處理項目可返回「處理例外」核對。'))
   if(issueCounts.pending||issueCounts.skipped){work.status='partial_complete';renderImportOutcome()}
   notice('核對完成：沒有新的可寫入資料，不會重送已同步報告。')
+  renderNoopAutoDecisions()
+}
+// Roster-only changes (a student left the source class, or came back) have no import rows,
+// so their automatic decisions get their own confirm button here.
+function renderNoopAutoDecisions() {
+  const decisions=work.autoDecisions;if(!decisions||!(decisions.attendance.length||decisions.makeups.length))return
+  const list=$('diff-list');renderAutoDecisions(list)
+  const button=node('button','套用自動判定','btn btn-primary');button.type='button'
+  button.addEventListener('click',async()=>{
+    button.disabled=true;work.needs||=[];const before=work.needs.length;delete work.autoAttendanceSummary
+    try{
+      await applyMakeupReports();await bindCreatedEnrollments();await applyHistoryBindings();await applyAutoAttendance()
+      const summary=work.autoAttendanceSummary,problems=work.needs.slice(before)
+      notice(problems.length?problems.join(' '):`自動判定已套用${summary?`：出缺席 ${summary.applied} 項${summary.skipped?`，${summary.skipped} 項已保留 EduLog 現況`:''}`:''}。`,Boolean(problems.length))
+    }catch(error){button.disabled=false;notice(error.message,true)}
+  })
+  list.append(button)
 }
 function staleReasonLabel(diagnostics) {
   const t=key=>globalThis.edulogUi?.t(key)
