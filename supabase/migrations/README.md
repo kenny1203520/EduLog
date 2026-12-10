@@ -413,3 +413,7 @@ Apply this migration before deploying the extension and API changes. Run the ext
 ## Tutorial progress (1000188)
 
 `1000188_user_tutorial_state.sql` adds `user_preferences.tutorial_state`, a JSON object (at most 16 KiB) holding the guided-tutorial progress and welcome-card state for the owner. It reuses the table's owner-only RLS policies and changes no existing rows. The API accepts it through `PATCH /api/v1/user-preferences/me` and returns it in the preferences and settings aggregates. Apply it before deploying the API.
+
+## Sign-in provider usage (1000189)
+
+`1000189_auth_provider_identity_usage.sql` adds the service-role-only `auth_provider_identity_usage(p_provider)` RPC. It returns how many accounts are linked to a custom sign-in provider and how many of them have no other identity, without returning user data. The API shows these counts before an administrator deletes a provider, because GoTrue deletes only the provider row and keeps `auth.identities`. Apply it before deploying the API.

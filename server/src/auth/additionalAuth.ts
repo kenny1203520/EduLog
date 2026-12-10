@@ -34,12 +34,14 @@ function authEndpoint(config: ApiConfig, path: string) {
   return `${base.replace(/\/$/, '')}${path}`
 }
 
-async function requestAuth<T>(config: ApiConfig, path: string, options: { body?: unknown; token?: string; method?: 'POST' | 'DELETE' | 'PATCH' } = {}): Promise<T> {
+async function requestAuth<T>(config: ApiConfig, path: string, options: { body?: unknown; token?: string; method?: 'POST' | 'DELETE' | 'PATCH' | 'PUT'; admin?: boolean } = {}): Promise<T> {
+  // Admin calls are server-only and act on one user the caller has already been proven to own.
+  const token = options.admin ? config.SUPABASE_SERVICE_ROLE_KEY : options.token
   try {
     const response = await fetch(authEndpoint(config, path), {
       method: options.method ?? (options.body === undefined ? 'GET' : 'POST'),
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
-      headers: { apikey: config.SUPABASE_ANON_KEY, 'content-type': 'application/json', ...(options.token ? { authorization: `Bearer ${options.token}` } : {}) },
+      headers: { apikey: options.admin ? config.SUPABASE_SERVICE_ROLE_KEY : config.SUPABASE_ANON_KEY, 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
       redirect: 'error',
       signal: AbortSignal.timeout(10_000),
     })
@@ -62,13 +64,29 @@ async function getFactors(config: ApiConfig, token: string) {
   return result.data.factors ?? []
 }
 
-export async function ensureSessionAssurance(config: ApiConfig, token: string, user?: { factors?: Array<{ status: string }> }) {
+type FactorState = { status: string; factor_type?: string }
+/** Recovery codes only stand in for another factor; on their own they never require a second step. */
+export const isSecondFactor = (factor: FactorState) => factor.status === 'verified' && factor.factor_type !== 'recovery_code'
+
+export async function ensureSessionAssurance(config: ApiConfig, token: string, user?: { factors?: FactorState[] }) {
   // The caller must authenticate the JWT (or receive it directly from GoTrue) before inspecting its claims.
-  let aal: unknown
-  try { aal = decodeJwt(token).aal } catch { /* Get factor state for legacy or opaque sessions. */ }
-  if (aal === 'aal2') return
+  let claims: { aal?: unknown; amr?: unknown } = {}
+  try { claims = decodeJwt(token) } catch { /* Get factor state for legacy or opaque sessions. */ }
+  if (claims.aal === 'aal2') return
+  // GoTrue issues passkey sign-ins at aal1, but a passkey already proves possession
+  // plus user verification, so EduLog does not ask for a second factor after it.
+  if (Array.isArray(claims.amr) && claims.amr.some(entry => (entry as { method?: unknown } | null)?.method === 'passkey')) return
   const factors = user ? user.factors ?? [] : await getFactors(config, token)
-  if (factors.some(factor => factor.status === 'verified')) throw new ApiError(403, 'MFA_REQUIRED', 'Complete multi-factor authentication to continue')
+  if (factors.some(isSecondFactor)) throw new ApiError(403, 'MFA_REQUIRED', 'Complete multi-factor authentication to continue')
+}
+
+/** Recovery codes back up other factors, so they go away with the last one. */
+async function removeOrphanedRecoveryCodes(config: ApiConfig, userId: string, token: string) {
+  const factors = await getFactors(config, token)
+  if (factors.some(isSecondFactor)) return
+  for (const factor of factors.filter(candidate => candidate.factor_type === 'recovery_code')) {
+    await requestAuth(config, `/admin/users/${userId}/factors/${factor.id}`, { method: 'DELETE', admin: true })
+  }
 }
 
 type AuthRouteOptions = {
@@ -219,6 +237,17 @@ export function registerAdditionalAuthRoutes(router: Router, { config, activeAcc
     return result(req, res, { redirect: await activateSession(req, res, session) })
   })
 
+  // Second step with a passkey: valid only when the passkey belongs to the account being verified.
+  router.post('/me/mfa/passkey/verify', rateLimit(limitOptions), challengeAccount, async (req, res) => {
+    requireEnabled((await settings()).passkeys_enabled)
+    browserToken(req)
+    const session = await requestAuth<GoTrueSession>(config, '/passkeys/authentication/verify', { body: passkeyVerification.parse(req.body) })
+    let subject: unknown
+    try { subject = decodeJwt(session.access_token).sub } catch { /* rejected below */ }
+    if (subject !== req.user!.id) throw new ApiError(403, 'PASSKEY_ACCOUNT_MISMATCH', 'This passkey belongs to a different account')
+    return result(req, res, { redirect: await activateSession(req, res, session) })
+  })
+
   router.get('/me/factors', rateLimit(limitOptions), challengeAccount, async (req, res) => {
     const token = browserToken(req)
     const factors = await getFactors(config, token)
@@ -234,7 +263,22 @@ export function registerAdditionalAuthRoutes(router: Router, { config, activeAcc
   })
   router.delete('/me/factors/:id', rateLimit(limitOptions), activeAccount, async (req, res) => {
     const id = z.uuid().parse(req.params.id)
-    return result(req, res, await requestAuth(config, `/factors/${id}`, { method: 'DELETE', token: browserToken(req) }))
+    const token = browserToken(req)
+    const factor = (await getFactors(config, token)).find(candidate => candidate.id === id)
+    if (!factor || factor.factor_type === 'recovery_code') throw new ApiError(404, 'NOT_FOUND', 'The authenticator was not found')
+    const data = await requestAuth(config, `/factors/${id}`, { method: 'DELETE', token })
+    // GoTrue drops this session to aal1 after unenrolling, so the cleanup uses the admin API.
+    await removeOrphanedRecoveryCodes(config, req.user!.id, token)
+    return result(req, res, data)
+  })
+  router.patch('/me/factors/:id', rateLimit(limitOptions), activeAccount, async (req, res) => {
+    const id = z.uuid().parse(req.params.id)
+    const body = z.object({ friendly_name: z.string().trim().min(1).max(120) }).strict().parse(req.body)
+    const factor = (await getFactors(config, browserToken(req))).find(candidate => candidate.id === id)
+    if (!factor || factor.factor_type === 'recovery_code') throw new ApiError(404, 'NOT_FOUND', 'The authenticator was not found')
+    // GoTrue has no user-facing rename; ownership is proven by the user's own factor list above.
+    await requestAuth(config, `/admin/users/${req.user!.id}/factors/${id}`, { method: 'PUT', admin: true, body })
+    return result(req, res, { id, friendly_name: body.friendly_name })
   })
   const factorActions = ['/challenge', '/verify'] as const
   for (const action of factorActions) {
@@ -262,15 +306,24 @@ export function registerAdditionalAuthRoutes(router: Router, { config, activeAcc
     ['get', '/me/recovery-codes', recoveryPath],
     ['post', '/me/recovery-codes', recoveryPath],
     ['post', '/me/recovery-codes/regenerate', `${recoveryPath}/regenerate`],
-    ['delete', '/me/recovery-codes', recoveryPath],
   ] as const) {
     router[method](route, rateLimit(limitOptions), activeAccount, async (req, res) => {
       requireEnabled(config.AUTH_MFA_RECOVERY_CODES_ENABLED)
       const token = browserToken(req)
-      return result(req, res, await requestAuth(config, path, method === 'get' ? { token }
-        : method === 'delete' ? { token, method: 'DELETE' } : { token, body: {} }))
+      return result(req, res, await requestAuth(config, path, method === 'get' ? { token } : { token, body: {} }))
     })
   }
+  // Recovery codes can only be replaced while another factor exists. Without one
+  // (for example codes left over from an older release) they can be cleared.
+  router.delete('/me/recovery-codes', rateLimit(limitOptions), activeAccount, async (req, res) => {
+    requireEnabled(config.AUTH_MFA_RECOVERY_CODES_ENABLED)
+    const token = browserToken(req)
+    if ((await getFactors(config, token)).some(isSecondFactor)) {
+      throw new ApiError(409, 'RECOVERY_CODES_REQUIRED', 'Recovery codes stay while another authenticator is set up')
+    }
+    await removeOrphanedRecoveryCodes(config, req.user!.id, token)
+    return result(req, res, null)
+  })
   router.post('/me/recovery-codes/verify', rateLimit(limitOptions), challengeAccount, async (req, res) => {
     requireEnabled(config.AUTH_MFA_RECOVERY_CODES_ENABLED)
     const body = z.object({ code: z.string().trim().min(1).max(128) }).strict().parse(req.body)
@@ -289,6 +342,12 @@ export function registerAdditionalAuthRoutes(router: Router, { config, activeAcc
       return result(req, res, await requestAuth(config, `/passkeys/registration/${action}`, { token: browserToken(req), body }))
     })
   }
+  router.patch('/me/passkeys/:id', rateLimit(limitOptions), activeAccount, async (req, res) => {
+    requireEnabled((await settings()).passkeys_enabled)
+    const id = z.uuid().parse(req.params.id)
+    const body = z.object({ friendly_name: z.string().trim().min(1).max(120) }).strict().parse(req.body)
+    return result(req, res, await requestAuth(config, `/passkeys/${id}`, { token: browserToken(req), method: 'PATCH', body }))
+  })
   router.delete('/me/passkeys/:id', rateLimit(limitOptions), activeAccount, async (req, res) => {
     requireEnabled((await settings()).passkeys_enabled)
     const id = z.uuid().parse(req.params.id)

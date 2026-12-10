@@ -12,11 +12,16 @@ type ProviderType = 'oidc' | 'oauth2'
 type CustomProvider = { identifier: string; name: string; provider_type: ProviderType; enabled: boolean }
 type ProviderStatus = {
     enabled: boolean
+    /** Deployment variable names still blocking management; absent from older APIs. */
+    missing?: string[]
     builtin: Array<{ identifier: string; enabled: boolean }> | null
     custom: CustomProvider[] | null
     callback_url: string
 }
-type Action = 'enable' | 'disable' | 'rotate_secret'
+type Action = 'enable' | 'disable' | 'rotate_secret' | 'edit' | 'delete'
+type EndpointKey = 'issuer' | 'discovery_url' | 'authorization_url' | 'token_url' | 'userinfo_url'
+type ProviderDetails = CustomProvider & Partial<Record<EndpointKey, string | null>>
+type ProviderUsage = { linked: number; sole_method: number }
 
 const endpoint = '/auth/provider-admin'
 const inputClass = ui.input
@@ -31,6 +36,13 @@ const draft = ref(initialDraft())
 const operation = ref<{ id: string; action: Action }>()
 const confirmed = ref(false)
 const replacement = ref('')
+// Edit form: client_id is never returned, so a blank value keeps the current one.
+const editDetails = ref<ProviderDetails>()
+const editFields = ref<{ name: string; client_id: string } & Record<EndpointKey, string>>()
+const usage = ref<ProviderUsage>()
+const deleteConfirmation = ref('')
+const detailsFailed = ref(false)
+const endpointKeys = (type: ProviderType): EndpointKey[] => type === 'oidc' ? ['issuer', 'discovery_url'] : ['authorization_url', 'token_url', 'userinfo_url']
 const loading = ref(false)
 const saving = ref(false)
 const failed = ref(false)
@@ -38,6 +50,16 @@ const error = ref('')
 const notice = ref('')
 const actionForm = ref<HTMLFormElement>()
 const callbackField = ref<HTMLInputElement>()
+// Example values shown beside each missing deployment variable. The internal
+// GoTrue URL has no example here; its value for the bundled stack is in .env.example.
+const missingExamples: Record<string, string> = {
+    EDULOG_AUTH_PROVIDER_ADMIN_ENABLED: 'true',
+    EDULOG_AUTH_PROVIDER_ALLOWED_ORIGINS: 'https://auth.example.com',
+}
+const missingSettings = computed(() => {
+    const names = info.value?.missing?.length ? info.value.missing : ['EDULOG_AUTH_PROVIDER_ADMIN_ENABLED']
+    return names.map(name => ({ name, line: `${name}=${missingExamples[name] ?? ''}` }))
+})
 const activeBuiltIn = computed(() => info.value?.builtin?.filter(item => item.enabled) ?? [])
 const failedSection = computed(() => info.value?.builtin === null || (info.value?.enabled && info.value.custom === null))
 
@@ -62,6 +84,9 @@ const errorKeys: Record<string, string> = {
     AUTH_PROVIDER_CONFLICT: 'conflict',
     AUTH_PROVIDER_ADMIN_DISABLED: 'disabled_hint',
     AUTH_PROVIDER_REJECTED: 'rejected',
+    AUTH_PROVIDER_MUST_BE_DISABLED: 'must_disable',
+    AUTH_PROVIDER_NO_CHANGES: 'no_changes',
+    AUTH_PROVIDER_CONFIRMATION_MISMATCH: 'confirm_mismatch',
 }
 
 function showError(cause: unknown) {
@@ -105,13 +130,55 @@ function cancelAction() {
     operation.value = undefined
     replacement.value = ''
     confirmed.value = false
+    editDetails.value = undefined
+    editFields.value = undefined
+    usage.value = undefined
+    deleteConfirmation.value = ''
+    detailsFailed.value = false
 }
+
+const providerUrl = (id: string, suffix = '') => endpoint + '/' + encodeURIComponent(id) + suffix
+
+async function loadActionDetails(id: string, action: Action) {
+    try {
+        if (action === 'edit') {
+            const details = (await apiV1Client.get<ProviderDetails>(providerUrl(id))).data
+            editDetails.value = details
+            editFields.value = {
+                name: details.name, client_id: '',
+                issuer: details.issuer ?? '', discovery_url: details.discovery_url ?? '',
+                authorization_url: details.authorization_url ?? '', token_url: details.token_url ?? '', userinfo_url: details.userinfo_url ?? '',
+            }
+        } else if (action === 'delete') {
+            usage.value = (await apiV1Client.get<ProviderUsage>(providerUrl(id, '/usage'))).data
+        }
+    } catch {
+        detailsFailed.value = true
+    }
+}
+
+/** Only fields that differ from the stored values; GoTrue keeps omitted ones. */
+const editChanges = computed(() => {
+    const details = editDetails.value, fields = editFields.value
+    if (!details || !fields) return {}
+    const changes: Record<string, string> = {}
+    if (fields.name.trim() && fields.name.trim() !== details.name) changes.name = fields.name.trim()
+    if (fields.client_id.trim()) changes.client_id = fields.client_id.trim()
+    for (const key of endpointKeys(details.provider_type)) {
+        const value = fields[key].trim()
+        if (value && value !== (details[key] ?? '')) changes[key] = value
+    }
+    return changes
+})
+// Renaming works while enabled; connection settings need the provider disabled first.
+const connectionLocked = computed(() => Boolean(editDetails.value?.enabled))
 
 async function selectAction(id: string, action: Action) {
     cancelAction()
     error.value = ''
     notice.value = ''
     operation.value = { id, action }
+    await loadActionDetails(id, action)
     await nextTick()
     actionForm.value?.querySelector<HTMLElement>('input, button')?.focus()
 }
@@ -119,15 +186,21 @@ async function selectAction(id: string, action: Action) {
 async function updateProvider() {
     if (!operation.value) return
     const { id, action } = operation.value
+    if (action === 'edit' && !Object.keys(editChanges.value).length) {
+        error.value = 'no_changes'
+        return
+    }
     const fields = action === 'enable' ? { callback_confirmed: confirmed.value }
-        : action === 'rotate_secret' ? { client_secret: replacement.value } : {}
+        : action === 'rotate_secret' ? { client_secret: replacement.value }
+        : action === 'edit' ? editChanges.value : {}
     saving.value = true
     error.value = ''
     notice.value = ''
     try {
-        await apiV1Client.patch(endpoint + '/' + encodeURIComponent(id), { action, ...fields })
+        if (action === 'delete') await apiV1Client.delete(providerUrl(id), { confirm_identifier: deleteConfirmation.value.trim() })
+        else await apiV1Client.patch(providerUrl(id), { action, ...fields })
         cancelAction()
-        notice.value = 'updated'
+        notice.value = action === 'delete' ? 'deleted' : 'updated'
         await load()
     } catch (cause) {
         showError(cause)
@@ -180,7 +253,13 @@ onMounted(load)
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-500"><MethodIcon name="shield" /></span>
                 <div class="min-w-0 text-sm">
                     <p class="font-bold text-gray-800">{{ $t('settings.login_providers.disabled_hint') }}</p>
-                    <p class="mt-1 text-gray-600">{{ $t('settings.login_providers.enable_hint') }} <code translate="no" class="break-all rounded bg-white px-1.5 py-0.5 font-mono text-xs">EDULOG_AUTH_PROVIDER_ADMIN_ENABLED=true</code></p>
+                    <p class="mt-1 text-gray-600">{{ $t('settings.login_providers.enable_hint') }}</p>
+                    <ul class="mt-2 space-y-1.5">
+                        <li v-for="setting in missingSettings" :key="setting.name">
+                            <code translate="no" class="break-all rounded bg-white px-1.5 py-0.5 font-mono text-xs">{{ setting.line }}</code>
+                            <p v-if="setting.name === 'EDULOG_AUTH_PROVIDER_ALLOWED_ORIGINS'" class="mt-1 text-xs text-gray-500">{{ $t('settings.login_providers.allowed_origins_hint') }}</p>
+                        </li>
+                    </ul>
                 </div>
             </div>
             <template v-else>
@@ -209,8 +288,14 @@ onMounted(load)
                             <button type="button" :class="buttonClass" :disabled="saving" @click="selectAction(provider.identifier, provider.enabled ? 'disable' : 'enable')">
                                 {{ provider.enabled ? $t('settings.login_providers.disable') : $t('settings.login_providers.enable') }}
                             </button>
+                            <button type="button" :class="buttonClass" :disabled="saving" @click="selectAction(provider.identifier, 'edit')">
+                                {{ $t('settings.login_providers.edit') }}
+                            </button>
                             <button type="button" :class="buttonClass" :disabled="saving" @click="selectAction(provider.identifier, 'rotate_secret')">
                                 {{ $t('settings.login_providers.rotate_secret') }}
+                            </button>
+                            <button v-if="!provider.enabled" type="button" :class="ui.danger" :disabled="saving" @click="selectAction(provider.identifier, 'delete')">
+                                {{ $t('settings.login_providers.delete') }}
                             </button>
                         </div>
                         <form v-else :ref="el => actionForm = (el as HTMLFormElement | undefined)" class="space-y-3" @submit.prevent="updateProvider">
@@ -222,9 +307,45 @@ onMounted(load)
                                 {{ $t('settings.login_providers.new_secret') }}
                                 <PasswordInput id="provider-replacement" v-model="replacement" purpose="new" required :maxlength="2048" :input-class="inputClass" />
                             </label>
+                            <p v-else-if="detailsFailed" role="alert" :class="ui.alert">{{ $t('settings.login_providers.details_failed') }}</p>
+                            <template v-else-if="operation.action === 'edit'">
+                                <fieldset v-if="editFields && editDetails" class="grid gap-3 md:grid-cols-2" :disabled="saving">
+                                    <p class="text-xs text-gray-600 md:col-span-2">
+                                        {{ $t('settings.login_providers.edit_identity', { identifier: editDetails.identifier, type: editDetails.provider_type === 'oidc' ? 'OIDC' : 'OAuth 2.0' }) }}
+                                    </p>
+                                    <label class="text-sm font-bold text-gray-700">
+                                        {{ $t('settings.login_providers.name') }}
+                                        <input v-model="editFields.name" required maxlength="100" :class="inputClass" />
+                                    </label>
+                                    <label class="text-sm font-bold text-gray-700">
+                                        {{ $t('settings.login_providers.client_id') }}
+                                        <span class="block font-normal text-gray-600">{{ $t('settings.login_providers.client_id_keep') }}</span>
+                                        <input v-model="editFields.client_id" dir="ltr" spellcheck="false" maxlength="512" :disabled="connectionLocked" :class="inputClass" />
+                                    </label>
+                                    <label v-for="key in endpointKeys(editDetails.provider_type)" :key="key" class="text-sm font-bold text-gray-700">
+                                        {{ $t('settings.login_providers.' + key) }}
+                                        <input v-model="editFields[key]" dir="ltr" type="url" inputmode="url" maxlength="2048" :disabled="connectionLocked" :class="inputClass" />
+                                    </label>
+                                    <p v-if="connectionLocked" class="text-xs text-gray-600 md:col-span-2">{{ $t('settings.login_providers.edit_locked') }}</p>
+                                    <p v-else class="text-xs text-gray-600 md:col-span-2">{{ $t('settings.login_providers.edit_reenable') }}</p>
+                                </fieldset>
+                                <p v-else role="status" class="text-sm text-gray-600">{{ $t('common.loading') }}</p>
+                            </template>
+                            <template v-else-if="operation.action === 'delete'">
+                                <div v-if="usage" class="space-y-2 rounded-xl border border-rose-100 bg-rose-50/60 p-3 text-sm text-rose-900">
+                                    <p class="font-bold">{{ $t('settings.login_providers.delete_usage', usage.linked, { named: { count: usage.linked } }) }}</p>
+                                    <p v-if="usage.sole_method">{{ $t('settings.login_providers.delete_sole', usage.sole_method, { named: { count: usage.sole_method } }) }}</p>
+                                    <p>{{ $t('settings.login_providers.delete_restore') }}</p>
+                                </div>
+                                <p v-else role="status" class="text-sm text-gray-600">{{ $t('common.loading') }}</p>
+                                <label for="provider-delete-confirm" class="block text-sm font-bold">
+                                    {{ $t('settings.login_providers.delete_confirm', { identifier: operation.id }) }}
+                                    <input id="provider-delete-confirm" v-model="deleteConfirmation" dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" required :class="inputClass" />
+                                </label>
+                            </template>
                             <p v-else class="text-sm">{{ $t('settings.login_providers.confirm_disable') }}</p>
                             <div class="flex flex-wrap gap-2">
-                                <button type="submit" :class="buttonClass" :disabled="saving">{{ $t('settings.login_providers.' + operation.action) }}</button>
+                                <button type="submit" :class="operation.action === 'delete' ? ui.dangerSolid : buttonClass" :disabled="saving || detailsFailed || (operation.action === 'delete' && deleteConfirmation.trim() !== operation.id)">{{ $t('settings.login_providers.' + (operation.action === 'edit' ? 'save_edit' : operation.action)) }}</button>
                                 <button type="button" :class="buttonClass" :disabled="saving" @click="cancelAction">{{ $t('common.cancel') }}</button>
                             </div>
                         </form>

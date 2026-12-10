@@ -73,6 +73,10 @@
     "panel_ui": {
       "purpose": "Remembers which sections of the browser extension side panel are open.",
       "lifetime": "Until you clear this site's data or turn off preferences."
+    },
+    "mfa_method": {
+      "purpose": "Remembers which authenticator you last used for the second sign-in step, so it is selected first. It stores only that authenticator's random ID, never a code.",
+      "lifetime": "Until you clear this site's data or turn off preferences."
     }
   },
   "settings_entry": {
