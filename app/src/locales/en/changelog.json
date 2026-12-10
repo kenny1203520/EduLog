@@ -1,6 +1,26 @@
 {
     "entries": [
         {
+            "version": "2.0.0-alpha.12",
+            "date": "2026-12-10",
+            "changes": {
+                "added": [
+                    "Add guided tutorials with a practice sandbox that never touches real data.",
+                    "Show source-site reports without a matching session as unscheduled reports, and create classless source enrollments for previous admissions.",
+                    "Redesign the landing page and add privacy, terms and accessibility pages, cookie consent and a 404 page.",
+                    "Add a sign-in methods card with QR-code authenticator setup and passkey detection."
+                ],
+                "fixed": [
+                    "Load the Homework Check comparison group from all readable students.",
+                    "Fix saving student credentials and contacts.",
+                    "Simplify the extension popup and remove unfinished authenticator enrollments."
+                ],
+                "deployment": [
+                    "Apply migrations through 1000188 before deploying the matching API, frontend and extension. Set the public site URL and operator details for the new public pages."
+                ]
+            }
+        },
+        {
             "version": "2.0.0-alpha.11",
             "date": "2026-11-19",
             "changes": {
