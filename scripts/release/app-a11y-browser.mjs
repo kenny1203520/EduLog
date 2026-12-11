@@ -63,6 +63,9 @@ import MakeupStudentModal from '/src/components/classroom/MakeupStudentModal.vue
 import TeacherAssignmentModal from '/src/components/classroom/TeacherAssignmentModal.vue'
 import SingleLessonTransferHistoryModal from '/src/components/enrollment/SingleLessonTransferHistoryModal.vue'
 import ReportVersionHistoryModal from '/src/components/report/ReportVersionHistoryModal.vue'
+import StudentSuspensions from '/src/components/student/StudentSuspensions.vue'
+import TeacherAccountLinkDialog from '/src/components/teacher/TeacherAccountLinkDialog.vue'
+import ClassroomManagementPanel from '/src/components/classroom/ClassroomManagementPanel.vue'
 const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:pathMatch(.*)*', name: 'classrooms', component: { render: () => null } }] })
 const selectValue = ref(''), dropdownValue = ref(''), dateValue = ref('2026-11-02')
 const menuFields = () => [
@@ -78,6 +81,9 @@ const dialogs = {
   TeacherAssignmentModal: (open, close) => h(TeacherAssignmentModal, { open, sessionId: 'session-1', dateLabel: '2026-11-02', searchQuery: '', assignments: [{ id: 'teacher-1', name: 'Teacher One', effective_from: '2026-11-01', effective_to: null }], teachers: [{ id: 'teacher-2', name: 'Teacher Two', email: 'two@example.test' }], onClose: close }),
   SingleLessonTransferHistoryModal: (open, close) => h(SingleLessonTransferHistoryModal, { isOpen: open, enrollmentId: 'enrollment-1', 'onUpdate:isOpen': value => { if (!value) close() } }),
   ReportVersionHistoryModal: (open, close) => h(ReportVersionHistoryModal, { isOpen: open, reportId: 'report-1', currentVersion: 1, 'onUpdate:isOpen': value => { if (!value) close() } }),
+  StudentSuspensions: (open, close) => open ? h(StudentSuspensions, { enrollmentId: 'enrollment-1', onClose: close }) : null,
+  TeacherAccountLinkDialog: (open, close) => open ? h(TeacherAccountLinkDialog, { teacherId: 'teacher-1', onClose: close }) : null,
+  ClassroomManagementPanel: (open, close) => open ? h(ClassroomManagementPanel, { room: { name: 'Room A' }, roomId: null, sessions: [], roles: [], policies: [], roomSelections: {}, schedulePolicies: {}, roomScheduleSelections: {}, onClose: close }) : null,
   MenusInDialog: (open, close) => h(AppDialog, { open, title: 'Menus in a dialog', onClose: close }, () => menuFields()),
   AppDialog: (open, close) => h(AppDialog, { open, title: 'App dialog', onClose: close }, () => [h('input', { 'aria-label': 'Field' }), h('button', { onClick: close }, 'Done')]),
   ConfirmModal: (open, close) => h(ConfirmModal, { isOpen: open, title: 'Confirm dialog', message: 'Are you sure?', onClose: close, onConfirm: close }),
@@ -283,7 +289,7 @@ try {
     console.log('menus in a dialog: open above it, accept clicks, Escape closes only the menu')
   } catch (error) { failures.push(`menus in a dialog: ${error.message}`) }
 
-  for (const name of ['AppDialog', 'ConfirmModal', 'MenusInDialog', 'EnrollStudentModal', 'ActivateTrialModal', 'TransferModal', 'MakeupStudentModal', 'TeacherAssignmentModal', 'SingleLessonTransferHistoryModal', 'ReportVersionHistoryModal']) {
+  for (const name of ['AppDialog', 'ConfirmModal', 'MenusInDialog', 'EnrollStudentModal', 'ActivateTrialModal', 'TransferModal', 'MakeupStudentModal', 'TeacherAssignmentModal', 'SingleLessonTransferHistoryModal', 'ReportVersionHistoryModal', 'StudentSuspensions', 'TeacherAccountLinkDialog', 'ClassroomManagementPanel']) {
     let error = null
     try { await checkDialog(browser, name) } catch (caught) { error = caught }
     if (knownDialogFailures.has(name)) {
