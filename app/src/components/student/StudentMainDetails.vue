@@ -301,7 +301,7 @@ watch(isEditingMainDetails, (val) => {
 
         <div class="mt-8 flex justify-between items-center pt-6 border-t border-line">
             <button @click="handleDeleteStudent"
-                class="text-red-500 hover:text-red-700 text-base font-bold hover:underline cursor-pointer flex items-center gap-2 transition-colors">
+                class="text-danger-ink text-base font-bold hover:underline cursor-pointer flex items-center gap-2 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="w-4 h-4">
                     <path stroke-linecap="round" stroke-linejoin="round"

@@ -947,7 +947,7 @@ function clearTeacherSelection() {
             :subtitle="t('nav.description.classrooms')">
             <template #icon>
                 <div
-                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-700 shadow-inner">
+                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-brand-soft flex items-center justify-center text-brand-ink shadow-inner">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -960,8 +960,8 @@ function clearTeacherSelection() {
                 <div class="flex flex-col sm:flex-row flex-1 items-center gap-4 w-full max-w-2xl">
                     <!-- Search Bar -->
                     <div
-                        class="w-full flex-1 flex items-center gap-4 bg-white/50 p-1.5 rounded-2xl border border-gray-100 shadow-sm group focus-within:border-emerald-200 focus-within:ring-4 focus-within:ring-emerald-500/5 transition-all">
-                        <div class="pl-3 text-gray-500">
+                        class="w-full flex-1 flex items-center gap-4 bg-surface-raised/50 p-1.5 rounded-2xl border border-line shadow-sm group focus-within:border-brand-200 focus-within:ring-4 focus-within:ring-brand-500/5 transition-all">
+                        <div class="pl-3 text-ink-muted">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -969,9 +969,9 @@ function clearTeacherSelection() {
                             </svg>
                         </div>
                         <input v-model="searchQuery" type="text" :placeholder="t('common.search')"
-                            class="flex-1 bg-transparent border-none text-sm font-bold text-gray-700 placeholder:text-gray-300 py-2 min-w-0"  :aria-label="t('common.search')"/>
+                            class="flex-1 bg-transparent border-none text-sm font-bold text-ink-muted placeholder:text-ink-muted py-2 min-w-0"  :aria-label="t('common.search')"/>
                         <button v-if="searchQuery" @click="searchQuery = ''"
-                            class="p-2 text-gray-300 hover:text-gray-500 transition-colors">
+                            class="p-2 text-ink-muted hover:text-ink transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -982,15 +982,15 @@ function clearTeacherSelection() {
 
                     <!-- Tab Switcher -->
                     <div
-                        class="flex bg-gray-100/80 p-1 rounded-2xl border border-gray-100 shadow-inner w-full sm:w-auto overflow-x-auto shrink-0">
+                        class="flex bg-surface-muted/80 p-1 rounded-2xl border border-line shadow-inner w-full sm:w-auto overflow-x-auto shrink-0">
                         <button @click="activeTab = 'rooms'"
                             class="flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl text-[10px] sm:text-xs font-black transition-all uppercase tracking-widest whitespace-nowrap"
-                            :class="activeTab === 'rooms' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-600'">
+                            :class="activeTab === 'rooms' ? 'bg-surface-raised text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink-muted'">
                             {{ t('classroom.rooms_tab') }}
                         </button>
                         <button data-tour="classrooms.sessions-tab" @click="activeTab = 'sessions'"
                             class="flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl text-[10px] sm:text-xs font-black transition-all uppercase tracking-widest whitespace-nowrap"
-                            :class="activeTab === 'sessions' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-600'">
+                            :class="activeTab === 'sessions' ? 'bg-surface-raised text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink-muted'">
                             {{ t('classroom.sessions_tab') }}
                         </button>
                     </div>
@@ -1002,49 +1002,49 @@ function clearTeacherSelection() {
                     <button type="button" class="underline" :disabled="retryingOccurrenceSync" @click="retryOccurrenceSync">{{ $t('classroom.retry_occurrence_data') }}</button>
                 </div>
                 <button v-if="activeTab === 'rooms' && capabilities.canPlatform('teaching.classrooms.create')" @click="openCreateRoomModal"
-                    class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 rounded-2xl transition-all shadow-lg shadow-emerald-200 font-black flex items-center justify-center gap-2 active:scale-95 text-sm uppercase tracking-widest w-full md:w-auto shrink-0">
+                    class="bg-brand-700 hover:bg-brand-800 text-white px-6 py-3 rounded-2xl transition-all shadow-lg shadow-brand-200 font-black flex items-center justify-center gap-2 active:scale-95 text-sm uppercase tracking-widest w-full md:w-auto shrink-0">
                     <span class="text-xl leading-none">+</span> {{ t('classroom.add_room') }}
                 </button>
                 <button v-else-if="activeTab !== 'rooms' && capabilities.can('teaching.class_sessions.create')" @click="openCreateSessionModal"
-                    class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 rounded-2xl transition-all shadow-lg shadow-emerald-200 font-black flex items-center justify-center gap-2 active:scale-95 text-sm uppercase tracking-widest w-full md:w-auto shrink-0">
+                    class="bg-brand-700 hover:bg-brand-800 text-white px-6 py-3 rounded-2xl transition-all shadow-lg shadow-brand-200 font-black flex items-center justify-center gap-2 active:scale-95 text-sm uppercase tracking-widest w-full md:w-auto shrink-0">
                     <span class="text-xl leading-none">+</span> {{ t('classroom.add_session') }}
                 </button>
             </template>
         </BasePageHeader>
 
         <div
-            class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-col md:flex-row md:items-center gap-3">
+            class="bg-surface-raised rounded-2xl border border-line shadow-sm p-4 flex flex-col md:flex-row md:items-center gap-3">
             <div class="flex items-center gap-2">
-                <span class="text-xs font-black text-gray-500 uppercase tracking-widest">{{ $t('classroom.display_mode')
+                <span class="text-xs font-black text-ink-muted uppercase tracking-widest">{{ $t('classroom.display_mode')
                 }}</span>
-                <div class="flex bg-gray-100 p-1 rounded-xl border border-gray-100">
+                <div class="flex bg-surface-muted p-1 rounded-xl border border-line">
                     <button @click="displayMode = 'visible'"
                         class="px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all"
-                        :class="displayMode === 'visible' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'">
+                        :class="displayMode === 'visible' ? 'bg-surface-raised text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink-muted'">
                         {{ $t('classroom.show_visible_only') }}
                     </button>
                     <button @click="displayMode = 'all'"
                         class="px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all"
-                        :class="displayMode === 'all' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'">
+                        :class="displayMode === 'all' ? 'bg-surface-raised text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink-muted'">
                         {{ $t('classroom.show_all') }}
                     </button>
                     <button @click="displayMode = 'hidden'"
                         class="px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all"
-                        :class="displayMode === 'hidden' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'">
+                        :class="displayMode === 'hidden' ? 'bg-surface-raised text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink-muted'">
                         {{ $t('classroom.show_hidden_only') }}
                     </button>
                 </div>
             </div>
 
             <div v-if="activeTab === 'sessions'" class="flex items-center gap-2 md:ml-auto w-full md:w-auto relative">
-                <label class="text-xs font-black text-gray-500 uppercase tracking-widest whitespace-nowrap" for="edulog-classroommanagementview-93-6711">{{
+                <label class="text-xs font-black text-ink-muted uppercase tracking-widest whitespace-nowrap" for="edulog-classroommanagementview-93-6711">{{
                     $t('classroom.filter_by_room') }}</label>
 
                 <SearchableSelect v-model="selectedSessionClassroomFilter" :options="classroomOptions"
                     :placeholder="$t('classroom.all_rooms')" class="min-w-[240px]"  id="edulog-classroommanagementview-93-6711"/>
 
                 <button v-if="selectedSessionClassroomFilter" @click="selectedSessionClassroomFilter = ''"
-                    class="px-3 py-2 rounded-xl text-xs font-black uppercase tracking-widest text-gray-500 hover:text-red-500 hover:bg-red-50 transition-all border border-transparent hover:border-red-100">
+                    class="px-3 py-2 rounded-xl text-xs font-black uppercase tracking-widest text-ink-muted hover:text-red-500 hover:bg-red-50 transition-all border border-transparent hover:border-red-100">
                     {{ $t('classroom.clear_room_filter') }}
                 </button>
             </div>
@@ -1062,7 +1062,7 @@ function clearTeacherSelection() {
             <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transition-opacity duration-200"
                 :class="{ 'opacity-60': roomsLoading }">
                 <div v-for="room in classrooms" :key="room.id"
-                    class="bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 group overflow-hidden flex flex-col h-full">
+                    class="bg-surface-raised rounded-2xl shadow-sm border border-line hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 group overflow-hidden flex flex-col h-full">
 
                     <!-- Card Header -->
                     <div class="flex flex-col gap-4 p-5 pb-3">
@@ -1075,11 +1075,11 @@ function clearTeacherSelection() {
                             <!-- Room Name & Info -->
                             <div class="min-w-0 flex-1">
                                 <h3
-                                    class="font-black text-xl text-gray-900 break-words group-hover:text-emerald-700 transition leading-tight">
+                                    class="font-black text-xl text-ink break-words group-hover:text-brand-ink transition leading-tight">
                                     {{ room.name }}
                                 </h3>
                                 <p
-                                    class="text-xs text-gray-500 font-bold uppercase tracking-widest mt-0.5 flex items-center gap-2">
+                                    class="text-xs text-ink-muted font-bold uppercase tracking-widest mt-0.5 flex items-center gap-2">
                                     {{ $t('classroom.rooms_tab') }}
                                     <span v-if="isClassroomHidden(room.id)"
                                         class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-600 border border-amber-100 text-[10px]">{{
@@ -1090,9 +1090,9 @@ function clearTeacherSelection() {
 
                         <!-- Quick Actions (always visible for mouse, keyboard, and touch) -->
                         <div
-                            class="flex w-full items-center justify-end gap-2 border-t border-gray-100 pt-3">
+                            class="flex w-full items-center justify-end gap-2 border-t border-line pt-3">
                             <button v-if="capabilities.can('teaching.classrooms.update')" @click="openEditRoom(room)"
-                                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-emerald-700 transition-all hover:bg-emerald-50"
+                                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-brand-ink transition-all hover:bg-brand-soft"
                                 :title="$t('common.edit')"
                                 :aria-label="$t('common.edit')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20"
@@ -1133,8 +1133,8 @@ function clearTeacherSelection() {
 
                     <!-- Card Body -->
                     <div class="px-5 py-3 flex-1 space-y-3">
-                        <div v-if="room.address" class="flex items-start gap-2.5 text-gray-500">
-                            <div class="p-1.5 bg-gray-50 rounded-lg text-gray-500">
+                        <div v-if="room.address" class="flex items-start gap-2.5 text-ink-muted">
+                            <div class="p-1.5 bg-surface rounded-lg text-ink-muted">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -1145,8 +1145,8 @@ function clearTeacherSelection() {
                             </div>
                             <span class="text-sm font-medium leading-tight pt-1">{{ room.address }}</span>
                         </div>
-                        <div v-if="room.phone" class="flex items-center gap-2.5 text-gray-500">
-                            <div class="p-1.5 bg-gray-50 rounded-lg text-gray-500">
+                        <div v-if="room.phone" class="flex items-center gap-2.5 text-ink-muted">
+                            <div class="p-1.5 bg-surface rounded-lg text-ink-muted">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -1155,8 +1155,8 @@ function clearTeacherSelection() {
                             </div>
                             <span class="text-sm font-medium pt-0.5">{{ room.phone }}</span>
                         </div>
-                        <div v-if="room.external_link" class="flex items-center gap-2.5 text-gray-500">
-                            <div class="p-1.5 bg-gray-50 rounded-lg text-gray-500">
+                        <div v-if="room.external_link" class="flex items-center gap-2.5 text-ink-muted">
+                            <div class="p-1.5 bg-surface rounded-lg text-ink-muted">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -1164,24 +1164,24 @@ function clearTeacherSelection() {
                                 </svg>
                             </div>
                             <a :href="safeExternalHref(room.external_link) || undefined" target="_blank" rel="noopener noreferrer"
-                                class="text-sm font-medium pt-0.5 text-emerald-700 hover:underline break-all">{{
+                                class="text-sm font-medium pt-0.5 text-brand-ink hover:underline break-all">{{
                                     room.external_link }}</a>
                         </div>
                     </div>
 
                     <!-- Card Footer -->
-                    <div class="px-5 py-4 bg-gray-50/30 border-t border-gray-50 flex items-center justify-end">
+                    <div class="px-5 py-4 bg-surface/30 border-t border-line flex items-center justify-end">
                         <div class="w-3 h-3 rounded-full shadow-inner" :style="{ backgroundColor: room.color }"></div>
                     </div>
                 </div>
 
                 <div v-if="classrooms.length === 0" data-test="rooms-empty"
-                    class="col-span-full text-center py-16 bg-white rounded-xl border border-dashed border-gray-300 text-gray-500">
+                    class="col-span-full text-center py-16 bg-surface-raised rounded-xl border border-dashed border-line-strong text-ink-muted">
                     {{ $t('classroom.no_rooms') }} <span v-if="searchQuery">{{ $t('common.matching') }} "{{ searchQuery
                     }}"</span>
                     <template v-if="displayMode === 'visible' && classroomOverviewCounts.hidden > 0">
                         <p class="mt-2">{{ $t('classroom.all_rooms_hidden') }}</p>
-                        <button class="mt-3 rounded-lg border border-emerald-200 px-3 py-2 text-sm font-bold text-emerald-700"
+                        <button class="mt-3 rounded-lg border border-brand-200 px-3 py-2 text-sm font-bold text-brand-ink"
                             @click="displayMode = 'all'">
                             {{ $t('classroom.show_all_rooms') }}
                         </button>
@@ -1207,7 +1207,7 @@ function clearTeacherSelection() {
             <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transition-opacity duration-200"
                 :class="{ 'opacity-60': sessionsLoading }">
                 <div v-for="session in sortedSessions" :key="session.id"
-                    class="session-card group min-w-0 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                    class="session-card group min-w-0 overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
 
                     <div class="p-5 pb-4">
                         <div class="flex min-w-0 items-start gap-3">
@@ -1216,7 +1216,7 @@ function clearTeacherSelection() {
                                 {{ session.name.charAt(0) }}
                             </div>
                             <div class="min-w-0 flex-1">
-                                <h3 class="break-words text-xl font-black leading-tight text-gray-900 transition group-hover:text-emerald-700">
+                                <h3 class="break-words text-xl font-black leading-tight text-ink transition group-hover:text-brand-ink">
                                     {{ session.name }}
                                 </h3>
                                 <div class="mt-2 flex flex-wrap gap-2">
@@ -1232,23 +1232,23 @@ function clearTeacherSelection() {
                             </div>
                         </div>
 
-                        <div class="mt-4 flex items-center justify-end gap-1 border-t border-gray-100 pt-3">
+                        <div class="mt-4 flex items-center justify-end gap-1 border-t border-line pt-3">
                             <button v-if="capabilities.can('teaching.class_sessions.update')" @click="openEditSession(session)"
-                                class="rounded-xl p-2.5 text-gray-500 transition-all hover:bg-emerald-50 hover:text-emerald-700"
+                                class="rounded-xl p-2.5 text-ink-muted transition-all hover:bg-brand-soft hover:text-brand-ink"
                                 :title="$t('common.edit')" :aria-label="$t('common.edit')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                     <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                                 </svg>
                             </button>
                             <button v-if="capabilities.can('teaching.class_sessions.delete')" @click="deleteSession(session.id!)"
-                                class="rounded-xl p-2.5 text-gray-500 transition-all hover:bg-red-50 hover:text-red-600"
+                                class="rounded-xl p-2.5 text-ink-muted transition-all hover:bg-red-50 hover:text-red-600"
                                 :title="$t('common.delete')" :aria-label="$t('common.delete')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
                                 </svg>
                             </button>
                             <button @click="toggleSessionVisibility(session.id)"
-                                class="rounded-xl p-2.5 text-gray-500 transition-all hover:bg-amber-50 hover:text-amber-600"
+                                class="rounded-xl p-2.5 text-ink-muted transition-all hover:bg-amber-50 hover:text-amber-600"
                                 :title="isSessionHidden(session.id) ? $t('classroom.show') : $t('classroom.hide')"
                                 :aria-label="isSessionHidden(session.id) ? $t('classroom.show') : $t('classroom.hide')">
                                 <svg v-if="isSessionHidden(session.id)" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3C5 3 1.73 7.11.46 9.04a1.75 1.75 0 000 1.92C1.73 12.89 5 17 10 17c5 0 8.27-4.11 9.54-6.04a1.75 1.75 0 000-1.92C18.27 7.11 15 3 10 3zm0 11a4 4 0 110-8 4 4 0 010 8z" /></svg>
@@ -1258,44 +1258,44 @@ function clearTeacherSelection() {
                     </div>
 
                     <div class="space-y-4 px-5 pb-2">
-                        <section class="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-3">
-                            <h4 class="flex items-center gap-2 text-[11px] font-black text-emerald-800">
+                        <section class="rounded-2xl border border-brand-100 bg-brand-soft/50 p-3">
+                            <h4 class="flex items-center gap-2 text-[11px] font-black text-brand-ink">
                                 <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                                 {{ $t('classroom.schedule') }}
                             </h4>
                             <div class="mt-2 flex flex-col gap-1.5">
                                 <span v-for="item in scheduleDisplayItems(session)" :key="item.key"
-                                    class="break-words rounded-xl bg-white px-3 py-2 text-xs font-bold leading-5 text-gray-700 ring-1 ring-emerald-100">
+                                    class="break-words rounded-xl bg-surface-raised px-3 py-2 text-xs font-bold leading-5 text-ink-muted ring-1 ring-brand-100">
                                     {{ item.text }}
                                 </span>
                             </div>
                         </section>
 
                         <div class="session-card__metadata gap-3">
-                            <div class="flex min-w-0 items-start gap-2.5 rounded-xl bg-gray-50 p-3 text-gray-500">
+                            <div class="flex min-w-0 items-start gap-2.5 rounded-xl bg-surface p-3 text-ink-muted">
                                 <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
-                                <div class="min-w-0"><p class="text-[10px] font-black text-gray-500">{{ $t('student.internal_courses.classroom') }}</p><p class="break-words text-sm font-bold text-gray-700">{{ getRoomName(session.classroom_id!) }}</p></div>
+                                <div class="min-w-0"><p class="text-[10px] font-black text-ink-muted">{{ $t('student.internal_courses.classroom') }}</p><p class="break-words text-sm font-bold text-ink-muted">{{ getRoomName(session.classroom_id!) }}</p></div>
                             </div>
-                            <div class="flex min-w-0 items-start gap-2.5 rounded-xl bg-gray-50 p-3 text-gray-500">
+                            <div class="flex min-w-0 items-start gap-2.5 rounded-xl bg-surface p-3 text-ink-muted">
                                 <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 0c2.5 2.7 3.8 6 3.8 10S14.5 19.3 12 22M2 12h20M12 2c-2.5 2.7-3.8 6-3.8 10s1.3 7.3 3.8 10" /></svg>
-                                <div class="min-w-0"><p class="text-[10px] font-black text-gray-500">{{ $t('classroom.session_time_zone') }}</p><p class="break-words text-sm font-bold text-gray-700">{{ DateUtils.formatTimeZoneLabel(session.time_zone || preferences.timeZone, preferences.locale) }}</p></div>
+                                <div class="min-w-0"><p class="text-[10px] font-black text-ink-muted">{{ $t('classroom.session_time_zone') }}</p><p class="break-words text-sm font-bold text-ink-muted">{{ DateUtils.formatTimeZoneLabel(session.time_zone || preferences.timeZone, preferences.locale) }}</p></div>
                             </div>
-                            <div class="flex min-w-0 items-start gap-2.5 rounded-xl bg-gray-50 p-3 text-gray-500">
+                            <div class="flex min-w-0 items-start gap-2.5 rounded-xl bg-surface p-3 text-ink-muted">
                                 <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2c0-1.18.68-2.2 1.67-2.69M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                                <div class="min-w-0"><p class="text-[10px] font-black text-gray-500">{{ $t('classroom.capacity_short') }}</p><p class="text-sm font-bold text-gray-700">{{ session.capacity }}</p></div>
+                                <div class="min-w-0"><p class="text-[10px] font-black text-ink-muted">{{ $t('classroom.capacity_short') }}</p><p class="text-sm font-bold text-ink-muted">{{ session.capacity }}</p></div>
                             </div>
                         </div>
 
                         <div v-if="session.course_ids?.length" class="flex flex-wrap gap-1.5">
                             <span v-for="cid in session.course_ids" :key="cid"
-                                class="max-w-full truncate rounded-lg border border-gray-100 bg-gray-50 px-2 py-1 text-[10px] font-black text-gray-500">
+                                class="max-w-full truncate rounded-lg border border-line bg-surface px-2 py-1 text-[10px] font-black text-ink-muted">
                                 {{ courses.find(c => c.id === cid)?.subject }}
                             </span>
                         </div>
 
                         <a v-if="safeExternalHref(session.external_link)" :href="safeExternalHref(session.external_link) || undefined" target="_blank"
                             rel="noopener noreferrer" :title="session.external_link"
-                            class="inline-flex max-w-full items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100">
+                            class="inline-flex max-w-full items-center gap-2 rounded-xl bg-brand-soft px-3 py-2 text-xs font-bold text-brand-ink transition hover:bg-brand-muted">
                             <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
                             <span class="truncate">{{ $t('classroom.external_link') }}</span>
                         </a>
@@ -1310,18 +1310,18 @@ function clearTeacherSelection() {
                         </router-link>
                     </div>
 
-                    <div class="flex items-center justify-between border-t border-gray-50 bg-gray-50/50 px-5 py-3 text-[10px] font-black tracking-widest text-gray-300">
+                    <div class="flex items-center justify-between border-t border-line bg-surface/50 px-5 py-3 text-[10px] font-black tracking-widest text-ink-muted">
                         <span>#{{ session.id?.slice(0, 8) }}</span>
                         <span>{{ $t('classroom.lesson_count', session.lesson_number || 0, { named: { count: session.lesson_number || 0 } }) }}</span>
                     </div>
                 </div>
 
                 <div v-if="sortedSessions.length === 0" data-test="sessions-empty"
-                    class="col-span-full text-center py-16 bg-white rounded-xl border border-dashed border-gray-300 text-gray-500">
+                    class="col-span-full text-center py-16 bg-surface-raised rounded-xl border border-dashed border-line-strong text-ink-muted">
                     {{ $t('classroom.no_sessions') }}
                     <template v-if="displayMode === 'visible' && sessionOverviewCounts.hidden > 0">
                         <p class="mt-2">{{ $t('classroom.all_sessions_hidden') }}</p>
-                        <button class="mt-3 rounded-lg border border-emerald-200 px-3 py-2 text-sm font-bold text-emerald-700"
+                        <button class="mt-3 rounded-lg border border-brand-200 px-3 py-2 text-sm font-bold text-brand-ink"
                             @click="displayMode = 'all'">
                             {{ $t('classroom.show_all_sessions') }}
                         </button>
@@ -1348,111 +1348,111 @@ function clearTeacherSelection() {
             <div class="py-1">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-406-32698">{{ $t('classroom.session_name')
+                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-classroommanagementview-406-32698">{{ $t('classroom.session_name')
                         }}</label>
                     <input v-model="newSession.name" :placeholder="$t('classroom.session_placeholder')"
-                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30" id="edulog-classroommanagementview-406-32698">
+                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" id="edulog-classroommanagementview-406-32698">
                 </div>
 
                 <div class="md:col-span-2">
-                    <p class="block text-sm font-semibold text-gray-700 mb-2">{{ $t('classroom.session_type') }}</p>
-                    <div role="group" :aria-label="$t('classroom.session_type')" class="grid grid-cols-2 gap-2 rounded-xl bg-gray-100 p-1">
+                    <p class="block text-sm font-semibold text-ink-muted mb-2">{{ $t('classroom.session_type') }}</p>
+                    <div role="group" :aria-label="$t('classroom.session_type')" class="grid grid-cols-2 gap-2 rounded-xl bg-surface-muted p-1">
                         <button type="button" @click="setSessionType('regular')"
                             class="rounded-lg px-4 py-2 text-sm font-bold transition"
-                            :class="newSession.session_type !== 'camp' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500'">
+                            :class="newSession.session_type !== 'camp' ? 'bg-surface-raised text-brand-ink shadow-sm' : 'text-ink-muted'">
                             {{ $t('classroom.regular_session') }}
                         </button>
                         <button type="button" @click="setSessionType('camp')"
                             class="rounded-lg px-4 py-2 text-sm font-bold transition"
-                            :class="newSession.session_type === 'camp' ? 'bg-white text-purple-700 shadow-sm' : 'text-gray-500'">
+                            :class="newSession.session_type === 'camp' ? 'bg-surface-raised text-purple-700 shadow-sm' : 'text-ink-muted'">
                             {{ $t('classroom.camp') }}
                         </button>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-429-34283">{{
+                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-classroommanagementview-429-34283">{{
                         $t('student.internal_courses.classroom') }}</label>
                     <SearchableSelect v-model="newSession.classroom_id" :options="roomOptions"
                         :placeholder="$t('student.internal_courses.session_select_placeholder')"  id="edulog-classroommanagementview-429-34283"/>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-436-34711">{{ $t('classroom.capacity')
+                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-classroommanagementview-436-34711">{{ $t('classroom.capacity')
                         }}</label>
                     <input type="number" v-model="newSession.capacity"
-                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30" id="edulog-classroommanagementview-436-34711">
+                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" id="edulog-classroommanagementview-436-34711">
                 </div>
 
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-451-35602">{{ $t('common.start_date') }}
+                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-classroommanagementview-451-35602">{{ $t('common.start_date') }}
                         <span v-if="newSession.session_type !== 'camp'" class="text-red-500">*</span></label>
                     <input type="date" v-model="newSession.start_date" :required="newSession.session_type !== 'camp'"
-                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30" id="edulog-classroommanagementview-451-35602">
+                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" id="edulog-classroommanagementview-451-35602">
                 </div>
 
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="classroom-session-end-date" class="block text-sm font-semibold text-gray-700">{{ $t('common.end_date') }}</label>
+                        <label for="classroom-session-end-date" class="block text-sm font-semibold text-ink-muted">{{ $t('common.end_date') }}</label>
                         <button v-if="newSession.end_date" @click="newSession.end_date = null"
-                            class="text-[10px] text-gray-600 hover:text-red-500 font-medium uppercase tracking-wider transition-colors">
+                            class="text-[10px] text-ink-muted hover:text-red-500 font-medium uppercase tracking-wider transition-colors">
                             {{ $t('common.clear') }}
                         </button>
                     </div>
                     <input id="classroom-session-end-date" type="date" v-model="newSession.end_date"
-                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30">
-                    <p class="text-xs text-gray-500 mt-1">{{ newSession.session_type === 'camp' ? $t('classroom.camp_date_hint') : $t('classroom.long_term_hint') }}</p>
+                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30">
+                    <p class="text-xs text-ink-muted mt-1">{{ newSession.session_type === 'camp' ? $t('classroom.camp_date_hint') : $t('classroom.long_term_hint') }}</p>
                 </div>
 
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-471-37136">{{ $t('classroom.external_link')
+                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-classroommanagementview-471-37136">{{ $t('classroom.external_link')
                         }}</label>
                     <input v-model="newSession.external_link"
                         :placeholder="$t('classroom.external_link_placeholder')"
-                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30" id="edulog-classroommanagementview-471-37136">
+                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" id="edulog-classroommanagementview-471-37136">
                 </div>
 
                 <div class="md:col-span-2">
-                    <p class="block text-sm font-semibold text-gray-700 mb-2">{{ $t('classroom.schedule')
+                    <p class="block text-sm font-semibold text-ink-muted mb-2">{{ $t('classroom.schedule')
                         }}</p>
                     <div v-if="newSession.session_type !== 'camp'" role="group" :aria-label="$t('classroom.schedule')" class="flex gap-2 mb-3">
                         <button type="button" @click="setScheduleMode('weekly')"
                             class="rounded-lg border px-3 py-1.5 text-sm font-bold"
-                            :class="newSession.schedule_mode === 'weekly' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-500'">
+                            :class="newSession.schedule_mode === 'weekly' ? 'border-brand-500 bg-brand-soft text-brand-ink' : 'border-line text-ink-muted'">
                             {{ $t('classroom.weekly') }}
                         </button>
                         <button type="button" @click="setScheduleMode('monthly')"
                             class="rounded-lg border px-3 py-1.5 text-sm font-bold"
-                            :class="newSession.schedule_mode === 'monthly' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-500'">
+                            :class="newSession.schedule_mode === 'monthly' ? 'border-brand-500 bg-brand-soft text-brand-ink' : 'border-line text-ink-muted'">
                             {{ $t('classroom.monthly') }}
                         </button>
                     </div>
                     <div class="space-y-2">
                         <div v-for="(rule, index) in newSession.schedule_rules" :key="rule.id || index"
-                            class="grid grid-cols-1 sm:grid-cols-[minmax(120px,1fr)_auto_auto_auto] items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                            class="grid grid-cols-1 sm:grid-cols-[minmax(120px,1fr)_auto_auto_auto] items-center gap-2 rounded-xl border border-line bg-surface p-3">
                             <BaseDropdown v-if="newSession.schedule_mode === 'weekly'"
                                 v-model="rule.day_of_week" :options="dayOptions" theme="emerald" :aria-label="$t('classroom.day_of_week')" />
-                            <label v-else-if="newSession.schedule_mode === 'monthly'" class="flex items-center gap-2 text-sm text-gray-600">
+                            <label v-else-if="newSession.schedule_mode === 'monthly'" class="flex items-center gap-2 text-sm text-ink-muted">
                                 {{ $t('classroom.monthly_day_prefix') }}
                                 <input type="number" min="1" max="31" v-model.number="rule.day_of_month"
-                                    class="w-20 border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                                    class="w-20 border-line-strong rounded-lg focus:ring-brand-500 focus:border-brand-500">
                                 {{ $t('classroom.monthly_day_suffix') }}
                             </label>
                             <input v-else type="date" v-model="rule.occurrence_date"
                                 :aria-label="$t('classroom.copy_template_variable_labels.occurrence_date')"
-                                class="border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500">
+                                class="border-line-strong rounded-lg focus:ring-purple-500 focus:border-purple-500">
                             <input type="time" v-model="rule.start_time"
-                                :aria-label="$t('classroom.start_time')" class="border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                                :aria-label="$t('classroom.start_time')" class="border-line-strong rounded-lg focus:ring-brand-500 focus:border-brand-500">
                             <input type="time" v-model="rule.end_time"
-                                :aria-label="$t('classroom.end_time')" class="border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                                :aria-label="$t('classroom.end_time')" class="border-line-strong rounded-lg focus:ring-brand-500 focus:border-brand-500">
                             <button type="button" @click="removeScheduleRule(index)"
-                                class="rounded-lg p-2 text-gray-600 hover:bg-red-50 hover:text-red-600"
+                                class="rounded-lg p-2 text-ink-muted hover:bg-red-50 hover:text-red-600"
                                 :title="$t('common.delete')">×</button>
                         </div>
                     </div>
                     <button type="button" @click="addScheduleRule"
-                        class="mt-3 w-full rounded-xl border-2 border-dashed border-gray-300 py-2 text-sm font-bold text-gray-500 hover:border-emerald-500 hover:text-emerald-700">
+                        class="mt-3 w-full rounded-xl border-2 border-dashed border-line-strong py-2 text-sm font-bold text-ink-muted hover:border-brand-500 hover:text-brand-ink">
                         + {{ $t('classroom.add_schedule_rule') }}
                     </button>
                     <p v-if="newSession.session_type === 'camp' && (!newSession.start_date || !newSession.end_date || !newSession.schedule_rules?.length)"
@@ -1462,10 +1462,10 @@ function clearTeacherSelection() {
                 </div>
 
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-526-41612">{{ $t('common.time_zone')
+                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-classroommanagementview-526-41612">{{ $t('common.time_zone')
                         }}</label>
                     <select v-model="newSession.time_zone"
-                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30" id="edulog-classroommanagementview-526-41612">
+                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" id="edulog-classroommanagementview-526-41612">
                         <option v-for="option in preferences.timeZoneOptions" :key="option.value"
                             :value="option.value">
                             {{ option.label }}
@@ -1474,18 +1474,18 @@ function clearTeacherSelection() {
                 </div>
 
                 <div class="md:col-span-2">
-                    <p class="block text-sm font-medium text-gray-700 mb-2">{{
+                    <p class="block text-sm font-medium text-ink-muted mb-2">{{
                         $t('student.internal_courses.course') }}</p>
-                    <div role="group" :aria-label="$t('student.internal_courses.course')" class="h-40 overflow-y-auto border border-gray-200 rounded-lg p-3 bg-gray-50 space-y-1">
+                    <div role="group" :aria-label="$t('student.internal_courses.course')" class="h-40 overflow-y-auto border border-line rounded-lg p-3 bg-surface space-y-1">
                         <div v-for="c in courses" :key="c.id" role="checkbox" tabindex="0"
                             :aria-checked="newSession.course_ids?.includes(c.id!) ?? false"
                             @click="toggleCourseSelection(c.id!)"
                             @keydown.enter.prevent="toggleCourseSelection(c.id!)"
                             @keydown.space.prevent="toggleCourseSelection(c.id!)"
-                            class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-white select-none transition"
-                            :class="newSession.course_ids?.includes(c.id!) ? 'bg-white shadow-sm ring-1 ring-emerald-500' : ''">
+                            class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-surface-raised select-none transition"
+                            :class="newSession.course_ids?.includes(c.id!) ? 'bg-surface-raised shadow-sm ring-1 ring-brand-500' : ''">
                             <div class="w-4 h-4 rounded border flex items-center justify-center transition-colors"
-                                :class="newSession.course_ids?.includes(c.id!) ? 'bg-emerald-500 border-emerald-500' : 'border-gray-300 bg-white'">
+                                :class="newSession.course_ids?.includes(c.id!) ? 'bg-brand-500 border-brand-500' : 'border-line-strong bg-surface-raised'">
                                 <svg v-if="newSession.course_ids?.includes(c.id!)"
                                     xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white"
                                     viewBox="0 0 20 20" fill="currentColor">
@@ -1494,7 +1494,7 @@ function clearTeacherSelection() {
                                         clip-rule="evenodd" />
                                 </svg>
                             </div>
-                            <span class="text-sm text-gray-700">{{ c.subject }} <span class="text-gray-600">- {{
+                            <span class="text-sm text-ink-muted">{{ c.subject }} <span class="text-ink-muted">- {{
                                 c.stage }}{{ c.displayNameValue ? ` (${c.displayNameValue})` : ''
                                     }}</span></span>
                         </div>
@@ -1502,7 +1502,7 @@ function clearTeacherSelection() {
                 </div>
 
                 <div class="md:col-span-2">
-                    <p class="block text-sm font-semibold text-gray-700 mb-2">{{
+                    <p class="block text-sm font-semibold text-ink-muted mb-2">{{
                         $t('classroom.copy.teaching_schedule') }}</p>
                     <p v-if="teacherRolePermissionError" role="alert" class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
                         <span>{{ $t('rbac.teacher_assignment_permission_check_failed') }}</span>
@@ -1512,42 +1512,42 @@ function clearTeacherSelection() {
                         <span>{{ $t('rbac.teacher_assignment_list_load_failed') }}</span>
                         <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" @click="retrySessionTeacherAssignments">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
                     </p>
-                    <p v-else-if="teacherRoleManageAllowed === null" role="status" aria-live="polite" class="mb-3 text-xs text-slate-500">{{ $t('rbac.teacher_assignment_permission_loading') }}</p>
+                    <p v-else-if="teacherRoleManageAllowed === null" role="status" aria-live="polite" class="mb-3 text-xs text-ink-muted">{{ $t('rbac.teacher_assignment_permission_loading') }}</p>
                     <p v-else-if="teacherRoleManageAllowed === false" role="status" class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">{{ $t('rbac.teacher_assignment_manage_required') }}</p>
                     <p v-if="teacherAssignmentSaveError" role="alert" class="mb-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{{ $t('rbac.teacher_assignment_manage_required') }}</p>
-                    <div class="mb-3 flex flex-wrap gap-2 rounded-xl bg-gray-100 p-1">
+                    <div class="mb-3 flex flex-wrap gap-2 rounded-xl bg-surface-muted p-1">
                         <button type="button" @click="showPastAssignments = false; currentUpcomingAssignmentsPage = 1"
                             class="rounded-lg px-3 py-2 text-xs font-bold transition-colors"
-                            :class="!showPastAssignments ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-800'">
+                            :class="!showPastAssignments ? 'bg-surface-raised text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink'">
                             {{ $t('classroom.teacher_assignments_current_upcoming') }} ({{ currentUpcomingTeacherAssignments.length }})
                         </button>
                         <button v-if="pastTeacherAssignments.length" type="button"
                             @click="showPastAssignments = true; pastAssignmentsPage = 1"
                             class="rounded-lg px-3 py-2 text-xs font-bold transition-colors"
-                            :class="showPastAssignments ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-800'">
+                            :class="showPastAssignments ? 'bg-surface-raised text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink'">
                             {{ $t('classroom.teacher_assignments_history') }} ({{ pastTeacherAssignments.length }})
                         </button>
                     </div>
                     <div class="space-y-3">
                         <div v-for="entry in visibleTeacherAssignments.items" :key="`${entry.config.teacher_id}:${entry.config.effective_from}:${entry.index}`"
-                            class="p-3 border border-gray-200 rounded-xl bg-gray-50/50 space-y-3">
+                            class="p-3 border border-line rounded-xl bg-surface/50 space-y-3">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex-1">
                                     <label
-                                        class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1" :for="`teacher-assignment-teacher-${entry.index}`">{{
+                                        class="block text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-1" :for="`teacher-assignment-teacher-${entry.index}`">{{
                                             $t('classroom.teacher') }}</label>
                                     <SearchableSelect v-model="entry.config.teacher_id" :options="teacherOptions"
                                         :placeholder="$t('classroom.teacher_search_placeholder')" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" :id="`teacher-assignment-teacher-${entry.index}`"/>
                                 </div>
                                 <div class="flex-1">
-                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1" :for="`teacher-assignment-role-${entry.index}`">
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-1" :for="`teacher-assignment-role-${entry.index}`">
                                         {{ $t('classroom.teacher_role') }}</label>
                                     <SearchableSelect v-model="entry.config.role_id" :options="teacherRoleOptions"
                                         :placeholder="$t('classroom.teacher_role_placeholder')"
                                         :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError || teacherRoleCatalogError || !teacherRoleCatalog.length" :id="`teacher-assignment-role-${entry.index}`"/>
                                 </div>
                                 <button @click="removeTeacherAssignment(entry.index)" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError"
-                                    class="mt-6 p-2 text-gray-600 hover:text-red-500 transition-colors">
+                                    class="mt-6 p-2 text-ink-muted hover:text-red-500 transition-colors">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -1560,56 +1560,56 @@ function clearTeacherSelection() {
                             </div>
                             <p v-else-if="entry.config.teacher_id && !linkedTeacherUserId(entry.config.teacher_id)" role="status" class="text-xs leading-5 text-amber-700">{{ $t('rbac.teacher_assignment_unlinked') }}</p>
                             <template v-else>
-                                <p class="text-xs leading-5 text-slate-500">{{ $t('rbac.teacher_assignment_role_grant_notice') }}</p>
+                                <p class="text-xs leading-5 text-ink-muted">{{ $t('rbac.teacher_assignment_role_grant_notice') }}</p>
                                 <EffectiveTeachingRoles v-if="editingSession?.id && linkedTeacherUserId(entry.config.teacher_id)" :user-id="linkedTeacherUserId(entry.config.teacher_id)" scope-type="class_session" :scope-id="editingSession.id" :effective-date="entry.config.effective_from" />
                             </template>
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label
-                                        class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1" :for="`teacher-assignment-start-${entry.index}`">{{
+                                        class="block text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-1" :for="`teacher-assignment-start-${entry.index}`">{{
                                             $t('common.start_date') }}</label>
                                     <input type="date" v-model="entry.config.effective_from"
-                                        :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" class="w-full text-sm border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 disabled:bg-gray-100" :id="`teacher-assignment-start-${entry.index}`"/>
+                                        :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" class="w-full text-sm border-line-strong rounded-lg focus:ring-brand-500 focus:border-brand-500 disabled:bg-surface-muted" :id="`teacher-assignment-start-${entry.index}`"/>
                                 </div>
                                 <div>
                                     <div class="flex items-center justify-between mb-1">
                                         <label :for="`teacher-assignment-end-${entry.index}`"
-                                            class="block text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                                            class="block text-[10px] font-bold uppercase tracking-wider text-ink-muted">
                                             {{ $t('common.end_date') }}
                                             <span v-if="!entry.config.effective_to"
-                                                class="ml-1 text-[9px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">{{
+                                                class="ml-1 text-[9px] text-brand-ink bg-brand-soft px-1.5 py-0.5 rounded">{{
                                                     $t('classroom.default_teacher') }}</span>
                                         </label>
                                         <button v-if="entry.config.effective_to" @click="entry.config.effective_to = null"
-                                            class="text-[9px] text-gray-600 hover:text-red-500 font-bold uppercase transition-colors">
+                                            class="text-[9px] text-ink-muted hover:text-red-500 font-bold uppercase transition-colors">
                                             {{ $t('common.clear') }}
                                         </button>
                                     </div>
                                     <input :id="`teacher-assignment-end-${entry.index}`" type="date" v-model="entry.config.effective_to"
-                                        :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" class="w-full text-sm border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 disabled:bg-gray-100" />
+                                        :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" class="w-full text-sm border-line-strong rounded-lg focus:ring-brand-500 focus:border-brand-500 disabled:bg-surface-muted" />
                                 </div>
                             </div>
                         </div>
                         <div v-if="visibleTeacherAssignments.items.length === 0"
-                            class="rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center text-xs font-bold text-gray-600">
+                            class="rounded-xl border border-dashed border-line px-4 py-6 text-center text-xs font-bold text-ink-muted">
                             {{ $t('classroom.no_teachers_assigned') }}
                         </div>
                         <div v-if="visibleTeacherAssignments.pageCount > 1"
-                            class="flex items-center justify-between border-t border-gray-100 pt-3 text-xs font-bold text-gray-500">
-                            <button type="button" class="rounded-lg px-3 py-2 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            class="flex items-center justify-between border-t border-line pt-3 text-xs font-bold text-ink-muted">
+                            <button type="button" class="rounded-lg px-3 py-2 hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
                                 :disabled="visibleTeacherAssignments.page <= 1"
                                 @click="showPastAssignments ? pastAssignmentsPage-- : currentUpcomingAssignmentsPage--">
                                 {{ $t('classroom.teacher_assignments_previous_page') }}
                             </button>
                             <span>{{ $t('classroom.teacher_assignments_page', { page: visibleTeacherAssignments.page, pages: visibleTeacherAssignments.pageCount }) }}</span>
-                            <button type="button" class="rounded-lg px-3 py-2 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            <button type="button" class="rounded-lg px-3 py-2 hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
                                 :disabled="visibleTeacherAssignments.page >= visibleTeacherAssignments.pageCount"
                                 @click="showPastAssignments ? pastAssignmentsPage++ : currentUpcomingAssignmentsPage++">
                                 {{ $t('classroom.teacher_assignments_next_page') }}
                             </button>
                         </div>
                         <button @click="addTeacherAssignment" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError || teacherRoleCatalogError || !teacherRoleCatalog.length"
-                            class="w-full py-2.5 border-2 border-dashed border-gray-300 rounded-xl text-sm font-bold text-gray-500 hover:border-emerald-500 hover:text-emerald-700 hover:bg-emerald-50/30 transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50">
+                            class="w-full py-2.5 border-2 border-dashed border-line-strong rounded-xl text-sm font-bold text-ink-muted hover:border-brand-500 hover:text-brand-ink hover:bg-brand-soft/30 transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M12 4v16m8-8H4" />
@@ -1620,10 +1620,10 @@ function clearTeacherSelection() {
                 </div>
             </div>
 
-            <section class="mt-6 space-y-4 rounded-2xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
+            <section class="mt-6 space-y-4 rounded-2xl border border-line bg-surface p-4 sm:p-5">
                 <div>
-                    <h4 class="font-black text-gray-900">{{ $t('settings.incomplete_notifications.title') }}</h4>
-                    <p class="mt-1 text-xs font-bold text-gray-600">{{ $t('classroom.session_notification_hint') }}</p>
+                    <h4 class="font-black text-ink">{{ $t('settings.incomplete_notifications.title') }}</h4>
+                    <p class="mt-1 text-xs font-bold text-ink-muted">{{ $t('classroom.session_notification_hint') }}</p>
                 </div>
                 <ScopedRolePolicyEditor v-model="sessionPolicySelections" :roles="roles" :policies="notificationPolicies"
                     scope-type="class_session" :scope-id="editingSession?.id"
@@ -1631,10 +1631,10 @@ function clearTeacherSelection() {
                     compact :disabled="isSavingSession" />
             </section>
 
-            <section class="mt-4 space-y-4 rounded-2xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
+            <section class="mt-4 space-y-4 rounded-2xl border border-line bg-surface p-4 sm:p-5">
                 <div>
-                    <h4 class="font-black text-gray-900">{{ $t('settings.dashboard_schedule.title') }}</h4>
-                    <p class="mt-1 text-xs font-bold text-gray-500">{{ $t('classroom.session_schedule_hint') }}</p>
+                    <h4 class="font-black text-ink">{{ $t('settings.dashboard_schedule.title') }}</h4>
+                    <p class="mt-1 text-xs font-bold text-ink-muted">{{ $t('classroom.session_schedule_hint') }}</p>
                 </div>
                 <DashboardScheduleModeEditor v-model="sessionScheduleSelections" :roles="roles" :policies="schedulePolicies"
                     scope-type="class_session" :scope-id="editingSession?.id"
@@ -1645,10 +1645,10 @@ function clearTeacherSelection() {
 
             <template #footer>
                 <button type="button" @click="closeSessionModal" :disabled="isSavingSession"
-                    class="min-h-11 rounded-lg px-4 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:opacity-50">{{
+                    class="min-h-11 rounded-lg px-4 py-2 font-medium text-ink-muted transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 disabled:opacity-50">{{
                         $t('common.cancel') }}</button>
                 <button type="button" @click="saveSession" :disabled="isSavingSession" :aria-busy="isSavingSession || undefined"
-                    class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-700 px-6 py-2 font-bold text-white shadow-sm transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:opacity-50">
+                    class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-6 py-2 font-bold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 disabled:opacity-50">
                     <svg v-if="isSavingSession" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />

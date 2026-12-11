@@ -125,14 +125,14 @@ function formatReportDate(date: string | Date | undefined): string {
     <div class="space-y-8 duration-700">
         <!-- Hero Header -->
         <div class="relative overflow-hidden bg-gray-900 rounded-[2.5rem] p-8 lg:p-10 text-white shadow-2xl">
-            <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-700/20 blur-[100px] rounded-full"></div>
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-700/20 blur-[100px] rounded-full"></div>
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div class="max-w-xl">
                     <h1 class="text-4xl lg:text-5xl font-black tracking-tighter mb-3 leading-none">
                         {{ $t('dashboard.greeting') }},<br>
-                        <span class="text-emerald-400">{{ $t('dashboard.app_name') }}</span>
+                        <span class="text-brand-400">{{ $t('dashboard.app_name') }}</span>
                     </h1>
-                    <p class="text-lg text-gray-500 font-bold italic">
+                    <p class="text-lg text-gray-300 font-bold italic">
                         {{ $t('dashboard.tagline') }}
                     </p>
                 </div>
@@ -142,11 +142,11 @@ function formatReportDate(date: string | Date | undefined): string {
                 </div>
                 <div class="flex gap-4 shrink-0 mt-4 md:mt-0">
                     <router-link :to="{ name: 'students' }"
-                        class="bg-white/10 backdrop-blur-sm text-white border border-white/20 px-6 py-3 rounded-2xl font-black hover:bg-white hover:text-gray-900 transition-all shadow-xl active:scale-95">
+                        class="bg-white/10 backdrop-blur-sm text-white border border-white/20 px-6 py-3 rounded-2xl font-black hover:bg-surface-raised hover:text-ink transition-all shadow-xl active:scale-95">
                         {{ $t('dashboard.manage_students_btn') }}
                     </router-link>
                     <router-link :to="{ name: 'courses' }"
-                        class="bg-emerald-500 text-white px-6 py-3 rounded-2xl font-black hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-900/40 active:scale-95">
+                        class="bg-brand-700 text-white px-6 py-3 rounded-2xl font-black hover:bg-brand-800 transition-all shadow-lg shadow-brand-900/40 active:scale-95">
                         {{ $t('dashboard.explore_courses_btn') }}
                     </router-link>
                 </div>
@@ -158,7 +158,7 @@ function formatReportDate(date: string | Date | undefined): string {
             class="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-red-100 bg-red-50 px-6 py-4 text-center sm:text-left">
             <p class="font-bold text-red-700">{{ loadError }}</p>
             <button type="button" @click="loadDashboard"
-                class="shrink-0 px-4 py-2 rounded-md bg-emerald-500 text-white text-sm font-medium hover:bg-emerald-700 transition-colors">
+                class="shrink-0 px-4 py-2 rounded-md bg-brand-700 text-white text-sm font-medium hover:bg-brand-800 transition-colors">
                 {{ $t('common.refresh') }}
             </button>
         </div>
@@ -171,15 +171,15 @@ function formatReportDate(date: string | Date | undefined): string {
 
                 <!-- Next Class Highlight -->
                 <div v-if="nextClass" data-tour="dashboard.next-class"
-                    class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-[2.5rem] border border-emerald-100 p-8 shadow-sm relative overflow-hidden group">
+                    class="bg-gradient-to-br from-brand-soft to-brand-soft rounded-[2.5rem] border border-brand-100 p-8 shadow-sm relative overflow-hidden group">
                     <div
-                        class="absolute top-0 right-0 w-64 h-64 bg-emerald-200/40 rounded-full blur-3xl -mr-20 -mt-20 transition-transform group-hover:scale-110">
+                        class="absolute top-0 right-0 w-64 h-64 bg-brand-200/40 rounded-full blur-3xl -mr-20 -mt-20 transition-transform group-hover:scale-110">
                     </div>
                     <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                         <div>
                             <div class="flex items-center gap-2 mb-3">
-                                <span class="flex h-3 w-3 rounded-full bg-emerald-500 animate-pulse"></span>
-                                <span class="text-xs font-black text-emerald-700 uppercase tracking-widest">
+                                <span class="flex h-3 w-3 rounded-full bg-brand-500 animate-pulse"></span>
+                                <span class="text-xs font-black text-brand-ink uppercase tracking-widest">
                                     {{ (nextClass.effectiveStartInstant && new Date() >=
                                         nextClass.effectiveStartInstant)
                                         ? $t('dashboard.schedule.ongoing_class')
@@ -187,13 +187,13 @@ function formatReportDate(date: string | Date | undefined): string {
                                     }}
                                 </span>
                             </div>
-                            <h2 class="text-3xl font-black text-gray-900 tracking-tight mb-2">
+                            <h2 class="text-3xl font-black text-ink tracking-tight mb-2">
                                 {{ nextClass.sessionName || $t('dashboard.schedule.untitled_class') }}
                             </h2>
-                            <div class="flex items-center gap-4 text-gray-600 font-bold">
+                            <div class="flex items-center gap-4 text-ink-muted font-bold">
                                 <div
-                                    class="flex items-center gap-1.5 bg-white/60 px-3 py-1.5 rounded-xl border border-white">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-700" fill="none"
+                                    class="flex items-center gap-1.5 bg-surface-raised/60 px-3 py-1.5 rounded-xl border border-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-brand-ink" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -202,7 +202,7 @@ function formatReportDate(date: string | Date | undefined): string {
                                         nextClass.effectiveEndTime?.slice(0, 5) }}
                                 </div>
                                 <div v-if="nextClass.classroomName"
-                                    class="flex items-center gap-1.5 bg-white/60 px-3 py-1.5 rounded-xl border border-white">
+                                    class="flex items-center gap-1.5 bg-surface-raised/60 px-3 py-1.5 rounded-xl border border-white">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-600" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -227,19 +227,19 @@ function formatReportDate(date: string | Date | undefined): string {
                 </div>
 
                 <!-- Today's Classes List -->
-                <div data-tour="dashboard.today" class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-8">
+                <div data-tour="dashboard.today" class="bg-surface-raised rounded-[2.5rem] border border-line shadow-sm p-8">
                     <div class="flex items-center justify-between mb-8">
                         <div>
-                            <h3 class="text-2xl font-black text-gray-900 tracking-tight">{{
+                            <h3 class="text-2xl font-black text-ink tracking-tight">{{
                                 $t('dashboard.schedule.title') }}</h3>
-                            <p class="text-sm font-bold text-gray-500 italic">{{ $t('dashboard.schedule.subtitle') }}
+                            <p class="text-sm font-bold text-ink-muted italic">{{ $t('dashboard.schedule.subtitle') }}
                             </p>
-                            <p class="text-[11px] font-bold text-gray-500 mt-1">
+                            <p class="text-[11px] font-bold text-ink-muted mt-1">
                                 {{ $t('dashboard.schedule.time_zone', { zone: preferences.timeZoneLabel }) }}
                             </p>
                         </div>
                         <router-link :to="{ name: 'classrooms' }" :aria-label="$t('nav.classrooms')" :title="$t('nav.classrooms')"
-                            class="w-11 h-11 rounded-xl bg-gray-50 flex items-center justify-center text-gray-600 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">
+                            class="w-11 h-11 rounded-xl bg-surface flex items-center justify-center text-ink-muted hover:bg-brand-soft hover:text-brand-ink transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -249,7 +249,7 @@ function formatReportDate(date: string | Date | undefined): string {
                     </div>
 
                     <div v-if="loading" class="flex flex-col items-center py-12">
-                        <svg class="animate-spin h-8 w-8 text-emerald-500 mb-4" xmlns="http://www.w3.org/2000/svg"
+                        <svg class="animate-spin h-8 w-8 text-brand-ink mb-4" xmlns="http://www.w3.org/2000/svg"
                             fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
                             </circle>
@@ -260,27 +260,27 @@ function formatReportDate(date: string | Date | undefined): string {
                     </div>
 
                     <div v-else-if="todayOccurrences.length === 0"
-                        class="text-center py-12 bg-gray-50/50 rounded-3xl border border-dashed border-gray-200">
-                        <h4 class="text-lg font-black text-gray-900 mb-1">{{ $t('dashboard.schedule.no_classes') }}</h4>
-                        <p class="text-sm text-gray-500 font-medium italic">{{ $t('dashboard.schedule.no_classes_sub')
+                        class="text-center py-12 bg-surface/50 rounded-3xl border border-dashed border-line">
+                        <h4 class="text-lg font-black text-ink mb-1">{{ $t('dashboard.schedule.no_classes') }}</h4>
+                        <p class="text-sm text-ink-muted font-medium italic">{{ $t('dashboard.schedule.no_classes_sub')
                         }}</p>
                     </div>
 
                     <div v-else class="space-y-3">
                         <div v-for="occ in todayOccurrences" :key="occ.id"
-                            class="relative flex items-center justify-between p-4 rounded-2xl border border-gray-100 hover:border-emerald-200 hover:shadow-md transition-all cursor-pointer group bg-white">
+                            class="relative flex items-center justify-between p-4 rounded-2xl border border-line hover:border-brand-200 hover:shadow-md transition-all cursor-pointer group bg-surface-raised">
                             <router-link :to="{ name: 'session-details', params: { id: occ.classSessionId } }"
-                                class="absolute inset-0 z-10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                                class="absolute inset-0 z-10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
                                 :aria-label="(occ.sessionName || $t('dashboard.schedule.untitled_class'))">
                             </router-link>
                             <div class="flex items-center gap-4">
                                 <div class="w-1.5 h-12 rounded-full"
                                     :style="{ backgroundColor: occ.classroomColor || '#10b981' }"></div>
                                 <div>
-                                    <h4 class="font-black text-gray-900 group-hover:text-emerald-700 transition-colors">
+                                    <h4 class="font-black text-ink group-hover:text-brand-ink transition-colors">
                                         {{ occ.sessionName || $t('dashboard.schedule.untitled_class') }}
                                     </h4>
-                                    <div class="flex items-center gap-3 text-xs font-bold text-gray-500 mt-1">
+                                    <div class="flex items-center gap-3 text-xs font-bold text-ink-muted mt-1">
                                         <span>{{ occ.effectiveStartTime?.slice(0, 5) }} - {{
                                             occ.effectiveEndTime?.slice(0, 5) }}</span>
                                         <span v-if="occ.classroomName"
@@ -292,13 +292,13 @@ function formatReportDate(date: string | Date | undefined): string {
                             <div class="flex items-center gap-3">
                                 <span :class="[
                                     'px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest',
-                                    occ.status === 'completed' ? 'bg-emerald-50 text-emerald-700' :
+                                    occ.status === 'completed' ? 'bg-brand-soft text-brand-ink' :
                                         occ.status === 'cancelled' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'
                                 ]">
                                     {{ $t(`common.status.${occ.status}`) || occ.status }}
                                 </span>
                                 <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="h-5 w-5 text-gray-300 group-hover:text-emerald-500 transition-colors"
+                                    class="h-5 w-5 text-line-strong group-hover:text-brand-ink transition-colors"
                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M9 5l7 7-7 7" />
@@ -315,22 +315,22 @@ function formatReportDate(date: string | Date | undefined): string {
                 <!-- Mini Stats Grid -->
                 <div class="grid grid-cols-2 gap-4">
                     <div
-                        class="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-all">
+                        class="bg-surface-raised p-5 rounded-3xl border border-line shadow-sm hover:shadow-md transition-all">
                         <div
-                            class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-700 mb-3">
+                            class="w-10 h-10 bg-brand-soft rounded-xl flex items-center justify-center text-brand-ink mb-3">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                     d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                             </svg>
                         </div>
-                        <p class="text-3xl font-black text-gray-900 tracking-tighter">{{ stats.totalStudents }}</p>
-                        <h4 class="text-[11px] font-black text-gray-500 uppercase tracking-widest mt-1">{{
+                        <p class="text-3xl font-black text-ink tracking-tighter">{{ stats.totalStudents }}</p>
+                        <h4 class="text-[11px] font-black text-ink-muted uppercase tracking-widest mt-1">{{
                             $t('dashboard.stats.total_students') }}</h4>
                     </div>
 
                     <div
-                        class="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-all">
+                        class="bg-surface-raised p-5 rounded-3xl border border-line shadow-sm hover:shadow-md transition-all">
                         <div
                             class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 mb-3">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -339,13 +339,13 @@ function formatReportDate(date: string | Date | undefined): string {
                                     d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                             </svg>
                         </div>
-                        <p class="text-3xl font-black text-gray-900 tracking-tighter">{{ stats.activeCourses }}</p>
-                        <h4 class="text-[11px] font-black text-gray-500 uppercase tracking-widest mt-1">{{
+                        <p class="text-3xl font-black text-ink tracking-tighter">{{ stats.activeCourses }}</p>
+                        <h4 class="text-[11px] font-black text-ink-muted uppercase tracking-widest mt-1">{{
                             $t('dashboard.stats.total_courses') }}</h4>
                     </div>
 
                     <div
-                        class="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-all">
+                        class="bg-surface-raised p-5 rounded-3xl border border-line shadow-sm hover:shadow-md transition-all">
                         <div
                             class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 mb-3">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -354,13 +354,13 @@ function formatReportDate(date: string | Date | undefined): string {
                                     d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                         </div>
-                        <p class="text-3xl font-black text-gray-900 tracking-tighter">{{ stats.todayClasses }}</p>
-                        <h4 class="text-[11px] font-black text-gray-500 uppercase tracking-widest mt-1">{{
+                        <p class="text-3xl font-black text-ink tracking-tighter">{{ stats.todayClasses }}</p>
+                        <h4 class="text-[11px] font-black text-ink-muted uppercase tracking-widest mt-1">{{
                             $t('dashboard.stats.today_classes') }}</h4>
                     </div>
 
                     <div
-                        class="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-all">
+                        class="bg-surface-raised p-5 rounded-3xl border border-line shadow-sm hover:shadow-md transition-all">
                         <div
                             class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 mb-3">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -369,17 +369,17 @@ function formatReportDate(date: string | Date | undefined): string {
                                     d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                             </svg>
                         </div>
-                        <p class="text-3xl font-black text-gray-900 tracking-tighter">{{ pendingReportsCount }}</p>
-                        <h4 class="text-[11px] font-black text-gray-500 uppercase tracking-widest mt-1">{{
+                        <p class="text-3xl font-black text-ink tracking-tighter">{{ pendingReportsCount }}</p>
+                        <h4 class="text-[11px] font-black text-ink-muted uppercase tracking-widest mt-1">{{
                             $t('dashboard.stats.pending_reports') }}</h4>
                     </div>
                 </div>
 
                 <!-- Pending Reports Widget -->
                 <div v-if="pendingReportsCount > 0" data-tour="dashboard.pending"
-                    class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-6">
+                    class="bg-surface-raised rounded-[2.5rem] border border-line shadow-sm p-6">
                     <div class="flex items-center justify-between mb-6">
-                        <h3 class="text-lg font-black text-gray-900 tracking-tight flex items-center gap-2">
+                        <h3 class="text-lg font-black text-ink tracking-tight flex items-center gap-2">
                             <span class="flex h-2.5 w-2.5 rounded-full bg-amber-500"></span>
                             {{ $t('dashboard.action_needed') }}
                         </h3>
@@ -387,11 +387,11 @@ function formatReportDate(date: string | Date | undefined): string {
 
                     <div class="space-y-3 mb-6">
                         <div v-for="report in pendingReports.slice(0, 3)" :key="report.id"
-                            class="relative bg-gray-50/50 p-4 rounded-2xl border border-gray-100 hover:bg-white hover:shadow-md hover:border-amber-200 transition-all cursor-pointer group">
+                            class="relative bg-surface/50 p-4 rounded-2xl border border-line hover:bg-surface-raised hover:shadow-md hover:border-amber-200 transition-all cursor-pointer group">
                             <router-link v-if="report.enrollmentId" :to="{ name: 'lesson-reports', params: { enrollmentId: report.enrollmentId } }"
                                 class="absolute inset-0 z-10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
                                 :aria-label="report.studentName">
-                                <span class="absolute right-3 top-3 rounded-lg bg-white/90 p-1 text-amber-600 shadow-sm" aria-hidden="true">
+                                <span class="absolute right-3 top-3 rounded-lg bg-surface-raised/90 p-1 text-amber-600 shadow-sm" aria-hidden="true">
                                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                                 </span>
                             </router-link>
@@ -402,9 +402,9 @@ function formatReportDate(date: string | Date | undefined): string {
                                         {{ report.studentName.charAt(0) }}
                                     </div>
                                     <div class="min-w-0">
-                                        <h4 class="font-black text-gray-900 text-sm truncate">{{ report.studentName }}
+                                        <h4 class="font-black text-ink text-sm truncate">{{ report.studentName }}
                                         </h4>
-                                        <p class="text-[10px] font-bold text-gray-500 truncate">{{ report.className }}
+                                        <p class="text-[10px] font-bold text-ink-muted truncate">{{ report.className }}
                                         </p>
                                     </div>
                                 </div>
@@ -413,7 +413,7 @@ function formatReportDate(date: string | Date | undefined): string {
                                 <span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
                                     {{ report.isMissing ? $t('dashboard.missing') : $t('dashboard.incomplete') }}
                                 </span>
-                                <span class="text-[10px] font-black text-gray-500 uppercase">
+                                <span class="text-[10px] font-black text-ink-muted uppercase">
                                     {{ formatReportDate(report.date) }}
                                 </span>
                             </div>
@@ -421,7 +421,7 @@ function formatReportDate(date: string | Date | undefined): string {
                     </div>
 
                     <router-link :to="{ name: 'incomplete-reports' }"
-                        class="w-full py-3 bg-gray-50 text-gray-600 font-black rounded-xl hover:bg-gray-100 transition-colors text-sm flex items-center justify-center gap-2">
+                        class="w-full py-3 bg-surface text-ink-muted font-black rounded-xl hover:bg-surface-muted transition-colors text-sm flex items-center justify-center gap-2">
                         {{ $t('dashboard.view_all_reports_count', { count: pendingReportsCount }) }}
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">

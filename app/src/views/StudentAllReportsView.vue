@@ -3,22 +3,22 @@
         <!-- Header -->
         <div class="mb-6">
             <button @click="router.back()"
-                class="mb-4 text-gray-600 hover:text-emerald-700 font-medium flex items-center gap-2 transition">
+                class="mb-4 text-ink-muted hover:text-brand-ink font-medium flex items-center gap-2 transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
                 {{ $t('common.back') }}
             </button>
-            <h1 class="text-3xl font-black text-gray-900 tracking-tight">{{ student?.name }} - {{
+            <h1 class="text-3xl font-black text-ink tracking-tight">{{ student?.name }} - {{
                 $t('report.list_title') }}</h1>
-            <p class="text-gray-500 mt-1">{{ $t('report.select_course_to_view') }}</p>
+            <p class="text-ink-muted mt-1">{{ $t('report.select_course_to_view') }}</p>
         </div>
 
         <!-- Loading State -->
         <div v-if="loading"
-            class="flex flex-col items-center justify-center py-20 text-gray-500 bg-white rounded-2xl shadow-sm border border-gray-100">
-            <svg class="animate-spin h-10 w-10 mb-4 text-emerald-500" fill="none" viewBox="0 0 24 24">
+            class="flex flex-col items-center justify-center py-20 text-ink-muted bg-surface-raised rounded-2xl shadow-sm border border-line">
+            <svg class="animate-spin h-10 w-10 mb-4 text-brand-ink" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                 <path class="opacity-75" fill="currentColor"
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
@@ -29,32 +29,32 @@
         <!-- Enrollment List -->
         <div v-else class="space-y-4">
             <div v-if="enrollments.length === 0"
-                class="text-center py-20 bg-gray-50 rounded-3xl border border-dashed border-gray-200">
+                class="text-center py-20 bg-surface rounded-3xl border border-dashed border-line">
                 <div
-                    class="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm ring-1 ring-gray-100 mx-auto">
-                    <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="w-20 h-20 bg-surface-raised rounded-full flex items-center justify-center mb-6 shadow-sm ring-1 ring-line mx-auto">
+                    <svg class="w-10 h-10 text-ink-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-gray-800 mb-2">{{ $t('student.internal_courses.no_enrollments') }}
+                <h3 class="text-xl font-bold text-ink mb-2">{{ $t('student.internal_courses.no_enrollments') }}
                 </h3>
-                <p class="text-gray-500">{{ $t('student.internal_courses.add_enrollment_hint') }}</p>
+                <p class="text-ink-muted">{{ $t('student.internal_courses.add_enrollment_hint') }}</p>
             </div>
 
             <!-- Enrollment Cards -->
             <router-link v-for="enrollment in enrollments" :key="enrollment.id"
                 :to="{ name: 'lesson-reports', params: { enrollmentId: enrollment.id! } }"
-                class="block bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-xl hover:border-emerald-300 transition-all cursor-pointer group">
+                class="block bg-surface-raised rounded-2xl border border-line p-6 hover:shadow-xl hover:border-brand-300 transition-all cursor-pointer group">
                 <div class="flex items-start justify-between">
                     <div class="flex-1">
-                        <h3 class="text-xl font-bold text-gray-900 group-hover:text-emerald-700 transition mb-2">
-                            {{ enrollment.courseSubject }}<span class="text-gray-500 font-normal">_{{
+                        <h3 class="text-xl font-bold text-ink group-hover:text-brand-ink transition mb-2">
+                            {{ enrollment.courseSubject }}<span class="text-ink-muted font-normal">_{{
                                 enrollment.courseStage }}</span>
                         </h3>
-                        <div class="flex items-center gap-4 text-sm text-gray-600">
+                        <div class="flex items-center gap-4 text-sm text-ink-muted">
                             <span v-if="enrollment.classroomName"
-                                class="px-3 py-1 bg-gray-100 rounded-lg text-gray-700 font-medium">
+                                class="px-3 py-1 bg-surface-muted rounded-lg text-ink-muted font-medium">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline mr-1" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -63,16 +63,16 @@
                                 {{ enrollment.classroomName }}
                             </span>
                             <span class="capitalize font-semibold" :class="{
-                                'text-emerald-700': enrollment.status === 'regular',
+                                'text-brand-ink': enrollment.status === 'regular',
                                 'text-amber-600': enrollment.status === 'trial',
-                                'text-gray-500': enrollment.status !== 'regular' && enrollment.status !== 'trial'
+                                'text-ink-muted': enrollment.status !== 'regular' && enrollment.status !== 'trial'
                             }">
                                 {{ $t('student.internal_courses.status_' + enrollment.status) }}
                             </span>
                         </div>
                     </div>
                     <div
-                        class="flex items-center gap-2 text-emerald-700 group-hover:translate-x-2 transition-transform">
+                        class="flex items-center gap-2 text-brand-ink group-hover:translate-x-2 transition-transform">
                         <span class="text-sm font-bold">{{ $t('common.view') }}</span>
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
