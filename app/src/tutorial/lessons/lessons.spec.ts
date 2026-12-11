@@ -23,7 +23,7 @@ function summaryKeys() {
   const dir = resolve(SRC, '../../supabase/migrations')
   const latest = readdirSync(dir).filter(name => name.endsWith('.sql')).sort()
     .map(name => readFileSync(join(dir, name), 'utf8'))
-    .filter(sql => /FUNCTION public\.get_my_teaching_capabilities\b/i.test(sql)).at(-1) ?? ''
+    .filter(sql => /CREATE (OR REPLACE )?FUNCTION public\.get_my_teaching_capabilities\b/i.test(sql)).at(-1) ?? ''
   const list = latest.match(/v_keys text\[\] := ARRAY\[([\s\S]*?)\]/)?.[1] ?? ''
   return new Set([...list.matchAll(/'([^']+)'/g)].map(match => match[1]))
 }
