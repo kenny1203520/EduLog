@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseCalendar from '@/components/ui/BaseCalendar.vue'
+import { vTopLayer } from '@/components/ui/vTopLayer'
 import { DateUtils } from '@/utils/dateUtils'
 
 const props = withDefaults(defineProps<{
@@ -24,6 +25,7 @@ const { locale } = useI18n()
 
 const isOpen = ref(false)
 const containerRef = ref<HTMLElement | null>(null)
+const menuRef = ref<HTMLElement | null>(null)
 const menuStyle = ref<Record<string, string>>({})
 const placement = ref<'bottom' | 'top'>('bottom')
 
@@ -64,18 +66,23 @@ function updatePosition() {
     if (!containerRef.value) return
 
     const rect = containerRef.value.getBoundingClientRect()
-    const spaceBelow = window.innerHeight - rect.bottom
-    placement.value = spaceBelow < 360 ? 'top' : 'bottom'
+    const margin = 8
+    const spaceBelow = window.innerHeight - rect.bottom - margin * 2
+    const spaceAbove = rect.top - margin * 2
+    // Open below unless it is short and there is more room above; never past the viewport edge.
+    placement.value = spaceBelow < 360 && spaceAbove > spaceBelow ? 'top' : 'bottom'
 
     const width = Math.min(Math.max(rect.width, 320), window.innerWidth - 32)
     const left = Math.min(Math.max(rect.left, 16), window.innerWidth - width - 16)
 
     menuStyle.value = {
         position: 'fixed',
-        top: placement.value === 'bottom' ? `${rect.bottom + 8}px` : 'auto',
-        bottom: placement.value === 'top' ? `${window.innerHeight - rect.top + 8}px` : 'auto',
+        top: placement.value === 'bottom' ? `${rect.bottom + margin}px` : 'auto',
+        bottom: placement.value === 'top' ? `${window.innerHeight - rect.top + margin}px` : 'auto',
         left: `${left}px`,
         width: `${width}px`,
+        maxHeight: `${Math.max(160, placement.value === 'top' ? spaceAbove : spaceBelow)}px`,
+        overflowY: 'auto',
         zIndex: '9999'
     }
 }
@@ -83,6 +90,23 @@ function updatePosition() {
 function cleanup() {
     window.removeEventListener('scroll', updatePosition, true)
     window.removeEventListener('resize', updatePosition)
+    document.removeEventListener('pointerdown', onPointerDownOutside, true)
+}
+
+/** Closes on a press outside the trigger and the calendar. */
+function onPointerDownOutside(event: PointerEvent) {
+    const target = event.target
+    if (!(target instanceof Node)) return
+    if (containerRef.value?.contains(target) || menuRef.value?.contains(target)) return
+    close()
+}
+
+/** Escape closes the open calendar only, not a dialog around it. */
+function onEscape(event: KeyboardEvent) {
+    if (!isOpen.value) return
+    event.preventDefault()
+    event.stopPropagation()
+    close()
 }
 
 function close() {
@@ -101,6 +125,7 @@ function toggle() {
     updatePosition()
     window.addEventListener('scroll', updatePosition, true)
     window.addEventListener('resize', updatePosition)
+    document.addEventListener('pointerdown', onPointerDownOutside, true)
     isOpen.value = true
 }
 
@@ -115,7 +140,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div ref="containerRef" class="relative">
+    <div ref="containerRef" class="relative" @keydown.esc="onEscape">
         <button :id="id" type="button" :disabled="disabled" @click="toggle"
             class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 transition-all text-lg font-bold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-between gap-3"
             :class="[themeClasses.ring, themeClasses.border]">
@@ -129,9 +154,6 @@ onUnmounted(() => {
             </svg>
         </button>
 
-        <Teleport to="body">
-            <div v-if="isOpen" class="fixed inset-0 z-[9998]" @click="close"></div>
-
             <transition
                 enter-active-class="transition duration-200 ease-out"
                 :enter-from-class="placement === 'bottom' ? 'transform scale-95 -translate-y-2 opacity-0' : 'transform scale-95 translate-y-2 opacity-0'"
@@ -140,12 +162,12 @@ onUnmounted(() => {
                 leave-from-class="transform scale-100 translate-y-0 opacity-100"
                 :leave-to-class="placement === 'bottom' ? 'transform scale-95 -translate-y-2 opacity-0' : 'transform scale-95 translate-y-2 opacity-0'"
             >
-                <div v-if="isOpen" class="rounded-2xl border border-amber-100 bg-white p-2 shadow-2xl"
+                <div v-if="isOpen" ref="menuRef" v-top-layer popover="manual"
+                    class="top-layer-menu rounded-2xl border border-amber-100 bg-white p-2 text-gray-900 shadow-2xl"
                     :style="menuStyle">
                     <BaseCalendar compact :model-value="modelValue" :initial-month="modelValue"
                         @select-date="handleSelect" />
                 </div>
             </transition>
-        </Teleport>
     </div>
 </template>
