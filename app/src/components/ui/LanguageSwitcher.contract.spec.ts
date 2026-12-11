@@ -27,9 +27,10 @@ describe('LanguageSwitcher integration contract', () => {
         expect(landing).toContain('flex shrink-0 items-center gap-2 sm:gap-3')
         expect(landing).toContain('flex min-h-11 items-center justify-center')
         expect(component).toContain('aria-haspopup="dialog"')
-        expect(component).toContain('fixed inset-0 z-[9998] flex items-center justify-center')
-        expect(component).toContain('w-full max-w-2xl')
+        // A native modal dialog, not a hand-built overlay.
+        expect(component).toContain('<AppDialog')
+        expect(component).not.toContain('fixed inset-0')
         expect(component).toContain('role="radio"')
-        expect(component).toContain("event.key === 'Escape'")
+        expect(component).toContain('data-autofocus')
     })
 })

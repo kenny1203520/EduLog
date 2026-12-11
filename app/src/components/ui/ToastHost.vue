@@ -94,7 +94,7 @@ const icon: Record<Toast['type'], string> = {
 <template>
     <Teleport :to="host ?? 'body'">
         <section class="toast-host pointer-events-none fixed inset-x-3 top-3 z-[200] flex flex-col items-center sm:inset-x-auto sm:right-4 sm:top-4 sm:items-end"
-            role="region" :aria-label="t('common.notifications')">
+            role="region" :aria-label="t('common.notifications')" data-over-modal>
             <ol ref="list" class="flex w-full max-w-sm flex-col gap-2" @focusin="onFocusIn">
                 <TransitionGroup name="toast">
                     <li v-for="toast in toasts" :key="toast.id" :data-toast-type="toast.type"

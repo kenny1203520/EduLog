@@ -207,6 +207,7 @@ async function scan(browser, route, scheme, signedIn) {
 const pageDialogs = {
   StudentsPageAddDialog: { path: '/dashboard/students', opener: '[data-tour="students.create"]' },
   HolidaysPageAddDialog: { path: '/dashboard/holidays', opener: '[data-tour="holidays.add"]' },
+  LanguagePicker: { path: '/dashboard/about', opener: '#app-sidebar button[aria-haspopup="dialog"]' },
 }
 
 async function checkDialog(browser, name) {
@@ -289,6 +290,44 @@ async function checkMenusInDialog(browser) {
   }
 }
 
+/**
+ * On a phone the sidebar is a drawer: closed, its links are out of the Tab
+ * order; open, focus moves into it, stays there, and Escape closes it and
+ * returns focus to the menu button.
+ */
+async function checkMobileDrawer(browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'zh-TW', serviceWorkers: 'block' })
+  const page = await context.newPage()
+  page.setDefaultTimeout(5000)
+  try {
+    await mockApi(page, true)
+    await page.goto(origin + '/dashboard/about', { waitUntil: 'networkidle' })
+    const inSidebar = () => page.evaluate(() => !!document.activeElement?.closest('#app-sidebar'))
+    for (let step = 0; step < 12; step += 1) {
+      await page.keyboard.press('Tab')
+      assert.ok(!(await inSidebar()), `Tab ${step + 1} reached a link in the closed drawer`)
+    }
+    const menuButton = page.getByRole('button', { name: '開啟選單' })
+    await menuButton.click()
+    const drawer = page.getByRole('dialog', { name: '選單' })
+    await drawer.waitFor({ state: 'visible' })
+    assert.ok(await drawer.getByRole('button', { name: '關閉選單' }).evaluate(el => el === document.activeElement), 'focus did not move into the open drawer')
+    const { violations } = await new AxeBuilder({ page }).include('#app-sidebar').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    assert.deepEqual(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`), [], 'axe violations in the open drawer')
+    if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'MobileDrawer.png') })
+    for (let step = 0; step < 20; step += 1) {
+      await page.keyboard.press('Tab')
+      const inside = await page.evaluate(() => !!document.activeElement?.closest('#app-sidebar') || document.activeElement === document.body)
+      assert.ok(inside, `Tab ${step + 1} left the open drawer for ${await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 200))}`)
+    }
+    await page.keyboard.press('Escape')
+    await drawer.waitFor({ state: 'detached' }).catch(() => assert.fail('Escape did not close the drawer'))
+    assert.ok(await menuButton.evaluate(el => el === document.activeElement), 'focus did not return to the menu button')
+  } finally {
+    await context.close()
+  }
+}
+
 /** A toast raised while a modal dialog is open must be inside that dialog: readable, announced and closable. */
 async function checkToastInDialog(browser) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'zh-TW' })
@@ -301,6 +340,8 @@ async function checkToastInDialog(browser) {
     const region = page.getByRole('region', { name: '通知' })
     await region.getByText('Could not save').waitFor({ state: 'visible' })
     assert.ok(await region.evaluate(el => !!el.closest('dialog[open]')), 'the toast region did not move into the open dialog')
+    // Scan once the toasts have faded in: mid-transition opacity reads as low contrast.
+    await region.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)))
     const { violations } = await new AxeBuilder({ page }).include('[role="region"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
     assert.deepEqual(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`), [], 'axe violations in the toast region')
     if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'ToastInDialog.png') })
@@ -400,6 +441,8 @@ try {
     await checkTutorialInDialog(browser)
     await checkTutorialInAiPanel(browser)
     await checkToastInDialog(browser)
+    await checkMobileDrawer(browser)
+    console.log('mobile drawer: hidden links skipped, focus kept inside while open, Escape returns focus')
     console.log('toasts in a dialog: shown inside it, closable, focus moves to the next toast')
     console.log('tutorial in a dialog: card moves into the dialog and the target stays usable')
   } catch (error) { failures.push(`tutorial in a dialog: ${error.message}`) }

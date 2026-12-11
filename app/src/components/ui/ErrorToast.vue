@@ -34,8 +34,8 @@ async function copyCode() {
 <template>
     <div class="min-w-0 space-y-1 text-left" @click.stop>
         <p v-if="title" class="text-sm font-black leading-snug">{{ title }}</p>
-        <p class="text-sm font-medium leading-snug" :class="title ? 'opacity-95' : 'font-bold'">{{ message }}</p>
-        <p v-if="hint" class="text-xs font-medium leading-snug opacity-90">{{ hint }}</p>
+        <p class="text-sm font-medium leading-snug" :class="title ? '' : 'font-bold'">{{ message }}</p>
+        <p v-if="hint" class="text-xs font-medium leading-snug">{{ hint }}</p>
         <details v-if="code" class="pt-1 text-xs">
             <summary class="inline-flex min-h-6 cursor-pointer items-center font-bold underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                 {{ labels.details }}

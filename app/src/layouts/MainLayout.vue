@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useCapabilityStore } from '@/stores/useCapabilityStore'
 import { useRoute, useRouter } from 'vue-router'
@@ -10,6 +10,7 @@ import { useAccountIdentity } from '@/composables/useAccountIdentity'
 import { inExtensionPanel } from '@/composables/useExtensionPanel'
 import { usePendingAccounts } from '@/composables/usePendingAccounts'
 import { useIdleSignOut } from '@/composables/useIdleSignOut'
+import { inertOutside } from '@/composables/inertOutside'
 import { authService, sessionIdleTimeoutMs } from '@/services/auth/AuthService'
 import { useTutorialStore } from '@/tutorial/useTutorialStore'
 import TutorialOverlay from '@/tutorial/components/TutorialOverlay.vue'
@@ -26,6 +27,13 @@ const pendingAccounts = usePendingAccounts()
 const { info, reportError } = useFeedback()
 const isSidebarOpen = ref(false)
 const isDesktopSidebarOpen = ref(true)
+/** Below the lg breakpoint the sidebar is a drawer over the page. */
+const compactQuery = typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? null : window.matchMedia('(max-width: 1023.98px)')
+const isCompact = ref(compactQuery?.matches ?? false)
+function onCompactChange(event: MediaQueryListEvent) {
+    isCompact.value = event.matches
+    if (!event.matches) isSidebarOpen.value = false
+}
 const accountMenuOpen = ref(false)
 const logoutBusy = ref(false)
 const isOnline = ref(typeof navigator === 'undefined' ? true : navigator.onLine)
@@ -33,6 +41,27 @@ const pendingRequests = ref(0)
 const { accountDisplayName, accountInitial } = useAccountIdentity()
 // In the extension side panel the panel page supplies its own header; only the content is shown.
 const panel = inExtensionPanel()
+/** The drawer is open over the page: everything behind it is inert until it closes. */
+const drawerModal = computed(() => !panel && isCompact.value && isSidebarOpen.value)
+/** A closed drawer (off screen) or a collapsed sidebar keeps its links out of the Tab order. */
+const navHidden = computed(() => isCompact.value ? !isSidebarOpen.value : !isDesktopSidebarOpen.value)
+const sidebar = ref<HTMLElement | null>(null)
+const drawerCloseButton = ref<HTMLButtonElement | null>(null)
+let drawerOpener: HTMLElement | null = null
+let restorePage: (() => void) | null = null
+watch(drawerModal, async open => {
+    if (open) {
+        drawerOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+        await nextTick()
+        if (sidebar.value) restorePage = inertOutside(sidebar.value)
+        drawerCloseButton.value?.focus()
+    } else {
+        restorePage?.()
+        restorePage = null
+        if (drawerOpener?.isConnected) drawerOpener.focus()
+        drawerOpener = null
+    }
+})
 /** The lesson that teaches the page on screen, offered as "How this page works". */
 const pageLesson = computed(() => tutorial.active || panel ? null : tutorial.lessonForPage(typeof route.name === 'string' ? route.name : null))
 function startPageLesson() {
@@ -45,7 +74,11 @@ function onRequestStart() { pendingRequests.value += 1 }
 function onRequestEnd() { pendingRequests.value = Math.max(0, pendingRequests.value - 1) }
 function onOfflineReady() { info('common.offline_ready') }
 function onAccountKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape') accountMenuOpen.value = false
+    if (event.key !== 'Escape') return
+    // A dialog opened from the drawer (the language picker) handles its own Escape.
+    if (document.querySelector('dialog[open]')) return
+    accountMenuOpen.value = false
+    if (drawerModal.value) isSidebarOpen.value = false
 }
 
 onMounted(() => {
@@ -59,6 +92,7 @@ onMounted(() => {
     window.addEventListener('edulog:api-request-end', onRequestEnd)
     window.addEventListener('edulog:pwa-offline-ready', onOfflineReady)
     window.addEventListener('keydown', onAccountKeydown)
+    compactQuery?.addEventListener('change', onCompactChange)
 })
 
 onUnmounted(() => {
@@ -68,6 +102,8 @@ onUnmounted(() => {
     window.removeEventListener('edulog:api-request-end', onRequestEnd)
     window.removeEventListener('edulog:pwa-offline-ready', onOfflineReady)
     window.removeEventListener('keydown', onAccountKeydown)
+    compactQuery?.removeEventListener('change', onCompactChange)
+    restorePage?.()
 })
 
 // Sign out after 8 hours without interaction, warning five minutes ahead so open reports can save.
@@ -109,10 +145,11 @@ async function handleLogout() {
         <div v-if="!panel"
             class="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 z-30 flex items-center px-4 justify-between shadow-sm">
             <div class="flex items-center gap-3">
-                <button @click="isSidebarOpen = !isSidebarOpen"
-                    class="p-2 -ml-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                <button type="button" @click="isSidebarOpen = !isSidebarOpen" :aria-label="$t('nav.open_menu')"
+                    :aria-expanded="isSidebarOpen" aria-controls="app-sidebar"
+                    class="-ml-2 flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
+                        stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
@@ -132,11 +169,12 @@ async function handleLogout() {
         </div>
 
         <!-- Sidebar Overlay (Mobile) -->
-        <div v-if="isSidebarOpen && !panel" @click="isSidebarOpen = false; accountMenuOpen = false"
+        <div v-if="isSidebarOpen && !panel" aria-hidden="true" @click="isSidebarOpen = false; accountMenuOpen = false"
             class="lg:hidden fixed inset-0 bg-black/50 z-40 transition-opacity"></div>
 
         <!-- Sidebar -->
-        <aside v-if="!panel"
+        <aside v-if="!panel" id="app-sidebar" ref="sidebar" :inert="navHidden || undefined"
+            :role="drawerModal ? 'dialog' : undefined" :aria-modal="drawerModal || undefined" :aria-label="drawerModal ? $t('nav.menu') : undefined"
             class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col transform border-r border-gray-100 bg-white transition-all duration-300 lg:static lg:max-w-none lg:transform-none"
             :class="[
                 isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
@@ -153,9 +191,10 @@ async function handleLogout() {
                     </div>
                 </div>
                 <!-- Close Button (Mobile Only) -->
-                <button @click="isSidebarOpen = false" class="lg:hidden p-2 text-gray-400 hover:text-gray-600">
+                <button ref="drawerCloseButton" type="button" @click="isSidebarOpen = false" :aria-label="$t('nav.close_menu')"
+                    class="lg:hidden flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
+                        stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -359,7 +398,9 @@ async function handleLogout() {
             </div>
             <!-- Desktop Toggle Bar (Sticky) -->
             <div v-if="!panel" class="hidden lg:flex sticky top-0 z-20 px-8 py-4 bg-gray-50/90 backdrop-blur-sm items-center gap-2">
-                <button @click="isDesktopSidebarOpen = !isDesktopSidebarOpen"
+                <button type="button" @click="isDesktopSidebarOpen = !isDesktopSidebarOpen"
+                    :aria-expanded="isDesktopSidebarOpen" aria-controls="app-sidebar"
+                    :aria-label="isDesktopSidebarOpen ? $t('nav.collapse') : $t('nav.expand')"
                     class="min-h-11 min-w-11 p-2 -ml-2 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all flex items-center gap-2 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
                     :title="isDesktopSidebarOpen ? $t('nav.collapse') : $t('nav.expand')">
                     <div
