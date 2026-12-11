@@ -58,12 +58,12 @@ const editorModal = ref<InstanceType<typeof CopyTemplateEditorModal> | null>(nul
                     <p class="text-sm font-bold text-amber-900">{{ $t('classroom.copy_template_scope') }}</p>
                     <label class="flex items-center gap-2 text-sm text-amber-900/90">
                         <input v-model="scope" type="radio" value="class_session"
-                            class="border-gray-300 text-emerald-700 focus:ring-emerald-500" />
+                            class="border-line-strong text-brand-ink focus:ring-brand-500" />
                         {{ $t('classroom.copy_template_scope_session') }}
                     </label>
                     <label class="flex items-center gap-2 text-sm text-amber-900/90">
                         <input v-model="scope" type="radio" value="user_default"
-                            class="border-gray-300 text-emerald-700 focus:ring-emerald-500" />
+                            class="border-line-strong text-brand-ink focus:ring-brand-500" />
                         {{ $t('classroom.copy_template_scope_user') }}
                     </label>
                 </div>
@@ -89,11 +89,11 @@ const editorModal = ref<InstanceType<typeof CopyTemplateEditorModal> | null>(nul
         <template #variables>
             <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div v-for="variable in variables" :key="variable.key"
-                    class="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+                    class="space-y-3 rounded-2xl border border-line bg-surface-raised p-4 shadow-sm">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <p class="text-sm font-bold text-gray-900 leading-tight">{{ variable.label }}</p>
-                            <p class="mt-1 text-xs leading-5 text-gray-500">{{ variable.description }}</p>
+                            <p class="text-sm font-bold text-ink leading-tight">{{ variable.label }}</p>
+                            <p class="mt-1 text-xs leading-5 text-ink-muted">{{ variable.description }}</p>
                         </div>
                         <button @click="editorModal?.insertVariableAtFocus(variable.token)"
                             class="shrink-0 whitespace-nowrap rounded-lg bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100"
@@ -103,7 +103,7 @@ const editorModal = ref<InstanceType<typeof CopyTemplateEditorModal> | null>(nul
                     </div>
 
                     <div v-if="variable.modeOptions?.length" class="space-y-1">
-                        <label class="block text-[11px] font-semibold uppercase tracking-wide text-gray-500" for="edulog-sessiondetailsview-656-52738">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wide text-ink-muted" for="edulog-sessiondetailsview-656-52738">
                             {{ $t('classroom.copy_template_variable_mode_label') }}
                         </label>
                         <BaseDropdown :model-value="modes[variable.key]"
@@ -112,11 +112,11 @@ const editorModal = ref<InstanceType<typeof CopyTemplateEditorModal> | null>(nul
                     </div>
 
                     <div>
-                        <p class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                        <p class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
                             {{ $t('classroom.copy_template_preview_title') }}
                         </p>
                         <p
-                            class="min-h-[3.25rem] whitespace-pre-wrap break-words rounded-xl border border-gray-200 bg-slate-50 px-3 py-2 text-sm leading-6 text-slate-700">
+                            class="min-h-[3.25rem] whitespace-pre-wrap break-words rounded-xl border border-line bg-surface px-3 py-2 text-sm leading-6 text-ink-muted">
                             {{ variable.previewValue || '—' }}
                         </p>
                     </div>
