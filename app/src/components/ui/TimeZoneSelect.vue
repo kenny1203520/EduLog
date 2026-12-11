@@ -34,7 +34,7 @@ const selectSize = computed(() => props.fontSizeClass || (props.dense ? 'text-xs
 
 <template>
         <label :for="selectId" class="block min-w-0">
-        <span v-if="label" class="mb-1 ml-1 block text-sm font-black uppercase tracking-widest text-gray-400">{{ label }}</span>
+        <span v-if="label" class="mb-1 ml-1 block text-sm font-black uppercase tracking-widest text-gray-600">{{ label }}</span>
         <SearchableSelect :id="selectId" v-model="internalValue" :options="options" :font-size-class="selectSize"
             :aria-label="label || $t('common.time_zone')" :placeholder="$t('settings.timezone.search_placeholder')" />
     </label>

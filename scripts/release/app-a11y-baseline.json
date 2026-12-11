@@ -54,12 +54,12 @@
     "label-content-name-mismatch (serious)": 1
   },
   "/dashboard/classrooms/session/33333333-3333-4333-8333-333333333333 [light]": {
-    "color-contrast (serious)": 2,
-    "label-content-name-mismatch (serious)": 2
+    "color-contrast (serious)": 1,
+    "label-content-name-mismatch (serious)": 1
   },
   "/dashboard/classrooms/session/33333333-3333-4333-8333-333333333333 [dark]": {
-    "color-contrast (serious)": 2,
-    "label-content-name-mismatch (serious)": 2
+    "color-contrast (serious)": 1,
+    "label-content-name-mismatch (serious)": 1
   },
   "/dashboard/student/11111111-1111-4111-8111-111111111111 [light]": {
     "button-name (critical)": 1,
