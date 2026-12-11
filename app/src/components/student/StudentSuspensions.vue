@@ -201,7 +201,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { SuspensionService } from '@/services/suspension/SuspensionService'
 import type { Suspension } from '@/models/Suspension'
@@ -216,8 +215,8 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const toast = useToast()
-const { reportError } = useFeedback()
+const feedback = useFeedback()
+const { reportError } = feedback
 const preferences = usePreferencesStore()
 const emit = defineEmits(['close'])
 
@@ -318,7 +317,7 @@ async function addSuspension() {
             reason: ''
         }
         await loadSuspensions()
-        toast.success(t('common.success') || 'Suspension added successfully')
+        feedback.success('common.success')
     } catch (e: any) {
         console.error(e)
         reportError(e)
@@ -332,7 +331,7 @@ async function deleteSuspension(id: string) {
         try {
             await SuspensionService.deleteSuspension(id)
             await loadSuspensions()
-            toast.success(t('common.deleted') || 'Suspension deleted successfully')
+            feedback.success('common.deleted')
         } catch (e: any) {
             console.error(e)
             reportError(e)
@@ -372,7 +371,7 @@ async function saveEdit(id: string) {
         })
         await loadSuspensions()
         editingId.value = null
-        toast.success(t('common.success') || 'Suspension updated successfully')
+        feedback.success('common.success')
     } catch (e: any) {
         console.error(e)
         reportError(e)
@@ -396,7 +395,7 @@ async function endSuspensionNow(suspension: Suspension) {
             time_zone: preferences.timeZone
         })
         await loadSuspensions()
-        toast.success(t('common.success') || 'Suspension ended successfully')
+        feedback.success('common.success')
     } catch (e: any) {
         console.error(e)
         reportError(e)

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import type { StudentSchoolDTO } from '@/models/Student'
 import { useStudentStore } from '@/stores/useStudentStore'
@@ -21,8 +20,8 @@ const props = withDefaults(defineProps<{
 }>(), { canUpdate: true })
 
 const { t } = useI18n()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const studentStore = useStudentStore()
 const preferences = usePreferencesStore()
 
@@ -79,7 +78,7 @@ async function addSchool() {
         await StudentCommandService.addSchool({ ...newSchool.value, student_id: props.studentId })
         closeAddSchoolForm()
         await studentStore.loadStudent(props.studentId)
-        toast.success(t('student.schools.add_btn') + ' ' + t('common.success'))
+        feedback.success('student.schools.added')
     } catch (e: any) {
         console.error(e)
         reportError(e, 'student.schools.add_failed')
@@ -136,7 +135,7 @@ async function saveSchool() {
         await StudentCommandService.updateSchool(editingSchoolId.value, editSchoolForm.value)
         cancelEditSchool()
         await studentStore.loadStudent(props.studentId)
-        toast.success(t('common.save_success'))
+        feedback.success('common.save_success')
     } catch (e) {
         console.error(e)
         reportError(e, 'student.schools.update_failed')
@@ -156,7 +155,7 @@ async function handleDeleteSchool() {
         isModifying.value = true
         await StudentCommandService.deleteSchool(schoolToDelete.value)
         await studentStore.loadStudent(props.studentId)
-        toast.success(t('common.deleted'))
+        feedback.success('common.deleted')
     } catch (e: any) {
         console.error(e)
         reportError(e, 'student.schools.delete_failed')
@@ -171,7 +170,7 @@ async function copyToClipboard(text: string) {
     if (!text) return
     const success = await copyToClipboardUtil(text)
     if (success) {
-        toast.success(t('common.copy_success'))
+        feedback.success('common.copy_success')
     } else {
         errorKey('common.copy_error')
     }

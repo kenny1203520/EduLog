@@ -2,7 +2,6 @@
 import AppDialog from '@/components/ui/AppDialog.vue'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { AggregateService } from '@/services/api/AggregateService'
 import { SessionService } from '@/services/session/SessionService'
@@ -26,8 +25,8 @@ const props = defineProps<{
 const emit = defineEmits(['close', 'success'])
 
 const { t } = useI18n()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const preferences = usePreferencesStore()
 
 const isSubmitting = ref(false)
@@ -186,7 +185,7 @@ async function submitEnrollment() {
             targetReportCount: enrollForm.value.generate_count
         })
 
-        toast.success(t('common.success'))
+        feedback.success('common.success')
         emit('success')
         emit('close')
     } catch (e: any) {

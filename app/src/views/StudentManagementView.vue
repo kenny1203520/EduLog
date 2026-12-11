@@ -1,15 +1,15 @@
 <script setup lang="ts">
+import { useFeedback } from '@/composables/useFeedback'
 import { ref, onMounted, watch } from 'vue'
 import { useStudentStore } from '@/stores/useStudentStore'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import Pagination from '@/components/ui/Pagination.vue'
 import { copyToClipboard as copyToClipboardUtil } from '@/utils/clipboard'
 import BasePageHeader from '@/components/ui/BasePageHeader.vue'
 
 const { t, locale } = useI18n()
-const toast = useToast()
+const feedback = useFeedback()
 const studentStore = useStudentStore()
 
 const showCreateModal = ref(false)
@@ -47,7 +47,7 @@ async function copyToClipboard(text: string) {
     if (!text) return
     const success = await copyToClipboardUtil(text)
     if (success) {
-        toast.success(t('common.copy_success'))
+        feedback.success('common.copy_success')
     }
 }
 </script>

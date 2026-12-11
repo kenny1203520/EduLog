@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { RoleService } from '@/services/rbac/RoleService'
 import { PermissionPolicyService } from '@/services/rbac/PermissionPolicyService'
@@ -11,9 +9,8 @@ import DashboardScheduleModeEditor from '@/components/settings/DashboardSchedule
 
 // System-wide defaults per teaching role; classrooms and classes override them
 // in Classroom management.
-const { t } = useI18n()
-const toast = useToast()
-const { reportError } = useFeedback()
+const feedback = useFeedback()
+const { reportError } = feedback
 const roles = ref<RoleDTO[]>([])
 const policies = ref<DashboardSchedulePolicies>({ all: [], view: [] })
 const selections = ref<DashboardScheduleSelections>({})
@@ -50,7 +47,7 @@ async function save() {
         await PermissionPolicyService.saveDashboardScheduleModes({ type: 'system', id: null }, selections.value, policies.value)
         policies.value = await PermissionPolicyService.getDashboardSchedulePolicies()
         syncSelections()
-        toast.success(t('settings.dashboard_schedule.saved'))
+        feedback.success('settings.dashboard_schedule.saved')
     } catch (error: any) {
         reportError(error)
         if (error?.kind === 'conflict') {

@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { useFeedback } from '@/composables/useFeedback'
 import { confirmAction } from '@/composables/useConfirm'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { describeError } from '@/services/errors/describeError'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import SearchableSelect from '@/components/ui/SearchableSelect.vue'
 import Pagination from '@/components/ui/Pagination.vue'
 import EffectiveTeachingRoles from '@/components/rbac/EffectiveTeachingRoles.vue'
@@ -18,7 +18,7 @@ const props = defineProps<{
 }>()
 
 const { t, locale } = useI18n()
-const toast = useToast()
+const feedback = useFeedback()
 const loading = ref(false)
 const saving = ref(false)
 const canRead = ref(true)
@@ -229,7 +229,7 @@ async function submitAssignment() {
         } else {
             await ClassroomRoleAssignmentService.create(props.classroomId, input)
         }
-        toast.success(t(editingAssignment.value ? 'classroom.role_assignments.updated' : 'classroom.role_assignments.created'))
+        feedback.success(editingAssignment.value ? 'classroom.role_assignments.updated' : 'classroom.role_assignments.created')
         clearForm()
         if (isNewAssignment && assignmentStart.value >= assignmentTotal.value) page.value = Math.max(1, Math.ceil((assignmentTotal.value + 1) / pageSize))
         await loadAssignments()
@@ -250,7 +250,7 @@ async function revokeAssignment(assignment: ClassroomRoleAssignmentDTO) {
     try {
         const capabilities = await RoleService.getCapabilities()
         await ClassroomRoleAssignmentService.delete(props.classroomId, assignment.id, capabilities.epoch)
-        toast.success(t('classroom.role_assignments.revoked'))
+        feedback.success('classroom.role_assignments.revoked')
         if (assignments.value.length === 1 && page.value > 1) page.value -= 1
         await loadAssignments()
     } catch (error: any) {

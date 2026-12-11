@@ -27,6 +27,16 @@ describe('useFeedback', () => {
         expect(toast.warning).toHaveBeenCalledWith('t:common.warn', { timeout: 6000 })
     })
 
+    it('shows already-translated text, keeping errors until closed', () => {
+        const feedback = useFeedback()
+        feedback.notify('success', 'Saved')
+        feedback.notify('error', 'Offline')
+        expect(toast.success).toHaveBeenCalledWith('Saved', { timeout: 3000 })
+        const [content, options] = toast.error.mock.calls[0]!
+        expect(content.props).toMatchObject({ title: null, message: 'Offline', hint: null, code: null })
+        expect(options).toMatchObject({ timeout: false })
+    })
+
     it('shows what failed, why, what to do next and a support code', () => {
         useFeedback().reportError(new ApiV1Error(403, { error: { code: 'PERMISSION_DENIED', message: 'English', request_id: 'req-9', trace_id: 't' } }), 'student.errors.add_contact_failed')
         const [content, options] = toast.error.mock.calls[0]!
@@ -63,12 +73,15 @@ describe('error toast entry point', () => {
         })
     }
 
-    it('keeps error toasts behind useFeedback', () => {
+    // Only useFeedback (and the plugin setup in main.ts) may touch the toast
+    // library, so every message is translated and the library can be replaced
+    // in one place.
+    it('keeps every toast behind useFeedback', () => {
         const root = resolve(process.cwd(), 'src')
         const allowed = new Set(['composables/useFeedback.ts', 'main.ts'])
         const offenders = sourceFiles(root)
             .map(path => [relative(root, path).replace(/\\/g, '/'), readFileSync(path, 'utf8')] as const)
-            .filter(([path, source]) => !allowed.has(path) && /\btoast\.error\(/.test(source))
+            .filter(([path, source]) => !allowed.has(path) && (/from ['"]vue-toastification['"]/.test(source) || /\btoast\.error\(/.test(source)))
             .map(([path]) => path)
         expect(offenders).toEqual([])
     })

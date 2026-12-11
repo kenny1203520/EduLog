@@ -2,7 +2,6 @@
 import AppDialog from '@/components/ui/AppDialog.vue'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { domainErrorCode, hasDomainErrorCode } from '@/services/errors/mapDomainError'
 import { SessionService } from '@/services/session/SessionService'
@@ -35,8 +34,8 @@ const props = defineProps<{
 const emit = defineEmits(['close', 'success'])
 
 const { t } = useI18n()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const preferences = usePreferencesStore()
 
 const isSubmitting = ref(false)
@@ -361,7 +360,7 @@ async function submitTransfer() {
                 transferForm.value.note
             )
             // Keep the dialog open on the summary so the moves can be reviewed.
-            toast.success(t('common.success'))
+            feedback.success('common.success')
             emit('success')
             classSummary.value = classResult
             return
@@ -372,7 +371,7 @@ async function submitTransfer() {
             return
         }
 
-        toast.success(t('common.success'))
+        feedback.success('common.success')
         emit('success')
         emit('close')
     } catch (e: any) {
@@ -416,7 +415,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
         )
         if (result.status === 'completed') {
             transferConflict.value = null
-            toast.success(t('common.success'))
+            feedback.success('common.success')
             emit('success')
             emit('close')
         }

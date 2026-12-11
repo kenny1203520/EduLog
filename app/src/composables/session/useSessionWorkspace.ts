@@ -1,7 +1,6 @@
 import { computed, nextTick, onMounted, ref, watch, type Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { PageApiService } from '@/services/api/PageApiService'
 import { SessionService } from '@/services/session/SessionService'
 import { PermissionPolicyService } from '@/services/rbac/PermissionPolicyService'
@@ -59,8 +58,8 @@ function normalizeWorkspaceSession(rawSession: any, fallback?: any) {
  */
 export function useSessionWorkspace(quickReportEditorRef: Readonly<Ref<ReportEditorExpose | null>>) {
     const { t } = useI18n()
-    const toast = useToast()
-    const { errorKey, reportError } = useFeedback()
+    const feedback = useFeedback()
+    const { errorKey, reportError } = feedback
     const preferences = usePreferencesStore()
     const route = useRoute()
     const router = useRouter()
@@ -280,9 +279,9 @@ export function useSessionWorkspace(quickReportEditorRef: Readonly<Ref<ReportEdi
         cancellingTransferId.value = transfer.transfer_id
         try {
             const result = await EnrollmentCommandService.cancelSingleLessonTransfer(transfer.transfer_id)
-            toast.success(t(result.targetReportRetained
+            feedback.success(result.targetReportRetained
                 ? 'student.transfer_history.cancelled_target_retained'
-                : 'student.transfer_history.cancelled'))
+                : 'student.transfer_history.cancelled')
             pendingTransferCancel.value = null
             if (todayOccurrence.value?.occurrenceDate) {
                 await loadWorkspaceRoster(todayOccurrence.value.occurrenceDate, true)
@@ -782,7 +781,7 @@ export function useSessionWorkspace(quickReportEditorRef: Readonly<Ref<ReportEdi
         if (ids.length === 0) return
         await Promise.all(ids.map(id => setAttendance(id, status)))
         selectedEnrollmentIds.value = new Set()
-        toast.success(t('common.save_success'))
+        feedback.success('common.save_success')
     }
 
     function toggleEnrollmentSelection(enrId: string) {
@@ -867,7 +866,7 @@ export function useSessionWorkspace(quickReportEditorRef: Readonly<Ref<ReportEdi
         try {
             isRefreshing.value = true
             await OccurrenceSyncService.syncSessionOccurrences(sessionId)
-            toast.success(t('classroom.refresh_success'))
+            feedback.success('classroom.refresh_success')
             showRefreshConfirm.value = false
             await loadData()
         } catch (e) {

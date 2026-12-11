@@ -7,7 +7,6 @@ import { SessionService } from '@/services/session/SessionService'
 import { TeacherService, type TeacherDTO } from '@/services/teacher/TeacherService'
 import { Holiday, type HolidayDTO } from '@/models/Holiday'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import type { ClassroomDTO, ClassSessionDTO } from '@/models/Classroom'
 
@@ -33,9 +32,9 @@ interface TeacherLeaveGroup {
 }
 
 const { t } = useI18n()
-const toast = useToast()
+const feedback = useFeedback()
 const capabilities = useCapabilityStore()
-const { reportError, errorKey } = useFeedback()
+const { reportError, errorKey } = feedback
 const preferences = usePreferencesStore()
 const holidays = ref<Holiday[]>([])
 const classrooms = ref<ClassroomDTO[]>([])
@@ -394,7 +393,7 @@ async function handleSaveHoliday() {
         activeTab.value = payload.kind === 'teacher_leave' ? 'teacherLeaves' : 'closures'
         await loadHolidays()
         closeModal()
-        toast.success(t('holiday.save_success') || 'Holiday saved successfully')
+        feedback.success('holiday.save_success')
     } catch (e: any) {
         console.error(e)
         reportError(e)
@@ -414,7 +413,7 @@ async function confirmDelete() {
         isDeleting.value = true
         await HolidayCommandService.deleteHoliday(deleteId.value)
         await loadHolidays()
-        toast.success(t('holiday.success_delete'))
+        feedback.success('holiday.success_delete')
     } catch (e: any) {
         console.error(e)
         reportError(e)

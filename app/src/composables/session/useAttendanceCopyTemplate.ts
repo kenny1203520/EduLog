@@ -1,6 +1,5 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
 import type { Enrollment } from '@/models/Enrollment'
@@ -110,8 +109,8 @@ interface AttendanceCopyTemplateSource {
 /** The attendance copy button and the editor modal for its template. */
 export function useAttendanceCopyTemplate(source: AttendanceCopyTemplateSource) {
     const { t } = useI18n()
-    const toast = useToast()
-    const { errorKey, reportError } = useFeedback()
+    const feedback = useFeedback()
+    const { errorKey, reportError } = feedback
     const preferences = usePreferencesStore()
     const { sessionId, session, todayOccurrence, rosterEnrollments, reportMap, ready } = source
     const clipboard = useCopyTemplateClipboard(
@@ -343,10 +342,10 @@ export function useAttendanceCopyTemplate(source: AttendanceCopyTemplateSource) 
             isSavingAttendanceTemplate.value = true
             if (attendanceTemplateScope.value === 'class_session') {
                 await CopyTemplateCommandService.saveAttendanceTemplateForSession(sessionId, content)
-                toast.success(t('classroom.copy_template_saved_session'))
+                feedback.success('classroom.copy_template_saved_session')
             } else {
                 await CopyTemplateCommandService.saveAttendanceTemplateAsUserDefault(content)
-                toast.success(t('classroom.copy_template_saved_user'))
+                feedback.success('classroom.copy_template_saved_user')
             }
 
             void clipboard.reload()
@@ -365,7 +364,7 @@ export function useAttendanceCopyTemplate(source: AttendanceCopyTemplateSource) 
         const names = groupAttendanceNames(rosterEnrollments.value, reportMap.value)
         const context = buildAttendanceTemplateContext(names)
         if (await clipboard.copy(context.values, context.formatters)) {
-            toast.success(t('classroom.copy_success'))
+            feedback.success('classroom.copy_success')
         }
     }
 

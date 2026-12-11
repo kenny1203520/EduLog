@@ -2,7 +2,6 @@
 import { confirmAction } from '@/composables/useConfirm'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import SearchableSelect from '@/components/ui/SearchableSelect.vue'
 import Pagination from '@/components/ui/Pagination.vue'
@@ -23,8 +22,8 @@ type Classroom = { id: string; name: string }
 type Session = ClassSessionDTO & { id: string }
 
 const { t, locale } = useI18n()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const roles = ref<RoleDTO[]>([])
 const classrooms = ref<Classroom[]>([])
 const sessions = ref<Session[]>([])
@@ -272,7 +271,7 @@ async function mutateAssignment(target: 'root' | 'local') {
         const body = { user_id: userId.value, role_id: roleId.value, effective_from: effectiveFrom.value, effective_to: effectiveTo.value || null, expected_epoch: epoch.value }
         if (target === 'root') await RoleAssignmentService.createTeachingAssignment(body)
         else await RoleAssignmentService.createScopedTeachingAssignment({ type: scopeType.value, id: scopeId.value }, body)
-        toast.success(t('rbac.platform_teaching_assignments.saved'))
+        feedback.success('rbac.platform_teaching_assignments.saved')
         await loadAssignments()
     } catch (error: any) {
         if (error?.code === 'TEACHING_ROLE_ASSIGNMENT_OVERLAP' || error?.code === 'PLATFORM_TEACHING_ROLE_ASSIGNMENT_OVERLAP') errorKey('rbac.platform_teaching_assignments.overlap')
@@ -289,7 +288,7 @@ async function excludeRole() {
             user_id: userId.value, role_id: roleId.value, effective_from: effectiveFrom.value,
             effective_to: effectiveTo.value || null, expected_epoch: epoch.value
         })
-        toast.success(t('rbac.platform_teaching_assignments.exclusion_saved'))
+        feedback.success('rbac.platform_teaching_assignments.exclusion_saved')
         await loadLists()
     } catch (error: any) {
         if (error?.code === 'ROLE_ASSIGNMENT_EXCLUSION_OVERLAP') errorKey('rbac.platform_teaching_assignments.overlap')
@@ -307,7 +306,7 @@ async function removeAssignment(assignment: TeachingRoleAssignment, target: 'roo
         else await RoleAssignmentService.deleteTeachingExclusion(assignment.id, scope, epoch.value)
         if (target === 'root') await loadRootAssignments()
         else await loadLists()
-        toast.success(t('common.deleted'))
+        feedback.success('common.deleted')
     } catch { errorKey('rbac.platform_teaching_assignments.remove_failed') }
     finally { saving.value = false }
 }

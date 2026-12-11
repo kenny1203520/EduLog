@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { safeExternalHref } from '@/utils/safeExternalHref'
 import { ref, computed, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { useRouter } from 'vue-router'
 import { useStudentStore } from '@/stores/useStudentStore'
@@ -24,9 +22,8 @@ const props = withDefaults(defineProps<{
     canUpdatePersonal: false,
 })
 
-const { t } = useI18n()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const router = useRouter()
 const studentStore = useStudentStore()
 const { validateEmail, getEmailError } = useEmailValidation()
@@ -133,7 +130,7 @@ async function saveMainDetails() {
         }
         await studentStore.updateStudent(props.studentId, payload)
         emailTouched.value = false
-        toast.success(t('common.save_success'))
+        feedback.success('common.save_success')
         isEditingMainDetails.value = false
     } catch (e) {
         console.error(e)
