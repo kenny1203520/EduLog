@@ -6,7 +6,11 @@
                 data-testid="panel-previous" @click="previous && emit('select-occurrence', previous)">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
             </button>
-            <p class="min-w-0 flex-1 truncate text-center text-sm font-semibold text-gray-900" data-testid="panel-occurrence-label" aria-live="polite">{{ label }}</p>
+            <!-- The side panel can be narrow: wrap date and time/status onto two lines instead of clipping them. -->
+            <p class="min-w-0 flex-1 break-words text-center text-sm font-semibold leading-tight text-gray-900" data-testid="panel-occurrence-label" aria-live="polite">
+                <span class="block">{{ labelParts[0] }}</span>
+                <span v-if="labelParts[1]" class="block text-xs font-medium text-gray-600">{{ labelParts[1] }}</span>
+            </p>
             <button type="button" :disabled="!next" :aria-label="$t('report.panel.next')" :title="$t('report.panel.next')"
                 class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-600 transition-colors duration-200 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30"
                 data-testid="panel-next" @click="next && emit('select-occurrence', next)">
@@ -62,15 +66,15 @@ const preferences = usePreferencesStore()
 const index = computed(() => props.selected ? props.occurrences.findIndex(occurrence => occurrence.id === props.selected?.id) : -1)
 const previous = computed(() => index.value > 0 ? props.occurrences[index.value - 1] : null)
 const next = computed(() => index.value >= 0 && index.value < props.occurrences.length - 1 ? props.occurrences[index.value + 1] : null)
-const label = computed(() => {
+const labelParts = computed<[string, string]>(() => {
     const occurrence = props.selected
-    if (!occurrence) return t('report.no_occurrence_selected')
+    if (!occurrence) return [t('report.no_occurrence_selected'), '']
     const date = DateUtils.displayDate(occurrence.occurrenceDate, locale.value, preferences.timeZone)
     const start = occurrence.effectiveStartTime?.slice(0, 5) || ''
     const end = occurrence.effectiveEndTime?.slice(0, 5) || ''
     const time = start && end ? `${start}–${end}` : start
     const status = props.occurrenceStatuses[occurrence.id!] || occurrence.status
-    return [date, time, status ? t(`attendance.${status}`) : ''].filter(Boolean).join(' · ')
+    return [date, [time, status ? t(`attendance.${status}`) : ''].filter(Boolean).join(' · ')]
 })
 
 function pick(occurrence: ClassOccurrence) {

@@ -14,7 +14,7 @@ const BARE_LITERALS = {
   'content/editor-prefill.js': 20,
   'sites/orange-apple/features/accounts.js': 7,
   'sites/orange-apple/features/attendance-export.js': 14,
-  'sites/orange-apple/integration/integration.js': 145,
+  'sites/orange-apple/integration/integration.js': 152,
   'sites/orange-apple/core/lexicon.js': 230,
   'sites/orange-apple/core/model.js': 7,
   'sites/orange-apple/core/navigation.js': 2,

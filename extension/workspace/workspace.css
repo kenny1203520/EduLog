@@ -461,3 +461,6 @@ details.adv[open] .chev{transform:rotate(180deg)}
   .evidence-fields{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.auto-decision{font-size:var(--edulog-font-caption);color:var(--edulog-status-info-text);background:var(--edulog-status-info-soft);padding:6px 10px;border-radius:var(--edulog-radius-sm)}
+.auto-decisions{display:grid;gap:var(--edulog-space-2);padding:var(--edulog-space-3) var(--edulog-space-4);border:1px solid var(--edulog-border);border-radius:var(--edulog-radius-sm);background:var(--edulog-status-info-soft)}
+.auto-decisions h4{margin:0;color:var(--edulog-status-info-text)}

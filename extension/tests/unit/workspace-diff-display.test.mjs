@@ -25,7 +25,7 @@ function renderFixture(row, overwrite = []) {
     $: id => document.getElementById(id),
     previewResults: [{ batchIndex: 0, rows: [row] }], historyPlan: [], syncing: true,
     context: { students: [{ id: 'student-uuid', name: '王小明' }], courses: [{ id: 'course-uuid', display_name: '數學A' }], enrollments: [{ id: 'enrollment-uuid', student_id: 'student-uuid', course_id: 'course-uuid' }], classrooms: [], class_sessions: [], lessons: [], source_links: [], permissions: {} },
-    say() {}, renderReviewBlockers() {}, summarizeImportRows: () => ({}), currentImportIssueCounts: () => ({ pending: 0, skipped: 0 }), updateApplyAvailability() {}, show() {}, stage() {}, staleReasonLabel: () => '', notice() {}, runLatest() {},
+    say() {}, renderReviewBlockers() {}, renderAutoDecisions() {}, summarizeImportRows: () => ({}), currentImportIssueCounts: () => ({ pending: 0, skipped: 0 }), updateApplyAvailability() {}, show() {}, stage() {}, staleReasonLabel: () => '', notice() {}, runLatest() {},
   })
   vm.runInContext(`${labelsScript}\n${namesScript}\n${valueScript}\n${renderScript}`, context)
   context.renderDifferences()
