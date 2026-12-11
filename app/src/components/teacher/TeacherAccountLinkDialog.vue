@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AppDialog from '@/components/ui/AppDialog.vue'
 import SearchableSelect from '@/components/ui/SearchableSelect.vue'
 import { AuthUserSearchService, type AuthUserSearchResultDTO } from '@/services/auth/AuthUserSearchService'
 import { TeacherAccountLinkService, type TeacherLinkField, type TeacherLinkProfile } from '@/services/teacher/TeacherAccountLinkService'
@@ -96,35 +97,31 @@ function displayValue(value: unknown) {
 </script>
 
 <template>
-  <div class="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/50 p-4" @click.self="emit('close')">
-    <section role="dialog" aria-modal="true" :aria-label="t('teacher.account_link.title')" class="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-      <header class="sticky top-0 z-10 flex items-start justify-between border-b border-slate-200 bg-white p-5">
-        <div><h2 class="text-xl font-bold text-slate-900">{{ t('teacher.account_link.title') }}</h2><p class="mt-1 text-sm text-slate-600">{{ t('teacher.account_link.description') }}</p></div>
-        <button type="button" class="rounded-lg px-3 py-2 text-slate-500 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" @click="emit('close')">{{ t('common.close') }}</button>
-      </header>
-      <div class="space-y-5 p-5">
-        <div class="block text-sm font-semibold text-slate-700">
-          <span>{{ t('teacher.account_link.target_account') }}</span>
-          <div class="mt-2 flex gap-2">
-            <SearchableSelect v-model="selectedAccountId" class="min-w-0 flex-1" :options="options" remote-search :loading="loading" :placeholder="t('teacher.account_link.search_account')" :aria-label="t('teacher.account_link.target_account')" :no-results-text="!query.trim() ? t('teacher.account_link.search_hint') : t('teacher.account_link.no_accounts')" @search="searchAccounts" />
-            <button v-if="selectedAccountId" type="button" class="rounded-lg border border-slate-300 px-3 text-sm hover:bg-slate-50" @click="selectedAccountId = null">{{ t('teacher.account_link.unlink') }}</button>
-          </div>
-        </div>
-        <p v-if="error" role="alert" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{{ error }}</p>
-        <p class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{{ t('teacher.account_link.ownership_help') }}</p>
-        <div v-if="loading" class="py-8 text-center text-slate-500">{{ t('common.loading') }}</div>
-        <div v-else-if="profile" class="space-y-3">
-          <article v-for="field in fieldList" :key="field.key" class="grid gap-3 rounded-xl border border-slate-200 p-4 md:grid-cols-[minmax(9rem,0.7fr)_1fr_1fr] md:items-center">
-            <strong class="text-sm text-slate-800">{{ t(`teacher.account_link.fields.${field.label}`) }}</strong>
-            <div class="text-xs text-slate-600"><span class="font-semibold">{{ t('teacher.account_link.current_profile_data') }}</span><div class="mt-1 break-words">{{ displayValue(profile[field.key]) }}</div></div>
-            <div class="space-y-2"><div v-if="targetProfile" class="text-xs text-slate-600"><span class="font-semibold">{{ t('teacher.account_link.target_data') }}</span><div class="mt-1 break-words">{{ displayValue(targetProfile[field.key]) }}</div></div><SearchableSelect v-model="ownership[field.key]" :options="ownershipOptions" :aria-label="t(`teacher.account_link.fields.${field.label}`)" /></div>
-          </article>
-        </div>
+  <AppDialog open :title="t('teacher.account_link.title')" :description="t('teacher.account_link.description')"
+    size="xl" :dismissible="!saving" @close="emit('close')">
+    <div class="space-y-5 py-1">
+      <div class="block text-sm font-semibold text-slate-700">
+        <span>{{ t('teacher.account_link.target_account') }}</span>
+        <div class="mt-2 flex gap-2">
+          <SearchableSelect v-model="selectedAccountId" class="min-w-0 flex-1" :options="options" remote-search :loading="loading" :placeholder="t('teacher.account_link.search_account')" :aria-label="t('teacher.account_link.target_account')" :no-results-text="!query.trim() ? t('teacher.account_link.search_hint') : t('teacher.account_link.no_accounts')" @search="searchAccounts" />
+          <button v-if="selectedAccountId" type="button" class="min-h-11 rounded-lg border border-slate-300 px-3 text-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" @click="selectedAccountId = null">{{ t('teacher.account_link.unlink') }}</button>
+        </div>
+      </div>
+      <p v-if="error" role="alert" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{{ error }}</p>
+      <p class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{{ t('teacher.account_link.ownership_help') }}</p>
+      <div v-if="loading" class="py-8 text-center text-slate-500">{{ t('common.loading') }}</div>
+      <div v-else-if="profile" class="space-y-3">
+        <article v-for="field in fieldList" :key="field.key" class="grid gap-3 rounded-xl border border-slate-200 p-4 md:grid-cols-[minmax(9rem,0.7fr)_1fr_1fr] md:items-center">
+          <strong class="text-sm text-slate-800">{{ t(`teacher.account_link.fields.${field.label}`) }}</strong>
+          <div class="text-xs text-slate-600"><span class="font-semibold">{{ t('teacher.account_link.current_profile_data') }}</span><div class="mt-1 break-words">{{ displayValue(profile[field.key]) }}</div></div>
+          <div class="space-y-2"><div v-if="targetProfile" class="text-xs text-slate-600"><span class="font-semibold">{{ t('teacher.account_link.target_data') }}</span><div class="mt-1 break-words">{{ displayValue(targetProfile[field.key]) }}</div></div><SearchableSelect v-model="ownership[field.key]" :options="ownershipOptions" :aria-label="t(`teacher.account_link.fields.${field.label}`)" /></div>
+        </article>
       </div>
-      <footer class="sticky bottom-0 flex justify-end gap-3 border-t border-slate-200 bg-white p-4">
-        <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold" @click="emit('close')">{{ t('common.cancel') }}</button>
-        <button type="button" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" :disabled="loading || saving || !profile || selectedAccountId === profile.auth_user_id || fieldList.some(({ key }) => ownership[key] === null)" @click="save">{{ saving ? t('common.saving') : t('common.save') }}</button>
-      </footer>
-    </section>
-  </div>
+    </div>
+
+    <template #footer>
+      <button type="button" :disabled="saving" class="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:opacity-50" @click="emit('close')">{{ t('common.cancel') }}</button>
+      <button type="button" class="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:opacity-50" :aria-busy="saving || undefined" :disabled="loading || saving || !profile || selectedAccountId === profile.auth_user_id || fieldList.some(({ key }) => ownership[key] === null)" @click="save">{{ saving ? t('common.saving') : t('common.save') }}</button>
+    </template>
+  </AppDialog>
 </template>
