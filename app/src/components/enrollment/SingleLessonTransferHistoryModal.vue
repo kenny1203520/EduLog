@@ -257,7 +257,6 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
         :cancel-text="$t('student.transfer_history.keep_transfer')"
         :is-dangerous="true"
         :is-loading="isCancelling"
-        stacked
         @confirm="confirmCancel"
         @close="pendingCancel = null"
     />
