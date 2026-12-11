@@ -204,3 +204,28 @@ test('old servers get a specific route-contract update message without treating 
   assert.equal(isUnsupportedReportEvidencePathValidation({...error,fields:{'rows.25.record.data.source_evidence.0.table':['Invalid string']}},rows),false)
   assert.equal(isUnsupportedReportEvidencePathValidation({...error,code:'PREVIEW_STALE'},rows),false)
 })
+test('the class report grid yields a per-date roster and turns a lone 設為不出席 button into a verifiable report link',()=>{
+  const html=`<div id="page-body"><div class="content"><h2>班級</h2><table id="reports"><thead><tr><th>學生</th><th>課程</th><th>出席統計</th><th>上週<br>(10/10)</th><th>本週<br>(10/17)</th><th>下週<br>(10/24)</th></tr></thead><tbody>
+<tr><td>學生甲<a href="/students/101/accounts">帳號</a><a href="/dt_admissions/301">紀錄</a></td><td>課程甲<br>(2026-06-27 ~ 2026-10-31)</td><td>1/0/0</td><td><a href="/dt_admissions/301/reports/401/edit">課堂記錄</a></td><td><a href="/dt/admissions/lesson_reports/attendance_status?report_ids[]=402">設為不出席</a></td><td>此週非本班學生</td></tr>
+<tr><td>學生乙<a href="/students/102/accounts">帳號</a><a href="/dt_admissions/302">紀錄</a></td><td>課程甲<br>(2026-06-27 ~ 2026-10-31)</td><td>0/0/0</td><td>休假日</td><td></td><td>暫停課程</td></tr>
+</tbody></table></div></div>`
+  const {api,doc,dom}=adapter(html),snapshot=api.extractClass(doc,'/courses/dt/11')
+  assert.equal(snapshot.rosterComplete,true)
+  assert.deepEqual([...Object.keys(snapshot.sessionRoster)].sort(),['2026-10-10','2026-10-17','2026-10-24'])
+  assert.deepEqual({...snapshot.sessionRoster['2026-10-10']['301']},{state:'in-class',report_id:'401'})
+  assert.deepEqual({...snapshot.sessionRoster['2026-10-17']['301']},{state:'in-class',report_id:'402'})
+  assert.equal(snapshot.sessionRoster['2026-10-24']['301'].state,'not-in-class')
+  assert.equal(snapshot.sessionRoster['2026-10-10']['302'].state,'holiday')
+  assert.equal(snapshot.sessionRoster['2026-10-17']['302'].state,'not-in-class')
+  const derived=snapshot.records.find(r=>r.kind==='report'&&r.source_id==='402')
+  assert.equal(derived.data.external_link,'https://corp.orangeapple.co/dt_admissions/301/reports/402/edit')
+  assert.equal(derived.date,'2026-10-17');assert.equal(derived.sourceReportIdFromAttendanceAction,true)
+  dom.window.close()
+})
+test('a student history row with only a 設為不出席 button gets that report id but never a class',()=>{
+  const {api,doc,dom}=adapter(`<div id="page-body"><div class="content"><table><thead><tr><th>堂次</th><th>日期</th><th>出席狀況</th></tr></thead><tbody><tr><td>3</td><td>2026/10/17</td><td><a href="/dt/admissions/lesson_reports/attendance_status?report_ids[]=402">設為不出席</a></td></tr></tbody></table></div></div>`,'/dt_admissions/301')
+  const [row]=api.extractHistory(doc,'301').filter(r=>r.kind==='report')
+  assert.equal(row.source_id,'402');assert.equal(row.data.external_link,'https://corp.orangeapple.co/dt_admissions/301/reports/402/edit')
+  assert.equal(row.sourceReportIdFromAttendanceAction,true);assert.equal(row.sourceClassId,undefined)
+  dom.window.close()
+})

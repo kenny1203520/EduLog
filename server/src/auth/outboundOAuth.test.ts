@@ -41,6 +41,32 @@ describe('outbound OAuth GoTrue responses', () => {
     expect(response.body.data.clients[0].redirect_uris).toEqual([])
   })
 
+  it('treats an omitted client list (GoTrue omitempty) as no applications', async () => {
+    const response = await request(harness({})).get('/outbound/clients?page=1')
+    expect(response.status).toBe(200)
+    expect(response.body.data).toEqual({ clients: [] })
+  })
+
+  it('accepts clients whose omitempty fields are missing', async () => {
+    const client = { client_id: '7c7d3a52-9a0e-4b7e-9d43-2f2d5c3f7a10', client_type: 'public', created_at: '2026-12-10T00:00:00Z' }
+    const response = await request(harness({ clients: [client] })).get('/outbound/clients')
+    expect(response.status).toBe(200)
+    expect(response.body.data.clients[0]).toMatchObject({ client_name: '', redirect_uris: [] })
+  })
+
+  it('still rejects a malformed client list', async () => {
+    const response = await request(harness({ clients: [{ client_id: 'not-a-uuid', client_type: 'public' }] })).get('/outbound/clients')
+    expect(response.status).toBe(503)
+    expect(response.body.error.code).toBe('OAUTH_SERVER_UNAVAILABLE')
+  })
+
+  it('accepts grants whose scopes are omitted', async () => {
+    const grant = { client: { id: '7c7d3a52-9a0e-4b7e-9d43-2f2d5c3f7a10' }, granted_at: '2026-12-10T00:00:00Z' }
+    const response = await request(harness([grant])).get('/outbound/grants')
+    expect(response.status).toBe(200)
+    expect(response.body.data[0].scopes).toEqual([])
+  })
+
   it('treats a null grant list as no grants', async () => {
     const response = await request(harness(null)).get('/outbound/grants')
     expect(response.status).toBe(200)

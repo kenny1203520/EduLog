@@ -125,8 +125,7 @@ async function handleLogin() {
         <div class="pointer-events-none absolute -left-40 -top-40 -z-10 h-96 w-96 rounded-full bg-brand-soft blur-3xl" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-40 -right-40 -z-10 h-96 w-96 rounded-full bg-accent/10 blur-3xl" aria-hidden="true"></div>
 
-        <!-- The MFA step renders shared settings components that are not themed yet, so it stays light. -->
-        <div :data-theme="needsMfa ? 'light' : undefined"
+        <div
             class="relative flex w-full max-w-md flex-col items-center rounded-[2rem] border border-line bg-surface-raised p-8 text-ink shadow-xl shadow-brand-900/5 md:p-12">
             <router-link to="/"
                 class="mb-6 flex h-20 w-20 items-center justify-center overflow-hidden rounded-[1.75rem] border border-line bg-surface-raised shadow-lg transition-shadow duration-200 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-ink">

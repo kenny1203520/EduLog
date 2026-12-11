@@ -2,7 +2,7 @@ import express from 'express'
 import request from 'supertest'
 import { describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { createExtensionWorkspaceRouter, importBatch, importRow, pendingPush, importJob, memoryConfirmation, fieldMappingResolve, fieldMappingConfirm, reportDecisionResolve, reportDecisionConfirm, attendanceEvidence, sourceEnrollment } from './extensionWorkspaceRouter.js'
+import { createExtensionWorkspaceRouter, importBatch, importRow, pendingPush, importJob, memoryConfirmation, fieldMappingResolve, fieldMappingConfirm, reportDecisionResolve, reportDecisionConfirm, attendanceEvidence, sourceEnrollment, attendanceSyncPreview, attendanceSyncApply, makeupReport } from './extensionWorkspaceRouter.js'
 import { errorHandler } from '../../http/errors.js'
 const id = '00000000-0000-4000-8000-000000000001'
 const row = { source_id: '101', target_id: id, overwrite: [], record: { kind: 'student', data: { name: 'Test A' } } }
@@ -298,6 +298,24 @@ describe('workspace API contract', () => {
     const {app,rpc}=appWith({items:[item]})
     const saved=await request(app).post('/api/extension/v1/attendance-evidence').set('Authorization','Bearer test').send(body)
     expect(saved.status).toBe(200);expect(rpc.mock.calls[0]![0]).toBe('web_extension_attendance_evidence');expect(rpc.mock.calls[0]![1]).toMatchObject({p_operation:'record',p_input:body})
+  })
+  it('previews and applies automatic attendance only through the job, and creates makeup reports',async()=>{
+    const day={date:'2026-10-17',keep:[{enrollment_id:id,source_status:null}]}
+    expect(attendanceSyncPreview.safeParse({days:[day]}).success).toBe(true)
+    expect(attendanceSyncPreview.safeParse({days:[{...day,keep:[]}]}).success).toBe(false)
+    expect(attendanceSyncPreview.safeParse({days:[{...day,keep:[{enrollment_id:id,source_status:'late'}]}]}).success).toBe(false)
+    const item={action:'absent',class_occurrence_id:id,enrollment_id:id,report_id:null,report_version:null}
+    expect(attendanceSyncApply.safeParse({items:[item]}).success).toBe(true)
+    expect(attendanceSyncApply.safeParse({items:[{...item,action:'present'}]}).success).toBe(false)
+    expect(makeupReport.safeParse({enrollment_id:id,date:'2026-10-17',extra:1}).success).toBe(false)
+    const {app,rpc}=appWith({items:[]}),auth=`Bearer ${'a'.repeat(64)}`
+    expect((await request(app).post(`/api/extension/v1/imports/${id}/attendance-sync/preview`).set('Authorization',auth).send({days:[day]})).status).toBe(200)
+    expect(rpc.mock.calls[0]![0]).toBe('web_extension_attendance_sync');expect(rpc.mock.calls[0]![1]).toMatchObject({p_operation:'preview',p_input:{job_id:id,days:[{...day,skip_enrollment_ids:[]}]}})
+    expect((await request(app).post(`/api/extension/v1/imports/${id}/attendance-sync/apply`).set('Authorization',auth).send({items:[item]})).status).toBe(200)
+    expect(rpc.mock.calls[1]![1]).toMatchObject({p_operation:'apply',p_input:{job_id:id,items:[item]}})
+    expect((await request(app).post(`/api/extension/v1/imports/${id}/makeup-reports`).set('Authorization',auth).send({enrollment_id:id,date:'2026-10-17'})).status).toBe(200)
+    expect(rpc.mock.calls[2]![1]).toMatchObject({p_operation:'makeup',p_input:{job_id:id,enrollment_id:id,date:'2026-10-17'}})
+    expect((await request(app).post(`/api/extension/v1/imports/not-a-uuid/makeup-reports`).set('Authorization',auth).send({enrollment_id:id,date:'2026-10-17'})).status).toBe(400)
   })
   it('creates a classless source enrollment only for the admission it links to',async()=>{
     const body={source_origin:'https://corp.orangeapple.co',source_admission_id:'55101',source_class_id:'880',student_id:id,course_id:id,enrollment_id:id,start_date:'2025-03-01',external_link:'https://corp.orangeapple.co/dt_admissions/55101'}

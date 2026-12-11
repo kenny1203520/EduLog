@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 
 /**
  * Fixed-size realtime connection indicator. It is always rendered, so status
@@ -38,6 +38,21 @@ const emit = defineEmits<{ retry: [] }>()
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
+const popover = ref<HTMLElement | null>(null)
+/** Horizontal offset from the badge that keeps the whole popover on screen. */
+const popoverLeft = ref<number | null>(null)
+const VIEWPORT_GUTTER = 8
+
+// A narrow host (the extension side panel) can put the badge near either edge;
+// prefer the requested alignment, then shift just enough to stay in view.
+function placePopover() {
+    if (!root.value || !popover.value || typeof window === 'undefined') return
+    const badge = root.value.getBoundingClientRect(), width = popover.value.offsetWidth
+    const preferred = props.align === 'start' ? badge.left : badge.right - width
+    const max = window.innerWidth - VIEWPORT_GUTTER - width
+    const left = Math.max(VIEWPORT_GUTTER, Math.min(preferred, max))
+    popoverLeft.value = left - badge.left
+}
 const popoverId = `realtime-status-${useId()}`
 
 const dotClass = computed(() => ({
@@ -65,9 +80,13 @@ function onKeydown(event: KeyboardEvent) {
 watch(open, value => {
     if (typeof document === 'undefined') return
     if (value) {
+        popoverLeft.value = null
+        void nextTick(placePopover)
+        window.addEventListener('resize', placePopover)
         document.addEventListener('pointerdown', onDocumentPointer)
         document.addEventListener('keydown', onKeydown)
     } else {
+        window.removeEventListener('resize', placePopover)
         document.removeEventListener('pointerdown', onDocumentPointer)
         document.removeEventListener('keydown', onKeydown)
     }
@@ -91,9 +110,10 @@ onBeforeUnmount(() => { open.value = false })
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m6 9 6 6 6-6" />
             </svg>
         </button>
-        <div v-if="open" :id="popoverId" role="dialog" :aria-label="statusLabel"
-            :class="align === 'start' ? 'left-0' : 'right-0'"
-            class="absolute top-full z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-gray-200 bg-white p-4 text-left text-sm shadow-xl">
+        <div v-if="open" ref="popover" :id="popoverId" role="dialog" :aria-label="statusLabel"
+            :class="popoverLeft === null ? (align === 'start' ? 'left-0' : 'right-0') : ''"
+            :style="popoverLeft === null ? undefined : { left: `${popoverLeft}px` }"
+            class="absolute top-full z-40 mt-2 w-72 max-w-[calc(100vw-1rem)] rounded-2xl border border-gray-200 bg-white p-4 text-left text-sm shadow-xl">
             <p class="font-bold text-gray-900">{{ message }}</p>
             <p v-if="note" class="mt-1 text-xs text-gray-600">{{ note }}</p>
             <p v-if="detail" class="mt-2 break-words text-xs text-gray-600">{{ detail }}</p>
