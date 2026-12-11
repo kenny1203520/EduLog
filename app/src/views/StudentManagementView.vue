@@ -3,6 +3,7 @@ import { ref, onMounted, watch } from 'vue'
 import { useStudentStore } from '@/stores/useStudentStore'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
+import AppDialog from '@/components/ui/AppDialog.vue'
 import Pagination from '@/components/ui/Pagination.vue'
 import { copyToClipboard as copyToClipboardUtil } from '@/utils/clipboard'
 import BasePageHeader from '@/components/ui/BasePageHeader.vue'
@@ -244,34 +245,26 @@ async function copyToClipboard(text: string) {
         </div>
 
         <!-- Create Student Modal -->
-        <div v-if="showCreateModal"
-            class="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4">
-            <div
-                class="bg-white p-10 rounded-[2.5rem] w-full max-w-md shadow-2xl animate-in zoom-in fade-in duration-300">
-                <h3 class="text-3xl font-black text-gray-900 mb-8 tracking-tight">{{ $t('student.add_title') }}</h3>
+        <AppDialog :open="showCreateModal" :title="$t('student.add_title')" :dismissible="!studentStore.loading" @close="showCreateModal = false">
+            <form id="create-student-form" data-tour="students.create-form" @submit.prevent="handleCreateStudent" class="space-y-2 py-1">
+                <label class="ml-1 block text-xs font-black uppercase tracking-widest text-emerald-800" for="edulog-studentmanagementview-201-13677">{{
+                    $t('student.name') }}</label>
+                <input v-model="newStudentName" type="text" data-autofocus
+                    class="min-h-11 w-full rounded-2xl border border-gray-300 bg-gray-50 px-5 py-4 font-bold outline-none transition-all placeholder:text-gray-500 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30"
+                    required :placeholder="$t('student.name')" id="edulog-studentmanagementview-201-13677" />
+            </form>
 
-                <form data-tour="students.create-form" @submit.prevent="handleCreateStudent" class="space-y-6">
-                    <div class="space-y-2">
-                        <label class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1" for="edulog-studentmanagementview-201-13677">{{
-                            $t('student.name') }}</label>
-                        <input v-model="newStudentName" type="text"
-                            class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold placeholder-gray-300"
-                            required :placeholder="$t('student.name')"  id="edulog-studentmanagementview-201-13677"/>
-                    </div>
-
-                    <div class="flex gap-4 pt-4">
-                        <button type="button" @click="showCreateModal = false"
-                            class="flex-1 px-8 py-4 text-gray-400 hover:text-gray-600 font-black transition-colors">
-                            {{ $t('common.cancel') }}
-                        </button>
-                        <button type="submit" :disabled="studentStore.loading"
-                            class="flex-1 px-8 py-4 bg-emerald-600 text-white rounded-2xl hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-100 disabled:opacity-50 font-black active:scale-95">
-                            {{ $t('common.add') }}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+            <template #footer>
+                <button type="button" :disabled="studentStore.loading" @click="showCreateModal = false"
+                    class="min-h-11 flex-1 rounded-2xl px-8 py-4 font-black text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:opacity-50">
+                    {{ $t('common.cancel') }}
+                </button>
+                <button type="submit" form="create-student-form" :disabled="studentStore.loading"
+                    class="min-h-11 flex-1 rounded-2xl bg-emerald-700 px-8 py-4 font-black text-white shadow-xl shadow-emerald-100 transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-50">
+                    {{ $t('common.add') }}
+                </button>
+            </template>
+        </AppDialog>
 
     </div>
 </template>

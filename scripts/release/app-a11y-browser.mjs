@@ -66,6 +66,7 @@ import ReportVersionHistoryModal from '/src/components/report/ReportVersionHisto
 import StudentSuspensions from '/src/components/student/StudentSuspensions.vue'
 import TeacherAccountLinkDialog from '/src/components/teacher/TeacherAccountLinkDialog.vue'
 import ClassroomManagementPanel from '/src/components/classroom/ClassroomManagementPanel.vue'
+import TutorialOverlay from '/src/tutorial/components/TutorialOverlay.vue'
 const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:pathMatch(.*)*', name: 'classrooms', component: { render: () => null } }] })
 const selectValue = ref(''), dropdownValue = ref(''), dateValue = ref('2026-11-02')
 const menuFields = () => [
@@ -84,6 +85,10 @@ const dialogs = {
   StudentSuspensions: (open, close) => open ? h(StudentSuspensions, { enrollmentId: 'enrollment-1', onClose: close }) : null,
   TeacherAccountLinkDialog: (open, close) => open ? h(TeacherAccountLinkDialog, { teacherId: 'teacher-1', onClose: close }) : null,
   ClassroomManagementPanel: (open, close) => open ? h(ClassroomManagementPanel, { room: { name: 'Room A' }, roomId: null, sessions: [], roles: [], policies: [], roomSelections: {}, schedulePolicies: {}, roomScheduleSelections: {}, onClose: close }) : null,
+  TutorialInDialog: (open, close) => open ? [
+    h(AppDialog, { open, title: 'Tutorial target in a dialog', onClose: close }, () => h('form', { 'data-tour': 'students.create-form' }, [h('input', { id: 'tutorial-field', 'aria-label': 'Tutorial field' })])),
+    h(TutorialOverlay),
+  ] : null,
   MenusInDialog: (open, close) => h(AppDialog, { open, title: 'Menus in a dialog', onClose: close }, () => menuFields()),
   AppDialog: (open, close) => h(AppDialog, { open, title: 'App dialog', onClose: close }, () => [h('input', { 'aria-label': 'Field' }), h('button', { onClick: close }, 'Done')]),
   ConfirmModal: (open, close) => h(ConfirmModal, { isOpen: open, title: 'Confirm dialog', message: 'Are you sure?', onClose: close, onConfirm: close }),
@@ -178,13 +183,20 @@ async function scan(browser, route, scheme, signedIn) {
   }
 }
 
+/** Dialogs opened from a real (mocked) page rather than the fixture: route and the button that opens it. */
+const pageDialogs = {
+  StudentsPageAddDialog: { path: '/dashboard/students', opener: '[data-tour="students.create"]' },
+  HolidaysPageAddDialog: { path: '/dashboard/holidays', opener: '[data-tour="holidays.add"]' },
+}
+
 async function checkDialog(browser, name) {
-  const context = await browser.newContext()
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'zh-TW', serviceWorkers: 'block' })
   const page = await context.newPage()
   try {
     await mockApi(page, true)
-    await page.goto(origin + '/__fixture/')
-    const opener = page.locator(`[data-opener="${name}"]`)
+    const onPage = pageDialogs[name]
+    await page.goto(origin + (onPage?.path ?? '/__fixture/'), onPage ? { waitUntil: 'networkidle' } : undefined)
+    const opener = page.locator(onPage?.opener ?? `[data-opener="${name}"]`).first()
     await opener.click()
     const dialog = page.getByRole('dialog')
     assert.ok(await dialog.count() === 1 && await dialog.isVisible(), 'no visible element with role="dialog"')
@@ -256,6 +268,30 @@ async function checkMenusInDialog(browser) {
   }
 }
 
+/** A tutorial step that points inside a modal dialog must stay usable: outside the dialog everything is inert. */
+async function checkTutorialInDialog(browser) {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  page.setDefaultTimeout(5000)
+  try {
+    await page.goto(origin + '/__fixture/')
+    await page.evaluate(() => sessionStorage.setItem('edulog.tutorial', JSON.stringify({ lessonId: 'students.directory', step: 2, returnTo: '/' })))
+    await page.locator('[data-opener="TutorialInDialog"]').click()
+    const card = page.getByTestId('tutorial-card')
+    await card.waitFor({ state: 'visible' })
+    assert.ok(await card.evaluate(el => !!el.closest('dialog[open]')), 'the tutorial card was not moved into the open dialog')
+    // "Go to the target" moves focus to the field the step asks for.
+    await card.locator('.tutorial-button--secondary').last().click({ timeout: 2000 }).catch(() => assert.fail('the tutorial card does not accept clicks above the dialog'))
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'tutorial-field', 'the tutorial card did not respond to a click above the dialog')
+    const field = page.locator('#tutorial-field')
+    await field.fill('typed', { timeout: 2000 }).catch(() => assert.fail('the highlighted field inside the dialog cannot be used'))
+    assert.equal(await field.inputValue(), 'typed')
+    if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'TutorialInDialog.png') })
+  } finally {
+    await context.close()
+  }
+}
+
 const browser = await chromium.launch()
 const failures = []
 try {
@@ -289,7 +325,12 @@ try {
     console.log('menus in a dialog: open above it, accept clicks, Escape closes only the menu')
   } catch (error) { failures.push(`menus in a dialog: ${error.message}`) }
 
-  for (const name of ['AppDialog', 'ConfirmModal', 'MenusInDialog', 'EnrollStudentModal', 'ActivateTrialModal', 'TransferModal', 'MakeupStudentModal', 'TeacherAssignmentModal', 'SingleLessonTransferHistoryModal', 'ReportVersionHistoryModal', 'StudentSuspensions', 'TeacherAccountLinkDialog', 'ClassroomManagementPanel']) {
+  try {
+    await checkTutorialInDialog(browser)
+    console.log('tutorial in a dialog: card moves into the dialog and the target stays usable')
+  } catch (error) { failures.push(`tutorial in a dialog: ${error.message}`) }
+
+  for (const name of ['AppDialog', 'ConfirmModal', 'MenusInDialog', 'EnrollStudentModal', 'ActivateTrialModal', 'TransferModal', 'MakeupStudentModal', 'TeacherAssignmentModal', 'SingleLessonTransferHistoryModal', 'ReportVersionHistoryModal', 'StudentSuspensions', 'TeacherAccountLinkDialog', 'ClassroomManagementPanel', ...Object.keys(pageDialogs)]) {
     let error = null
     try { await checkDialog(browser, name) } catch (caught) { error = caught }
     if (knownDialogFailures.has(name)) {
