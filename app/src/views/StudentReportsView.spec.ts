@@ -55,7 +55,7 @@ describe('StudentReportsView scheduled report filter', () => {
             global: {
                 mocks: { $t: (key: string) => key },
                 stubs: {
-                    OccurrenceCalendar: true, ConfirmModal: true, EnrollmentHistoryPanel: true,
+                    OccurrenceCalendar: true, ConfirmModal: true, UnscheduledReportDialog: true,
                     ReportEditor: {
                         name: 'ReportEditor', template: '<div />', props: ['enrollmentId', 'classOccurrenceId', 'reportId'],
                         methods: { saveNow: async () => true },
@@ -190,7 +190,7 @@ describe('StudentReportsView scheduled report filter', () => {
         )
         expect(allReportDisplayBody).toContain('mergedOccurrenceIds.has(r.class_occurrence_id)')
         expect(allReportDisplayBody).toContain('const orphanReports = allReports.value')
-        expect(allReportDisplayBody).toContain('[...mergedList, ...orphanReports]')
+        expect(allReportDisplayBody).toContain('[...mergedList, ...orphanReports, ...unscheduledRows]')
     })
 
     it('in the extension side panel shows only the lesson switcher and the editor area', async () => {
@@ -199,7 +199,7 @@ describe('StudentReportsView scheduled report filter', () => {
             const wrapper = mount(StudentReportsView, {
                 global: {
                     mocks: { $t: (key: string) => key },
-                    stubs: { OccurrenceCalendar: true, ReportEditor: true, ConflictModal: true, ConfirmModal: true, KodingCodeCheckModal: true, EnrollmentHistoryPanel: true, PanelOccurrenceBar: true }
+                    stubs: { OccurrenceCalendar: true, ReportEditor: true, ConflictModal: true, ConfirmModal: true, KodingCodeCheckModal: true, UnscheduledReportDialog: true, PanelOccurrenceBar: true }
                 }
             })
             await flushPromises()
@@ -218,8 +218,8 @@ describe('StudentReportsView scheduled report filter', () => {
         expect(source).toContain('v-if="sourceFillAvailable && panel" data-testid="source-fill"')
         expect(source).toContain('sticky bottom-0')
         expect(source).toContain(':show-manual-save="!panel" :compact="panel"')
-        // The occurrence info card and the source history stay out of the panel.
-        expect(source).toContain('<EnrollmentHistoryPanel v-if="route.params.enrollmentId && !panel"')
+        // Unscheduled reports are not loaded in the panel.
+        expect(source).toContain('panel || !route.params.enrollmentId ? undefined')
     })
 
     it('the 回填 bar says how many site fields were filled and which need choosing there', () => {

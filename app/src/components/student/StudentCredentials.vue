@@ -120,7 +120,12 @@ async function saveCredential() {
     }
     try {
         isModifying.value = true
-        await StudentCommandService.updateCredential(editingCredentialId.value, { ...editCredentialForm.value, platform: platformValue })
+        await StudentCommandService.updateCredential(editingCredentialId.value, {
+            platform: platformValue,
+            username: editCredentialForm.value.username,
+            password: editCredentialForm.value.password,
+            url: editCredentialForm.value.url
+        })
         cancelEditCredential()
         await studentStore.loadStudent(props.studentId)
         toast.success(t('common.save_success'))

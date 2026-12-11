@@ -6,16 +6,17 @@ import { TimeZoneService } from '@/services/preference/TimeZoneService'
 import { UserPreferenceService } from '@/services/preference/UserPreferenceService'
 import { AggregateService } from '@/services/api/AggregateService'
 import { DEFAULT_EDITOR_USER_SETTINGS, normalizeEditorUserSettings } from '@/components/text-editor/settings'
+import { preferenceStorage } from '@/consent/preferenceStorage'
 
 function readStoredLocale(): SupportedLocale {
-    // Guards against a stale/corrupted localStorage value (e.g. from an older
+    // Guards against a stale/corrupted stored value (e.g. from an older
     // build) silently becoming an invalid i18n.global.locale assignment.
-    return localStorage.getItem('locale') === 'en' ? 'en' : 'zh-TW'
+    return preferenceStorage.getItem('locale') === 'en' ? 'en' : 'zh-TW'
 }
 
 export const usePreferencesStore = defineStore('preferences', () => {
-    const globalFontScale = ref(Number(localStorage.getItem('globalFontScale')) || 100)
-    const editorFontScale = ref(Number(localStorage.getItem('editorFontScale')) || 100)
+    const globalFontScale = ref(Number(preferenceStorage.getItem('globalFontScale')) || 100)
+    const editorFontScale = ref(Number(preferenceStorage.getItem('editorFontScale')) || 100)
     const editorSettings = ref(normalizeEditorUserSettings(parseStoredEditorSettings()))
     const locale = ref<SupportedLocale>(readStoredLocale())
     const timeZone = ref(DateUtils.getDefaultTimeZone())
@@ -27,7 +28,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
     let canPersistRemotePreferences = false
 
     function parseStoredEditorSettings(): unknown {
-        try { return JSON.parse(localStorage.getItem('editorSettings') || 'null') }
+        try { return JSON.parse(preferenceStorage.getItem('editorSettings') || 'null') }
         catch { return DEFAULT_EDITOR_USER_SETTINGS }
     }
 
@@ -40,19 +41,19 @@ export const usePreferencesStore = defineStore('preferences', () => {
 
     // Apply global font scale to document root
     watch(globalFontScale, (val) => {
-        localStorage.setItem('globalFontScale', val.toString())
+        preferenceStorage.setItem('globalFontScale', val.toString())
         if (typeof document !== 'undefined') {
             document.documentElement.style.fontSize = `${val}%`
         }
     }, { immediate: true })
 
     watch(editorFontScale, (val) => {
-        localStorage.setItem('editorFontScale', val.toString())
+        preferenceStorage.setItem('editorFontScale', val.toString())
         editorSettings.value.appearance = { ...(editorSettings.value.appearance || {}), fontScale: val }
     })
 
     watch(editorSettings, (value) => {
-        localStorage.setItem('editorSettings', JSON.stringify(value))
+        preferenceStorage.setItem('editorSettings', JSON.stringify(value))
         if (isApplyingRemotePreferences || !canPersistRemotePreferences) return
         UserPreferenceService.updateCurrentUserEditorSettings(value).catch(error => {
             console.warn('Failed to save editor preferences:', error)
@@ -60,7 +61,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
     }, { deep: true })
     
     watch(locale, (val) => {
-        localStorage.setItem('locale', val)
+        preferenceStorage.setItem('locale', val)
         i18n.global.locale.value = val
     }, { immediate: true })
 
@@ -69,7 +70,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
             timeZone.value = DateUtils.getBrowserTimeZone()
             return
         }
-        localStorage.setItem('timeZone', val)
+        preferenceStorage.setItem('timeZone', val)
         if (isApplyingRemotePreferences || !canPersistRemotePreferences) return
         UserPreferenceService.updateCurrentUserTimeZone(val).catch(error => {
             console.warn('Failed to save time zone preference:', error)
@@ -100,7 +101,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
                 if (remote?.time_zone && DateUtils.isValidTimeZone(remote.time_zone)) {
                     isApplyingRemotePreferences = true
                     timeZone.value = remote.time_zone
-                    localStorage.setItem('timeZone', remote.time_zone)
+                    preferenceStorage.setItem('timeZone', remote.time_zone)
                     isApplyingRemotePreferences = false
                 }
                 if (remote?.editor_settings) {
@@ -115,7 +116,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
                 if (remote?.time_zone && DateUtils.isValidTimeZone(remote.time_zone)) {
                     isApplyingRemotePreferences = true
                     timeZone.value = remote.time_zone
-                    localStorage.setItem('timeZone', remote.time_zone)
+                    preferenceStorage.setItem('timeZone', remote.time_zone)
                     isApplyingRemotePreferences = false
                 }
                 if (remote?.editor_settings) {

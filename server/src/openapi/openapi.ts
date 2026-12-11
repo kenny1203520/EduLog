@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { genericOperationsOf, resources, resourceSchemas } from '../routes/rest/resources.js'
-import { enrollmentBodySchema, enrollmentCreateSchema, enrollmentHistoryInput, enrollmentHistoryOperations } from '../routes/rest/enrollmentRouter.js'
+import { enrollmentBodySchema, enrollmentCreateSchema, enrollmentHistoryInput, enrollmentHistoryOperations, enrollmentHistoryUpdateInput } from '../routes/rest/enrollmentRouter.js'
 import { occurrenceBodySchema, occurrenceGenerationSchema } from '../routes/rest/occurrenceRouter.js'
 import { reportCreateSchema, reportUpdateSchema, reportCollaborationSchema } from '../routes/rest/reportRouter.js'
 import { sessionSchema } from '../routes/rest/sessionRouter.js'
@@ -30,7 +30,7 @@ function fieldSchema(field: string) {
   if (field === 'source_admission_id' || field === 'source_report_id') return { type: ['string', 'null'], pattern: '^[0-9]+$', description: 'Read-only numeric identifier of the imported source report' }
   if (field.endsWith('_id') || field === 'id') return { type: 'string', format: 'uuid' }
   if (['course_ids', 'teacher_ids', 'classroom_ids', 'class_session_ids'].includes(field)) return { type: 'array', items: { type: 'string', format: 'uuid' } }
-  if (['teacher_attendance', 'editor_settings', 'ai_settings', 'content_document', 'notes_document', 'bio_document', 'contact_notes_document', 'class_notes_document', 'description_document', 'template_document', 'snapshot'].includes(field)) return { type: 'object' }
+  if (['teacher_attendance', 'editor_settings', 'ai_settings', 'tutorial_state', 'content_document', 'notes_document', 'bio_document', 'contact_notes_document', 'class_notes_document', 'description_document', 'template_document', 'snapshot'].includes(field)) return { type: 'object' }
   if (field.endsWith('_date') || field.endsWith('_at') || field === 'birthday') return { type: 'string', format: field.endsWith('_at') ? 'date-time' : 'date' }
   if (['is_completed', 'active', 'enabled', 'is_hidden', 'is_conducted'].includes(field)) return { type: 'boolean' }
   if (['sequence', 'lesson_number', 'capacity', 'sort_order', 'version', 'day_of_week', 'day_of_month'].includes(field)) return { type: 'integer' }
@@ -85,7 +85,8 @@ export function buildOpenApi() {
     '/api/auth/me/password': { post: { operationId: 'changeAccountPassword', security: [{ cookieAuth: [] }], requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/PasswordChangeRequest' } } } }, responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/capabilities': { get: { operationId: 'authCapabilities', summary: 'Available authentication methods and discovery status', responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/provider-admin': { get: { operationId: 'listLoginProviders', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } }, post: { operationId: 'createLoginProviderDraft', security: [{ cookieAuth: [] }], responses: { '201': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
-    '/api/auth/provider-admin/{identifier}': { parameters: [{ name: 'identifier', in: 'path', required: true, schema: { type: 'string' } }], patch: { operationId: 'updateLoginProvider', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
+    '/api/auth/provider-admin/{identifier}': { parameters: [{ name: 'identifier', in: 'path', required: true, schema: { type: 'string' } }], get: { operationId: 'getLoginProvider', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } }, patch: { operationId: 'updateLoginProvider', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } }, delete: { operationId: 'deleteLoginProvider', security: [{ cookieAuth: [] }], responses: { '204': { description: 'Deleted' }, ...errorResponses } } },
+    '/api/auth/provider-admin/{identifier}/usage': { parameters: [{ name: 'identifier', in: 'path', required: true, schema: { type: 'string' } }], get: { operationId: 'getLoginProviderUsage', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/session/otp': { post: { operationId: 'requestSignInOtp', responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/session/otp/verify': { post: { operationId: 'verifySignInOtp', responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/session/sso': { post: { operationId: 'startSamlSignIn', responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
@@ -95,14 +96,15 @@ export function buildOpenApi() {
     '/api/auth/session/passkey/options': { post: { operationId: 'getPasskeyAuthenticationOptions', responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/session/passkey/verify': { post: { operationId: 'verifyPasskeyAuthentication', responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/me/factors': { get: { operationId: 'listMyMfaFactors', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } }, post: { operationId: 'enrollMfaFactor', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
-    '/api/auth/me/factors/{id}': { parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], delete: { operationId: 'removeMfaFactor', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
+    '/api/auth/me/factors/{id}': { parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], patch: { operationId: 'renameMfaFactor', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } }, delete: { operationId: 'removeMfaFactor', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/me/factors/{id}/challenge': { parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], post: { operationId: 'challengeMfaFactor', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/me/factors/{id}/verify': { parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], post: { operationId: 'verifyMfaFactor', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/me/recovery-codes': { get: { operationId: 'readRecoveryCodeStatus', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } }, post: { operationId: 'generateRecoveryCodes', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } }, delete: { operationId: 'removeRecoveryCodes', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/me/recovery-codes/regenerate': { post: { operationId: 'regenerateRecoveryCodes', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/me/recovery-codes/verify': { post: { operationId: 'verifyRecoveryCode', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
+    '/api/auth/me/mfa/passkey/verify': { post: { operationId: 'verifyMfaWithPasskey', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/me/passkeys': { get: { operationId: 'listMyPasskeys', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
-    '/api/auth/me/passkeys/{id}': { parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], delete: { operationId: 'removePasskey', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
+    '/api/auth/me/passkeys/{id}': { parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], patch: { operationId: 'renamePasskey', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } }, delete: { operationId: 'removePasskey', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/me/passkeys/registration/options': { post: { operationId: 'getPasskeyRegistrationOptions', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/me/passkeys/registration/verify': { post: { operationId: 'verifyPasskeyRegistration', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
     '/api/auth/outbound/clients': { get: { operationId: 'listOAuthApplications', security: [{ cookieAuth: [] }], responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses } }, post: { operationId: 'registerOAuthApplication', security: [{ cookieAuth: [] }], responses: { '201': { $ref: '#/components/responses/Envelope' }, ...errorResponses } } },
@@ -545,6 +547,18 @@ export function buildOpenApi() {
       responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses },
     },
   }
+  paths['/api/enrollment-history/update'] = {
+    post: {
+      operationId: 'update_enrollment_history_report',
+      summary: 'Edit an unscheduled report (a source report not bound to any occurrence)',
+      description: 'Runs the update_enrollment_history_report RPC with the caller user JWT. The RPC requires report-update permission on the enrollment, rejects linked histories, and checks history_version.',
+      security: [{ cookieAuth: [] }],
+      'x-authorization-model': 'database-rls',
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }],
+      requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/EnrollmentHistoryUpdateInput' } } } },
+      responses: { '200': { $ref: '#/components/responses/Envelope' }, ...errorResponses },
+    },
+  }
   paths['/api/rbac/capability'] = {
     get: { operationId: 'rbac_capability', security: [{ cookieAuth: [] }], 'x-authorization-model': 'permission-probe', parameters: [
       { name: 'permission', in: 'query', required: true, schema: { type: 'string' } },
@@ -780,6 +794,7 @@ export function buildOpenApi() {
     },
     EnrollmentCreateMutation: runtimeDocument(enrollmentCreateSchema),
     EnrollmentHistoryInput: runtimeDocument(enrollmentHistoryInput),
+    EnrollmentHistoryUpdateInput: runtimeDocument(enrollmentHistoryUpdateInput),
     EnrollmentUpdateMutation: runtimeDocument(enrollmentBodySchema),
     ReportCreateMutation: runtimeDocument(reportCreateSchema),
     ReportUpdateMutation: runtimeDocument(reportUpdateSchema),

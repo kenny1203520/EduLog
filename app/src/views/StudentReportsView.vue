@@ -1,7 +1,6 @@
 <template>
     <div class="student-reports-view max-w-7xl mx-auto" :class="panel ? 'p-3' : 'p-6'">
         <!-- In the extension side panel only the lesson switcher and the editor are shown. -->
-        <EnrollmentHistoryPanel v-if="route.params.enrollmentId && !panel" :enrollment-id="String(route.params.enrollmentId)" />
         <!-- Header with Back Button and Actions -->
         <div v-if="!panel" class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
@@ -209,9 +208,10 @@
                     : $t('report.no_reports_available') }}
             </div>
             <div v-else class="divide-y divide-gray-100">
-                <div v-for="displayReport in allReportDisplay" :key="displayReport.id"
+                <div v-for="displayReport in allReportDisplay" :key="displayReport.id ?? `occurrence:${displayReport.occurrenceId}`"
                     class="p-6 hover:bg-gray-50 flex flex-col md:flex-row gap-4 md:gap-6 cursor-pointer group relative"
                     :class="{ 'bg-gray-50/50 opacity-80': !displayReport.id }"
+                    :data-testid="displayReport.unscheduledId ? 'unscheduled-report-row' : undefined"
                     @click="handleListRowClick(displayReport)">
 
                     <!-- Placeholder Indicator -->
@@ -259,6 +259,11 @@
                                 <span v-if="displayReport.progressDisplay"
                                     class="text-xs font-mono bg-gray-100 px-2 py-0.5 rounded text-gray-600">
                                     {{ displayReport.progressDisplay }}
+                                </span>
+                                <span v-if="displayReport.unscheduledId" :title="$t('report.unscheduled.badge_hint')"
+                                    class="inline-flex items-center rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-xs font-bold text-violet-700">
+                                    {{ $t('report.unscheduled.badge') }}
+                                    <span class="sr-only">{{ $t('report.unscheduled.badge_hint') }}</span>
                                 </span>
                                 <PlacementBadge v-if="displayReport.id && reportPlacements.get(displayReport.id)"
                                     :placement="reportPlacements.get(displayReport.id)!.placement"
@@ -326,9 +331,11 @@
         <div v-else-if="viewMode === 'calendar' || panel" class="grid grid-cols-1 gap-6" :class="{ 'lg:grid-cols-2': !panel }">
             <!-- Calendar Section -->
             <div v-if="!panel" class="lg:col-span-1">
-                <OccurrenceCalendar :occurrences="occurrences" :existing-report-ids="existingReportIds"
-                    :occurrence-statuses="occurrenceStatuses"
-                    :model-value="selectedOccurrence?.occurrenceDate || null" @select-occurrence="selectOccurrence" />
+                <div data-tour="reports.calendar">
+                    <OccurrenceCalendar :occurrences="occurrences" :existing-report-ids="existingReportIds"
+                        :occurrence-statuses="occurrenceStatuses"
+                        :model-value="selectedOccurrence?.occurrenceDate || null" @select-occurrence="selectOccurrence" />
+                </div>
 
                 <!-- Class Context Info (Bottom Left) -->
                 <div v-if="enrollmentInfo" class="mt-6 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
@@ -383,6 +390,22 @@
                     class="mt-4 p-4 bg-amber-50 rounded-xl text-amber-700 text-xs border border-amber-200 shadow-sm">
                     {{ $t('report.no_occurrences') }}
                 </div>
+
+                <section v-if="unscheduledReports.rows.value.length" class="mt-6 rounded-2xl border border-violet-100 bg-white p-4 shadow-sm"
+                    data-testid="unscheduled-report-list">
+                    <h3 class="mb-1 text-sm font-black text-gray-900">{{ $t('report.unscheduled.badge') }}</h3>
+                    <p class="mb-3 text-xs text-gray-600">{{ $t('report.unscheduled.badge_hint') }}</p>
+                    <ul class="space-y-2">
+                        <li v-for="row in unscheduledReports.rows.value" :key="row.id">
+                            <button type="button" @click="openUnscheduled(row.id)"
+                                class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-gray-200 px-3 py-2 text-left text-sm hover:border-violet-200 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600">
+                                <span class="font-bold text-gray-900">{{ formatDate(row.report_date) }}</span>
+                                <span class="min-w-0 truncate text-gray-600">{{ row.lesson_name || row.content || $t('common.none') }}</span>
+                            </button>
+                        </li>
+                    </ul>
+                </section>
+                <p v-if="unscheduledReports.loadError.value" role="alert" class="mt-4 text-sm text-red-700">{{ $t('report.unscheduled.load_failed') }}</p>
             </div>
 
             <!-- Editor Section -->
@@ -559,6 +582,9 @@
             :confirm-text="$t('common.continue')" :is-loading="isCreatingReport" @confirm="handleConfirmCreate"
             @close="handleCancelCreate" />
 
+        <UnscheduledReportDialog :report="openUnscheduledReport" :reports="unscheduledReports" :lessons="courseLessons"
+            @close="openUnscheduledId = null" @assigned="onUnscheduledAssigned" />
+
         <KodingCodeCheckModal :is-open="showKodingCheckModal" :target="kodingCheckTarget"
             :initial-lesson-id="selectedReport?.lessonId || null" @close="showKodingCheckModal = false" />
 
@@ -566,7 +592,8 @@
 </template>
 
 <script setup lang="ts">
-import EnrollmentHistoryPanel from '@/components/report/EnrollmentHistoryPanel.vue'
+import UnscheduledReportDialog from '@/components/report/UnscheduledReportDialog.vue'
+import { useUnscheduledReports } from '@/composables/useUnscheduledReports'
 import { computed, ref, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -786,6 +813,21 @@ async function repairMissingTransferredReport() {
     }
 }
 
+// Unscheduled reports: source reports that matched no lesson of this enrollment.
+const unscheduledReports = useUnscheduledReports(computed(() =>
+    panel || !route.params.enrollmentId ? undefined : String(route.params.enrollmentId)))
+const openUnscheduledId = ref<string | null>(null)
+const openUnscheduledReport = computed(() =>
+    unscheduledReports.rows.value.find(row => row.id === openUnscheduledId.value) ?? null)
+function openUnscheduled(id: string) {
+    openUnscheduledId.value = id
+}
+async function onUnscheduledAssigned() {
+    // The report now belongs to a lesson: refresh the scheduled reports.
+    await loadOccurrences()
+    if (viewMode.value === 'list') await switchToListView()
+}
+
 // List View State
 const viewMode = ref<'calendar' | 'list'>('calendar')
 const listLoading = ref(false)
@@ -875,7 +917,8 @@ const allReportDisplay = computed(() => {
                 progressDisplay: r.progress_letter
                     ? `Progress: ${r.progress_letter}`
                     : (r.progress_start ? `Progress: ${r.progress_start}${r.progress_end ? `-${r.progress_end}` : ''}` : ''),
-                absenceReason: r.absence_reason
+                absenceReason: r.absence_reason,
+                unscheduledId: null as string | null
             }
         } else {
             // Check suspension status
@@ -900,7 +943,8 @@ const allReportDisplay = computed(() => {
                 isCompleted: false,
                 contactNotes: '',
                 progressDisplay: '',
-                absenceReason: null
+                absenceReason: null,
+                unscheduledId: null as string | null
             }
         }
     })
@@ -935,14 +979,38 @@ const allReportDisplay = computed(() => {
                 progressDisplay: r.progress_letter
                     ? `Progress: ${r.progress_letter}`
                     : (r.progress_start ? `Progress: ${r.progress_start}${r.progress_end ? `-${r.progress_end}` : ''}` : ''),
-                absenceReason: r.absence_reason
+                absenceReason: r.absence_reason,
+                unscheduledId: null as string | null
             }
         })
 
+    // Source reports without a matching lesson are listed with the rest, tagged
+    // "unscheduled"; they never count toward attendance or missing reports.
+    const unscheduledRows = unscheduledReports.rows.value.map(row => ({
+        id: `unscheduled:${row.id}`,
+        unscheduledId: row.id,
+        occurrenceId: null,
+        date: row.report_date,
+        startTime: '',
+        status: row.attendance_status || 'pending',
+        content: row.content,
+        classNotes: row.class_notes,
+        version: row.version,
+        lessonTitle: row.lesson_name || '',
+        classParticipation: row.class_participation,
+        classroomBehavior: row.classroom_behavior,
+        externalLink: row.external_link,
+        sourceIdentity: null,
+        isCompleted: row.is_completed,
+        contactNotes: row.contact_notes,
+        progressDisplay: row.progress_letter ? `Progress: ${row.progress_letter}` : '',
+        absenceReason: row.absence_reason
+    }))
+
     // Sort based on sortOrder
-    return [...mergedList, ...orphanReports]
+    return [...mergedList, ...orphanReports, ...unscheduledRows]
         .filter(r => r.status !== 'rescheduled' && r.absenceReason !== 'rescheduled') // Shield against rescheduled stubs
-        .filter(r => !hideScheduledReports.value || isAttendanceReportStatus(r.status))
+        .filter(r => r.unscheduledId || !hideScheduledReports.value || isAttendanceReportStatus(r.status))
         .sort((a, b) => {
             const timeA = new Date(a.date).getTime()
             const timeB = new Date(b.date).getTime()
@@ -1128,6 +1196,10 @@ async function handleIncompleteClick(item: any) {
 }
 
 function handleListRowClick(displayReport: any) {
+    if (displayReport.unscheduledId) {
+        openUnscheduled(displayReport.unscheduledId)
+        return
+    }
     viewMode.value = 'calendar'
     const targetOcc = occurrences.value.find(o => o.id === displayReport.occurrenceId)
     if (targetOcc) {

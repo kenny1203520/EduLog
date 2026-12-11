@@ -111,8 +111,16 @@ test('automatic exclusions are summarized separately and can be inspected withou
 
 test('batch field decisions explicitly enable a per-report source override or exclude only that field',()=>{
  const {w,dom,item,$}=fixture(),a=item('301',{record:{enrollment_source_id:'301',date:'2026-10-04',syncFieldOverrides:{attendance_status:false}},data:{attendance_status:'present'},occurrence:{report:{attendance_status:'absent'}},conflicts:['attendance_status']}),b=item('302',{record:{enrollment_source_id:'302',date:'2026-10-05'},data:{attendance_status:'present'},occurrence:{report:{attendance_status:'absent'}},conflicts:['attendance_status']})
- w.view.render([a,b]);const decision=$('history-batch-review').querySelector('select');decision.value='source';decision.dispatchEvent(new w.Event('change'));$('history-batch-review').querySelector('button').click();assert.equal(a.record.syncFieldOverrides.attendance_status,true);assert.equal(b.record.syncFieldOverrides.attendance_status,true);assert.deepEqual(Array.from(a.record.historyOverwrite),['attendance_status'])
- w.view.render([a,b]);const skip=$('history-batch-review').querySelector('select');skip.value='skip';skip.dispatchEvent(new w.Event('change'));$('history-batch-review').querySelector('button').click();assert.equal(a.record.syncFieldOverrides.attendance_status,false);assert.equal(b.record.syncFieldOverrides.attendance_status,false);assert.deepEqual(Array.from(a.record.historyOverwrite),[]);dom.window.close()
+ w.view.render([a,b]);const decision=$('history-batch-review').querySelector('select');decision.value='source';decision.dispatchEvent(new w.Event('change'));$('history-batch-review').querySelector('.history-batch-field button').click();assert.equal(a.record.syncFieldOverrides.attendance_status,true);assert.equal(b.record.syncFieldOverrides.attendance_status,true);assert.deepEqual(Array.from(a.record.historyOverwrite),['attendance_status'])
+ w.view.render([a,b]);const skip=$('history-batch-review').querySelector('select');skip.value='skip';skip.dispatchEvent(new w.Event('change'));$('history-batch-review').querySelector('.history-batch-field button').click();assert.equal(a.record.syncFieldOverrides.attendance_status,false);assert.equal(b.record.syncFieldOverrides.attendance_status,false);assert.deepEqual(Array.from(a.record.historyOverwrite),[]);dom.window.close()
+})
+
+test('decide-all buttons apply one decision to every conflicting field of every report',async()=>{
+ const {w,dom,item,$}=fixture(),a=item('301',{record:{enrollment_source_id:'301',date:'2026-10-04'},data:{attendance_status:'present',content:'source'},occurrence:{report:{attendance_status:'absent',content:'edulog'}},conflicts:['attendance_status','content']}),b=item('302',{record:{enrollment_source_id:'302',date:'2026-10-05'},data:{attendance_status:'present'},occurrence:{report:{attendance_status:'absent'}},conflicts:['attendance_status']})
+ w.view.render([a,b]);$('history-batch-review').querySelector('[data-decide-all="source"]').click();await new Promise(resolve=>setTimeout(resolve,0))
+ assert.deepEqual(Array.from(a.record.historyOverwrite).sort(),['attendance_status','content']);assert.deepEqual(Array.from(b.record.historyOverwrite),['attendance_status']);assert.equal(a.record.historyConflictConfirmed,true)
+ w.view.render([a,b]);$('history-batch-review').querySelector('[data-decide-all="keep"]').click();await new Promise(resolve=>setTimeout(resolve,0))
+ assert.deepEqual(Array.from(a.record.historyOverwrite),[]);assert.equal(a.record.historyFieldDecisions.content,'keep');assert.equal(b.record.syncFieldOverrides.attendance_status,true);dom.window.close()
 })
 
 test('mixed text keeps target edits by default, lets the teacher select source additions, and preserves manual text',()=>{

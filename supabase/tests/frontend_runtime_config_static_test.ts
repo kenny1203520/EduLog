@@ -6,9 +6,28 @@ const caddyProxy = await Deno.readTextFile(new URL('../volumes/proxy/caddy/Caddy
 const indexHtml = await Deno.readTextFile(new URL('../../app/index.html', import.meta.url))
 const appTypes = await Deno.readTextFile(new URL('../../app/src/env.d.ts', import.meta.url))
 
-Deno.test('the browser bundle has no runtime config and no Supabase credentials', () => {
-  assert(!entrypoint.includes('runtime-config.js'), 'nginx must not generate a browser runtime config')
-  assert(!indexHtml.includes('runtime-config.js'), 'index.html must not load a browser runtime config')
+const siteConfigSource = await Deno.readTextFile(new URL('../../app/src/config/siteConfig.ts', import.meta.url))
+
+/** Public operator settings the site pages show; the only values nginx may hand the browser at runtime. */
+const PUBLIC_SITE_SETTINGS = ['siteUrl', 'operatorName', 'contactEmail', 'privacyPolicyUrl', 'termsUrl', 'legalEffectiveDate']
+
+Deno.test('the browser runtime config carries only public site settings', () => {
+  const generator = entrypoint.match(/\nruntime_config_js\(\) \{\n([\s\S]*?)\n\}\n/)?.[1]
+  assert(generator, 'the entrypoint must build /runtime-config.js in runtime_config_js()')
+  const fields = [...generator.matchAll(/"(\w+)=\$\{/g)].map(match => match[1])
+  assert(fields.length > 0, 'runtime_config_js() must list its fields as "name=${...}" pairs')
+  assert(JSON.stringify(fields) === JSON.stringify(PUBLIC_SITE_SETTINGS), `runtime config fields must be exactly ${PUBLIC_SITE_SETTINGS.join(', ')}; got ${fields.join(', ')}`)
+  // Only the site URL argument and EDULOG_* operator settings may be read: never keys, secrets or API selection.
+  const variables = [...generator.matchAll(/"\w+=\$\{(\w+)/g)].map(match => match[1])
+  for (const name of variables) {
+    assert(name === '1' || /^EDULOG_(OPERATOR_NAME|CONTACT_EMAIL|PRIVACY_POLICY_URL|TERMS_URL|LEGAL_EFFECTIVE_DATE)$/.test(name), `runtime config must not read ${name}`)
+  }
+  const configType = siteConfigSource.match(/export interface SiteConfig \{([\s\S]*?)\n\}/)?.[1] ?? ''
+  const typed = [...configType.matchAll(/^[ \t]*(\w+)\?:/gm)].map(match => match[1])
+  assert(JSON.stringify(typed) === JSON.stringify(PUBLIC_SITE_SETTINGS), 'SiteConfig must read the same public settings the entrypoint writes')
+})
+
+Deno.test('the browser bundle carries no API selection and no Supabase credentials', () => {
   for (const key of ['VITE_API_V1_MODE', 'VITE_LEGACY_API_BASE_URL', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_SUPABASE_FUNCTIONS_BASE_URL']) {
     if (entrypoint.includes(key) || appTypes.includes(key)) {
       throw new Error(`Browser runtime must not expose ${key}`)

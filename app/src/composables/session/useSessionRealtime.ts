@@ -1,6 +1,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ApiRealtimeChannel } from '@/services/report/ApiRealtimeChannel'
+import { apiSandboxInstalled } from '@/services/api/ApiV1Client'
 import { invalidationAffectsDate } from '@/services/session/ClassSessionInvalidation'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
 import type { RealtimeBadgeTone } from '@/components/ui/RealtimeStatusBadge.vue'
@@ -121,6 +122,8 @@ export function useSessionRealtime(options: SessionRealtimeOptions) {
     }
 
     function startClassSessionRealtime() {
+        // The tutorial sandbox has no realtime server; demo pages refresh only on their own writes.
+        if (apiSandboxInstalled()) return
         const presenceKey = `${options.userId() || 'user'}:${Date.now()}`
         classSessionChannel = new ApiRealtimeChannel(options.sessionId, presenceKey, 'class_session')
             .on('broadcast', { event: 'class_session_invalidated' }, (message) => scheduleRealtimeRefresh(message?.payload))

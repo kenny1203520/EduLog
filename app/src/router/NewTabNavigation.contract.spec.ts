@@ -65,9 +65,10 @@ describe('native internal navigation contract', () => {
     })
 
     it('uses links for page navigation while preserving stateful redirects', () => {
+        const siteHeader = source('src/components/site/SiteHeader.vue')
+        expectNativeInternalLinks(tagsContaining(siteHeader, 'router-link', 'to="/"'))
+        expectNativeInternalLinks(tagsContaining(siteHeader, 'router-link', 'to="/login"'))
         const landing = source('src/views/LandingView.vue')
-        expectNativeInternalLinks(tagsContaining(landing, 'router-link', 'to="/"'))
-        expectNativeInternalLinks(tagsContaining(landing, 'router-link', 'to="/login"'))
         expectNativeInternalLinks(tagsContaining(landing, 'router-link', ':to="getStartedRoute"'))
 
         const login = source('src/views/LoginView.vue')

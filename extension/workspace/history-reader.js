@@ -33,7 +33,7 @@ export async function readHistoryWork(work, hooks, retryPath) {
         {
           const previousEnrollments=new Map()
           for(const report of records)if(report.sourceRowType==='previous-admission'&&report.sourceAdmissionContextVerified&&report.enrollment_source_id&&report.student_source_id&&report.sourceCourseCode&&!work.snapshot.records.some(r=>r.kind==='enrollment'&&r.source_id===report.enrollment_source_id)){
-            previousEnrollments.set(report.enrollment_source_id,{kind:'enrollment',source_id:report.enrollment_source_id,student_source_id:report.student_source_id,sourceStudentName:report.sourceStudentName,sourceCourseName:report.sourceCourseName,sourceCourseLabel:report.sourceCourseLabel,sourceCourseCode:report.sourceCourseCode,source_course_id:`code:${report.sourceCourseCode}`,data:{external_link:`https://corp.orangeapple.co/dt_admissions/${report.enrollment_source_id}`},sourceEvidence:report.sourceEvidence||[],needs:[]})
+            previousEnrollments.set(report.enrollment_source_id,{kind:'enrollment',sourcePreviousAdmission:true,source_id:report.enrollment_source_id,student_source_id:report.student_source_id,sourceStudentName:report.sourceStudentName,sourceCourseName:report.sourceCourseName,sourceCourseLabel:report.sourceCourseLabel,sourceCourseCode:report.sourceCourseCode,source_course_id:`code:${report.sourceCourseCode}`,data:{external_link:`https://corp.orangeapple.co/dt_admissions/${report.enrollment_source_id}`},sourceEvidence:report.sourceEvidence||[],needs:[]})
           }
           if(previousEnrollments.size)work.snapshot.records=hooks.merge(work.snapshot.records,[...previousEnrollments.values()])
           for(const report of records){

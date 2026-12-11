@@ -11,6 +11,7 @@ import { authService } from '@/services/auth/AuthService'
 import { providerLabel } from '@/utils/oauthProviders'
 import { additionalAuth, type AuthCapabilities } from '@/services/auth/AdditionalAuthService'
 import AdditionalLogin from '@/components/settings/AdditionalLogin.vue'
+import LegalLink from '@/components/site/LegalLink.vue'
 
 const { t } = useI18n()
 
@@ -115,63 +116,47 @@ async function handleLogin() {
 }
 </script>
 
+
 <template>
-    <div
-        class="relative flex min-h-dvh items-center justify-center overflow-x-hidden overflow-y-auto bg-fixed bg-gradient-to-br from-emerald-50 to-teal-100 p-4 sm:p-6">
+    <div data-theme="auto"
+        class="relative isolate flex min-h-dvh items-center justify-center overflow-x-hidden overflow-y-auto bg-surface p-4 font-sans text-ink sm:p-6">
         <div v-if="!isOnline" class="fixed left-3 right-3 top-3 z-30 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm font-bold text-amber-900 sm:left-auto sm:right-5 sm:max-w-md" role="status" aria-live="polite">{{ $t('common.offline_notice') }}</div>
-        <!-- Animated background accents -->
-        <div class="absolute -top-40 -left-40 w-96 h-96 bg-emerald-200/40 rounded-full blur-3xl animate-pulse"></div>
-        <div
-            class="absolute -bottom-40 -right-40 w-96 h-96 bg-teal-200/40 rounded-full blur-3xl animate-pulse delay-1000">
-        </div>
+        <!-- Static decorative tint behind the card. -->
+        <div class="pointer-events-none absolute -left-40 -top-40 -z-10 h-96 w-96 rounded-full bg-brand-soft blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-40 -right-40 -z-10 h-96 w-96 rounded-full bg-accent/10 blur-3xl" aria-hidden="true"></div>
 
         <div
-            class="bg-white/80 backdrop-blur-xl p-8 md:p-12 rounded-[2.5rem] shadow-2xl w-full max-w-md border border-white ring-1 ring-emerald-100 flex flex-col items-center relative z-10 animate-in fade-in zoom-in duration-500">
+            class="relative flex w-full max-w-md flex-col items-center rounded-[2rem] border border-line bg-surface-raised p-8 text-ink shadow-xl shadow-brand-900/5 md:p-12">
             <router-link to="/"
-                class="w-20 h-20 bg-white rounded-[2rem] flex items-center justify-center mb-6 shadow-xl shadow-emerald-200 transform hover:rotate-12 transition-transform cursor-pointer overflow-hidden border-4 border-white">
-                <img src="/pwa-192x192.png" alt="EduLog Logo" class="w-full h-full object-cover" />
+                class="mb-6 flex h-20 w-20 items-center justify-center overflow-hidden rounded-[1.75rem] border border-line bg-surface-raised shadow-lg transition-shadow duration-200 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-ink">
+                <img src="/pwa-192x192.png" :alt="$t('site.home_link')" width="80" height="80" class="h-full w-full object-cover" />
             </router-link>
-            <!-- Language Switcher -->
             <div class="mb-6">
                 <LanguageSwitcher align="left" />
             </div>
 
-            <h1 class="text-4xl font-black text-gray-900 mb-2 tracking-tight text-center">{{ $t('auth.login_title') }}
-            </h1>
-            <p class="text-gray-500 mb-10 font-medium italic">{{ $t('auth.welcome_subtitle') }}</p>
+            <h1 class="mb-2 text-center text-4xl font-extrabold tracking-tight text-balance">{{ $t('auth.login_title') }}</h1>
+            <p class="mb-10 text-center font-medium text-ink-muted">{{ $t('auth.welcome_subtitle') }}</p>
 
-            <form v-if="!needsMfa && capabilities?.methods.password !== false" @submit.prevent="handleLogin" class="space-y-6 w-full">
+            <form v-if="!needsMfa && capabilities?.methods.password !== false" @submit.prevent="handleLogin" class="w-full space-y-6">
                 <div class="space-y-2">
-                    <label class="block text-[12px] font-black text-emerald-600 uppercase tracking-[0.2em] ml-1" for="edulog-loginview-28-1916">{{
-                        $t('auth.email') }}</label>
-                    <div class="relative group">
-                        <input v-model="email" type="email" required autocomplete="username"
-                            class="w-full border-gray-100 rounded-2xl px-5 py-4 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none bg-gray-50/50 focus:bg-white text-gray-800 placeholder-gray-400 font-medium"
-                            :placeholder="$t('auth.email_placeholder')" id="edulog-loginview-28-1916">
-                        <div
-                            class="absolute inset-0 border-2 border-transparent group-focus-within:border-emerald-500/20 rounded-2xl pointer-events-none transition-all">
-                        </div>
-                    </div>
+                    <label class="ml-1 block text-sm font-bold text-brand-ink" for="edulog-loginview-28-1916">{{ $t('auth.email') }}</label>
+                    <input v-model="email" type="email" required autocomplete="username"
+                        class="w-full rounded-2xl border border-line-strong bg-surface-raised px-5 py-4 font-medium text-ink placeholder-ink-muted outline-none transition-shadow duration-200 focus:border-brand-ink focus:ring-4 focus:ring-brand-ink/25"
+                        :placeholder="$t('auth.email_placeholder')" id="edulog-loginview-28-1916">
                 </div>
 
                 <div class="space-y-2">
-                    <label for="login-password" class="block text-[12px] font-black text-emerald-600 uppercase tracking-[0.2em] ml-1">{{
-                        $t('auth.password') }}</label>
-                    <div class="relative group w-full">
-                        <PasswordInput id="login-password" v-model="password" required purpose="current"
-                            input-class="w-full border border-gray-100 rounded-2xl px-5 py-4 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none bg-gray-50/50 focus:bg-white text-gray-800 placeholder-gray-400 font-medium"
-                            :placeholder="$t('auth.password_placeholder')">
-                        </PasswordInput>
-                        <div
-                            class="absolute inset-0 border-2 border-transparent group-focus-within:border-emerald-500/20 rounded-2xl pointer-events-none transition-all">
-                        </div>
-                    </div>
+                    <label for="login-password" class="ml-1 block text-sm font-bold text-brand-ink">{{ $t('auth.password') }}</label>
+                    <PasswordInput id="login-password" v-model="password" required purpose="current"
+                        input-class="w-full rounded-2xl border border-line-strong bg-surface-raised px-5 py-4 font-medium text-ink placeholder-ink-muted outline-none transition-shadow duration-200 focus:border-brand-ink focus:ring-4 focus:ring-brand-ink/25"
+                        :placeholder="$t('auth.password_placeholder')">
+                    </PasswordInput>
                 </div>
 
                 <div v-if="errorMsg"
-                    class="text-sm text-red-600 bg-red-50/50 backdrop-blur-sm p-4 rounded-2xl border border-red-100 flex items-center gap-2 animate-in slide-in-from-top-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" viewBox="0 0 20 20"
-                        fill="currentColor">
+                    class="flex items-center gap-2 rounded-2xl border border-current p-4 text-sm font-semibold text-danger-ink">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path fill-rule="evenodd"
                             d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
                             clip-rule="evenodd" />
@@ -180,39 +165,40 @@ async function handleLogin() {
                 </div>
 
                 <div class="-mt-2 flex justify-end">
-                    <router-link to="/forgot-password" class="inline-flex min-h-11 items-center text-sm font-bold text-emerald-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">{{ $t('auth.forgot_link') }}</router-link>
+                    <router-link to="/forgot-password" class="inline-flex min-h-11 items-center rounded-lg text-sm font-bold text-brand-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink">{{ $t('auth.forgot_link') }}</router-link>
                 </div>
 
-                <button type="submit" :disabled="loading || !isOnline"
-                    class="w-full bg-emerald-600 text-white font-black py-4.5 rounded-2xl hover:bg-emerald-700 hover:shadow-2xl hover:shadow-emerald-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed group flex items-center justify-center gap-3 active:scale-95 overflow-hidden relative">
-                    <div
-                        class="absolute inset-0 bg-gradient-to-r from-emerald-400/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000">
-                    </div>
-                    <svg v-if="loading" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg"
-                        fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                        </circle>
-                        <path class="opacity-75" fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                        </path>
-                    </svg>
-                    <span class="relative z-10">{{ loading ? $t('auth.loading') : $t('auth.submit') }}</span>
-                </button>
+                <div>
+                    <button type="submit" :disabled="loading || !isOnline"
+                        class="flex w-full items-center justify-center gap-3 rounded-2xl border border-transparent bg-accent py-4.5 font-extrabold text-white shadow-lg shadow-accent/20 transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink disabled:cursor-not-allowed disabled:opacity-50">
+                        <svg v-if="loading" class="h-5 w-5 animate-spin text-white motion-reduce:animate-none" xmlns="http://www.w3.org/2000/svg"
+                            fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span>{{ loading ? $t('auth.loading') : $t('auth.submit') }}</span>
+                    </button>
+                    <i18n-t keypath="site.signin_agreement" tag="p" scope="global" class="mt-3 text-center text-xs leading-5 text-ink-muted">
+                        <template #terms><LegalLink page="terms" class="font-semibold text-brand-ink underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-brand-ink">{{ $t('site.links.terms') }}</LegalLink></template>
+                        <template #privacy><LegalLink page="privacy" class="font-semibold text-brand-ink underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-brand-ink">{{ $t('site.links.privacy') }}</LegalLink></template>
+                    </i18n-t>
+                </div>
             </form>
 
             <AdditionalLogin :methods="capabilities?.methods" :mfa-required="needsMfa" :online="isOnline" :return-to="consentReturn"
                 @verified="acceptLogin" @cancel="cancelMfa" />
-            <p role="status" class="mt-4 text-sm text-slate-700">{{ !needsMfa && providerError ? $t('auth.providers_unavailable') : '' }}</p>
-            <button v-if="!needsMfa && providerError" type="button" :disabled="providersLoading" class="mt-2 rounded-lg px-3 py-2 font-semibold text-emerald-800 focus-visible:ring-2" @click="loadProviders">{{ $t('auth.retry_providers') }}</button>
+            <p role="status" class="mt-4 text-sm text-ink-muted">{{ !needsMfa && providerError ? $t('auth.providers_unavailable') : '' }}</p>
+            <button v-if="!needsMfa && providerError" type="button" :disabled="providersLoading" class="mt-2 min-h-11 rounded-lg px-3 py-2 font-semibold text-brand-ink focus-visible:outline-2 focus-visible:outline-brand-ink" @click="loadProviders">{{ $t('auth.retry_providers') }}</button>
             <div v-if="!needsMfa && providers.length" class="mt-8 w-full" data-testid="oauth-providers">
-                <div class="mb-4 flex items-center gap-3 text-xs font-bold text-gray-400" aria-hidden="true">
-                    <span class="h-px flex-1 bg-gray-200"></span>{{ $t('auth.or_continue_with') }}<span class="h-px flex-1 bg-gray-200"></span>
+                <div class="mb-4 flex items-center gap-3 text-xs font-bold text-ink-muted" aria-hidden="true">
+                    <span class="h-px flex-1 bg-line"></span>{{ $t('auth.or_continue_with') }}<span class="h-px flex-1 bg-line"></span>
                 </div>
                 <div class="grid gap-3">
                     <a v-for="provider in providers" :key="provider" :href="oauthLoginUrl(provider)"
-                        class="flex min-h-12 w-full items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 font-bold text-gray-800 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                        class="flex min-h-12 w-full items-center justify-center gap-3 rounded-2xl border border-line-strong bg-surface-raised px-4 py-3 font-bold text-ink transition-colors duration-200 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
                         :aria-disabled="!isOnline || undefined" :class="{ 'pointer-events-none opacity-50': !isOnline }">
-                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-gray-100 text-xs font-black text-gray-700" aria-hidden="true">{{ displayProvider(provider).charAt(0) }}</span>
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-soft text-xs font-black text-brand-ink" aria-hidden="true">{{ displayProvider(provider).charAt(0) }}</span>
                         {{ $t('auth.continue_with', { provider: displayProvider(provider) }) }}
                     </a>
                 </div>

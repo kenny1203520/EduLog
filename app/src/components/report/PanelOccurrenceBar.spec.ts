@@ -17,7 +17,9 @@ const render = (selected: ClassOccurrence | null, calendarOpen = false) => mount
 describe('PanelOccurrenceBar', () => {
   it('shows date · time · status for the selected lesson', () => {
     const wrapper = render(lessons[1])
-    expect(wrapper.get('[data-testid="panel-occurrence-label"]').text()).toBe('2026-10-25 · 10:00–12:00 · attendance.scheduled')
+    const spans = wrapper.get('[data-testid="panel-occurrence-label"]').findAll('span')
+    expect(spans.map(span => span.text())).toEqual(['2026-10-25', '10:00–12:00 · attendance.scheduled'])
+    expect(wrapper.get('[data-testid="panel-occurrence-label"]').classes()).not.toContain('truncate')
   })
 
   it('steps to the previous and next lesson and disables the ends', async () => {

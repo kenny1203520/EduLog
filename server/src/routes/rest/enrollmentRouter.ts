@@ -577,6 +577,26 @@ export const enrollmentHistoryInput = z.object({
   anchor_date: historyDate, date_from: historyDate, date_to: historyDate, dates: z.array(historyDate).max(100),
   source_admission_id: historyText, overwrite: z.array(historyText).max(50), include_internal: z.boolean(), include_fields: z.array(historyText).max(50),
 }).partial().strict()
+const historyScore = z.number().min(0).max(5).multipleOf(0.5).nullable()
+const historyLongText = z.string().max(20000).nullable()
+/** Editable fields of an unscheduled report; the RPC re-checks every value. */
+export const enrollmentHistoryUpdateInput = z.object({
+  history_id: z.string().uuid(),
+  history_version: z.number().int(),
+  fields: z.object({
+    lesson_id: z.string().uuid().nullable(),
+    is_completed: z.boolean().nullable(),
+    progress_letter: z.string().regex(/^[A-Z]$/).nullable(),
+    attendance_status: z.enum(['present', 'absent', 'pending']).nullable(),
+    absence_reason: z.string().max(200).nullable(),
+    class_participation: historyScore,
+    classroom_behavior: historyScore,
+    content: historyLongText,
+    contact_notes: historyLongText,
+    class_notes: historyLongText,
+    external_link: z.union([z.literal(''), z.string().max(2048).regex(/^https?:\/\//i)]).nullable(),
+  }).partial().strict(),
+}).strict()
 async function enrollmentHistory(req: Request, res: Response) {
   if (!req.db || !req.user) throw new ApiError(401, 'AUTH_REQUIRED', 'Authentication is required')
   const operation = enrollmentHistoryOperation.safeParse(req.params.operation)
@@ -587,12 +607,21 @@ async function enrollmentHistory(req: Request, res: Response) {
   if (error) throw mapDatabaseError(error)
   const body = { data, meta: {}, request_id: req.requestId, trace_id: req.traceId }; await complete(req, 200, body); return res.json(body)
 }
+async function updateEnrollmentHistory(req: Request, res: Response) {
+  if (!req.db || !req.user) throw new ApiError(401, 'AUTH_REQUIRED', 'Authentication is required')
+  const input = enrollmentHistoryUpdateInput.parse(req.body ?? {})
+  const replay = await idempotency(req, 200, null); if (replay) return res.status(replay.status).json(replay.body)
+  const { data, error } = await req.db.rpc('update_enrollment_history_report', { p_input: input })
+  if (error) throw mapDatabaseError(error)
+  const body = { data, meta: {}, request_id: req.requestId, trace_id: req.traceId }; await complete(req, 200, body); return res.json(body)
+}
 export function createEnrollmentRouter() {
   const router = Router()
   router.post('/enrollments', wrap(create))
   router.patch('/enrollments/:id', wrap(update))
   router.get('/enrollments/:id/start-date-impact', wrap(startDateImpact))
   router.delete('/enrollments/:id', wrap(remove))
+  router.post('/enrollment-history/update', wrap(updateEnrollmentHistory))
   router.post('/enrollment-history/:operation', wrap(enrollmentHistory))
   router.get('/enrollments/:id/linked-lesson-report-history', wrap(linkedLessonReportHistory))
   router.get('/enrollments/:id/report-progress-context', wrap(enrollmentReportProgressContext))

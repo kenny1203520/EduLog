@@ -37,7 +37,7 @@ const autocomplete = computed(() => props.purpose === 'external' ? 'off' : `${pr
         />
         <button
             type="button"
-            class="absolute inset-y-0 right-1 flex min-h-10 min-w-10 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50"
+            class="absolute inset-y-0 right-1 flex min-h-10 min-w-10 items-center justify-center rounded-lg text-ink-muted transition-colors duration-200 hover:bg-brand-soft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink disabled:opacity-50"
             :disabled="disabled"
             :aria-label="visible ? t('common.hide_password') : t('common.show_password')"
             :aria-pressed="visible"

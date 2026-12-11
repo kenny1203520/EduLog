@@ -3,13 +3,13 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFeedback } from '@/composables/useFeedback'
 import BaseDropdown from '@/components/ui/BaseDropdown.vue'
-import SearchableSelect from '@/components/ui/SearchableSelect.vue'
 import { CourseCatalogService } from '@/services/course/CourseCatalogService'
+import { KodingComparisonService, type KodingComparisonStudentDTO } from '@/services/koding/KodingComparisonService'
 import { TeacherService } from '@/services/teacher/TeacherService'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
-import { buildKodingCodeCheckUrl, getKodingCredentials, type KodingCredential } from '@/utils/koding'
-import { StudentQueryService } from '@/services/student/StudentQueryService'
+import { buildKodingCodeCheckUrl, getKodingCredentials } from '@/utils/koding'
+import { buildComparisonGroups, toStudentCandidate, type KodingComparisonCandidate } from '@/utils/kodingComparison'
 
 interface KodingTarget {
     enrollmentId?: string
@@ -19,15 +19,6 @@ interface KodingTarget {
     displayName?: string
     courseId?: string
     kodingAdmissionId?: string
-}
-
-interface KodingComparisonCandidate {
-    key: string
-    type: 'student' | 'teacher'
-    label: string
-    userId?: string | null
-    courseIds?: string[]
-    credentials: KodingCredential[]
 }
 
 const props = defineProps<{
@@ -48,8 +39,10 @@ const preferences = usePreferencesStore()
 
 const isLoadingCandidates = ref(false)
 const isLoadingLessons = ref(false)
-const showOnlyCourseStudents = ref(true)
-const candidates = ref<KodingComparisonCandidate[]>([])
+const loadCandidatesFailed = ref(false)
+const searchQuery = ref('')
+const students = ref<KodingComparisonStudentDTO[]>([])
+const teachers = ref<KodingComparisonCandidate[]>([])
 const lessonOptions = ref<Array<{ label: string; value: string }>>([])
 const form = ref({
     lesson: '',
@@ -59,27 +52,26 @@ const form = ref({
 
 const targetTitle = computed(() => props.target?.courseDisplayName || props.target?.displayName || '')
 
-const filteredCandidates = computed(() => {
-    const courseId = props.target?.courseId
-    if (!showOnlyCourseStudents.value || !courseId) return candidates.value
+const activeLocale = computed(() => typeof locale.value === 'string' ? locale.value : preferences.locale)
 
-    return candidates.value.filter(candidate => {
-        if (candidate.type === 'teacher') return true
-        return candidate.courseIds?.includes(courseId) || false
-    })
-})
+const comparisonGroups = computed(() => buildComparisonGroups({
+    students: students.value,
+    teachers: teachers.value,
+    courseId: props.target?.courseId,
+    search: searchQuery.value,
+    locale: activeLocale.value
+}))
 
-const candidateOptions = computed(() => [
-    { label: t('classroom.koding_select_comparison'), value: '' },
-    ...filteredCandidates.value.map(candidate => ({
-        label: `${candidate.label} (${t(`classroom.koding_candidate_${candidate.type}`)})`,
-        value: candidate.key
-    }))
-])
+const visibleCandidateCount = computed(() => new Set(
+    comparisonGroups.value.flatMap(group => group.candidates.map(candidate => candidate.key))
+).size)
 
-const selectedCandidate = computed(() => {
-    return filteredCandidates.value.find(candidate => candidate.key === form.value.candidateKey) || null
-})
+// Selection survives searches that hide the chosen candidate.
+const candidatesByKey = computed(() => new Map(
+    [...students.value.map(toStudentCandidate), ...teachers.value].map(candidate => [candidate.key, candidate])
+))
+
+const selectedCandidate = computed(() => candidatesByKey.value.get(form.value.candidateKey) || null)
 
 const selectedCandidateCredentials = computed(() => selectedCandidate.value?.credentials || [])
 
@@ -97,17 +89,8 @@ watch(() => props.isOpen, async (isOpen) => {
     }
 })
 
-watch([showOnlyCourseStudents, filteredCandidates], () => {
-    if (!form.value.candidateKey) return
-    const stillVisible = filteredCandidates.value.some(candidate => candidate.key === form.value.candidateKey)
-    if (stillVisible) return
-
-    form.value.candidateKey = ''
-    form.value.credentialId = ''
-})
-
 async function initialize() {
-    showOnlyCourseStudents.value = true
+    searchQuery.value = ''
     form.value = {
         lesson: props.initialLessonSequence ? String(props.initialLessonSequence) : '',
         candidateKey: '',
@@ -155,36 +138,34 @@ async function loadLessons() {
 
 async function loadCandidates() {
     isLoadingCandidates.value = true
+    loadCandidatesFailed.value = false
+    students.value = []
+    teachers.value = []
     try {
-        const [studentsResult, teachersResult] = await Promise.all([
-            StudentQueryService.getAll(1, 10000),
+        // Show whichever list loaded; a failure in either is still reported.
+        const [studentsResult, teachersResult] = await Promise.allSettled([
+            KodingComparisonService.getStudentCandidates(),
             TeacherService.getAllTeachersWithCredentials()
         ])
 
-        const studentCandidates = studentsResult.data.map(student => ({
-            key: `student:${student.id}`,
-            type: 'student' as const,
-            label: student.displayName,
-            courseIds: Array.from(new Set(student.enrollments.map(enrollment => enrollment.courseId).filter(Boolean))),
-            credentials: getKodingCredentials(student.credentials)
-        }))
-
-        const teacherCandidates = teachersResult.map(teacher => ({
-            key: `teacher:${teacher.id}`,
-            type: 'teacher' as const,
-            label: teacher.name,
-            userId: teacher.user_id,
-            credentials: getKodingCredentials(teacher.teacher_credentials)
-        }))
-
-        const activeLocale = typeof locale.value === 'string' ? locale.value : preferences.locale
-        candidates.value = [...studentCandidates, ...teacherCandidates].sort((left, right) =>
-            left.label.localeCompare(right.label, activeLocale)
-        )
+        if (studentsResult.status === 'fulfilled') students.value = studentsResult.value
+        if (teachersResult.status === 'fulfilled') {
+            teachers.value = teachersResult.value.map(teacher => ({
+                key: `teacher:${teacher.id}`,
+                type: 'teacher' as const,
+                label: teacher.name,
+                userId: teacher.user_id,
+                credentials: getKodingCredentials(teacher.teacher_credentials)
+            }))
+        }
         selectCurrentUserTeacher()
-    } catch (error: any) {
-        console.error(error)
-        reportError(error, 'classroom.koding_load_candidates_failed')
+
+        const failure = [studentsResult, teachersResult].find(result => result.status === 'rejected')
+        if (failure) {
+            loadCandidatesFailed.value = true
+            console.error(failure.reason)
+            reportError(failure.reason, 'classroom.koding_load_candidates_failed')
+        }
     } finally {
         isLoadingCandidates.value = false
     }
@@ -194,7 +175,7 @@ function selectCurrentUserTeacher() {
     const userId = authStore.user?.id
     if (!userId) return
 
-    const teacherCandidate = candidates.value.find(candidate =>
+    const teacherCandidate = teachers.value.find(candidate =>
         candidate.type === 'teacher' &&
         candidate.userId === userId &&
         candidate.credentials.length > 0
@@ -206,9 +187,17 @@ function selectCurrentUserTeacher() {
     handleCandidateChange(teacherCandidate.key)
 }
 
+function hasAccount(candidate: KodingComparisonCandidate): boolean {
+    return candidate.credentials.length > 0
+}
+
+function radioId(groupKey: string, candidateKey: string): string {
+    return `koding-comparison-${groupKey}-${candidateKey}`.replace(/[^\w-]/g, '-')
+}
+
 function handleCandidateChange(candidateKey?: string) {
     const key = candidateKey ?? form.value.candidateKey
-    const candidate = filteredCandidates.value.find(item => item.key === key)
+    const candidate = candidatesByKey.value.get(key)
     const credentials = candidate?.credentials || []
     form.value.credentialId = credentials.length === 1
         ? (credentials[0].id || credentials[0].username || '')
@@ -276,8 +265,8 @@ function launchKodingCheck() {
                             {{ target?.studentName }}<span v-if="target?.studentName && targetTitle"> · </span>{{ targetTitle }}
                         </p>
                     </div>
-                    <button @click="close"
-                        class="shrink-0 rounded-xl p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700">
+                    <button type="button" :aria-label="$t('common.close')" @click="close"
+                        class="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -298,39 +287,74 @@ function launchKodingCheck() {
                     </div>
                 </div>
 
-                <div class="grid gap-4 md:grid-cols-2">
-                    <div>
-                        <label class="mb-2 block text-sm font-bold text-gray-700" for="edulog-kodingcodecheckmodal-38-2384">
-                            {{ $t('classroom.koding_lesson') }}
-                        </label>
-                        <BaseDropdown v-model="form.lesson" :options="lessonOptions" theme="amber"
-                            :disabled="isLoadingLessons"  id="edulog-kodingcodecheckmodal-38-2384"/>
-                    </div>
-
-                    <div>
-                        <label class="mb-2 block text-sm font-bold text-gray-700" for="edulog-kodingcodecheckmodal-46-2777">
-                            {{ $t('classroom.koding_comparison') }}
-                        </label>
-                        <SearchableSelect v-model="form.candidateKey" :options="candidateOptions"
-                            :placeholder="$t('classroom.koding_select_comparison')"
-                            @update:modelValue="handleCandidateChange"  id="edulog-kodingcodecheckmodal-46-2777"/>
-                        <label
-                            class="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl border border-amber-100 bg-amber-50/60 px-3 py-2 text-sm font-semibold text-amber-900">
-                            <input v-model="showOnlyCourseStudents" type="checkbox"
-                                class="mt-0.5 h-4 w-4 rounded border-amber-300 text-amber-500 focus:ring-amber-500" />
-                            <span class="leading-snug">
-                                <span class="block">{{ $t('classroom.koding_only_course_students') }}</span>
-                                <span class="block text-xs font-bold text-amber-700/80">
-                                    {{ $t('classroom.koding_teachers_always_shown') }}
-                                </span>
-                            </span>
-                        </label>
-                    </div>
+                <div>
+                    <label class="mb-2 block text-sm font-bold text-gray-700" for="edulog-kodingcodecheckmodal-38-2384">
+                        {{ $t('classroom.koding_lesson') }}
+                    </label>
+                    <BaseDropdown v-model="form.lesson" :options="lessonOptions" theme="amber"
+                        :disabled="isLoadingLessons"  id="edulog-kodingcodecheckmodal-38-2384"/>
                 </div>
+
+                <section aria-labelledby="koding-comparison-heading">
+                    <h3 id="koding-comparison-heading" class="mb-2 text-sm font-bold text-gray-700">
+                        {{ $t('classroom.koding_comparison') }}
+                    </h3>
+                    <label class="sr-only" for="koding-comparison-search">{{ $t('classroom.koding_search_comparison') }}</label>
+                    <input id="koding-comparison-search" v-model="searchQuery" type="search" autocomplete="off"
+                        :placeholder="$t('classroom.koding_search_comparison')" aria-controls="koding-comparison-list"
+                        class="min-h-11 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-800 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+
+                    <p v-if="selectedCandidate" class="mt-2 text-sm font-semibold text-gray-700">
+                        {{ $t('classroom.koding_selected_comparison', { name: selectedCandidate.label }) }}
+                    </p>
+                    <p class="sr-only" role="status" aria-live="polite">
+                        {{ isLoadingCandidates ? '' : $t('classroom.koding_comparison_count', { count: visibleCandidateCount }) }}
+                    </p>
+
+                    <div id="koding-comparison-list" role="radiogroup" aria-labelledby="koding-comparison-heading"
+                        class="mt-3 max-h-80 overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-gray-50/60 p-2">
+                        <fieldset v-for="group in comparisonGroups" :key="group.key" class="mb-2 last:mb-0">
+                            <legend class="flex w-full items-center gap-2 px-2 pb-1 pt-2 text-xs font-black uppercase tracking-widest text-gray-500">
+                                <span>{{ group.kind === 'teachers' ? $t('classroom.koding_candidate_teacher')
+                                    : group.kind === 'unassigned' ? $t('classroom.koding_group_unassigned')
+                                    : group.label }}</span>
+                                <span v-if="group.sameCourse"
+                                    class="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold normal-case tracking-normal text-amber-800">
+                                    {{ $t('classroom.koding_same_course') }}
+                                </span>
+                            </legend>
+                            <label v-for="candidate in group.candidates" :key="candidate.key"
+                                :for="radioId(group.key, candidate.key)"
+                                class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold focus-within:ring-2 focus-within:ring-amber-400"
+                                :class="hasAccount(candidate)
+                                    ? 'cursor-pointer text-gray-800 hover:bg-amber-50'
+                                    : 'cursor-not-allowed text-gray-500'">
+                                <input :id="radioId(group.key, candidate.key)" v-model="form.candidateKey" type="radio"
+                                    name="koding-comparison" :value="candidate.key" :disabled="!hasAccount(candidate)"
+                                    class="h-5 w-5 shrink-0 border-gray-300 text-amber-500 focus:ring-amber-500"
+                                    @change="handleCandidateChange(candidate.key)" />
+                                <span class="min-w-0 flex-1 break-words">{{ candidate.label }}</span>
+                                <span v-if="!hasAccount(candidate)"
+                                    class="shrink-0 rounded-full border border-gray-300 bg-white px-2 py-0.5 text-xs font-bold text-gray-600">
+                                    {{ $t('classroom.koding_no_account_note') }}
+                                </span>
+                            </label>
+                        </fieldset>
+                        <p v-if="!isLoadingCandidates && comparisonGroups.length === 0"
+                            class="px-3 py-4 text-sm font-semibold text-gray-500">
+                            {{ loadCandidatesFailed ? $t('classroom.koding_load_candidates_failed') : $t('classroom.koding_no_comparison_matches') }}
+                        </p>
+                    </div>
+                </section>
 
                 <div v-if="isLoadingCandidates"
                     class="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
                     {{ $t('classroom.koding_loading_candidates') }}
+                </div>
+
+                <div v-if="loadCandidatesFailed" role="alert"
+                    class="rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+                    {{ $t('classroom.koding_load_candidates_failed') }}
                 </div>
 
                 <div v-if="selectedCandidate && selectedCandidateCredentials.length === 0"
