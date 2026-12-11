@@ -202,6 +202,9 @@ jobs:
         shell: bash
         run: bash scripts/release-image-smoke.sh
 
+      - name: Verify the frontend's generated head, robots.txt, sitemap.xml and runtime-config.js
+        run: bash scripts/frontend-site-smoke.sh
+
       - name: Verify class workspace against PostgreSQL and PostgREST
         shell: bash
         run: bash scripts/release-class-smoke.sh
