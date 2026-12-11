@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseCalendar from '@/components/ui/BaseCalendar.vue'
+import { useAnchoredMenu } from '@/components/ui/useAnchoredMenu'
 import { vTopLayer } from '@/components/ui/vTopLayer'
 import { DateUtils } from '@/utils/dateUtils'
 
@@ -87,56 +88,18 @@ function updatePosition() {
     }
 }
 
-function cleanup() {
-    window.removeEventListener('scroll', updatePosition, true)
-    window.removeEventListener('resize', updatePosition)
-    document.removeEventListener('pointerdown', onPointerDownOutside, true)
-}
-
-/** Closes on a press outside the trigger and the calendar. */
-function onPointerDownOutside(event: PointerEvent) {
-    const target = event.target
-    if (!(target instanceof Node)) return
-    if (containerRef.value?.contains(target) || menuRef.value?.contains(target)) return
-    close()
-}
-
-/** Escape closes the open calendar only, not a dialog around it. */
-function onEscape(event: KeyboardEvent) {
-    if (!isOpen.value) return
-    event.preventDefault()
-    event.stopPropagation()
-    close()
-}
-
-function close() {
-    cleanup()
-    isOpen.value = false
-}
+const menu = useAnchoredMenu({ isOpen, containerRef, menuRef, updatePosition })
+const { close, onEscape } = menu
 
 function toggle() {
     if (props.disabled) return
-
-    if (isOpen.value) {
-        close()
-        return
-    }
-
-    updatePosition()
-    window.addEventListener('scroll', updatePosition, true)
-    window.addEventListener('resize', updatePosition)
-    document.addEventListener('pointerdown', onPointerDownOutside, true)
-    isOpen.value = true
+    menu.toggle()
 }
 
 function handleSelect(date: Date) {
     emit('update:modelValue', DateUtils.formatLocalDate(date))
     close()
 }
-
-onUnmounted(() => {
-    cleanup()
-})
 </script>
 
 <template>
