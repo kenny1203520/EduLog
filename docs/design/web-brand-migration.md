@@ -43,9 +43,11 @@ Contrast rules that the scale alone does not give you:
 
 Migrate one directory per pull request so each review stays small.
 
-## Last step: dark mode for the whole app
+## Dark mode for the whole app
 
-Dark values apply only where `<html data-theme="auto">` is set. The router sets it for routes with `meta.themeAuto`. When every file below is ticked, set `themeAuto` on the signed-in routes (or set the attribute unconditionally), then check the editor, calendar and dialogs in dark mode.
+Dark values apply where `data-theme="auto"` is set. `app/index.html` puts it on `<html>`, so every page follows the OS color scheme, and the `color-scheme` meta tag lets the browser paint the first frame in that scheme before any script runs (no light flash on a dark system). The accessibility gate scans every route in light and dark.
+
+Still raw: status hues (`red`, `rose`, `amber`, `blue`, `indigo`, `sky`, `purple`). Self-contained chips (`bg-amber-50 text-amber-700`) stay readable in dark mode, but status text placed straight on a surface is below 4.5:1 there. Move those to tokens next.
 
 ## Legal templates
 
@@ -113,7 +115,7 @@ Generated with `grep -rcE "(emerald|teal)-[0-9]" app/src --include=*.vue` on 202
 - [x] `app/src/components/settings/AuditLogPanel.vue` (18)
 - [x] `app/src/components/settings/DashboardScheduleModeEditor.vue` (3)
 - [x] `app/src/components/settings/DashboardScheduleVisibilitySettings.vue` (1)
-- [ ] `app/src/components/settings/FactorChallenge.vue` (3)
+- [x] `app/src/components/settings/FactorChallenge.vue` (3)
 - [x] `app/src/components/settings/IncompleteReportNotificationSettings.vue` (1)
 - [x] `app/src/components/settings/LinkedIdentities.vue` (4)
 - [x] `app/src/components/settings/LoginProviders.vue` (2)

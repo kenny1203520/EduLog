@@ -185,7 +185,7 @@
 
         <div v-else-if="loadError"
             class="flex flex-col items-center justify-center py-20 text-center bg-surface-raised rounded-2xl shadow-sm border border-red-100">
-            <p class="font-black text-red-700 mb-4">{{ loadError }}</p>
+            <p class="font-black text-danger-ink mb-4">{{ loadError }}</p>
             <button type="button" @click="loadOccurrences"
                 class="px-4 py-2 rounded-md bg-brand-700 text-white text-sm font-medium hover:bg-brand-800 transition-colors">
                 {{ $t('common.refresh') }}

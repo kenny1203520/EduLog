@@ -112,7 +112,7 @@ const {
 
         <div v-else class="session-workspace w-full">
             <div v-if="occurrenceLoadError" class="flex flex-col items-center justify-center rounded-3xl border border-red-100 bg-surface-raised px-6 py-20 text-center shadow-sm">
-                <p class="font-black text-red-700">{{ occurrenceLoadError }}</p>
+                <p class="font-black text-danger-ink">{{ occurrenceLoadError }}</p>
                 <button type="button" class="mt-5 rounded-xl bg-red-600 px-5 py-3 text-sm font-black text-white hover:bg-red-700" @click="loadData">
                     {{ $t('classroom.retry_occurrence_load') }}
                 </button>
