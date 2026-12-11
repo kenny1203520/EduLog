@@ -33,3 +33,7 @@ Automated tests and PGlite do not count as real Chrome/Edge toolbar popup or pro
 ## Deployment
 
 Apply `supabase/migrations/1000130_import_preview_dependencies_and_diagnostics.sql`, deploy the updated API, then reload the 0.1.0 extension. Older servers safely block cross-batch previews until updated. Existing jobs and batches retain their stored keys and checkpoints.
+
+## Automated since 2026-12-11
+
+Pending items above that concern side-loading, native 200% zoom, keyboard-only use, short viewports, service-worker restarts or the ~600-report load now run in the CI `acceptance` job against de-identified fixtures. See `ACCEPTANCE-browser-automation.md`. Real-site read and write, Edge desktop windows, cross-device resume and the first Chrome Web Store submission remain manual.

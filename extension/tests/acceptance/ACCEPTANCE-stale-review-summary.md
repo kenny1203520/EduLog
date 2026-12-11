@@ -23,3 +23,7 @@
 
 - 預定包名：`EduLog-Teaching-Tools-0.1.0-stale-review-summary.zip`。
 - 封裝會檢查 JavaScript 語法並包含本驗收紀錄；不會執行資料庫更新或對實站寫入。
+
+## 2026-12-11 自動化更新
+
+本文件待驗收項目中，屬於側載、原生 200% 縮放、純鍵盤操作、短視窗、背景服務重啟或約 600 份報告載入者，已改由 CI `acceptance` 工作以去識別化樣本自動檢查，見 `ACCEPTANCE-browser-automation.md`。實站讀寫、Edge 桌面視窗、跨裝置續傳與 Chrome 線上應用程式商店首次提交仍須人工驗收。
