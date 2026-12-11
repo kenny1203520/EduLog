@@ -17,7 +17,7 @@ run() {
   docker run -d --name "$network-$name" --network "$network" --network-alias "$name" "$@" >/dev/null
 }
 secret='edulog-local-release-class-smoke-signing-key'
-run db -e POSTGRES_PASSWORD=postgres postgres:15
+run db -e POSTGRES_PASSWORD=postgres -v "$(pwd -W 2>/dev/null || pwd)/supabase:/edulog:ro" postgres:15
 for attempt in {1..45}; do
   if docker exec "$network-db" pg_isready -U postgres -h 127.0.0.1 >/dev/null 2>&1; then break; fi
   if [[ "$attempt" == 45 ]]; then docker logs "$network-db"; exit 1; fi
@@ -25,7 +25,7 @@ for attempt in {1..45}; do
 done
 sql() { docker exec -i -e 'PGOPTIONS=-c client_min_messages=warning' "$network-db" psql -U postgres -v ON_ERROR_STOP=1 "$@"; }
 sql < supabase/tests/postgres_bootstrap.sql
-for migration in supabase/migrations/*.sql; do sql < "$migration" >/dev/null; done
+docker exec -e PGUSER=postgres -e PGPASSWORD=postgres -e PGHOST=127.0.0.1 -e PGDATABASE=postgres "$network-db" sh /edulog/migrate/migrate.sh >/dev/null
 {
   sed 's/\r$//; /^SET LOCAL ROLE authenticated;/,$d' supabase/tests/scoped_teaching_access_integration.sql
   cat <<'SQL'
