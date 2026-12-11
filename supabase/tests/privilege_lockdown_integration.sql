@@ -72,6 +72,7 @@ DECLARE
     'public.has_system_permission(uuid,text)',
     'public.has_teaching_permission_any_scope(uuid,text)',
     'public.has_teaching_permission(uuid,text,uuid,uuid,uuid)',
+    'public.koding_comparison_candidates()',
     'public.prepare_repeatable_single_lesson_transfer(uuid,uuid,uuid)',
     'public.provision_class_reports(uuid)',
     'public.provision_occurrence_reports(uuid)',
@@ -110,6 +111,7 @@ DECLARE
     'public.sync_suspension_attendance(uuid,date,date,boolean)',
     'public.transfer_enrollment_class(uuid,uuid,date,text)',
     'public.transfer_single_lesson(uuid,uuid,uuid,uuid)',
+    'public.update_enrollment_history_report(jsonb)',
     'public.update_student_sensitive(uuid,jsonb)',
     'public.update_teacher_profile(uuid,jsonb)',
     'public.update_teacher_sensitive(uuid,jsonb)'

@@ -1,0 +1,47 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { AUTO_ABSENT_REASON, isOverridableAttendance, planAutoAttendance } from '../../workspace/attendance-rules.js'
+import { planHistory } from '../../workspace/history-sync.js'
+
+const record=(data)=>({kind:'report',enrollment_source_id:'301',source_id:'401',historyKey:'report:401',sourceClassId:'11',date:'2026-10-04',sourceFields:[],data})
+const target=new Map([['301',{id:'enrollment',courseId:'course',name:'學生'}]])
+const options={dateFrom:'1900-01-01',dateTo:'9999-12-31',sourceClassSessions:new Map([['11','session']]),syncFields:{}}
+const occurrenceWith=report=>({id:'occ',class_session_id:'session',class_name:'班',occurrence_date:'2026-10-04',can_write:true,report})
+const plan=(data,report)=>planHistory([record(data)],target,new Map([['enrollment',[]]]),new Map([['enrollment',[occurrenceWith(report)]]]),options)[0]
+
+test('pending and automatic absences are overridable; teacher-entered attendance is not',()=>{
+  assert.equal(isOverridableAttendance({attendance_status:'pending'}),true)
+  assert.equal(isOverridableAttendance({attendance_status:'absent',absence_reason:AUTO_ABSENT_REASON}),true)
+  assert.equal(isOverridableAttendance({attendance_status:'absent',absence_reason:'生病'}),false)
+  assert.equal(isOverridableAttendance({attendance_status:'present'}),false)
+})
+
+test('source attendance replaces a pending EduLog report without a conflict',()=>{
+  const item=plan({attendance_status:'present'},{id:'r',version:2,attendance_status:'pending',absence_reason:null})
+  assert.equal(item.category,'bind');assert.deepEqual(item.conflicts,[]);assert.ok(item.autoOverwrite.includes('attendance_status'))
+})
+
+test('a student back on the source roster replaces the automatic absence and clears its reason',()=>{
+  const item=plan({attendance_status:'present'},{id:'r',version:2,attendance_status:'absent',absence_reason:AUTO_ABSENT_REASON})
+  assert.equal(item.category,'bind');assert.equal(item.data.absence_reason,'');assert.ok(item.autoOverwrite.includes('absence_reason'))
+  const absent=plan({attendance_status:'absent',absence_reason:'請假'},{id:'r',version:2,attendance_status:'absent',absence_reason:AUTO_ABSENT_REASON})
+  assert.equal(absent.category,'bind');assert.equal(absent.data.absence_reason,'請假')
+})
+
+test('a teacher-entered status that differs stays a conflict',()=>{
+  const item=plan({attendance_status:'present'},{id:'r',version:2,attendance_status:'absent',absence_reason:'生病'})
+  assert.equal(item.category,'needs');assert.ok(item.conflicts.includes('attendance_status'))
+})
+
+test('auto attendance days come only from a complete grid with every in-class student mapped',()=>{
+  const sessionRoster={
+    '2026-10-10':{'301':{state:'in-class',report_id:'1'},'302':{state:'not-in-class'},'303':{state:'holiday'}},
+    '2026-10-17':{'301':{state:'in-class',report_id:'2'},'304':{state:'in-class',report_id:'3'}},
+    '2026-10-24':{'301':{state:'not-in-class'}},
+  }
+  const targets=new Map([['301',{id:'e1'}],['302',{id:'e2'}],['303',{id:'e3'}],['305',{id:null,isNew:true}]])
+  const {days,skipped}=planAutoAttendance({sessionRoster,rosterComplete:true,targets,sourceStatus:()=> 'present'})
+  assert.deepEqual(days,[{date:'2026-10-10',keep:[{enrollment_id:'e1',source_status:'present'}],skip_enrollment_ids:['e3']}])
+  assert.deepEqual(skipped.map(s=>[s.date,s.reason]),[['2026-10-17','unmapped'],['2026-10-24','no-class']])
+  assert.deepEqual(planAutoAttendance({sessionRoster,rosterComplete:false,targets}).days,[])
+})

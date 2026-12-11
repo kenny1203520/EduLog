@@ -123,6 +123,12 @@ export function parseServerSentEvents(buffer: string): { events: ServerSentEvent
 
 const base = '/ai/report-assist'
 
+type GenerationHooks = { signal?: AbortSignal, onStarted?: (generationId: string) => void, onPartial?: (draft: PartialReportDraft) => void }
+type GenerationSandbox = (reportId: string, hooks: GenerationHooks) => Promise<GenerationResult>
+let generationSandbox: GenerationSandbox | null = null
+/** Tutorial mode answers generations with a scripted demo stream instead of calling a model. */
+export function installGenerationSandbox(sandbox: GenerationSandbox | null) { generationSandbox = sandbox }
+
 export const ReportAssistService = {
     async bootstrap(reportId: string): Promise<ReportAssistBootstrap> {
         return (await apiV1Client.get<ReportAssistBootstrap>(`${base}/reports/${reportId}`)).data
@@ -167,8 +173,9 @@ export const ReportAssistService = {
     async generate(
         reportId: string,
         body: { model_row_id: string, options: ReportAssistOptions, session_seq: number },
-        hooks: { signal?: AbortSignal, onStarted?: (generationId: string) => void, onPartial?: (draft: PartialReportDraft) => void } = {},
+        hooks: GenerationHooks = {},
     ): Promise<GenerationResult> {
+        if (generationSandbox) return generationSandbox(reportId, hooks)
         const requestId = createRequestId()
         const response = await fetch(`/api${base}/reports/${reportId}/generations`, {
             method: 'POST',

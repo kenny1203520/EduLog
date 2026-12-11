@@ -64,7 +64,7 @@ function readStep() {
       h('div', { class: 'field' }, say(h('span', { class: 'lbl' }), 'ws.range'), check('all-history', 'ws.allHistory', true),
         h('div', { class: 'date-range' }, field('ws.dateFrom', 'date-from', input('date-from', 'date', { required: true, disabled: true })), field('ws.dateTo', 'date-to', input('date-to', 'date', { required: true, disabled: true })))),
       h('div', { class: 'field' }, say(h('span', { class: 'lbl' }), 'ws.historyLabel'), check('read-history', 'ws.readHistory', true)),
-      h('div', { class: 'field' }, say(h('span', { class: 'lbl' }), 'ws.internalLabel'), check('include-internal-notes', 'ws.internalNotes')),
+      h('div', { class: 'field' }, say(h('span', { class: 'lbl' }), 'ws.internalLabel'), check('include-internal-notes', 'ws.internalNotes', true)),
       h('div', { class: 'field', id: 'source-picker' }, label('ws.sourceTab', 'source-tab'), select('source-tab'), h('p', { id: 'source-label', class: 'caption', 'data-source-raw': '' }))))
   return h('section', { id: 'import-scope', class: 'step-body' },
     h('section', { class: 'panel', 'aria-labelledby': 'read-title' },
@@ -104,7 +104,7 @@ function advancedDrawer() {
           T('p', 'ws.adv.pickItemHelp', { id: 'mapping-empty', class: 'caption' }),
           h('div', { id: 'course-mappings' }), h('div', { id: 'student-mappings' })))))
   const historyFilter = select('history-filter')
-  for (const [value, text, key] of [['needs', '需要處理'], ['stale', '本輪待重新確認', 'work.staleFilter'], ['all', '全部'], ['bind', '可綁定課次'], ['history', '先存歷史'], ['linked', '已綁定'], ['skipped', '已略過']]) { const option = h('option', { value }, text); if (key) option.dataset.i18n = key; historyFilter.append(option) }
+  for (const [value, text, key] of [['needs', '需要處理'], ['stale', '本輪待重新確認', 'work.staleFilter'], ['all', '全部'], ['bind', '可綁定課次'], ['history', '存為未排課報告', 'work.historyOnly'], ['linked', '已綁定'], ['skipped', '已略過']]) { const option = h('option', { value }, text); if (key) option.dataset.i18n = key; historyFilter.append(option) }
   const historyReason = select('history-reason')
   for (const [value, key] of [['all', 'work.allReasons'], ['identity', 'work.identity'], ['date', 'work.date'], ['field', 'work.field'], ['source', 'work.sourceConflict'], ['occurrence', 'work.occurrence'], ['conflict', 'work.overwrite']]) historyReason.append(h('option', { value, dataset: { i18n: key } }, key))
   const reports = h('section', { class: 'adv-pane', 'data-adv-pane': 'reports', id: 'history-sync', hidden: true },

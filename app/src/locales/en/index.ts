@@ -19,6 +19,10 @@ import errors from './errors.json'
 import rbac from './rbac.json'
 import ai from './ai.json'
 import aiDeid from './aiDeid.json'
+import legal from './legal.json'
+import consent from './consent.json'
+import site from './site.json'
+import tour from './tour.json'
 
 export default {
   nav,
@@ -41,5 +45,9 @@ export default {
   errors,
   rbac,
   ai,
-  aiDeid
+  aiDeid,
+  legal,
+  consent,
+  site,
+  tour
 }

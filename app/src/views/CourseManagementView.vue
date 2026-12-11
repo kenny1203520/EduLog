@@ -448,7 +448,7 @@ async function deleteLesson(id: string) {
                                         {{ selectedCourse.lessons.length }}
                                     </span>
                                 </h3>
-                                <button v-if="capabilities.canPlatform('teaching.lessons.create')" @click="startAddLesson(selectedCourse)"
+                                <button v-if="capabilities.canPlatform('teaching.lessons.create')" data-tour="courses.add-lesson" @click="startAddLesson(selectedCourse)"
                                     class="text-emerald-600 font-black text-sm flex items-center gap-2 hover:translate-x-1 transition-transform">
                                     + {{ $t('course.add_lesson') }}
                                 </button>
@@ -456,7 +456,7 @@ async function deleteLesson(id: string) {
 
                             <div class="space-y-4">
                                 <!-- Add Lesson Row -->
-                                <div v-if="addingLessonToCourseId === selectedCourse.id"
+                                <div v-if="addingLessonToCourseId === selectedCourse.id" data-tour="courses.lesson-form"
                                     class="bg-emerald-50 rounded-2xl p-6 border-2 border-dashed border-emerald-200 animate-in zoom-in duration-300">
                                     <div class="flex flex-col lg:flex-row gap-4">
                                         <div class="w-full lg:w-16 space-y-1">

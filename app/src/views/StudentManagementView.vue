@@ -69,7 +69,7 @@ async function copyToClipboard(text: string) {
                 </div>
             </template>
             <template #actions>
-                <div
+                <div data-tour="students.search"
                     class="flex flex-1 items-center gap-4 bg-white/50 p-1.5 rounded-2xl border border-gray-100 shadow-sm max-w-xl group focus-within:border-emerald-200 focus-within:ring-4 focus-within:ring-emerald-500/5 transition-all">
                     <div class="pl-3 text-gray-400">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -91,7 +91,7 @@ async function copyToClipboard(text: string) {
                     </button>
                 </div>
 
-                <button @click="showCreateModal = true"
+                <button data-tour="students.create" @click="showCreateModal = true"
                     class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-2xl transition-all shadow-lg shadow-emerald-200 font-black flex items-center gap-2 active:scale-95 shrink-0 text-sm uppercase tracking-widest">
                     <span class="text-xl leading-none">+</span> {{ t('student.add_title') }}
                 </button>
@@ -175,7 +175,7 @@ async function copyToClipboard(text: string) {
                 <!-- Card Actions -->
                 <div class="space-y-2 pt-2 px-5 pb-4">
                     <div class="grid grid-cols-2 gap-3">
-                        <router-link :to="{ name: 'student-profile', params: { id: student.id } }"
+                        <router-link data-tour="students.profile" :to="{ name: 'student-profile', params: { id: student.id } }"
                             class="w-full min-w-0 flex items-center justify-center gap-2 bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 py-2.5 rounded-xl text-sm font-bold transition-all border border-gray-100 hover:border-emerald-200">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
                                 viewBox="0 0 24 24" stroke="currentColor">
@@ -250,7 +250,7 @@ async function copyToClipboard(text: string) {
                 class="bg-white p-10 rounded-[2.5rem] w-full max-w-md shadow-2xl animate-in zoom-in fade-in duration-300">
                 <h3 class="text-3xl font-black text-gray-900 mb-8 tracking-tight">{{ $t('student.add_title') }}</h3>
 
-                <form @submit.prevent="handleCreateStudent" class="space-y-6">
+                <form data-tour="students.create-form" @submit.prevent="handleCreateStudent" class="space-y-6">
                     <div class="space-y-2">
                         <label class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1" for="edulog-studentmanagementview-201-13677">{{
                             $t('student.name') }}</label>

@@ -83,7 +83,7 @@ const {
 
 <template>
     <div class="space-y-8 animate-in fade-in duration-500">
-        <SessionHeader
+        <SessionHeader data-tour="session.header"
             :session="session"
             :session-time-label="sessionTimeLabel"
             :realtime-badge="realtimeBadge"
@@ -123,7 +123,7 @@ const {
                 <!-- LEFT COLUMN: Student List & Stats -->
                 <div class="session-workspace__class-column min-w-0 space-y-6"
                     :class="{ 'session-workspace__class-column--editing': showSplitView }">
-                    <OccurrenceNavigatorCard
+                    <OccurrenceNavigatorCard data-tour="session.date-nav"
                         :displayed-date="displayedOccurrenceDate"
                         :navigation-label="occurrenceNavigationLabel"
                         :has-previous="Boolean(previousOccurrence)"
@@ -147,7 +147,7 @@ const {
                         <button type="button" class="rounded-lg border px-3 py-2 focus-visible:ring-2" @click="retryReportCompletion">{{ $t('classroom.progress_gap_retry') }}</button>
                     </div>
 
-                    <ClassHeldCard v-if="todayOccurrence"
+                    <ClassHeldCard v-if="todayOccurrence" data-tour="session.class-held"
                         :is-conducted="Boolean(todayOccurrence.isConducted)"
                         :is-holiday="isOccurrenceInHoliday"
                         :copy-disabled="!attendanceCopyReady || attendanceCopyLoading"
@@ -160,7 +160,7 @@ const {
                     <CopyClipboardFeedback v-if="todayOccurrence" :loading="attendanceCopyLoading" :load-failed="attendanceCopyLoadFailed"
                         :manual-text="attendanceCopyManualText" @retry="reloadAttendanceCopyTemplate" @dismiss="dismissAttendanceCopyText" />
 
-                    <TeacherAttendanceCard v-if="todayOccurrence"
+                    <TeacherAttendanceCard v-if="todayOccurrence" data-tour="session.teacher-attendance"
                         :rows="teacherAttendanceRows"
                         :counts="teacherAttendanceCounts"
                         :can-manage="canManageTeacherAttendance"
@@ -193,7 +193,7 @@ const {
                             {{ $t('classroom.progress_gap_retry') }}
                         </button>
                     </div>
-                    <QuickAttendancePanel v-if="todayOccurrence"
+                    <QuickAttendancePanel v-if="todayOccurrence" data-tour="session.quick-attendance"
                         v-model:expanded="isQuickAttendanceExpanded"
                         :students="quickAttendanceStudents"
                         :selected-ids="[...selectedEnrollmentIds]"
@@ -247,7 +247,7 @@ const {
                     </div>
 
                     <!-- Responsive Card List -->
-                    <StudentRosterPanel
+                    <StudentRosterPanel data-tour="session.roster"
                         :items="studentRosterItems"
                         :result-count="filteredEnrollments.length"
                         :has-occurrence="Boolean(todayOccurrence)"

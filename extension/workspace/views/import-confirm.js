@@ -264,6 +264,9 @@ export function createConfirmView(hooks) {
       say(h('span', { class: 'hint' }), group.kind === 'missing' && !group.open ? 'ws.group.missingDone' : `ws.group.${group.kind}Help`),
       h('span', { class: 'spacer' }))
     const creatable = group.items.filter(item => item.kind === 'enrollment' && !item.resolved && !item.skipped && item.row.student_source_id && hasOption(studentSelect(item.row), 'new') && choiceOf(item.row) !== 'new')
+    if (group.kind === 'both' && hooks.decideAllConflicts && group.items.some(item => item.kind === 'report')) head.append(
+      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-batch': 'source', onclick: () => hooks.decideAllConflicts('source') }, say(h('span'), 'ws.allSource')),
+      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-batch': 'keep', onclick: () => hooks.decideAllConflicts('keep') }, say(h('span'), 'ws.allKeep')))
     if (['student', 'missing'].includes(group.kind) && creatable.length > 1) head.append(h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-batch': 'new', onclick: () => { for (const item of creatable) createEnrollment(item.row) } }, icon('user-plus'), say(h('span'), 'ws.allNew')))
     return head
   }
