@@ -282,7 +282,7 @@ onBeforeUnmount(() => {
             </section>
         </div>
 
-        <ConfirmModal :is-open="confirmReplace" stacked :title="$t('ai.panel.replace_confirm_title')"
+        <ConfirmModal :is-open="confirmReplace" :title="$t('ai.panel.replace_confirm_title')"
             :message="$t('ai.panel.replace_confirm_message')" :confirm-text="$t('ai.panel.replace_all')"
             is-dangerous @confirm="applyReplace" @close="confirmReplace = false" />
     </Teleport>

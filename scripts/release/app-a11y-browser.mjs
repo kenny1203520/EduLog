@@ -19,6 +19,8 @@ import { build } from '../../app/node_modules/vite/dist/node/index.js'
 import vue from '../../app/node_modules/@vitejs/plugin-vue/dist/index.mjs'
 
 const updateBaseline = process.argv.includes('--update-baseline')
+// Optional: --screenshots=<dir> saves each open fixture dialog for visual review.
+const screenshotDir = process.argv.find(arg => arg.startsWith('--screenshots='))?.slice('--screenshots='.length)
 const appRoot = fileURLToPath(new URL('../../app/', import.meta.url))
 const dist = join(appRoot, 'dist')
 const baselinePath = fileURLToPath(new URL('./app-a11y-baseline.json', import.meta.url))
@@ -40,12 +42,13 @@ const user = { id: '44444444-4444-4444-8444-444444444444', email: 'teacher@examp
 // Known dialogs that do not yet meet the keyboard contract. Phase 1 of the
 // UI plan removes entries as each component moves to AppDialog; an entry that
 // starts passing fails the run until it is removed here.
-const knownDialogFailures = new Set(['ConfirmModal'])
+const knownDialogFailures = new Set()
 
 const dialogFixture = `
 import { createApp, h, ref } from 'vue'
 import { createPinia } from 'pinia'
 import i18n from '/src/i18n.ts'
+import '/src/style.css'
 import AppDialog from '/src/components/ui/AppDialog.vue'
 import ConfirmModal from '/src/components/ui/ConfirmModal.vue'
 const dialogs = {
@@ -76,6 +79,7 @@ const fixtureBundle = await build({
 })
 const fixtureAssets = new Map(fixtureBundle.output.map(asset => [`/__fixture/${asset.fileName}`, asset]))
 const fixtureEntry = fixtureBundle.output.find(asset => asset.type === 'chunk' && asset.isEntry)
+const fixtureStyles = fixtureBundle.output.filter(asset => asset.fileName.endsWith('.css')).map(asset => `<link rel="stylesheet" href="/__fixture/${asset.fileName}">`).join('')
 
 const distFiles = new Map(readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile())
@@ -89,7 +93,7 @@ const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
   if (path === '/__fixture/') {
     res.writeHead(200, { 'content-type': 'text/html' })
-    res.end(`<!doctype html><html lang="en"><title>Dialog fixture</title><div id="app"></div><script type="module" src="/__fixture/${fixtureEntry.fileName}"></script>`)
+    res.end(`<!doctype html><html lang="en"><title>Dialog fixture</title>${fixtureStyles}<div id="app"></div><script type="module" src="/__fixture/${fixtureEntry.fileName}"></script>`)
     return
   }
   const asset = fixtureAssets.get(path)
@@ -142,7 +146,8 @@ async function scan(browser, route, scheme, signedIn) {
 }
 
 async function checkDialog(browser, name) {
-  const page = await browser.newPage()
+  const context = await browser.newContext()
+  const page = await context.newPage()
   try {
     await page.goto(origin + '/__fixture/')
     const opener = page.locator(`[data-opener="${name}"]`)
@@ -151,6 +156,10 @@ async function checkDialog(browser, name) {
     assert.ok(await dialog.count() === 1 && await dialog.isVisible(), 'no visible element with role="dialog"')
     const label = await dialog.evaluate(el => el.getAttribute('aria-label') || document.getElementById(el.getAttribute('aria-labelledby') ?? '')?.textContent?.trim() || '')
     assert.ok(label, 'dialog has no accessible name')
+    await page.waitForTimeout(250) // let the opening animation finish before measuring contrast
+    if (screenshotDir) await page.screenshot({ path: join(screenshotDir, `${name}.png`) })
+    const { violations } = await new AxeBuilder({ page }).include('dialog').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    assert.deepEqual(violations.map(v => `${v.id}: ${v.nodes.map(n => `${n.target.join(' ')} (${n.failureSummary})`).join(', ')}`), [], 'axe violations inside the open dialog')
     for (let step = 0; step < 8; step += 1) {
       await page.keyboard.press('Tab')
       // Chromium briefly focuses the document between the last element and the browser UI.
@@ -161,7 +170,7 @@ async function checkDialog(browser, name) {
     assert.equal(await dialog.count(), 0, 'Escape did not close the dialog')
     assert.ok(await opener.evaluate(el => el === document.activeElement), 'focus did not return to the opener')
   } finally {
-    await page.close()
+    await context.close()
   }
 }
 
