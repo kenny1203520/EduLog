@@ -647,12 +647,46 @@ services:
         "/app/bin/migrate && /app/bin/supavisor eval \"$$(cat /etc/pooler/pooler.exs)\" && /app/bin/server",
       ]
 
+  # Applies and verifies EduLog's database migrations (supabase/migrate/migrate.sh)
+  # on every start, then exits. The API starts only after it succeeded; a
+  # failed run leaves the reason in `docker compose logs db-migrate`.
+  db-migrate:
+    networks:
+      - net
+    container_name: edulog-db-migrate
+    image: supabase/postgres:15.14.1.112
+    restart: "no"
+    entrypoint: ["sh", "/edulog/migrate/migrate.sh"]
+    volumes:
+      - ./supabase/migrations:/edulog/migrations:ro,z
+      - ./supabase/migrate:/edulog/migrate:ro,z
+    environment:
+      PGHOST: ${POSTGRES_HOST}
+      PGPORT: ${POSTGRES_PORT}
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      EDULOG_MIGRATE_ALLOW_DRIFT: ${EDULOG_MIGRATE_ALLOW_DRIFT:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+      # Auth, Storage and Realtime create the tables EduLog adds triggers and
+      # policies to (auth.users, storage.objects, realtime.messages).
+      auth:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+      realtime:
+        condition: service_healthy
+
   api:
     # Build from source instead with -f docker-compose.build.yml.
     image: ghcr.io/kenny1203520/edulog-api:${EDULOG_IMAGE_TAG:-alpha}
     container_name: edulog-api
     restart: unless-stopped
     depends_on:
+      db-migrate:
+        condition: service_completed_successfully
       auth:
         condition: service_healthy
       api-gw:
