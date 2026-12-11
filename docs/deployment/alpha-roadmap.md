@@ -5,13 +5,13 @@ The first alpha releases the currently available features. It does not deploy pr
 | Item | Current state | Completion condition |
 | --- | --- | --- |
 | School history create/update | Fixed in alpha.1 | Writable-only payloads; blank dates persist as null; unrelated patches preserve dates; regression tests pass. |
-| OAuth callbacks | Deferred; no enabled login entrypoint | Agree on supported providers and redirects, implement server configuration and callback flow, and verify login/error/security cases before exposing the entrypoint. |
+| OAuth callbacks | Available since alpha.12 | Built-in and custom OAuth/OIDC sign-in providers go through the API's callback bridge (`/api/auth/bridge/callback`). Administrators manage them in System settings → Login providers (migrations `1000180`, `1000181`, `1000189`; see [auth-oauth-mail.md](auth-oauth-mail.md)). |
 | Storage proxy | Deferred; no current frontend Storage calls | Agree on the upload/download workflow, implement permission-checked server-issued signed URLs, and verify authorization before exposing the feature. |
 | Remaining intended 2.0 features | Not yet enumerated in repository documentation | Confirm the final feature list with the maintainer; record each item's acceptance criteria and target alpha here. |
-| Database upgrade | Required for evaluation installs | Back up and verify the full append-only migration chain through the release's documented endpoint; validate existing data and permission boundaries. |
-| Automatic migrations | Planned before beta or 2.0.0 | Consolidate the migration chain into a small set of files; the database applies and checks them itself when EduLog starts. Duplication checks skip `supabase/migrations/**` until then. |
+| Database upgrade | Required for evaluation installs | Back up first. The `db-migrate` service upgrades a v2.0.0-alpha.12 or later database when EduLog starts. Older databases first need the v2.0.0-alpha.12 chain. CI checks backup → restore → upgrade with seeded data. |
+| Automatic migrations | Done | The chain is consolidated into the `2000001`–`2000005` baseline. `db-migrate` applies pending files and checks the schema against `schema-manifest.txt` before the API starts. CI checks that a fresh baseline and an upgraded alpha.12 database have the same schema (see [supabase/migrations/README.md](../../supabase/migrations/README.md)). |
 
-OAuth and Storage are known deferred capabilities, not automatic requirements for stable 2.0. Their inclusion must be decided when the final feature list is confirmed.
+Storage is a known deferred capability, not an automatic requirement for stable 2.0. Their inclusion must be decided when the final feature list is confirmed.
 
 ## Stable promotion criteria
 

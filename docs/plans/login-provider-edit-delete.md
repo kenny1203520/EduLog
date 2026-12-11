@@ -55,7 +55,7 @@
   - `PATCH /:identifier` 新增 `action: 'edit'`，帶可改欄位。
   - 新增 `DELETE /:identifier`，需帶 `confirm_identifier`。
   - 新增 `GET /:identifier/usage`，回傳綁定數量。
-- `supabase/migrations/1000189_count_provider_identities.sql`：新的 RPC。
+- `supabase/migrations/1000189_auth_provider_identity_usage.sql`：新的 RPC（實際出貨名稱；現已併入 `2000001`–`2000005` baseline，原檔保留在 `supabase/migrations/legacy/`）。
 - `app/src/components/settings/LoginProviders.vue`，以及 `locales/{en,zh-TW}/settings.json`。
 - `server/src/openapi/openapi.ts`：補上新路由。
 - 測試：
