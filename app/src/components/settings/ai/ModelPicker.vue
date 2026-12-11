@@ -108,7 +108,7 @@ onMounted(() => load())
                 :placeholder="loading ? t('common.loading') : t('ai.settings.picker_placeholder')" :aria-label="t('ai.settings.model_id')"
                 :no-results-text="t('ai.settings.picker_no_results')" description-placement="inline"
                 @update:model-value="choose" />
-            <button type="button" class="min-h-11 rounded-xl border border-gray-200 px-3 text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-sm font-bold text-ink-muted hover:bg-surface disabled:opacity-50"
                 :disabled="loading" :aria-label="t('ai.settings.picker_refresh')" :title="t('ai.settings.picker_refresh')" @click="load(true)">
                 <svg class="h-4 w-4" :class="loading ? 'animate-spin motion-reduce:animate-none' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -116,23 +116,23 @@ onMounted(() => load())
             </button>
         </div>
         <div v-else class="flex flex-wrap items-start gap-2 rounded-xl px-3 py-2"
-            :class="unsupportedReason === 'chatgpt_plan' ? 'bg-gray-50' : 'bg-amber-50'" role="status" aria-live="polite">
-            <div class="min-w-0 flex-1 text-xs leading-5" :class="unsupportedReason === 'chatgpt_plan' ? 'text-gray-600' : 'text-amber-900'">
+            :class="unsupportedReason === 'chatgpt_plan' ? 'bg-surface' : 'bg-amber-50'" role="status" aria-live="polite">
+            <div class="min-w-0 flex-1 text-xs leading-5" :class="unsupportedReason === 'chatgpt_plan' ? 'text-ink-muted' : 'text-amber-900'">
                 <p class="font-bold">{{ reasonText }}</p>
                 <p v-if="unsupportedReason !== 'chatgpt_plan'">{{ t('ai.settings.picker_reason.manual_hint') }}</p>
                 <p v-if="reasonDetail" class="mt-1 break-words font-mono text-[11px] opacity-80">
                     <span class="sr-only">{{ t('ai.settings.picker_reason.detail_label') }}: </span>{{ reasonDetail }}
                 </p>
             </div>
-            <button v-if="unsupportedReason !== 'chatgpt_plan'" type="button" class="min-h-11 shrink-0 rounded-xl border border-gray-200 bg-white px-3 text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            <button v-if="unsupportedReason !== 'chatgpt_plan'" type="button" class="min-h-11 shrink-0 rounded-xl border border-line bg-surface-raised px-3 text-sm font-bold text-ink-muted hover:bg-surface disabled:opacity-50"
                 :disabled="loading" @click="load(true)">{{ loading ? t('common.loading') : t('ai.settings.picker_retry') }}</button>
         </div>
-        <label v-if="unsupportedReason === null && hiddenCount > 0" class="flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold text-gray-600" for="model-picker-show-all">
-            <input id="model-picker-show-all" v-model="showAll" type="checkbox" class="h-4 w-4 accent-emerald-600" />
+        <label v-if="unsupportedReason === null && hiddenCount > 0" class="flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold text-ink-muted" for="model-picker-show-all">
+            <input id="model-picker-show-all" v-model="showAll" type="checkbox" class="h-4 w-4 accent-brand-600" />
             {{ t('ai.settings.picker_show_all', { n: hiddenCount }) }}
         </label>
         <div v-if="manual">
-            <input :value="manualId" maxlength="200" class="min-h-11 w-full rounded-xl border border-gray-200 px-3 text-sm"
+            <input :value="manualId" maxlength="200" class="min-h-11 w-full rounded-xl border border-line-strong px-3 text-sm"
                 :placeholder="t('ai.settings.model_id_placeholder')" :aria-label="t('ai.settings.model_id')"
                 @input="typeManual(($event.target as HTMLInputElement).value)"  id="edulog-modelpicker-22-1868"/>
         </div>

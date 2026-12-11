@@ -105,70 +105,70 @@ onMounted(async () => {
 </script>
 
 <template>
-    <section class="space-y-6 rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
-        <p class="text-sm text-gray-600">{{ t('ai.settings.quota_description') }}</p>
+    <section class="space-y-6 rounded-3xl border border-line bg-surface-raised p-6 shadow-sm">
+        <p class="text-sm text-ink-muted">{{ t('ai.settings.quota_description') }}</p>
 
         <ul class="space-y-2">
-            <li v-for="policy in sortedPolicies" :key="policy.id" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-50 px-4 py-3 text-sm">
-                <span><span class="font-black text-gray-900">{{ t(`ai.settings.quota_scope.${policy.scope}`) }}</span>
-                    <span v-if="policy.scope !== 'default'" class="ml-1 text-gray-700">{{ targetName(policy) }}</span>
-                    <span class="ml-2 text-gray-700">{{ describe(policy) }}</span></span>
+            <li v-for="policy in sortedPolicies" :key="policy.id" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface px-4 py-3 text-sm">
+                <span><span class="font-black text-ink">{{ t(`ai.settings.quota_scope.${policy.scope}`) }}</span>
+                    <span v-if="policy.scope !== 'default'" class="ml-1 text-ink-muted">{{ targetName(policy) }}</span>
+                    <span class="ml-2 text-ink-muted">{{ describe(policy) }}</span></span>
                 <span class="flex gap-2">
-                    <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-gray-700 hover:bg-gray-100" @click="edit(policy)">{{ t('ai.settings.edit') }}</button>
+                    <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-ink-muted hover:bg-surface-muted" @click="edit(policy)">{{ t('ai.settings.edit') }}</button>
                     <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-red-700 hover:bg-red-50" @click="removePolicy(policy)">{{ t('ai.settings.delete') }}</button>
                 </span>
             </li>
-            <li v-if="!policies.length" class="rounded-xl border border-dashed border-gray-300 px-4 py-3 text-sm text-gray-600">{{ t('ai.settings.quota_empty') }}</li>
+            <li v-if="!policies.length" class="rounded-xl border border-dashed border-line-strong px-4 py-3 text-sm text-ink-muted">{{ t('ai.settings.quota_empty') }}</li>
         </ul>
 
-        <form class="grid gap-3 rounded-2xl border border-gray-200 p-5 md:grid-cols-2" @submit.prevent="savePolicy">
-            <h3 class="font-black text-gray-900 md:col-span-2">{{ t('ai.settings.quota_edit_title') }}</h3>
-            <label class="block text-sm font-bold text-gray-700" for="edulog-aiquotasettings-20-1581">{{ t('ai.settings.quota_applies_to') }}
-                <select v-model="form.scope" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm" @change="form.target_id = ''">
+        <form class="grid gap-3 rounded-2xl border border-line p-5 md:grid-cols-2" @submit.prevent="savePolicy">
+            <h3 class="font-black text-ink md:col-span-2">{{ t('ai.settings.quota_edit_title') }}</h3>
+            <label class="block text-sm font-bold text-ink-muted" for="edulog-aiquotasettings-20-1581">{{ t('ai.settings.quota_applies_to') }}
+                <select v-model="form.scope" class="mt-1 min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 text-sm" @change="form.target_id = ''">
                     <option v-for="scope in ['default', 'role', 'user']" :key="scope" :value="scope">{{ t(`ai.settings.quota_scope.${scope}`) }}</option>
                 </select>
             </label>
-            <div v-if="form.scope === 'role'" class="text-sm font-bold text-gray-700">{{ t('ai.settings.quota_scope.role') }}
+            <div v-if="form.scope === 'role'" class="text-sm font-bold text-ink-muted">{{ t('ai.settings.quota_scope.role') }}
                 <SearchableSelect v-model="form.target_id" class="mt-1" :options="roleOptions" :aria-label="t('ai.settings.quota_scope.role')"  id="edulog-aiquotasettings-20-1581"/>
             </div>
-            <div v-else-if="form.scope === 'user'" class="text-sm font-bold text-gray-700">{{ t('ai.settings.quota_scope.user') }}
+            <div v-else-if="form.scope === 'user'" class="text-sm font-bold text-ink-muted">{{ t('ai.settings.quota_scope.user') }}
                 <SearchableSelect v-model="form.target_id" class="mt-1" :options="userOptions" remote-search :loading="userLoading" :aria-label="t('ai.settings.quota_scope.user')" @search="searchUsers" />
             </div>
             <div v-else></div>
-            <label class="block text-sm font-bold text-gray-700" for="edulog-aiquotasettings-32-2725">{{ t('ai.settings.quota_one_time_label') }}
-                <input v-model="form.one_time_total" type="number" min="0" step="1" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 px-3 text-sm" :placeholder="t('ai.settings.quota_none')"  :aria-label="t('ai.settings.quota_none')"/>
+            <label class="block text-sm font-bold text-ink-muted" for="edulog-aiquotasettings-32-2725">{{ t('ai.settings.quota_one_time_label') }}
+                <input v-model="form.one_time_total" type="number" min="0" step="1" class="mt-1 min-h-11 w-full rounded-xl border border-line-strong px-3 text-sm" :placeholder="t('ai.settings.quota_none')"  :aria-label="t('ai.settings.quota_none')"/>
             </label>
             <div class="grid grid-cols-2 gap-2">
-                <label class="block text-sm font-bold text-gray-700">{{ t('ai.settings.quota_period_label') }}
-                    <select v-model="form.period" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm" id="edulog-aiquotasettings-32-2725">
+                <label class="block text-sm font-bold text-ink-muted">{{ t('ai.settings.quota_period_label') }}
+                    <select v-model="form.period" class="mt-1 min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 text-sm" id="edulog-aiquotasettings-32-2725">
                         <option v-for="period in ['none', 'day', 'week', 'month']" :key="period" :value="period">{{ t(`ai.settings.period.${period}`) }}</option>
                     </select>
                 </label>
-                <label class="block text-sm font-bold text-gray-700">{{ t('ai.settings.quota_period_amount') }}
-                    <input v-model="form.period_amount" type="number" min="0" step="1" :disabled="form.period === 'none'" :required="form.period !== 'none'" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 px-3 text-sm disabled:bg-gray-100" />
+                <label class="block text-sm font-bold text-ink-muted">{{ t('ai.settings.quota_period_amount') }}
+                    <input v-model="form.period_amount" type="number" min="0" step="1" :disabled="form.period === 'none'" :required="form.period !== 'none'" class="mt-1 min-h-11 w-full rounded-xl border border-line-strong px-3 text-sm disabled:bg-surface-muted" />
                 </label>
             </div>
             <div class="md:col-span-2">
-                <button type="submit" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || (form.scope !== 'default' && !form.target_id)">{{ t('ai.settings.save') }}</button>
+                <button type="submit" class="min-h-11 rounded-xl bg-brand-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || (form.scope !== 'default' && !form.target_id)">{{ t('ai.settings.save') }}</button>
             </div>
         </form>
 
-        <div class="space-y-3 rounded-2xl border border-gray-200 p-5">
-            <h3 class="font-black text-gray-900">{{ t('ai.settings.quota_user_title') }}</h3>
+        <div class="space-y-3 rounded-2xl border border-line p-5">
+            <h3 class="font-black text-ink">{{ t('ai.settings.quota_user_title') }}</h3>
             <SearchableSelect :model-value="adjust.user_id" :options="userOptions" remote-search :loading="userLoading" :aria-label="t('ai.settings.quota_scope.user')" @search="searchUsers" @update:model-value="loadBalance" />
-            <p v-if="balance" class="text-sm text-gray-800" role="status">
+            <p v-if="balance" class="text-sm text-ink" role="status">
                 {{ t('ai.settings.quota_balance', { n: balance.remaining, used: balance.oneTime.used, total: balance.oneTime.total }) }}
                 <template v-if="balance.periodic"> · {{ t('ai.settings.quota_balance_period', { n: balance.periodic.remaining, limit: balance.periodic.limit }) }}</template>
             </p>
             <div v-if="adjust.user_id" class="flex flex-wrap items-end gap-2">
-                <label class="block text-sm font-bold text-gray-700">{{ t('ai.settings.quota_grant_amount') }}
-                    <input v-model.number="adjust.amount" type="number" min="1" step="1" class="mt-1 min-h-11 w-28 rounded-xl border border-gray-200 px-3 text-sm" />
+                <label class="block text-sm font-bold text-ink-muted">{{ t('ai.settings.quota_grant_amount') }}
+                    <input v-model.number="adjust.amount" type="number" min="1" step="1" class="mt-1 min-h-11 w-28 rounded-xl border border-line-strong px-3 text-sm" />
                 </label>
-                <label class="block min-w-0 flex-1 text-sm font-bold text-gray-700">{{ t('ai.settings.quota_note') }}
-                    <input v-model="adjust.note" maxlength="500" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 px-3 text-sm" />
+                <label class="block min-w-0 flex-1 text-sm font-bold text-ink-muted">{{ t('ai.settings.quota_note') }}
+                    <input v-model="adjust.note" maxlength="500" class="mt-1 min-h-11 w-full rounded-xl border border-line-strong px-3 text-sm" />
                 </label>
-                <button type="button" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || !adjust.amount" @click="adjustQuota('grant')">{{ t('ai.settings.quota_grant') }}</button>
-                <button type="button" class="min-h-11 rounded-xl border border-gray-200 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50" :disabled="saving" @click="adjustQuota('reset')">{{ t('ai.settings.quota_reset') }}</button>
+                <button type="button" class="min-h-11 rounded-xl bg-brand-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || !adjust.amount" @click="adjustQuota('grant')">{{ t('ai.settings.quota_grant') }}</button>
+                <button type="button" class="min-h-11 rounded-xl border border-line px-4 text-sm font-bold text-ink-muted hover:bg-surface disabled:opacity-50" :disabled="saving" @click="adjustQuota('reset')">{{ t('ai.settings.quota_reset') }}</button>
             </div>
         </div>
     </section>
