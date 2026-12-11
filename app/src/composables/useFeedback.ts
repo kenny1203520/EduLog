@@ -5,6 +5,8 @@ import ErrorToast from '@/components/ui/ErrorToast.vue'
 import { describeError, PERSISTENT_ERROR_KEYS, TOAST_TIMEOUTS } from '@/services/errors/describeError'
 
 type I18nParams = Record<string, unknown>
+export type FeedbackLevel = 'success' | 'info' | 'warning' | 'error'
+export type Feedback = ReturnType<typeof useFeedback>
 
 const errorToastComponent = markRaw(ErrorToast)
 
@@ -80,5 +82,14 @@ export function useFeedback() {
         }, options.persistent ?? PERSISTENT_ERROR_KEYS.has(description.i18nKey))
     }
 
-    return { success, info, warning, errorKey, reportError }
+    /**
+     * Shows text that is already translated, such as an editor status message
+     * built by the caller. Errors stay until closed.
+     */
+    function notify(level: FeedbackLevel, text: string) {
+        if (level === 'error') showError({ title: null, message: text, hint: null, code: null }, true)
+        else toast[level](text, { timeout: TOAST_TIMEOUTS[level] })
+    }
+
+    return { success, info, warning, errorKey, reportError, notify }
 }

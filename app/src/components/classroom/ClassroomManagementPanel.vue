@@ -2,7 +2,6 @@
 import AppDialog from '@/components/ui/AppDialog.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import type { ClassroomDTO, ClassSessionDTO } from '@/models/Classroom'
 import type { RoleDTO } from '@/models/Rbac'
@@ -49,8 +48,8 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const toast = useToast()
-const { reportError } = useFeedback()
+const feedback = useFeedback()
+const { reportError } = feedback
 const activeTab = ref<PanelTab>(props.initialTab || 'details')
 const search = ref('')
 const expandedSessionId = ref<string | null>(null)
@@ -147,7 +146,7 @@ async function saveSessionPolicy(continuePending = false) {
         ], [...props.policies, ...PermissionPolicyService.scheduleBaseline(props.schedulePolicies)])
         sessionBaseline.value = sessionSnapshot()
         emit('policies-changed')
-        toast.success(t('classroom.role_settings_saved'))
+        feedback.success('classroom.role_settings_saved')
         if (continuePending && pendingAction.value) pendingAction.value()
         showUnsavedDialog.value = false
         pendingAction.value = null

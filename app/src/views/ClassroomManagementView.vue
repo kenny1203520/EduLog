@@ -25,7 +25,6 @@ import {
 } from '@/models/ClassSession'
 import { Course } from '@/models/Course'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import Pagination from '@/components/ui/Pagination.vue'
 import SearchableSelect from '@/components/ui/SearchableSelect.vue'
@@ -45,9 +44,9 @@ import { OccurrenceSyncService } from '@/services/occurrence/OccurrenceSyncServi
 import { AuthorizationError } from '@/services/errors/AppError'
 
 const { t } = useI18n()
-const toast = useToast()
+const feedback = useFeedback()
 const capabilities = useCapabilityStore()
-const { reportError } = useFeedback()
+const { reportError } = feedback
 const preferences = usePreferencesStore()
 const activeTab = ref<'rooms' | 'sessions'>('rooms')
 type DisplayMode = 'visible' | 'all' | 'hidden'
@@ -626,7 +625,7 @@ async function saveClassroom() {
         AggregateService.clearCache()
         await Promise.all([loadRooms(), loadAllRooms(), refreshRolePolicies()])
         closeRoomModal()
-        toast.success(t('classroom.room_save_success') || 'Room saved successfully')
+        feedback.success('classroom.room_save_success')
     } catch (e: any) {
         reportError(e)
     } finally {
@@ -684,7 +683,7 @@ async function deleteClassroom(id: string) {
             await ClassroomService.deleteClassroom(id)
             AggregateService.clearCache()
             await Promise.all([loadRooms(), loadAllRooms()])
-            toast.success(t('classroom.room_delete_success') || 'Room deleted successfully')
+            feedback.success('classroom.room_delete_success')
         } catch (e) {
             reportError(e)
         }
@@ -717,7 +716,7 @@ async function toggleClassroomVisibility(id?: string) {
     try {
         await VisibilityPreferenceService.setEntityHidden('classroom', id, willHide)
         await refreshActiveList()
-        toast.success(willHide ? t('classroom.room_hidden') : t('classroom.room_shown'))
+        feedback.success(willHide ? 'classroom.room_hidden' : 'classroom.room_shown')
     } catch (e) {
         reportError(e)
     }
@@ -731,7 +730,7 @@ async function toggleSessionVisibility(id?: string) {
     try {
         await VisibilityPreferenceService.setEntityHidden('class_session', id, willHide)
         await refreshActiveList()
-        toast.success(willHide ? t('classroom.session_hidden') : t('classroom.session_shown'))
+        feedback.success(willHide ? 'classroom.session_hidden' : 'classroom.session_shown')
     } catch (e) {
         reportError(e)
     }
@@ -785,8 +784,8 @@ async function saveSession() {
         await Promise.all([loadSessions(), refreshRolePolicies()])
         if (returnToRoomAfterSession.value && saved.classroom_id) await loadRoomSessions(saved.classroom_id)
         closeSessionModal()
-        toast.success(t('classroom.session_save_success') || 'Session saved successfully')
-        if (preserved > 0) toast.info(t('classroom.schedule_preserved_notice', { count: preserved }))
+        feedback.success('classroom.session_save_success')
+        if (preserved > 0) feedback.info('classroom.schedule_preserved_notice', { count: preserved })
     } catch (e: any) {
         reportError(e)
     } finally {
@@ -895,7 +894,7 @@ async function deleteSession(id: string) {
             await SessionService.deleteClassSession(id)
             AggregateService.clearCache()
             await loadSessions()
-            toast.success(t('classroom.copy.session_delete_success'))
+            feedback.success('classroom.copy.session_delete_success')
         } catch (e) {
             reportError(e)
         }

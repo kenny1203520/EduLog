@@ -2,7 +2,6 @@
 import AppDialog from '@/components/ui/AppDialog.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { SessionService } from '@/services/session/SessionService'
 import { ClassroomService } from '@/services/classroom/ClassroomService'
@@ -25,8 +24,8 @@ const props = defineProps<{
 const emit = defineEmits(['close', 'success'])
 
 const { t } = useI18n()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const preferences = usePreferencesStore()
 
 const isSubmitting = ref(false)
@@ -173,7 +172,7 @@ async function submitActivateTrial() {
             targetRegularReports: Math.min(200, Math.max(1, Math.floor(Number(activateTrialForm.value.regular_reports) || 1)))
         })
 
-        toast.success(t('common.success'))
+        feedback.success('common.success')
         emit('success')
         emit('close')
     } catch (e: any) {

@@ -1,7 +1,6 @@
 import { confirmAction } from '@/composables/useConfirm'
 import { computed, ref, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { TeacherService } from '@/services/teacher/TeacherService'
 import type { SessionTeacherAssignmentDTO } from '@/services/teacher/TeacherService'
 import type { TeacherOverviewDTO } from '@/services/api/PageApiService'
@@ -45,8 +44,8 @@ interface OccurrenceTeachersSource {
 /** Teacher assignments, leave and attendance for the selected occurrence, plus the one-day assignment modal. */
 export function useOccurrenceTeachers(source: OccurrenceTeachersSource) {
     const { t } = useI18n()
-    const toast = useToast()
-    const { errorKey, reportError } = useFeedback()
+    const feedback = useFeedback()
+    const { errorKey, reportError } = feedback
     const auth = useAuthStore()
     const { sessionId, session, todayOccurrence, isOccurrenceInHoliday } = source
 
@@ -210,7 +209,7 @@ export function useOccurrenceTeachers(source: OccurrenceTeachersSource) {
             await TeacherService.assignTeacherForDate(sessionId, teacher.id, dateStr)
             await loadOccurrenceTeachers()
 
-            toast.success(t('common.save_success'))
+            feedback.success('common.save_success')
         } catch (e) {
             console.error('Failed to add teacher for today:', e)
             reportError(e, 'common.save_error')
@@ -227,7 +226,7 @@ export function useOccurrenceTeachers(source: OccurrenceTeachersSource) {
             await TeacherService.removeTeacherAssignment(sessionId, teacherId, effectiveFrom)
             await loadOccurrenceTeachers()
 
-            toast.success(t('common.save_success'))
+            feedback.success('common.save_success')
         } catch (e) {
             console.error('Failed to remove assignment:', e)
             reportError(e, 'common.save_error')

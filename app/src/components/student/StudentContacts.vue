@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { useStudentStore } from '@/stores/useStudentStore'
 import { useEmailValidation } from '@/composables/useEmailValidation'
@@ -16,9 +14,8 @@ const props = withDefaults(defineProps<{
     canUpdate?: boolean
 }>(), { canUpdate: true })
 
-const { t } = useI18n()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const studentStore = useStudentStore()
 const { validateEmail, getEmailError } = useEmailValidation()
 
@@ -59,7 +56,7 @@ async function addContact() {
         await StudentCommandService.addContact({ ...newContact.value, student_id: props.studentId })
         closeAddContactForm()
         await studentStore.loadStudent(props.studentId)
-        toast.success(t('student.contacts.add_btn') + ' ' + t('common.success'))
+        feedback.success('student.contacts.added')
     } catch (e: any) {
         console.error(e)
         reportError(e, 'student.errors.add_contact_failed')
@@ -90,7 +87,7 @@ async function saveContact() {
         })
         cancelEditContact()
         await studentStore.loadStudent(props.studentId)
-        toast.success(t('common.save_success'))
+        feedback.success('common.save_success')
     } catch (e) {
         console.error(e)
         reportError(e, 'student.errors.update_contact_failed')
@@ -110,7 +107,7 @@ async function handleDeleteContact() {
         isModifying.value = true
         await StudentCommandService.deleteContact(contactToDelete.value)
         await studentStore.loadStudent(props.studentId)
-        toast.success(t('common.deleted'))
+        feedback.success('common.deleted')
     } catch (e: any) {
         console.error(e)
         reportError(e, 'student.errors.delete_contact_failed')
@@ -125,7 +122,7 @@ async function copyToClipboard(text: string) {
     if (!text) return
     const success = await copyToClipboardUtil(text)
     if (success) {
-        toast.success(t('common.copy_success'))
+        feedback.success('common.copy_success')
     } else {
         errorKey('common.copy_error')
     }

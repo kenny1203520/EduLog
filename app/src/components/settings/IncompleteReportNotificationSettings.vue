@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { ClassroomService } from '@/services/classroom/ClassroomService'
 import { SessionService } from '@/services/session/SessionService'
@@ -15,13 +13,12 @@ import type { PolicyScope, RoleDTO, RolePermissionPolicyDTO } from '@/models/Rba
 import ScopedRolePolicyEditor, { type PolicySelection } from '@/components/settings/ScopedRolePolicyEditor.vue'
 import SearchableSelect from '@/components/ui/SearchableSelect.vue'
 
-const { t } = useI18n()
 const props = withDefaults(defineProps<{ titleKey?: string; descriptionKey?: string }>(), {
     titleKey: 'settings.incomplete_notifications.title',
     descriptionKey: 'settings.incomplete_notifications.description'
 })
-const toast = useToast()
-const { reportError } = useFeedback()
+const feedback = useFeedback()
+const { reportError } = feedback
 const scopeType = ref<PolicyScope>('system')
 const classroomId = ref('')
 const sessionId = ref('')
@@ -98,7 +95,7 @@ async function save() {
         )
         policies.value = await PermissionPolicyService.getPolicies(INCOMPLETE_REPORT_PERMISSION)
         syncSelections()
-        toast.success(t('settings.incomplete_notifications.saved'))
+        feedback.success('settings.incomplete_notifications.saved')
     } catch (error: any) {
         reportError(error)
         if (error?.kind === 'conflict') {

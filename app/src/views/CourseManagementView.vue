@@ -6,7 +6,6 @@ import { CourseCatalogService } from '@/services/course/CourseCatalogService'
 import { Course, Lesson, type CourseDTO } from '@/models/Course'
 import { PageApiService } from '@/services/api/PageApiService'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 
 import ConfirmModal from '../components/ui/ConfirmModal.vue'
@@ -17,9 +16,9 @@ import { createTextEditorContent } from '@/components/text-editor/content'
 import type { TextEditorContent } from '@/components/text-editor/types'
 
 const { t } = useI18n()
-const toast = useToast()
+const feedback = useFeedback()
 const capabilities = useCapabilityStore()
-const { reportError } = useFeedback()
+const { reportError } = feedback
 const courses = ref<Course[]>([])
 const loading = ref(true)
 const iscreateModalOpen = ref(false)
@@ -175,7 +174,7 @@ async function saveCourse() {
         }
         await fetchCourses()
         iscreateModalOpen.value = false
-        toast.success(t('course.save_success') || 'Course saved successfully')
+        feedback.success('course.save_success')
     } catch (e) {
         console.error(e)
         reportError(e)
@@ -231,7 +230,7 @@ async function saveLesson(courseId: string) {
         }
 
         await fetchCourses()
-        toast.success(t('course.lesson_save_success'))
+        feedback.success('course.lesson_save_success')
     } catch (e) {
         console.error(e)
         reportError(e)
@@ -250,7 +249,7 @@ async function deleteCourse(id: string) {
         try {
             await CourseCatalogService.deleteCourse(id)
             await fetchCourses()
-            toast.success(t('course.delete_success') || 'Course deleted successfully')
+            feedback.success('course.delete_success')
         } catch (e) {
             reportError(e)
         }
@@ -262,7 +261,7 @@ async function deleteLesson(id: string) {
         try {
             await CourseCatalogService.deleteLesson(id)
             await fetchCourses()
-            toast.success(t('course.lesson_delete_success'))
+            feedback.success('course.lesson_delete_success')
         } catch (e) {
             reportError(e)
         }

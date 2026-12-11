@@ -610,7 +610,6 @@ import { OccurrenceReport } from '@/models/OccurrenceReport'
 import { SuspensionService } from '@/services/suspension/SuspensionService'
 import { Suspension } from '@/models/Suspension'
 import type { OccurrenceReportDTO } from '@/models/OccurrenceReport'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { DateUtils } from '@/utils/dateUtils'
 import { isAttendanceReportStatus } from '@/utils/reportListFilter'
@@ -639,8 +638,8 @@ const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const authStore = useAuthStore()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const preferences = usePreferencesStore()
 
 const loading = ref(true)
@@ -797,7 +796,7 @@ async function repairMissingTransferredReport() {
         if (repairedOccurrence) {
             await selectOccurrence(repairedOccurrence, { allowCreatePrompt: false })
         }
-        toast.success(t('report.repair_success') || 'Report regenerated')
+        feedback.success('report.repair_success')
     } catch (error) {
         const message = error instanceof Error ? error.message : ''
         if (message.includes('REPORT_ALREADY_EXISTS')) {
@@ -1565,7 +1564,7 @@ function handleReportRestored(restoredReport: OccurrenceReportDTO) {
     if (selectedReport.value) {
         selectedReport.value = new OccurrenceReport(restoredReport)
     }
-    toast.success(t('report.editor.restore_success', '回檔成功'))
+    feedback.success('report.editor.restore_success')
     void switchToListView()
     viewMode.value = 'calendar'
 }
@@ -1575,7 +1574,7 @@ function handleSaveError(error: string) {
 }
 
 function handleDeleted() {
-    toast.success(t('report.editor.delete_success'))
+    feedback.success('report.editor.delete_success')
     selectedReport.value = null
     selectedOccurrence.value = null
     void loadOccurrences() // Full reload to catch progress changes and remove report
@@ -1611,7 +1610,7 @@ async function resolveConflict(resolvedContent: OccurrenceReportDTO) {
         showConflictModal.value = false
 
         // Show success toast
-        toast.success(t('report.save_success'))
+        feedback.success('report.save_success')
     } catch (error) {
         console.error('Failed to resolve conflict:', error)
         reportError(error, 'report.resolve_conflict_error')

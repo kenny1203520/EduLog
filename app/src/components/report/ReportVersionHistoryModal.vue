@@ -295,7 +295,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { useAuthStore } from '@/stores/useAuthStore'
 import type { ReportVersion, OccurrenceReportDTO } from '@/models/OccurrenceReport'
@@ -318,8 +317,8 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
-const toast = useToast()
-const { reportError } = useFeedback()
+const feedback = useFeedback()
+const { reportError } = feedback
 const authStore = useAuthStore()
 
 const versions = ref<ReportVersion[]>([])
@@ -416,7 +415,7 @@ async function executeRestore() {
             props.currentVersion
         )
 
-        toast.success(t('report.editor.restore_success'))
+        feedback.success('report.editor.restore_success')
         emit('restored', restoredReport.toDTO())
         confirmState.value.isOpen = false
         close()

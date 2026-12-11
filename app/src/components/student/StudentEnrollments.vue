@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { safeExternalHref } from '@/utils/safeExternalHref'
 import { computed, ref } from "vue";
-import { useI18n } from "vue-i18n";
-import { useToast } from "vue-toastification";
 import { useFeedback } from "@/composables/useFeedback";
 import { useStudentStore } from "@/stores/useStudentStore";
 import { usePreferencesStore } from "@/stores/usePreferencesStore";
@@ -23,9 +21,8 @@ const props = defineProps<{
     enrollments: any[];
 }>();
 
-const { t } = useI18n();
-const toast = useToast();
-const { reportError } = useFeedback();
+const feedback = useFeedback();
+const { reportError } = feedback;
 const studentStore = useStudentStore();
 const preferences = usePreferencesStore();
 
@@ -111,7 +108,7 @@ async function saveEnrollment(options: { confirmedStartDate?: boolean } = {}) {
 
         cancelEditEnrollment();
         await studentStore.loadStudent(props.studentId);
-        toast.success(t("common.save_success"));
+        feedback.success('common.save_success');
     } catch (e: any) {
         console.error(e);
         reportError(e, "student.errors.update_enrollment_failed");
@@ -131,7 +128,7 @@ async function handleRemoveEnrollment() {
         isModifying.value = true;
         await EnrollmentCommandService.delete(enrollmentToDelete.value);
         await studentStore.loadStudent(props.studentId);
-        toast.success(t("common.deleted"));
+        feedback.success('common.deleted');
     } catch (e: any) {
         console.error(e);
         reportError(e, "student.errors.delete_enrollment_failed");

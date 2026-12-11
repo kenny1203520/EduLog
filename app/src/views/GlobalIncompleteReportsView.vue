@@ -418,7 +418,6 @@ import ReportEditor from '@/components/report/ReportEditor.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import BasePageHeader from '@/components/ui/BasePageHeader.vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { CourseCatalogService } from '@/services/course/CourseCatalogService'
 import { DateUtils } from '@/utils/dateUtils'
@@ -430,8 +429,8 @@ type IncompleteReportScope = 'my_notifications' | 'all'
 const LIST_ALL_REPORTS_PERMISSION = 'teaching.reports.list'
 
 const { locale, t } = useI18n()
-const toast = useToast()
-const { reportError } = useFeedback()
+const feedback = useFeedback()
+const { reportError } = feedback
 const preferences = usePreferencesStore()
 const route = useRoute()
 const router = useRouter()
@@ -550,7 +549,7 @@ async function loadReports(refreshEditor = true) {
         }
 
         if (refreshEditor) {
-            toast.success(t('report.refresh_success'))
+            feedback.success('report.refresh_success')
         }
     } catch (err) {
         console.error(err)
@@ -627,7 +626,7 @@ async function handleSaveSuccess() {
 }
 
 function handleReportRestored() {
-    toast.success(t('report.editor.restore_success'))
+    feedback.success('report.editor.restore_success')
     void loadReports(true)
 }
 

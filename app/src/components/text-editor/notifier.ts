@@ -1,5 +1,3 @@
-import type { ToastInterface } from 'vue-toastification'
-
 export type EditorNotificationLevel = 'info' | 'success' | 'warning' | 'error'
 export type EditorNotificationCode =
     | 'save-started' | 'save-succeeded' | 'save-failed' | 'save-conflict'
@@ -24,7 +22,8 @@ export interface EditorNotifier {
 
 export function createEditorNotifier(
     onNotification?: (notification: EditorNotification) => void,
-    toast?: ToastInterface,
+    /** Shows a toast; useFeedback().notify in the app. */
+    showToast?: (level: EditorNotificationLevel, message: string) => void,
     enabled = true
 ): EditorNotifier {
     const recentlyNotified = new Map<string, number>()
@@ -34,7 +33,7 @@ export function createEditorNotifier(
         enabled,
         notify(notification) {
             onNotification?.(notification)
-            if (!this.enabled || notification.toast === false || !toast) return
+            if (!this.enabled || notification.toast === false || !showToast) return
             if (notification.dedupeKey) {
                 const now = Date.now()
                 const previous = recentlyNotified.get(notification.dedupeKey)
@@ -44,10 +43,9 @@ export function createEditorNotifier(
                     if (now - timestamp >= dedupeWindowMs) recentlyNotified.delete(key)
                 }
             }
-            // Error toasts must not auto-dismiss -- a failure the user didn't
-            // get to read before the default 3s timeout is not feedback.
-            const options = notification.level === 'error' ? { timeout: false as const } : undefined
-            toast[notification.level](notification.message, options)
+            // useFeedback keeps error toasts until closed: a failure the user
+            // didn't get to read before it timed out is not feedback.
+            showToast(notification.level, notification.message)
         },
         setEnabled(value) { this.enabled = value }
     }
