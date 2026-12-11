@@ -23,6 +23,7 @@ on:
       - '.github/workflows/docker-publish.yml'
       - 'scripts/release/**'
       - 'scripts/release-image-smoke.sh'
+      - 'scripts/frontend-site-smoke.sh'
       - 'scripts/release-class-smoke.sh'
       - 'scripts/lib/**'
       - '.github/releases/**'
@@ -48,6 +49,7 @@ on:
       - '.github/workflows/docker-publish.yml'
       - 'scripts/release/**'
       - 'scripts/release-image-smoke.sh'
+      - 'scripts/frontend-site-smoke.sh'
       - 'scripts/release-class-smoke.sh'
       - 'scripts/lib/**'
       - '.github/releases/**'
@@ -180,6 +182,8 @@ jobs:
           tags: edulog-release-smoke:presidio
       - name: Verify images before publication
         run: bash scripts/release-image-smoke.sh
+      - name: Verify the frontend's generated head, robots.txt, sitemap.xml and runtime-config.js
+        run: bash scripts/frontend-site-smoke.sh
 
       - name: Verify class workspace against PostgreSQL and PostgREST
         run: bash scripts/release-class-smoke.sh
