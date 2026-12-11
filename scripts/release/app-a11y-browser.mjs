@@ -282,54 +282,50 @@ async function checkMenusInDialog(browser) {
   }
 }
 
-/** A tutorial step that points inside a modal dialog must stay usable: outside the dialog everything is inert. */
-async function checkTutorialInDialog(browser) {
-  const context = await browser.newContext()
-  const page = await context.newPage()
-  page.setDefaultTimeout(5000)
-  try {
-    await mockApi(page, true)
-    await page.goto(origin + '/__fixture/')
-    await page.evaluate(() => sessionStorage.setItem('edulog.tutorial', JSON.stringify({ lessonId: 'students.directory', step: 2, returnTo: '/' })))
-    await page.locator('[data-opener="TutorialInDialog"]').click()
-    const card = page.getByTestId('tutorial-card')
-    await card.waitFor({ state: 'visible' })
-    assert.ok(await card.evaluate(el => !!el.closest('dialog[open]')), 'the tutorial card was not moved into the open dialog')
-    // "Go to the target" moves focus to the field the step asks for.
-    await card.locator('.tutorial-button--secondary').last().click({ timeout: 2000 }).catch(() => assert.fail('the tutorial card does not accept clicks above the dialog'))
-    assert.equal(await page.evaluate(() => document.activeElement?.id), 'tutorial-field', 'the tutorial card did not respond to a click above the dialog')
-    const field = page.locator('#tutorial-field')
-    await field.fill('typed', { timeout: 2000 }).catch(() => assert.fail('the highlighted field inside the dialog cannot be used'))
-    assert.equal(await field.inputValue(), 'typed')
-    if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'TutorialInDialog.png') })
-  } finally {
-    await context.close()
-  }
-}
-
-/** The AI report lesson points into the AI drawer (a modal dialog): its card and target must take clicks there. */
-async function checkTutorialInAiPanel(browser) {
+/**
+ * A tutorial step that points inside a modal dialog must stay usable: outside the
+ * dialog everything is inert. Opens the fixture at a lesson step, checks that the
+ * card moved into the dialog and that "go to the target" focuses the target, then
+ * hands the page to `verify`.
+ */
+async function checkTutorialStepInDialog(browser, { opener, lessonId, step, target, verify }) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'zh-TW' })
   const page = await context.newPage()
   page.setDefaultTimeout(5000)
   try {
     await mockApi(page, true)
     await page.goto(origin + '/__fixture/')
-    await page.evaluate(() => sessionStorage.setItem('edulog.tutorial', JSON.stringify({ lessonId: 'teaching.report-ai', step: 2, returnTo: '/' })))
-    await page.locator('[data-opener="TutorialInAiPanel"]').click()
+    await page.evaluate(state => sessionStorage.setItem('edulog.tutorial', JSON.stringify(state)), { lessonId, step, returnTo: '/' })
+    await page.locator(`[data-opener="${opener}"]`).click()
     const card = page.getByTestId('tutorial-card')
     await card.waitFor({ state: 'visible' })
-    assert.ok(await card.evaluate(el => !!el.closest('dialog[open]')), 'the tutorial card was not moved into the AI drawer')
-    const target = page.locator('[data-tour="ai.acknowledge"]')
-    // A trial click fails if the target is inert or something covers it.
-    await target.click({ trial: true, timeout: 2000 }).catch(() => assert.fail('the highlighted button in the AI drawer cannot be clicked'))
-    await card.locator('.tutorial-button--secondary').last().click({ timeout: 2000 }).catch(() => assert.fail('the tutorial card does not accept clicks in the AI drawer'))
-    assert.ok(await target.evaluate(el => el === document.activeElement), 'the tutorial card did not respond to a click in the AI drawer')
-    if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'TutorialInAiPanel.png') })
+    assert.ok(await card.evaluate(el => !!el.closest('dialog[open]')), `${opener}: the tutorial card was not moved into the open dialog`)
+    const targetElement = page.locator(target)
+    await card.locator('.tutorial-button--secondary').last().click({ timeout: 2000 }).catch(() => assert.fail(`${opener}: the tutorial card does not accept clicks above the dialog`))
+    assert.ok(await targetElement.evaluate(el => el === document.activeElement), `${opener}: the tutorial card did not respond to a click above the dialog`)
+    await verify(targetElement)
+    if (screenshotDir) await page.screenshot({ path: join(screenshotDir, `${opener}.png`) })
   } finally {
     await context.close()
   }
 }
+
+const checkTutorialInDialog = browser => checkTutorialStepInDialog(browser, {
+  opener: 'TutorialInDialog', lessonId: 'students.directory', step: 2, target: '#tutorial-field',
+  async verify(field) {
+    await field.fill('typed', { timeout: 2000 }).catch(() => assert.fail('the highlighted field inside the dialog cannot be used'))
+    assert.equal(await field.inputValue(), 'typed')
+  },
+})
+
+// The AI report lesson points into the AI drawer, also a modal dialog.
+const checkTutorialInAiPanel = browser => checkTutorialStepInDialog(browser, {
+  opener: 'TutorialInAiPanel', lessonId: 'teaching.report-ai', step: 2, target: '[data-tour="ai.acknowledge"]',
+  async verify(button) {
+    // A trial click fails if the target is inert or something covers it.
+    await button.click({ trial: true, timeout: 2000 }).catch(() => assert.fail('the highlighted button in the AI drawer cannot be clicked'))
+  },
+})
 
 const browser = await chromium.launch()
 const failures = []
