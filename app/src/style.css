@@ -50,6 +50,25 @@
 }
 
 @layer base {
+    /*
+     * Tailwind's preflight sets every border to 0, so a colour class such as
+     * border-gray-300 on its own draws nothing. Give text fields a visible
+     * boundary (line-strong is 4.76:1 on white); a utility class still sets
+     * its own width or colour.
+     */
+    input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"])),
+    select,
+    textarea {
+        border-width: 1px;
+        border-color: var(--color-line-strong);
+    }
+
+    /* One visible keyboard focus ring wherever a component draws none of its own. */
+    :focus-visible {
+        outline: 2px solid #047857;
+        outline-offset: 2px;
+    }
+
     [data-theme="auto"] {
         color-scheme: light dark;
         background-color: var(--color-surface);
@@ -157,6 +176,26 @@
             animation-timeline: view();
             animation-range: entry 0% entry 60%;
         }
+    }
+}
+
+@layer components {
+    /* Secondary action button (OAuth consent and grants). Utilities after it set colour. */
+    .btn-base {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 1px solid var(--color-line-strong);
+        border-radius: 0.75rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+    .btn-base:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
     }
 }
 

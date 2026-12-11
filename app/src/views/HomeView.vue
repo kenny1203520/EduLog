@@ -122,17 +122,17 @@ function formatReportDate(date: string | Date | undefined): string {
 </script>
 
 <template>
-    <div class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div class="space-y-8 duration-700">
         <!-- Hero Header -->
         <div class="relative overflow-hidden bg-gray-900 rounded-[2.5rem] p-8 lg:p-10 text-white shadow-2xl">
-            <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-600/20 blur-[100px] rounded-full"></div>
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-700/20 blur-[100px] rounded-full"></div>
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div class="max-w-xl">
                     <h1 class="text-4xl lg:text-5xl font-black tracking-tighter mb-3 leading-none">
                         {{ $t('dashboard.greeting') }},<br>
                         <span class="text-emerald-400">{{ $t('dashboard.app_name') }}</span>
                     </h1>
-                    <p class="text-lg text-gray-400 font-bold italic">
+                    <p class="text-lg text-gray-500 font-bold italic">
                         {{ $t('dashboard.tagline') }}
                     </p>
                 </div>
@@ -146,7 +146,7 @@ function formatReportDate(date: string | Date | undefined): string {
                         {{ $t('dashboard.manage_students_btn') }}
                     </router-link>
                     <router-link :to="{ name: 'courses' }"
-                        class="bg-emerald-500 text-white px-6 py-3 rounded-2xl font-black hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-900/40 active:scale-95">
+                        class="bg-emerald-500 text-white px-6 py-3 rounded-2xl font-black hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-900/40 active:scale-95">
                         {{ $t('dashboard.explore_courses_btn') }}
                     </router-link>
                 </div>
@@ -158,7 +158,7 @@ function formatReportDate(date: string | Date | undefined): string {
             class="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-red-100 bg-red-50 px-6 py-4 text-center sm:text-left">
             <p class="font-bold text-red-700">{{ loadError }}</p>
             <button type="button" @click="loadDashboard"
-                class="shrink-0 px-4 py-2 rounded-md bg-emerald-500 text-white text-sm font-medium hover:bg-emerald-600 transition-colors">
+                class="shrink-0 px-4 py-2 rounded-md bg-emerald-500 text-white text-sm font-medium hover:bg-emerald-700 transition-colors">
                 {{ $t('common.refresh') }}
             </button>
         </div>
@@ -179,7 +179,7 @@ function formatReportDate(date: string | Date | undefined): string {
                         <div>
                             <div class="flex items-center gap-2 mb-3">
                                 <span class="flex h-3 w-3 rounded-full bg-emerald-500 animate-pulse"></span>
-                                <span class="text-xs font-black text-emerald-600 uppercase tracking-widest">
+                                <span class="text-xs font-black text-emerald-700 uppercase tracking-widest">
                                     {{ (nextClass.effectiveStartInstant && new Date() >=
                                         nextClass.effectiveStartInstant)
                                         ? $t('dashboard.schedule.ongoing_class')
@@ -193,7 +193,7 @@ function formatReportDate(date: string | Date | undefined): string {
                             <div class="flex items-center gap-4 text-gray-600 font-bold">
                                 <div
                                     class="flex items-center gap-1.5 bg-white/60 px-3 py-1.5 rounded-xl border border-white">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none"
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-700" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -232,16 +232,16 @@ function formatReportDate(date: string | Date | undefined): string {
                         <div>
                             <h3 class="text-2xl font-black text-gray-900 tracking-tight">{{
                                 $t('dashboard.schedule.title') }}</h3>
-                            <p class="text-sm font-bold text-gray-400 italic">{{ $t('dashboard.schedule.subtitle') }}
+                            <p class="text-sm font-bold text-gray-500 italic">{{ $t('dashboard.schedule.subtitle') }}
                             </p>
-                            <p class="text-[11px] font-bold text-gray-400 mt-1">
+                            <p class="text-[11px] font-bold text-gray-500 mt-1">
                                 {{ $t('dashboard.schedule.time_zone', { zone: preferences.timeZoneLabel }) }}
                             </p>
                         </div>
-                        <router-link :to="{ name: 'classrooms' }"
-                            class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+                        <router-link :to="{ name: 'classrooms' }" :aria-label="$t('nav.classrooms')" :title="$t('nav.classrooms')"
+                            class="w-11 h-11 rounded-xl bg-gray-50 flex items-center justify-center text-gray-600 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
+                                stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                     d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                             </svg>
@@ -262,7 +262,7 @@ function formatReportDate(date: string | Date | undefined): string {
                     <div v-else-if="todayOccurrences.length === 0"
                         class="text-center py-12 bg-gray-50/50 rounded-3xl border border-dashed border-gray-200">
                         <h4 class="text-lg font-black text-gray-900 mb-1">{{ $t('dashboard.schedule.no_classes') }}</h4>
-                        <p class="text-sm text-gray-400 font-medium italic">{{ $t('dashboard.schedule.no_classes_sub')
+                        <p class="text-sm text-gray-500 font-medium italic">{{ $t('dashboard.schedule.no_classes_sub')
                         }}</p>
                     </div>
 
@@ -277,10 +277,10 @@ function formatReportDate(date: string | Date | undefined): string {
                                 <div class="w-1.5 h-12 rounded-full"
                                     :style="{ backgroundColor: occ.classroomColor || '#10b981' }"></div>
                                 <div>
-                                    <h4 class="font-black text-gray-900 group-hover:text-emerald-600 transition-colors">
+                                    <h4 class="font-black text-gray-900 group-hover:text-emerald-700 transition-colors">
                                         {{ occ.sessionName || $t('dashboard.schedule.untitled_class') }}
                                     </h4>
-                                    <div class="flex items-center gap-3 text-xs font-bold text-gray-400 mt-1">
+                                    <div class="flex items-center gap-3 text-xs font-bold text-gray-500 mt-1">
                                         <span>{{ occ.effectiveStartTime?.slice(0, 5) }} - {{
                                             occ.effectiveEndTime?.slice(0, 5) }}</span>
                                         <span v-if="occ.classroomName"
@@ -292,7 +292,7 @@ function formatReportDate(date: string | Date | undefined): string {
                             <div class="flex items-center gap-3">
                                 <span :class="[
                                     'px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest',
-                                    occ.status === 'completed' ? 'bg-emerald-50 text-emerald-600' :
+                                    occ.status === 'completed' ? 'bg-emerald-50 text-emerald-700' :
                                         occ.status === 'cancelled' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'
                                 ]">
                                     {{ $t(`common.status.${occ.status}`) || occ.status }}
@@ -317,7 +317,7 @@ function formatReportDate(date: string | Date | undefined): string {
                     <div
                         class="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-all">
                         <div
-                            class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 mb-3">
+                            class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-700 mb-3">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -325,7 +325,7 @@ function formatReportDate(date: string | Date | undefined): string {
                             </svg>
                         </div>
                         <p class="text-3xl font-black text-gray-900 tracking-tighter">{{ stats.totalStudents }}</p>
-                        <h4 class="text-[11px] font-black text-gray-400 uppercase tracking-widest mt-1">{{
+                        <h4 class="text-[11px] font-black text-gray-500 uppercase tracking-widest mt-1">{{
                             $t('dashboard.stats.total_students') }}</h4>
                     </div>
 
@@ -340,7 +340,7 @@ function formatReportDate(date: string | Date | undefined): string {
                             </svg>
                         </div>
                         <p class="text-3xl font-black text-gray-900 tracking-tighter">{{ stats.activeCourses }}</p>
-                        <h4 class="text-[11px] font-black text-gray-400 uppercase tracking-widest mt-1">{{
+                        <h4 class="text-[11px] font-black text-gray-500 uppercase tracking-widest mt-1">{{
                             $t('dashboard.stats.total_courses') }}</h4>
                     </div>
 
@@ -355,7 +355,7 @@ function formatReportDate(date: string | Date | undefined): string {
                             </svg>
                         </div>
                         <p class="text-3xl font-black text-gray-900 tracking-tighter">{{ stats.todayClasses }}</p>
-                        <h4 class="text-[11px] font-black text-gray-400 uppercase tracking-widest mt-1">{{
+                        <h4 class="text-[11px] font-black text-gray-500 uppercase tracking-widest mt-1">{{
                             $t('dashboard.stats.today_classes') }}</h4>
                     </div>
 
@@ -370,7 +370,7 @@ function formatReportDate(date: string | Date | undefined): string {
                             </svg>
                         </div>
                         <p class="text-3xl font-black text-gray-900 tracking-tighter">{{ pendingReportsCount }}</p>
-                        <h4 class="text-[11px] font-black text-gray-400 uppercase tracking-widest mt-1">{{
+                        <h4 class="text-[11px] font-black text-gray-500 uppercase tracking-widest mt-1">{{
                             $t('dashboard.stats.pending_reports') }}</h4>
                     </div>
                 </div>
@@ -404,7 +404,7 @@ function formatReportDate(date: string | Date | undefined): string {
                                     <div class="min-w-0">
                                         <h4 class="font-black text-gray-900 text-sm truncate">{{ report.studentName }}
                                         </h4>
-                                        <p class="text-[10px] font-bold text-gray-400 truncate">{{ report.className }}
+                                        <p class="text-[10px] font-bold text-gray-500 truncate">{{ report.className }}
                                         </p>
                                     </div>
                                 </div>
@@ -413,7 +413,7 @@ function formatReportDate(date: string | Date | undefined): string {
                                 <span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
                                     {{ report.isMissing ? $t('dashboard.missing') : $t('dashboard.incomplete') }}
                                 </span>
-                                <span class="text-[10px] font-black text-gray-400 uppercase">
+                                <span class="text-[10px] font-black text-gray-500 uppercase">
                                     {{ formatReportDate(report.date) }}
                                 </span>
                             </div>

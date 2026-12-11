@@ -31,7 +31,7 @@
                         class="rounded-full transition-transform hover:scale-125 shadow-sm"
                         :class="[getOccurrenceIndicatorClass(occurrence), props.compact ? 'w-1.5 h-1.5' : 'w-2 h-2']">
                     </div>
-                    <div v-if="getOccurrencesForDate(day.date).length > 4" class="text-[8px] font-black text-gray-400 self-center">
+                    <div v-if="getOccurrencesForDate(day.date).length > 4" class="text-[8px] font-black text-gray-500 self-center">
                         +{{ getOccurrencesForDate(day.date).length - 4 }}
                     </div>
                 </div>
@@ -40,37 +40,37 @@
             <template #details="{ selectedDate }">
                 <!-- Selected Day Details -->
                 <div v-if="!props.compact && selectedDate && getOccurrencesForDate(selectedDate).length > 0"
-                    class="mt-8 p-6 bg-gray-50 rounded-[1.5rem] border border-gray-100 animate-in slide-in-from-top-4 duration-300">
-                    <h3 class="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-4 ml-1">
+                    class="mt-8 p-6 bg-gray-50 rounded-[1.5rem] border border-gray-100 duration-300">
+                    <h3 class="text-[10px] font-black text-emerald-700 uppercase tracking-widest mb-4 ml-1">
                         {{ formatSelectedDate(selectedDate) }}
                     </h3>
                     <div class="space-y-3">
-                        <div v-for="occurrence in getOccurrencesForDate(selectedDate)" :key="occurrence.id"
+                        <button type="button" v-for="occurrence in getOccurrencesForDate(selectedDate)" :key="occurrence.id"
                             @click="$emit('select-occurrence', occurrence)"
-                            class="group flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 transition-all hover:border-emerald-100 hover:shadow-md active:scale-[0.98] cursor-pointer">
-                            <div class="flex min-w-0 items-center gap-3">
-                                <div
-                                    class="w-10 h-10 rounded-xl bg-gray-50 text-gray-400 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-500 transition-colors">
+                            class="group flex w-full min-w-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 transition-all hover:border-emerald-100 hover:shadow-md active:scale-[0.98] cursor-pointer">
+                            <span class="flex min-w-0 items-center gap-3">
+                                <span
+                                    class="w-10 h-10 rounded-xl bg-gray-50 text-gray-500 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-500 transition-colors">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                         stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <div
-                                        class="break-words font-black leading-tight text-gray-900 transition-colors group-hover:text-emerald-700">
-                                        {{ occurrence.sessionName }}</div>
-                                    <div class="mt-0.5 break-words text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                                </span>
+                                <span class="block min-w-0">
+                                    <span
+                                        class="block break-words font-black leading-tight text-gray-900 transition-colors group-hover:text-emerald-700">
+                                        {{ occurrence.sessionName }}</span>
+                                    <span class="block mt-0.5 break-words text-[10px] font-bold uppercase tracking-wider text-gray-500">
                                         {{ occurrence.effectiveStartTime }} - {{ occurrence.effectiveEndTime }}
-                                    </div>
-                                </div>
-                            </div>
+                                    </span>
+                                </span>
+                            </span>
                             <span :class="getOccurrenceStatusBadgeClass(occurrence.status)"
                                 class="shrink-0 rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest">
                                 {{ $t(`attendance.${props.occurrenceStatuses[occurrence.id!] || occurrence.status}`) }}
                             </span>
-                        </div>
+                        </button>
                     </div>
                 </div>
             </template>
@@ -218,7 +218,7 @@ function getOccurrenceStatusBadgeClass(status: string) {
     switch (currentStatus) {
         case 'present':
         case 'late':
-            return 'bg-emerald-50 text-emerald-600 border-emerald-100'
+            return 'bg-emerald-50 text-emerald-700 border-emerald-100'
         case 'absent':
         case 'excused':
             return 'bg-red-50 text-red-600 border-red-100'

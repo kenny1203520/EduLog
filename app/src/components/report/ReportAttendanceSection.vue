@@ -51,13 +51,13 @@ const absenceReasonOptions = computed(() => [
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="radio" value="pending" v-model="attendanceStatus"
                     :disabled="disabled || isSystemManagedAbsence"
-                    class="w-4 h-4 text-gray-400 border-gray-300 focus:ring-gray-400" />
+                    class="w-4 h-4 text-gray-500 border-gray-300 focus:ring-gray-400" />
                 <span class="text-sm font-medium text-gray-700">{{ $t('attendance.pending') }}</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="radio" value="present" v-model="attendanceStatus"
                     :disabled="disabled || isSystemManagedAbsence"
-                    class="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500" />
+                    class="w-4 h-4 text-emerald-700 border-gray-300 focus:ring-emerald-500" />
                 <span class="text-sm font-medium text-gray-700">{{ $t('attendance.present') }}</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">

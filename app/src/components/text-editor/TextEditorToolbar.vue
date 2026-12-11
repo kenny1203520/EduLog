@@ -21,7 +21,7 @@
             <form :id="linkFormId" class="py-1" novalidate @submit.prevent="applyLink">
                 <label :for="linkInputId" class="block text-sm font-bold text-gray-700">{{ t('editor.toolbar.link_url_prompt') }}</label>
                 <input :id="linkInputId" v-model="linkHref" data-autofocus type="url" inputmode="url" autocomplete="url" spellcheck="false"
-                    class="mt-1 min-h-11 w-full rounded-lg border px-3 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                    class="mt-1 min-h-11 w-full rounded-lg border px-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30"
                     :class="linkInvalid ? 'border-red-500' : 'border-gray-300'"
                     :aria-invalid="linkInvalid || undefined" :aria-describedby="linkInvalid ? linkErrorId : undefined" />
                 <p v-if="linkInvalid" :id="linkErrorId" class="mt-1 text-sm text-red-700" role="alert">{{ t('editor.toolbar.link_url_invalid') }}</p>

@@ -105,12 +105,12 @@ function handleSelect(date: Date) {
 <template>
     <div ref="containerRef" class="relative" @keydown.esc="onEscape">
         <button :id="id" type="button" :disabled="disabled" @click="toggle"
-            class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 transition-all text-lg font-bold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-between gap-3"
+            class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 focus:ring-4 transition-all text-lg font-bold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-between gap-3"
             :class="[themeClasses.ring, themeClasses.border]">
-            <span class="truncate" :class="selectedDate ? themeClasses.text : 'text-gray-400'">
+            <span class="truncate" :class="selectedDate ? themeClasses.text : 'text-gray-500'">
                 {{ displayText || placeholder || $t('common.select_placeholder') }}
             </span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-gray-400" fill="none"
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-gray-500" fill="none"
                 viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M8 7V3m8 4V3M5 11h14M7 21h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" />

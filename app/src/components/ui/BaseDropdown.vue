@@ -79,7 +79,7 @@ const themeClasses = computed(() => {
             ring: 'focus:ring-emerald-500/10',
             bg: 'bg-emerald-50',
             border: 'border-emerald-50',
-            hoverText: 'hover:text-emerald-600'
+            hoverText: 'hover:text-emerald-700'
         },
         amber: {
             text: 'text-amber-700',
@@ -124,7 +124,7 @@ function select(value: any) {
                 {{ triggerText || $t('common.select_placeholder') }}
             </span>
             <svg xmlns="http://www.w3.org/2000/svg" 
-                class="h-3.5 w-3.5 transition-transform duration-300 text-gray-400" 
+                class="h-3.5 w-3.5 transition-transform duration-300 text-gray-500" 
                 :class="[isOpen ? 'rotate-180' : '', modelValue !== '' && modelValue !== null ? themeClasses.text : '']" 
                 fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />

@@ -53,9 +53,9 @@ async function refreshData() {
                 <span class="text-sm tracking-tight uppercase">{{ $t('common.back_to_dashboard') }}</span>
             </router-link>
 
-            <button @click="refreshData" :disabled="studentStore.loading"
-                class="p-2 text-gray-400 hover:text-emerald-600 rounded-lg hover:bg-emerald-50 transition-all cursor-pointer">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+            <button type="button" @click="refreshData" :disabled="studentStore.loading" :aria-label="$t('common.refresh')" :title="$t('common.refresh')"
+                class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-600 hover:text-emerald-700 hover:bg-emerald-50 transition-all cursor-pointer">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                     stroke="currentColor" class="w-5 h-5" :class="{ 'animate-spin': studentStore.loading }">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -65,14 +65,14 @@ async function refreshData() {
 
         <!-- Centered Profile Hero Section -->
         <div v-if="studentStore.currentStudent && !studentStore.loading"
-            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 text-center animate-in fade-in slide-in-from-top-4 duration-1000">
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 text-center duration-1000">
             <h1 class="break-words text-3xl font-black tracking-tight text-gray-900 sm:text-5xl mb-4">
                 {{ studentStore.currentStudent.name }}
             </h1>
             <div class="flex min-w-0 flex-wrap items-center justify-center gap-3 text-sm font-bold uppercase tracking-widest text-gray-500">
                 <span>{{ studentStore.currentStudent.displayGrade || $t('student.management.no_grade') }}</span>
                 <span class="text-gray-300">•</span>
-                <span class="min-w-0 break-all font-mono tracking-tight text-gray-400">{{ studentStore.currentStudent.id }}</span>
+                <span class="min-w-0 break-all font-mono tracking-tight text-gray-500">{{ studentStore.currentStudent.id }}</span>
             </div>
             <hr class="mt-12 border-gray-900 border-[0.5px]">
         </div>
@@ -86,12 +86,12 @@ async function refreshData() {
                             class="absolute inset-0 border-4 border-emerald-600 rounded-full border-t-transparent animate-spin">
                         </div>
                     </div>
-                    <p class="text-sm font-bold text-gray-400 uppercase tracking-widest animate-pulse">{{
+                    <p class="text-sm font-bold text-gray-500 uppercase tracking-widest animate-pulse">{{
                         $t('common.loading') }}</p>
                 </div>
 
                 <div v-else-if="studentStore.currentStudent"
-                    class="animate-in fade-in slide-in-from-bottom-4 duration-700">
+                    class="duration-700">
                     <div class="grid min-w-0 grid-cols-1 gap-8 xl:grid-cols-12">
                         <!-- Left Column: Main Details & Enrollments -->
                         <div class="min-w-0 space-y-8 xl:col-span-8">
@@ -129,7 +129,7 @@ async function refreshData() {
                 </div>
 
                 <div v-else class="text-center py-32 bg-white rounded-[2.5rem] border border-dashed border-gray-200">
-                    <div class="inline-flex p-6 bg-gray-50 rounded-full text-gray-400 mb-6">
+                    <div class="inline-flex p-6 bg-gray-50 rounded-full text-gray-500 mb-6">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                             stroke="currentColor" class="w-12 h-12">
                             <path stroke-linecap="round" stroke-linejoin="round"

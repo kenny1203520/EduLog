@@ -3,10 +3,10 @@ const version = __APP_VERSION__
 </script>
 
 <template>
-    <div class="max-w-4xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div class="max-w-4xl mx-auto space-y-8 animate-in">
         <!-- Header -->
         <div class="text-center space-y-4">
-            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-emerald-50 text-emerald-600 shadow-inner mb-2">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-emerald-50 text-emerald-700 shadow-inner mb-2">
                 <img src="/pwa-192x192.png" alt="" width="64" height="64" class="w-16 h-16 rounded-xl shadow-md" />
             </div>
             <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight">
@@ -58,14 +58,14 @@ const version = __APP_VERSION__
             <div class="divide-y divide-gray-50">
                 <router-link to="/dashboard/about/changelog" class="flex items-center justify-between p-4 hover:bg-gray-50 transition-colors group">
                     <div class="flex items-center gap-3">
-                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                        <div class="p-2 bg-emerald-50 text-emerald-700 rounded-lg">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                         </div>
                         <span class="font-medium text-gray-700">{{ $t('about.changelog') }}</span>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </router-link>
@@ -78,7 +78,7 @@ const version = __APP_VERSION__
                         </div>
                         <span class="font-medium text-gray-700">{{ $t('about.github') }}</span>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </a>
@@ -103,7 +103,7 @@ const version = __APP_VERSION__
                         </div>
                         <span class="font-medium text-gray-700">{{ $t('about.docker') }}</span>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </a>
@@ -116,7 +116,7 @@ const version = __APP_VERSION__
                         </div>
                         <span class="font-medium text-gray-700">{{ $t('about.contact') }}</span>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </a>
@@ -125,7 +125,7 @@ const version = __APP_VERSION__
 
         <!-- Footer -->
         <div class="text-center pt-8">
-            <p class="text-sm text-gray-400">
+            <p class="text-sm text-gray-500">
                 {{ $t('about.copyright') }}
             </p>
         </div>
@@ -135,6 +135,12 @@ const version = __APP_VERSION__
 <style scoped>
 .animate-in {
     animation: animate-in 0.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-in {
+        animation: none;
+    }
 }
 
 @keyframes animate-in {

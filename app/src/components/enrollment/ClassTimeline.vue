@@ -32,7 +32,7 @@ const selectedReportId = ref<string | null>(null)
 // Background, border and text per class slot; text keeps 4.5:1 on its background.
 const CLASS_TONES = [
     { bar: 'bg-sky-200 text-sky-950', dot: 'bg-sky-600', border: 'border-sky-400' },
-    { bar: 'bg-emerald-200 text-emerald-950', dot: 'bg-emerald-600', border: 'border-emerald-400' },
+    { bar: 'bg-emerald-200 text-emerald-950', dot: 'bg-emerald-700', border: 'border-emerald-400' },
     { bar: 'bg-violet-200 text-violet-950', dot: 'bg-violet-600', border: 'border-violet-400' },
     { bar: 'bg-orange-200 text-orange-950', dot: 'bg-orange-600', border: 'border-orange-400' },
     { bar: 'bg-teal-200 text-teal-950', dot: 'bg-teal-700', border: 'border-teal-400' },
@@ -100,7 +100,7 @@ defineExpose({ reload: load })
                 </svg>
                 {{ $t('student.class_timeline.title') }}
             </span>
-            <svg class="h-4 w-4 shrink-0 text-gray-400 transition-transform duration-200" :class="{ 'rotate-180': isOpen }"
+            <svg class="h-4 w-4 shrink-0 text-gray-500 transition-transform duration-200" :class="{ 'rotate-180': isOpen }"
                 fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
             </svg>

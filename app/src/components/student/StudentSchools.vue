@@ -184,7 +184,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
 <template>
     <section class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-fit transition-all hover:shadow-md">
         <h2 class="text-2xl font-bold mb-8 flex items-center gap-3 text-gray-800">
-            <div class="p-2 bg-emerald-50 rounded-lg text-emerald-600">
+            <div class="p-2 bg-emerald-50 rounded-lg text-emerald-700">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="w-6 h-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -206,12 +206,12 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                                 <div v-if="s.school_student_id"
                                     class="flex items-center gap-2 text-base font-bold text-gray-800 group">
                                     <span
-                                        class="text-sm font-black text-gray-400 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200 inline-block mb-1">{{
+                                        class="text-sm font-black text-gray-500 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200 inline-block mb-1">{{
                                             $t('student.schools.school_student_id') }}</span>
                                     <span class="font-mono text-gray-800 font-medium">{{ s.school_student_id
                                     }}</span>
                                     <button @click="copyToClipboard(s.school_student_id)"
-                                        class="ml-0.5 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-emerald-50 hover:text-emerald-600 cursor-pointer"
+                                        class="ml-0.5 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-500 transition-all hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer"
                                         :title="$t('common.copy')">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                             stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5">
@@ -224,7 +224,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                                 <div v-if="s.status === 'enrolled' && s.grade"
                                     class="flex items-center gap-2 text-base font-bold text-gray-800">
                                     <span
-                                        class="text-sm font-black text-gray-400 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200 inline-block mb-1">{{
+                                        class="text-sm font-black text-gray-500 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200 inline-block mb-1">{{
                                             $t('student.schools.grade') }}</span>
                                     <span class="font-medium text-gray-800">{{ s.grade }}</span>
                                 </div>
@@ -232,7 +232,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                                 <div v-if="s.status === 'enrolled' && s.class"
                                     class="flex items-center gap-2 text-base font-bold text-gray-800">
                                     <span
-                                        class="text-sm font-black text-gray-400 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200 inline-block mb-1">{{
+                                        class="text-sm font-black text-gray-500 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded border border-gray-200 inline-block mb-1">{{
                                             $t('student.schools.class') }}</span>
                                     <span class="font-medium text-gray-800">{{ s.class }}</span>
                                 </div>
@@ -243,7 +243,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                             <span v-if="s.status"
                                 :class="[
                                     'px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest border',
-                                    s.status === 'enrolled' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 
+                                    s.status === 'enrolled' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 
                                     'bg-gray-100 text-gray-500 border-gray-200'
                                 ]">
                                 {{ $t(`student.schools.status_options.${s.status}`) }}
@@ -256,13 +256,13 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                                         d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 9v7.5" />
                                 </svg>
                                 {{ formatSchoolDate(s.start_date, s.time_zone) }} - {{ s.end_date ? formatSchoolDate(s.end_date, s.time_zone) : $t('student.schools.present') }}
-                                <span class="text-[12px] text-gray-400 font-medium">({{ DateUtils.formatTimeZoneLabel(s.time_zone || preferences.timeZone, preferences.locale) }})</span>
+                                <span class="text-[12px] text-gray-500 font-medium">({{ DateUtils.formatTimeZoneLabel(s.time_zone || preferences.timeZone, preferences.locale) }})</span>
                             </span>
                         </div>
                     </div>
                     <div class="flex space-x-1">
                         <button v-if="canUpdate" @click="startEditSchool(s)"
-                            class="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                            class="p-1.5 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
                             :title="$t('common.edit')">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
@@ -271,7 +271,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                             </svg>
                         </button>
                         <button v-if="canUpdate" @click="confirmDeleteSchool(s.id!)"
-                            class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            class="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                             :title="$t('common.delete')">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
@@ -285,13 +285,13 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                 <div v-else class="space-y-4">
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div class="min-w-0 space-y-1">
-                            <label class="text-sm font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-105-8640">{{
+                            <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-105-8640">{{
                                 $t('student.schools.name') }}</label>
                             <input v-model="editSchoolForm.name"
                                 class="w-full px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm rounded-xl border border-gray-200" id="edulog-studentschools-105-8640">
                         </div>
                         <div class="min-w-0 space-y-1">
-                            <label class="text-sm font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-111-9178">{{
+                            <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-111-9178">{{
                                 $t('student.schools.status') }}</label>
                             <BaseDropdown v-model="editSchoolForm.status" :options="schoolStatusOptions"
                                 theme="emerald"  id="edulog-studentschools-111-9178"/>
@@ -300,7 +300,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div class="min-w-0 space-y-1">
-                            <label class="text-sm font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-120-9714">{{
+                            <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-120-9714">{{
                                 $t('student.schools.school_student_id') }}</label>
                             <input v-model="editSchoolForm.school_student_id"
                                 class="w-full px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm rounded-xl border border-gray-200" id="edulog-studentschools-120-9714">
@@ -308,27 +308,27 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
 
                         <div class="grid min-w-0 grid-cols-2 gap-4">
                             <div class="space-y-1">
-                                <label class="text-sm font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-128-10348">{{
+                                <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-128-10348">{{
                                     $t('student.schools.grade') }}</label>
                                 <input v-model="editSchoolForm.grade"
                                     :disabled="editSchoolForm.status !== 'enrolled'"
                                     :placeholder="editSchoolForm.status !== 'enrolled' ? '-' : ''"
-                                    class="w-full border-gray-300 rounded-lg px-3 py-2 text-sm bg-white disabled:bg-gray-100 disabled:text-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition-colors" id="edulog-studentschools-128-10348">
+                                    class="w-full border-gray-300 rounded-lg px-3 py-2 text-sm bg-white disabled:bg-gray-100 disabled:text-gray-500 focus:ring-2 focus:ring-emerald-500 outline-none transition-colors" id="edulog-studentschools-128-10348">
                             </div>
                             <div class="space-y-1">
-                                <label class="text-sm font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-136-11106">{{
+                                <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-136-11106">{{
                                     $t('student.schools.class') }}</label>
                                 <input v-model="editSchoolForm.class"
                                     :disabled="editSchoolForm.status !== 'enrolled'"
                                     :placeholder="editSchoolForm.status !== 'enrolled' ? '-' : ''"
-                                    class="w-full border-gray-300 rounded-lg px-3 py-2 text-sm bg-white disabled:bg-gray-100 disabled:text-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition-colors" id="edulog-studentschools-136-11106">
+                                    class="w-full border-gray-300 rounded-lg px-3 py-2 text-sm bg-white disabled:bg-gray-100 disabled:text-gray-500 focus:ring-2 focus:ring-emerald-500 outline-none transition-colors" id="edulog-studentschools-136-11106">
                             </div>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="space-y-1">
-                            <label class="text-sm font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-148-11987">{{
+                            <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-148-11987">{{
                                 $t('student.schools.start_date') }}</label>
                             <input type="date" v-model="editSchoolForm.start_date"
                                 class="w-full border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white focus:ring-2 focus:ring-emerald-500 outline-none" id="edulog-studentschools-148-11987">
@@ -338,11 +338,11 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                         </div>
 
                         <div class="space-y-1">
-                            <label class="text-sm font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-158-12737">{{
+                            <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentschools-158-12737">{{
                                 $t('student.schools.end_date') }}</label>
                             <input type="date" v-model="editSchoolForm.end_date"
                                 class="w-full border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white focus:ring-2 focus:ring-emerald-500 outline-none" id="edulog-studentschools-158-12737">
-                            <p class="text-[10px] text-gray-400 text-right mt-0.5">{{
+                            <p class="text-[10px] text-gray-500 text-right mt-0.5">{{
                                 $t('student.schools.present') }}</p>
                         </div>
                     </div>
@@ -354,7 +354,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                             class="px-3 py-1.5 text-gray-500 text-sm hover:text-gray-700 hover:bg-gray-100 rounded transition-colors cursor-pointer">{{
                                 $t('student.cancel') }}</button>
                         <button @click="saveSchool" :disabled="isModifying"
-                            class="px-8 py-2.5 bg-emerald-600 text-white rounded-xl text-base font-black uppercase tracking-widest hover:bg-emerald-700 shadow-lg shadow-emerald-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                            class="px-8 py-2.5 bg-emerald-700 text-white rounded-xl text-base font-black uppercase tracking-widest hover:bg-emerald-800 shadow-lg shadow-emerald-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
@@ -413,14 +413,14 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                                 $t('student.schools.grade') }}</label>
                             <input v-model="newSchool.grade" :disabled="newSchool.status !== 'enrolled'"
                                 :placeholder="newSchool.status !== 'enrolled' ? '-' : ''"
-                                class="w-full border-gray-200 rounded-lg px-3 py-2 text-sm bg-white disabled:bg-gray-100 disabled:text-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition-colors" id="edulog-studentschools-229-17762">
+                                class="w-full border-gray-200 rounded-lg px-3 py-2 text-sm bg-white disabled:bg-gray-100 disabled:text-gray-500 focus:ring-2 focus:ring-emerald-500 outline-none transition-colors" id="edulog-studentschools-229-17762">
                         </div>
                         <div class="space-y-1">
                             <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide" for="edulog-studentschools-236-18426">{{
                                 $t('student.schools.class') }}</label>
                             <input v-model="newSchool.class" :disabled="newSchool.status !== 'enrolled'"
                                 :placeholder="newSchool.status !== 'enrolled' ? '-' : ''"
-                                class="w-full border-gray-200 rounded-lg px-3 py-2 text-sm bg-white disabled:bg-gray-100 disabled:text-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none transition-colors" id="edulog-studentschools-236-18426">
+                                class="w-full border-gray-200 rounded-lg px-3 py-2 text-sm bg-white disabled:bg-gray-100 disabled:text-gray-500 focus:ring-2 focus:ring-emerald-500 outline-none transition-colors" id="edulog-studentschools-236-18426">
                         </div>
                     </div>
                 </div>
@@ -441,7 +441,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                             $t('student.schools.end_date') }}</label>
                         <input type="date" v-model="newSchool.end_date"
                             class="w-full border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-gray-600 focus:ring-2 focus:ring-emerald-500 outline-none" id="edulog-studentschools-257-19892">
-                        <p class="text-[10px] text-gray-400 text-right mt-0.5">{{ $t('student.schools.present')
+                        <p class="text-[10px] text-gray-500 text-right mt-0.5">{{ $t('student.schools.present')
                         }}</p>
                     </div>
                 </div>
@@ -456,8 +456,8 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                         {{ $t('common.cancel') }}
                     </button>
                     <button @click="addSchool" :disabled="isModifying"
-                        class="w-full bg-emerald-600 text-white py-4 rounded-xl hover:bg-emerald-700 text-base font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-50 flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                        <svg v-if="isModifying" class="animate-spin h-4 w-4 text-emerald-600" viewBox="0 0 24 24">
+                        class="w-full bg-emerald-700 text-white py-4 rounded-xl hover:bg-emerald-800 text-base font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-50 flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        <svg v-if="isModifying" class="animate-spin h-4 w-4 text-emerald-700" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                 stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor"

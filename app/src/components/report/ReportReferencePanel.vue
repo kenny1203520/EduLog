@@ -180,7 +180,7 @@
                                         {{ $t(report.attendance_status === 'present' ? 'report.editor.present' : report.attendance_status === 'absent' ? 'report.editor.absent' : 'report.editor.pending_attendance') }}
                                     </span>
                                     <span v-else-if="referenceCompleted(report)"
-                                        class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-600 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full ring-1 ring-emerald-100/50">
+                                        class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full ring-1 ring-emerald-100/50">
                                         {{ $t('report.completed') }}
                                     </span>
                                     <span v-else

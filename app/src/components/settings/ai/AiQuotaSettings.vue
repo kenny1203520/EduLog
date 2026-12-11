@@ -149,7 +149,7 @@ onMounted(async () => {
                 </label>
             </div>
             <div class="md:col-span-2">
-                <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || (form.scope !== 'default' && !form.target_id)">{{ t('ai.settings.save') }}</button>
+                <button type="submit" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || (form.scope !== 'default' && !form.target_id)">{{ t('ai.settings.save') }}</button>
             </div>
         </form>
 
@@ -167,7 +167,7 @@ onMounted(async () => {
                 <label class="block min-w-0 flex-1 text-sm font-bold text-gray-700">{{ t('ai.settings.quota_note') }}
                     <input v-model="adjust.note" maxlength="500" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 px-3 text-sm" />
                 </label>
-                <button type="button" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || !adjust.amount" @click="adjustQuota('grant')">{{ t('ai.settings.quota_grant') }}</button>
+                <button type="button" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || !adjust.amount" @click="adjustQuota('grant')">{{ t('ai.settings.quota_grant') }}</button>
                 <button type="button" class="min-h-11 rounded-xl border border-gray-200 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50" :disabled="saving" @click="adjustQuota('reset')">{{ t('ai.settings.quota_reset') }}</button>
             </div>
         </div>

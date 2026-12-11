@@ -90,7 +90,7 @@ onMounted(load)
                         @click="link(provider)">
                         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gray-100 bg-white"><ProviderIcon :provider="provider" /></span>
                         <span class="min-w-0 flex-1 font-black text-gray-800 group-hover:text-emerald-800">{{ $t('auth.link_provider', { provider: providerLabel(provider) }) }}</span>
-                        <svg class="h-5 w-5 text-gray-400 group-hover:text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
+                        <svg class="h-5 w-5 text-gray-500 group-hover:text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
                     </button>
                 </li>
             </ul>

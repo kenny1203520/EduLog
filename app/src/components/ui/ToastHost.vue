@@ -110,7 +110,7 @@ const icon: Record<Toast['type'], string> = {
                         <ErrorToast v-else class="flex-1" v-bind="toast.content"
                             :labels="{ details: t('errors.toast.details'), copy: t('errors.toast.copy'), copied: t('errors.toast.copied') }" />
                         <button type="button" :data-toast-close="toast.id" :aria-label="t('common.dismiss_notification')"
-                            class="-mr-2 -mt-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white/90 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            class="-mr-2 -mt-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white/90 transition-colors hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white"
                             @click="close(toast, $event)">
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                         </button>

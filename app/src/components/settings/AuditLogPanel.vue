@@ -228,7 +228,7 @@ onMounted(() => {
                 <p v-if="invalidActorId" role="alert" class="text-sm font-semibold text-rose-700 sm:col-span-2 xl:col-span-4">{{ t('rbac.audit_invalid_actor_id') }}</p>
                 <div class="flex flex-wrap justify-end gap-2 sm:col-span-2 xl:col-span-4">
                     <button type="button" class="min-h-10 rounded-lg border border-gray-200 bg-white px-4 text-sm font-bold text-gray-700 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" @click="resetFilters">{{ t('rbac.audit_reset_filters') }}</button>
-                    <button type="submit" :disabled="loading || invalidDateRange || invalidActorId" class="min-h-10 rounded-lg bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">{{ t('rbac.audit_apply_filters') }}</button>
+                    <button type="submit" :disabled="loading || invalidDateRange || invalidActorId" class="min-h-10 rounded-lg bg-emerald-700 px-4 text-sm font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">{{ t('rbac.audit_apply_filters') }}</button>
                 </div>
             </form>
 

@@ -42,13 +42,13 @@ async function submit() {
         <div class="space-y-2">
           <label for="new-password" class="block text-sm font-bold text-gray-700">{{ t('auth.new_password') }}</label>
           <PasswordInput id="new-password" v-model="password" required purpose="new" :minlength="8"
-            input-class="min-h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-medium text-gray-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
+            input-class="min-h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-medium text-gray-800 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
           <p v-if="tooShort" class="text-xs font-semibold text-amber-700">{{ t('auth.password_min_length') }}</p>
         </div>
         <div class="space-y-2">
           <label for="confirm-password" class="block text-sm font-bold text-gray-700">{{ t('auth.confirm_password') }}</label>
           <PasswordInput id="confirm-password" v-model="confirm" required purpose="new" :minlength="8"
-            input-class="min-h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-medium text-gray-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
+            input-class="min-h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-medium text-gray-800 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
           <p v-if="mismatch" class="text-xs font-semibold text-amber-700">{{ t('auth.password_mismatch') }}</p>
         </div>
         <div v-if="errorKey" role="alert" class="rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700">
@@ -56,7 +56,7 @@ async function submit() {
           <RouterLink v-if="errorKey === 'auth.set_password_expired'" to="/forgot-password" class="ml-1 underline">{{ t('auth.forgot_link') }}</RouterLink>
         </div>
         <button type="submit" :disabled="saving || !password || !confirm || mismatch || tooShort"
-          class="min-h-11 w-full rounded-2xl bg-emerald-600 px-4 py-3 font-black text-white hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+          class="min-h-11 w-full rounded-2xl bg-emerald-700 px-4 py-3 font-black text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
           {{ saving ? t('common.saving') : t('auth.set_password_submit') }}
         </button>
       </form>

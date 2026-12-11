@@ -17,14 +17,14 @@ const emit = defineEmits<{
         <div>
             <h3 class="font-black text-gray-900">{{ $t('classroom.class_held_title') }}
             </h3>
-            <p class="text-xs font-bold text-gray-400">
+            <p class="text-xs font-bold text-gray-500">
                 {{ $t('classroom.class_held_subtitle') }}
             </p>
         </div>
 
         <div class="flex items-center gap-4">
             <button type="button" :disabled="copyDisabled" @click="emit('copy-attendance')"
-                class="p-2 rounded-full bg-gray-50 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors disabled:opacity-50"
+                class="p-2 rounded-full bg-gray-50 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors disabled:opacity-50"
                 :aria-label="$t('classroom.copy_attendance')"
                 :title="$t('classroom.copy_attendance')">
                 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -35,7 +35,7 @@ const emit = defineEmits<{
             </button>
 
             <button @click="emit('edit-template')"
-                class="p-2 rounded-full bg-gray-50 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                class="p-2 rounded-full bg-gray-50 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
                 :title="$t('classroom.copy_template_settings')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">

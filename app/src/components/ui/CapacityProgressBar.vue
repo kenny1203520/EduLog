@@ -82,15 +82,15 @@ watch(() => props.isLoading, (loading) => {
 <template>
     <div class="space-y-3">
         <div class="flex items-center justify-between px-1">
-            <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ label || $t('student.enroll_modal.capacity') }}</span>
+            <span class="text-[10px] font-black text-gray-500 uppercase tracking-widest">{{ label || $t('student.enroll_modal.capacity') }}</span>
             <div v-if="!isLoading" class="flex items-center gap-1.5">
                 <span class="text-sm font-black text-gray-900">{{ displayCount }}</span>
                 <span class="text-[10px] font-bold text-gray-300">/</span>
-                <span class="text-[10px] font-black text-gray-400">{{ capacity }}</span>
+                <span class="text-[10px] font-black text-gray-500">{{ capacity }}</span>
             </div>
             <div v-else class="flex items-center gap-2">
                 <div class="w-3 h-3 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin"></div>
-                <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-widest animate-pulse">{{ $t('common.checking') || 'Checking...' }}</span>
+                <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-widest animate-pulse">{{ $t('common.checking') || 'Checking...' }}</span>
             </div>
         </div>
 
@@ -111,7 +111,7 @@ watch(() => props.isLoading, (loading) => {
 
         <!-- Full Warning -->
         <div v-if="isFull && !isLoading" 
-            class="flex items-center gap-2 px-4 py-2 rounded-xl animate-in slide-in-from-top-2"
+            class="flex items-center gap-2 px-4 py-2 rounded-xl"
             :class="[statusBg, statusText]"
         >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">

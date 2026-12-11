@@ -132,7 +132,7 @@ async function copyToClipboard(text: string) {
 <template>
     <section class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-fit transition-all hover:shadow-md">
         <h2 class="text-2xl font-bold mb-8 flex items-center gap-3 text-gray-800">
-            <div class="p-2 bg-emerald-50 rounded-lg text-emerald-600">
+            <div class="p-2 bg-emerald-50 rounded-lg text-emerald-700">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="w-6 h-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -161,7 +161,7 @@ async function copyToClipboard(text: string) {
                             </svg>
                             <a :href="`tel:${c.phone}`" class="min-w-0 flex-1 truncate font-bold text-emerald-700 hover:underline">{{ c.phone }}</a>
                             <button v-if="c.phone" @click="copyToClipboard(c.phone)"
-                                class="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-emerald-50 hover:text-emerald-600 cursor-pointer"
+                                class="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-500 transition-all hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer"
                                 :title="$t('common.copy')">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5">
@@ -178,7 +178,7 @@ async function copyToClipboard(text: string) {
                             </svg>
                             <a :href="`mailto:${c.email}`" class="min-w-0 flex-1 truncate font-bold text-emerald-700 hover:underline">{{ c.email }}</a>
                             <button v-if="c.email" @click="copyToClipboard(c.email)"
-                                class="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-emerald-50 hover:text-emerald-600 cursor-pointer"
+                                class="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-500 transition-all hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer"
                                 :title="$t('common.copy')">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5">
@@ -190,7 +190,7 @@ async function copyToClipboard(text: string) {
                     </div>
                     <div class="flex space-x-1">
                         <button v-if="canUpdate" @click="startEditContact(c)"
-                            class="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                            class="p-1.5 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
                             :title="$t('common.edit')">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-4 h-4">
@@ -199,7 +199,7 @@ async function copyToClipboard(text: string) {
                             </svg>
                         </button>
                         <button v-if="canUpdate" @click="confirmDeleteContact(c.id!)"
-                            class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            class="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                             :title="$t('common.delete')">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-4 h-4">
@@ -226,7 +226,7 @@ async function copyToClipboard(text: string) {
                             class="text-gray-500 text-sm hover:text-gray-700 px-3 py-1.5 rounded hover:bg-gray-100 transition-colors cursor-pointer">{{
                                 $t('student.cancel') }}</button>
                         <button @click="saveContact" :disabled="isModifying"
-                            class="bg-emerald-600 text-white px-8 py-2.5 rounded-xl text-base font-black uppercase tracking-widest hover:bg-emerald-700 shadow-lg shadow-emerald-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                            class="bg-emerald-700 text-white px-8 py-2.5 rounded-xl text-base font-black uppercase tracking-widest hover:bg-emerald-800 shadow-lg shadow-emerald-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
@@ -262,22 +262,22 @@ async function copyToClipboard(text: string) {
                     class="bg-gray-50 p-6 rounded-2xl border border-dashed border-gray-200 hover:border-emerald-200 transition-colors">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div class="space-y-1">
-                            <label class="text-xs font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-134-12264">{{ $t('student.contacts.name') }}</label>
+                            <label class="text-xs font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-134-12264">{{ $t('student.contacts.name') }}</label>
                             <input v-model="newContact.name" :placeholder="$t('student.contacts.name')"
                                 class="w-full border-gray-200 rounded-xl px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm" id="edulog-studentcontacts-134-12264">
                         </div>
                         <div class="space-y-1">
-                            <label class="text-xs font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-139-12795">{{ $t('student.contacts.relation') }}</label>
+                            <label class="text-xs font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-139-12795">{{ $t('student.contacts.relation') }}</label>
                             <input v-model="newContact.relation" :placeholder="$t('student.contacts.relation')"
                                 class="w-full border-gray-200 rounded-xl px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm" id="edulog-studentcontacts-139-12795">
                         </div>
                         <div class="space-y-1">
-                            <label class="text-xs font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-144-13338">{{ $t('student.contacts.phone') }}</label>
+                            <label class="text-xs font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-144-13338">{{ $t('student.contacts.phone') }}</label>
                             <input v-model="newContact.phone" :placeholder="$t('student.contacts.phone')"
                                 class="w-full border-gray-200 rounded-xl px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm" id="edulog-studentcontacts-144-13338">
                         </div>
                         <div class="space-y-1">
-                            <label class="text-xs font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-149-13872">{{ $t('student.contacts.email') }}</label>
+                            <label class="text-xs font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-149-13872">{{ $t('student.contacts.email') }}</label>
                             <div class="relative">
                                 <input v-model="newContact.email" type="email" @blur="contactEmailTouched = true"
                                     :placeholder="$t('student.contacts.email')"
@@ -293,8 +293,8 @@ async function copyToClipboard(text: string) {
                             {{ $t('common.cancel') }}
                         </button>
                         <button @click="addContact" :disabled="isModifying"
-                            class="w-full bg-emerald-600 text-white py-4 rounded-xl hover:bg-emerald-700 text-base font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-50 flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                            <svg v-if="isModifying" class="animate-spin h-4 w-4 text-emerald-600" viewBox="0 0 24 24">
+                            class="w-full bg-emerald-700 text-white py-4 rounded-xl hover:bg-emerald-800 text-base font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-50 flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            <svg v-if="isModifying" class="animate-spin h-4 w-4 text-emerald-700" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor"
                                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">

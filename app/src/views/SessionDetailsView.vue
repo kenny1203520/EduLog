@@ -82,7 +82,7 @@ const {
 </script>
 
 <template>
-    <div class="space-y-8 animate-in fade-in duration-500">
+    <div class="space-y-8 duration-500">
         <SessionHeader data-tour="session.header"
             :session="session"
             :session-time-label="sessionTimeLabel"
@@ -212,7 +212,7 @@ const {
                     <!-- Stats Bar (Conditional or Compact in Split View?) -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6" v-if="!showSplitView && todayOccurrence">
                         <div
-                            class="bg-emerald-600 p-8 rounded-[2.5rem] text-white shadow-xl shadow-emerald-100 flex items-center justify-between">
+                            class="bg-emerald-700 p-8 rounded-[2.5rem] text-white shadow-xl shadow-emerald-100 flex items-center justify-between">
                             <div>
                                 <h4 class="text-[10px] font-black uppercase tracking-[0.2em] opacity-80 mb-2">{{
                                     $t('classroom.total_students') }}</h4>
@@ -229,12 +229,12 @@ const {
                         <div v-if="session"
                             class="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm col-span-2 flex items-center gap-12">
                             <div>
-                                <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2">{{
+                                <h4 class="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] mb-2">{{
                                     $t('classroom.capacity_utilization') }}</h4>
                                 <div class="flex items-end gap-3">
                                     <p class="text-4xl font-black text-gray-900 tracking-tighter">{{
                                         Math.round((occupiedRosterCount / (session?.capacity || 1)) * 100) }}%</p>
-                                    <p class="text-xs font-bold text-gray-400 pb-1">/ {{ session?.capacity }} {{
+                                    <p class="text-xs font-bold text-gray-500 pb-1">/ {{ session?.capacity }} {{
                                         $t('classroom.capacity') }}</p>
                                 </div>
                             </div>
@@ -268,7 +268,7 @@ const {
 
                 <!-- RIGHT COLUMN: Report Editor -->
                 <div v-if="showSplitView && selectedEnrollmentId"
-                    class="animate-in slide-in-from-right-4 duration-500 min-w-0 w-full">
+                    class="duration-500 min-w-0 w-full">
                     <div class="session-report-editor sticky top-20 min-h-0 bg-white rounded-[2.5rem] border border-emerald-100 shadow-xl shadow-emerald-50/50 flex flex-col overflow-hidden">
                         <!-- Header: Fixed at top of sticky box -->
                         <div
@@ -276,7 +276,7 @@ const {
                             <div class="flex items-center gap-4 min-w-0">
                                 <!-- Avatar and Name -->
                                 <div
-                                    class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-xl shrink-0 shadow-lg shadow-emerald-100">
+                                    class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-black text-xl shrink-0 shadow-lg shadow-emerald-100">
                                     {{selectedEditorEnrollment?.studentName?.charAt(0)}}
                                 </div>
                                 <div class="min-w-0">
@@ -285,10 +285,10 @@ const {
                                     </div>
                                     <div class="flex items-center gap-1.5 mt-1">
                                         <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                                        <div class="text-[11px] font-black uppercase tracking-widest text-emerald-600">
+                                        <div class="text-[11px] font-black uppercase tracking-widest text-emerald-700">
                                             {{ displayedOccurrenceDate }}
                                             <span v-if="todayOccurrence?.effectiveStartTime"
-                                                class="ml-1 text-emerald-600">
+                                                class="ml-1 text-emerald-700">
                                                 {{ todayOccurrence.effectiveStartTime.slice(0, 5) }}-{{
                                                     todayOccurrence.effectiveEndTime?.slice(0, 5) }}
                                             </span>
@@ -298,7 +298,7 @@ const {
                             </div>
 
                             <button @click="closeSplitView"
-                                class="w-10 h-10 rounded-xl bg-gray-50 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all flex items-center justify-center group active:scale-90">
+                                class="w-10 h-10 rounded-xl bg-gray-50 text-gray-500 hover:text-red-500 hover:bg-red-50 transition-all flex items-center justify-center group active:scale-90">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -347,7 +347,7 @@ const {
                                 @save-error="handleSaveError" @conflict="handleConflict"
                                 @restored="handleReportRestored" class="h-full border-none shadow-none rounded-none" />
 
-                            <div v-else class="flex flex-col items-center justify-center py-20 text-gray-400">
+                            <div v-else class="flex flex-col items-center justify-center py-20 text-gray-500">
                                 <p class="font-bold">{{ $t('report.no_report_today') }}</p>
                                 <p class="text-xs mt-1">{{ $t('report.is_student_active_hint') }}</p>
                             </div>

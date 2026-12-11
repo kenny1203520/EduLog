@@ -37,13 +37,13 @@ const choices: DashboardScheduleSelection[] = ['inherit', 'all', 'assigned', 'hi
 
 const selectedClass: Record<DashboardScheduleSelection, string> = {
     inherit: 'bg-gray-700 text-white',
-    all: 'bg-emerald-600 text-white',
+    all: 'bg-emerald-700 text-white',
     assigned: 'bg-amber-700 text-white',
     hidden: 'bg-red-600 text-white'
 }
 
 const resultClass: Record<DashboardScheduleMode, string> = {
-    all: 'text-emerald-600',
+    all: 'text-emerald-700',
     assigned: 'text-amber-700',
     hidden: 'text-red-600'
 }

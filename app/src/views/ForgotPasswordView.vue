@@ -34,12 +34,12 @@ async function submit() {
         <label class="block space-y-2 text-sm font-bold text-gray-700" for="forgot-email">
           <span>{{ t('auth.email') }}</span>
           <input id="forgot-email" v-model="email" type="email" required autocomplete="email" maxlength="320"
-            class="min-h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-medium text-gray-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+            class="min-h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-medium text-gray-800 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
             :placeholder="t('auth.email_placeholder')" />
         </label>
         <p v-if="failed" role="alert" class="rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700">{{ t('auth.error_unexpected') }}</p>
         <button type="submit" :disabled="sending || !email.trim()"
-          class="min-h-11 w-full rounded-2xl bg-emerald-600 px-4 py-3 font-black text-white hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+          class="min-h-11 w-full rounded-2xl bg-emerald-700 px-4 py-3 font-black text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
           {{ sending ? t('common.processing') : t('auth.forgot_submit') }}
         </button>
       </form>

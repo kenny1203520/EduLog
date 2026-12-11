@@ -24,7 +24,7 @@ function getChangeTypeClass(type: string) {
 </script>
 
 <template>
-    <div class="max-w-3xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div class="max-w-3xl mx-auto space-y-8 animate-in">
         <!-- Header -->
         <BasePageHeader
             :title="$t('about.changelog')"
@@ -32,12 +32,12 @@ function getChangeTypeClass(type: string) {
         >
             <template #overline>
                 <div class="flex items-center gap-2">
-                    <button @click="router.back()" class="p-1 hover:bg-emerald-50 rounded-lg transition-colors text-emerald-600">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <button type="button" @click="router.back()" :aria-label="$t('common.back')" :title="$t('common.back')" class="flex min-h-11 min-w-11 items-center justify-center hover:bg-emerald-50 rounded-lg transition-colors text-emerald-700">
+                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>
                     </button>
-                    <span class="text-xs font-semibold uppercase tracking-[0.35em] text-emerald-600">{{ $t('nav.about') }}</span>
+                    <span class="text-xs font-semibold uppercase tracking-[0.35em] text-emerald-700">{{ $t('nav.about') }}</span>
                 </div>
             </template>
         </BasePageHeader>
@@ -49,7 +49,7 @@ function getChangeTypeClass(type: string) {
                 class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
                 
                 <!-- Icon -->
-                <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-white shadow-md text-emerald-600 z-10 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-white shadow-md text-emerald-700 z-10 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
                     <div class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></div>
                 </div>
 
@@ -57,7 +57,7 @@ function getChangeTypeClass(type: string) {
                 <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-4">
                         <div class="font-bold text-gray-900 text-xl">v{{ entry.version }}</div>
-                        <time class="text-xs font-medium text-gray-400 bg-gray-50 px-2 py-1 rounded">{{ entry.date }}</time>
+                        <time class="text-xs font-medium text-gray-500 bg-gray-50 px-2 py-1 rounded">{{ entry.date }}</time>
                     </div>
 
                     <div class="space-y-4">
@@ -94,7 +94,7 @@ function getChangeTypeClass(type: string) {
                 </svg>
                 {{ $t('about.github_changelog') }}
             </a>
-            <p class="text-sm text-gray-400">
+            <p class="text-sm text-gray-500">
                 {{ $t('about.copyright') }}
             </p>
         </div>
@@ -104,6 +104,12 @@ function getChangeTypeClass(type: string) {
 <style scoped>
 .animate-in {
     animation: animate-in 0.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-in {
+        animation: none;
+    }
 }
 
 @keyframes animate-in {

@@ -58,12 +58,12 @@ const editorModal = ref<InstanceType<typeof CopyTemplateEditorModal> | null>(nul
                     <p class="text-sm font-bold text-amber-900">{{ $t('classroom.copy_template_scope') }}</p>
                     <label class="flex items-center gap-2 text-sm text-amber-900/90">
                         <input v-model="scope" type="radio" value="class_session"
-                            class="border-gray-300 text-emerald-600 focus:ring-emerald-500" />
+                            class="border-gray-300 text-emerald-700 focus:ring-emerald-500" />
                         {{ $t('classroom.copy_template_scope_session') }}
                     </label>
                     <label class="flex items-center gap-2 text-sm text-amber-900/90">
                         <input v-model="scope" type="radio" value="user_default"
-                            class="border-gray-300 text-emerald-600 focus:ring-emerald-500" />
+                            class="border-gray-300 text-emerald-700 focus:ring-emerald-500" />
                         {{ $t('classroom.copy_template_scope_user') }}
                     </label>
                 </div>

@@ -85,7 +85,7 @@ onMounted(load)
                     <SearchableSelect v-model="sessionId" :options="sessionOptions" :placeholder="t('common.select_placeholder')" :aria-label="t('rbac.scope.class_session')" />
                 </div>
             </div>
-            <p v-if="loading" class="py-8 text-center text-sm font-bold text-gray-400">{{ t('common.loading') }}</p>
+            <p v-if="loading" class="py-8 text-center text-sm font-bold text-gray-500">{{ t('common.loading') }}</p>
             <RolePermissionEditor v-else-if="contextReady" domain="teaching"
                 :policy-scope-type="policyScopeType" :policy-scope-id="policyScopeId"
                 :can-manage-role-definitions="scopeMode === 'global'" />

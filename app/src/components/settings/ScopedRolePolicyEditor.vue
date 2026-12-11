@@ -90,9 +90,9 @@ function update(roleId: string, effect: PolicySelection) {
             <div class="min-w-0">
                 <p class="truncate font-black text-gray-800" :title="roleDisplayName(role, t)">{{ roleDisplayName(role, t) }}</p>
                 <p v-if="role.is_protected" class="mt-1 text-xs font-bold text-amber-700">{{ $t('rbac.protected_read_only') }}</p>
-                <p class="mt-1 text-xs font-bold text-gray-400">
+                <p class="mt-1 text-xs font-bold text-gray-500">
                     {{ $t(`${labelNamespace}.effective`) }}:
-                    <span :class="effectiveFor(role.id).effect === 'deny' ? 'text-red-600' : effectiveFor(role.id).effect === 'allow' ? 'text-emerald-600' : 'text-gray-500'">
+                    <span :class="effectiveFor(role.id).effect === 'deny' ? 'text-red-600' : effectiveFor(role.id).effect === 'allow' ? 'text-emerald-700' : 'text-gray-500'">
                         {{ resultLabel(role.id) }}
                     </span>
                     · {{ sourceLabel(role.id) }}
@@ -103,14 +103,14 @@ function update(roleId: string, effect: PolicySelection) {
                 <button v-for="effect in choices" :key="effect" type="button"
                     class="min-w-0 flex-1 rounded-lg px-2.5 py-2 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
                     :class="modelValue[role.id] === effect
-                        ? effect === 'allow' ? 'bg-emerald-600 text-white' : effect === 'deny' ? 'bg-red-600 text-white' : 'bg-gray-700 text-white'
+                        ? effect === 'allow' ? 'bg-emerald-700 text-white' : effect === 'deny' ? 'bg-red-600 text-white' : 'bg-gray-700 text-white'
                         : 'text-gray-500 hover:bg-gray-100'"
                     :aria-pressed="modelValue[role.id] === effect" :disabled="disabled || role.is_protected"
                     @click="update(role.id, effect)">
                     {{ $t(`${labelNamespace}.${effect}`) }}
                 </button>
             </div>
-            <p v-if="!compact" class="text-xs font-bold text-gray-400">
+            <p v-if="!compact" class="text-xs font-bold text-gray-500">
                 {{ $t(`${labelNamespace}.inherited`) }}:
                 {{ resultLabel(role.id, true) }} · {{ sourceLabel(role.id, true) }}
             </p>

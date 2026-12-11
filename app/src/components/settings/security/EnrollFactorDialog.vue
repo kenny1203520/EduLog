@@ -96,7 +96,7 @@ onBeforeUnmount(discardUnverified)
         <ol class="mb-6 flex items-center gap-2" :aria-label="$t('auth.enroll_progress')">
             <li v-for="(item, index) in steps" :key="item" class="flex flex-1 items-center gap-2" :aria-current="index === stepIndex ? 'step' : undefined">
                 <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black transition-colors duration-200"
-                    :class="index < stepIndex ? 'bg-emerald-600 text-white' : index === stepIndex ? 'bg-emerald-100 text-emerald-800 ring-2 ring-emerald-600' : 'bg-gray-100 text-gray-500'">
+                    :class="index < stepIndex ? 'bg-emerald-700 text-white' : index === stepIndex ? 'bg-emerald-100 text-emerald-800 ring-2 ring-emerald-600' : 'bg-gray-100 text-gray-500'">
                     <svg v-if="index < stepIndex" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0z" clip-rule="evenodd" /></svg>
                     <template v-else>{{ index + 1 }}</template>
                 </span>
@@ -158,7 +158,7 @@ onBeforeUnmount(discardUnverified)
 
         <div v-else class="space-y-5">
             <div class="flex items-center gap-3 rounded-2xl bg-emerald-50 p-4 text-emerald-900">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><MethodIcon name="shield" /></span>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white"><MethodIcon name="shield" /></span>
                 <p class="font-bold">{{ $t('auth.enroll_success', { method: name.trim() || factorLabel }) }}</p>
             </div>
             <template v-if="codes.length">

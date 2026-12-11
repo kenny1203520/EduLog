@@ -273,7 +273,7 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer) })
                 <h4 id="classroom-role-assignments-title" class="text-lg font-black text-gray-900">{{ t('classroom.role_assignments.title') }}</h4>
                 <p class="mt-1 max-w-3xl text-sm leading-6 text-gray-600">{{ t('classroom.role_assignments.scope_hint') }}</p>
             </div>
-            <button v-if="canManage" type="button" class="min-h-11 shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" :disabled="!canListUsers || !roles.length || loading" @click="openCreateForm">
+            <button v-if="canManage" type="button" class="min-h-11 shrink-0 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" :disabled="!canListUsers || !roles.length || loading" @click="openCreateForm">
                 {{ t('classroom.role_assignments.add') }}
             </button>
         </header>
@@ -310,7 +310,7 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer) })
             <p v-if="formError" role="alert" class="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-700">{{ t(formError) }} <span v-if="formRequestId">{{ t('errors.request_reference', { id: formRequestId }) }}</span></p>
             <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
                 <button type="button" class="min-h-11 rounded-xl px-4 py-2 text-sm font-bold text-gray-600 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400" :disabled="saving" @click="clearForm">{{ t('common.cancel') }}</button>
-                <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-5 py-2 text-sm font-black text-white hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-50" :disabled="saving || !selectedUserId || !selectedRoleId || !effectiveFrom">
+                <button type="submit" class="min-h-11 rounded-xl bg-emerald-700 px-5 py-2 text-sm font-black text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-50" :disabled="saving || !selectedUserId || !selectedRoleId || !effectiveFrom">
                     {{ saving ? t('common.loading') : t('common.save') }}
                 </button>
             </div>

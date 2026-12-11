@@ -5,7 +5,7 @@
         <!-- Header with Month Navigation -->
         <div class="flex items-center justify-between" :class="compact ? 'mb-4' : 'mb-8'">
             <button @click="previousMonth"
-                class="text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all active:scale-95"
+                class="text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-xl transition-all active:scale-95"
                 :class="compact ? 'p-2' : 'p-3'"
                 :title="$t('common.prev_month')">
                 <svg :class="compact ? 'w-4 h-4' : 'w-6 h-6'" fill="none" stroke="currentColor"
@@ -19,7 +19,7 @@
             </h2>
 
             <button @click="nextMonth"
-                class="text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all active:scale-95"
+                class="text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-xl transition-all active:scale-95"
                 :class="compact ? 'p-2' : 'p-3'"
                 :title="$t('common.next_month')">
                 <svg :class="compact ? 'w-4 h-4' : 'w-6 h-6'" fill="none" stroke="currentColor"
@@ -32,7 +32,7 @@
         <!-- Day Headers -->
         <div class="grid grid-cols-7" :class="compact ? 'gap-1 mb-2' : 'gap-3 mb-4'">
             <div v-for="day in dayHeaders" :key="day"
-                class="text-center text-[10px] font-black text-gray-400 uppercase tracking-widest"
+                class="text-center text-[10px] font-black text-gray-500 uppercase tracking-widest"
                 :class="compact ? 'py-1' : 'py-2'">
                 {{ day }}
             </div>
@@ -232,7 +232,7 @@ function dayLabel(day: BaseCalendarDay) {
 function dayNumberClass(day: BaseCalendarDay) {
     if (!day.isCurrentMonth) return 'text-gray-300'
     if (isDisabled(day)) return 'text-gray-300'
-    return day.isToday ? 'text-emerald-600' : 'text-gray-900'
+    return day.isToday ? 'text-emerald-700' : 'text-gray-900'
 }
 
 function selectDay(date: Date) {

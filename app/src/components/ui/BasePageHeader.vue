@@ -42,7 +42,7 @@ defineProps<Props>()
           </div>
           <div class="flex-1 min-w-0">
             <p v-if="overline || $slots.overline" 
-               class="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-600 mb-0.5"
+               class="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-700 mb-0.5"
                :class="inlineActionsMobile ? 'truncate' : ''"
             >
               <slot name="overline">{{ overline }}</slot>

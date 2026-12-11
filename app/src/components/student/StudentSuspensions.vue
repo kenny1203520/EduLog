@@ -14,7 +14,7 @@
                             {{ $t('student.suspension.start_date') }} <span class="text-red-500">*</span>
                         </label>
                         <input type="date" v-model="newSuspension.startDate"
-                            class="w-full bg-white border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-studentsuspensions-30-1850">
+                            class="w-full bg-white border-gray-100 rounded-2xl px-5 py-3 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-studentsuspensions-30-1850">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentsuspensions-37-2503">
@@ -24,7 +24,7 @@
                             }})</span>
                         </label>
                         <input type="date" v-model="newSuspension.endDate"
-                            class="w-full bg-white border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-studentsuspensions-37-2503">
+                            class="w-full bg-white border-gray-100 rounded-2xl px-5 py-3 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-studentsuspensions-37-2503">
                     </div>
                     <div class="md:col-span-2 space-y-2">
                         <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentsuspensions-47-3339">
@@ -32,7 +32,7 @@
                         </label>
                         <input type="text" v-model="newSuspension.reason"
                             :placeholder="$t('student.suspension.reason_placeholder')"
-                            class="w-full bg-white border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-studentsuspensions-47-3339">
+                            class="w-full bg-white border-gray-100 rounded-2xl px-5 py-3 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-studentsuspensions-47-3339">
                     </div>
                 </div>
                 <div class="mt-8 flex justify-end">
@@ -83,7 +83,7 @@
                                         class="block text-[10px] font-black text-emerald-700 uppercase tracking-widest ml-1" for="edulog-studentsuspensions-99-7382">{{
                                             $t('student.suspension.end_date') }}</label>
                                     <input type="date" v-model="editForm.endDate"
-                                        class="w-full text-sm font-bold bg-gray-50 border-gray-100 rounded-xl px-4 py-2 hover:bg-white transition-colors focus:ring-4 focus:ring-emerald-500/10 outline-none focus:border-emerald-500" id="edulog-studentsuspensions-99-7382">
+                                        class="w-full text-sm font-bold bg-gray-50 border-gray-100 rounded-xl px-4 py-2 hover:bg-white transition-colors focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500" id="edulog-studentsuspensions-99-7382">
                                     <div class="mt-2 ml-1">
                                         <label
                                             class="inline-flex items-center text-[10px] font-black text-gray-600 hover:text-emerald-700 cursor-pointer transition-colors uppercase tracking-widest">
@@ -99,7 +99,7 @@
                                         class="block text-[10px] font-black text-emerald-700 uppercase tracking-widest ml-1" for="edulog-studentsuspensions-115-8931">{{
                                             $t('student.suspension.reason') }}</label>
                                     <input type="text" v-model="editForm.reason"
-                                        class="w-full text-sm font-bold bg-gray-50 border-gray-100 rounded-xl px-4 py-2 hover:bg-white transition-colors focus:ring-4 focus:ring-emerald-500/10 outline-none focus:border-emerald-500" id="edulog-studentsuspensions-115-8931">
+                                        class="w-full text-sm font-bold bg-gray-50 border-gray-100 rounded-xl px-4 py-2 hover:bg-white transition-colors focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500" id="edulog-studentsuspensions-115-8931">
                                 </div>
                             </div>
                             <div class="flex justify-end gap-3 pt-4 border-t border-gray-50">

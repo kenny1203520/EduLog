@@ -197,6 +197,11 @@ async function scan(browser, route, scheme, signedIn) {
     // A redirect (to /login or the dashboard) would scan the wrong page.
     assert.equal(new URL(page.url()).pathname, route, `${route} redirected to ${page.url()}`)
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    // A11Y_DETAILS=button-name,link-name prints where those rules fail, to find what to fix.
+    const details = (process.env.A11Y_DETAILS ?? '').split(',').filter(Boolean)
+    for (const violation of violations.filter(v => details.includes(v.id))) {
+      for (const node of violation.nodes) console.log(`${route} ${violation.id}: ${node.target.join(' ')} ${node.html.slice(0, 160)}`)
+    }
     return Object.fromEntries(violations.map(v => [`${v.id} (${v.impact})`, v.nodes.length]).sort())
   } finally {
     await context.close()

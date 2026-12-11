@@ -61,7 +61,7 @@ const hasBio = computed(() => Boolean(props.teacher.bio_document || props.teache
 
         <div class="flex-1 space-y-6 overflow-y-auto p-4 sm:p-5">
             <div v-if="canEdit || canArchive || canLinkAccount" class="flex flex-wrap gap-2">
-                <button v-if="canEdit" type="button" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition-colors hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                <button v-if="canEdit" type="button" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition-colors hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                     @click="emit('edit')">{{ t('teacher.directory.edit') }}</button>
                 <button v-if="canLinkAccount" type="button" class="min-h-11 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
                     @click="emit('link-account')">{{ t('teacher.directory.account_manage') }}</button>

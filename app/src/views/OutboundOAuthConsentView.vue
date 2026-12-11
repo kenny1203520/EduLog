@@ -12,6 +12,10 @@ const details = ref<OAuthConsentDetails>()
 const loading = ref(true)
 const submitting = ref(false)
 const problem = ref<'invalid' | 'unavailable' | null>(null)
+/** Where the answer is sent: the client chooses its own name, so the host is what tells the user who is asking. */
+const redirectHost = computed(() => {
+  try { return details.value ? new URL(details.value.redirect_uri).host : '' } catch { return '' }
+})
 let request = 0
 
 function returnToApp(url: string) {
@@ -74,13 +78,14 @@ async function decide(action: 'approve' | 'deny') {
       </button>
       <div v-if="details" class="mt-4 space-y-4">
         <p>{{ t('oauthServer.request', { app: details.client.name || details.client.id }) }}</p>
+        <p v-if="redirectHost" class="break-all text-sm text-gray-700">{{ t('oauthServer.redirect_host') }} <strong class="font-bold text-gray-900">{{ redirectHost }}</strong></p>
         <p v-if="details.user.email" class="break-all text-sm text-gray-600">{{ details.user.email }}</p>
         <ul class="list-disc space-y-1 pl-5 text-gray-700">
           <li v-for="scope in details.scope.split(/\s+/)" :key="scope">{{ oauthScopeLabel(scope, t) }}</li>
         </ul>
         <div class="flex flex-wrap justify-end gap-3">
           <button type="button" class="btn-base" :disabled="submitting" @click="decide('deny')">{{ t('oauthServer.deny') }}</button>
-          <button type="button" class="btn-base bg-emerald-700 text-white" :disabled="submitting" @click="decide('approve')">{{ t('oauthServer.approve') }}</button>
+          <button type="button" class="btn-base border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800" :disabled="submitting" @click="decide('approve')">{{ t('oauthServer.approve') }}</button>
         </div>
       </div>
       <RouterLink v-else-if="problem === 'invalid'" class="mt-4 inline-block text-emerald-800 underline" to="/dashboard">

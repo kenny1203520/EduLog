@@ -368,7 +368,7 @@ const labelClass = 'mb-1 block text-sm font-bold text-slate-700'
                                 </label>
                                 <div class="flex gap-2 md:col-span-2 md:justify-end">
                                     <button type="button" class="min-h-11 rounded-xl border border-rose-200 px-4 text-sm font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-50" :disabled="credentialSaving" @click="deleteCredential(credential)">{{ t('common.delete') }}</button>
-                                    <button type="button" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50" :disabled="credentialSaving" @click="updateCredential(credential)">{{ t('common.save') }}</button>
+                                    <button type="button" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50" :disabled="credentialSaving" @click="updateCredential(credential)">{{ t('common.save') }}</button>
                                 </div>
                             </div>
                             <p v-if="!credentials.length" class="rounded-xl border border-dashed border-emerald-200 bg-white/70 px-3 py-4 text-center text-sm text-slate-500">{{ t('teacher.credentials_empty') }}</p>
@@ -409,7 +409,7 @@ const labelClass = 'mb-1 block text-sm font-bold text-slate-700'
 
             <footer class="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4">
                 <button type="button" class="min-h-11 rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 hover:bg-slate-50" @click="emit('close')">{{ t('common.cancel') }}</button>
-                <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60" :disabled="saving || loading">
+                <button type="submit" class="min-h-11 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60" :disabled="saving || loading">
                     {{ saving ? t('common.saving') : t('common.save') }}
                 </button>
             </footer>

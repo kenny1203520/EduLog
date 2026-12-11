@@ -186,7 +186,7 @@ async function refreshData() {
     <section data-tour="student.enrollments" class="min-w-0 overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all hover:shadow-md sm:p-6">
         <div class="flex justify-between items-center mb-8">
             <h2 class="text-2xl font-bold flex items-center gap-3 text-gray-800">
-                <div class="p-2 bg-emerald-50 rounded-lg text-emerald-600">
+                <div class="p-2 bg-emerald-50 rounded-lg text-emerald-700">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="w-6 h-6">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -198,7 +198,7 @@ async function refreshData() {
         </div>
 
         <div v-if="enrollments.length === 0"
-            class="text-center py-12 bg-gray-50 rounded-xl border border-dashed border-gray-200 text-gray-400 font-medium italic mb-6">
+            class="text-center py-12 bg-gray-50 rounded-xl border border-dashed border-gray-200 text-gray-500 font-medium italic mb-6">
             {{ $t("student.internal_courses.no_enrollments") }}
         </div>
 
@@ -231,7 +231,7 @@ async function refreshData() {
                                 <span v-if="e.status" :class="[
                                     'px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest border',
                                     e.status === 'regular'
-                                        ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
+                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
                                         : e.status === 'trial'
                                             ? 'bg-blue-50 text-blue-600 border-blue-100'
                                             : e.status === 'completed'
@@ -248,7 +248,7 @@ async function refreshData() {
                                             d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 9v7.5" />
                                     </svg>
                                     {{ e.formattedStartDate }}
-                                    <span class="text-[12px] text-gray-400 font-medium">({{ DateUtils.formatTimeZoneLabel(e.timeZone || preferences.timeZone, preferences.locale)
+                                    <span class="text-[12px] text-gray-500 font-medium">({{ DateUtils.formatTimeZoneLabel(e.timeZone || preferences.timeZone, preferences.locale)
                                         }})</span>
                                 </span>
                             </div>
@@ -256,7 +256,7 @@ async function refreshData() {
 
                         <div class="flex shrink-0 flex-wrap items-center justify-end gap-1 xl:pt-1">
                                 <button @click="openSuspensions(e.id)"
-                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-gray-400 transition-all hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-gray-500 transition-all hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                                     :title="$t('student.suspension.title')">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="2" stroke="currentColor" class="w-5 h-5">
@@ -265,7 +265,7 @@ async function refreshData() {
                                     </svg>
                                 </button>
                                 <button @click="startEditEnrollment(e)"
-                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-gray-400 transition-all hover:bg-emerald-50 hover:text-emerald-600 cursor-pointer"
+                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-gray-500 transition-all hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer"
                                     :title="$t('common.edit')">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="2" stroke="currentColor" class="w-5 h-5">
@@ -274,7 +274,7 @@ async function refreshData() {
                                     </svg>
                                 </button>
                                 <button @click="confirmRemoveEnrollment(e.id)"
-                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-gray-400 transition-all hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-gray-500 transition-all hover:bg-red-50 hover:text-red-600 cursor-pointer"
                                     :title="$t('common.delete')">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="2" stroke="currentColor" class="w-5 h-5">
@@ -289,7 +289,7 @@ async function refreshData() {
                             class="grid w-full min-w-0 gap-2"
                             style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));">
                                 <router-link :to="{ name: 'lesson-reports', params: { enrollmentId: e.id } }"
-                                    class="inline-flex min-h-11 w-full justify-center whitespace-normal text-center leading-tight px-3 py-2 bg-emerald-600 border border-emerald-600 text-white text-sm font-black rounded-xl hover:bg-emerald-700 transition-all shadow-sm cursor-pointer active:scale-95 items-center gap-1.5">
+                                    class="inline-flex min-h-11 w-full justify-center whitespace-normal text-center leading-tight px-3 py-2 bg-emerald-700 border border-emerald-600 text-white text-sm font-black rounded-xl hover:bg-emerald-800 transition-all shadow-sm cursor-pointer active:scale-95 items-center gap-1.5">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                                     </svg>
@@ -333,7 +333,7 @@ async function refreshData() {
                 <!-- Edit Mode -->
                 <div v-else class="space-y-4">
                     <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
-                        <p class="text-xs font-black text-emerald-600 uppercase tracking-widest mb-2">
+                        <p class="text-xs font-black text-emerald-700 uppercase tracking-widest mb-2">
                             {{ $t("student.internal_courses.edit_enrollment") }}
                         </p>
                         <h3 class="text-xl font-black text-gray-900 leading-tight break-words">
@@ -353,7 +353,7 @@ async function refreshData() {
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
                         <div class="space-y-1">
-                            <label class="text-sm font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentenrollments-172-15119">{{
+                            <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentenrollments-172-15119">{{
                                 $t("student.enroll_modal.type") }}</label>
                             <select v-model="editEnrollmentForm.enrollment_type"
                                 class="w-full px-4 py-3 text-base font-bold bg-white shadow-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all" id="edulog-studentenrollments-172-15119">
@@ -372,20 +372,20 @@ async function refreshData() {
                             </select>
                         </div>
                         <div class="space-y-1">
-                            <label class="text-sm font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentenrollments-191-16456">{{
+                            <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentenrollments-191-16456">{{
                                 $t("student.internal_courses.start_date") }}</label>
                             <input type="date" v-model="editEnrollmentForm.start_date"
                                 class="w-full px-4 py-3 text-base font-bold bg-white shadow-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"  id="edulog-studentenrollments-191-16456"/>
                         </div>
                         <div class="space-y-1">
-                            <label class="text-sm font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentenrollments-197-17025">{{
+                            <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentenrollments-197-17025">{{
                                 $t("student.internal_courses.external_link") }}</label>
                             <input type="url" v-model="editEnrollmentForm.external_link"
                                 class="w-full px-4 py-3 text-base font-bold bg-white shadow-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                                 :placeholder="$t('common.optional')"  id="edulog-studentenrollments-197-17025"/>
                         </div>
                         <div class="space-y-1">
-                            <label class="text-sm font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentenrollments-204-17668">{{
+                            <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentenrollments-204-17668">{{
                                 $t("student.internal_courses.koding_admission_id") }}</label>
                             <input type="text" v-model="editEnrollmentForm.koding_admission_id"
                                 class="w-full px-4 py-3 text-base font-bold bg-white shadow-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
@@ -397,11 +397,11 @@ async function refreshData() {
                     </div>
                     <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
                         <button @click="cancelEditEnrollment"
-                            class="px-4 py-2 text-sm font-black text-gray-400 hover:text-gray-600 transition-colors uppercase tracking-widest cursor-pointer">
+                            class="px-4 py-2 text-sm font-black text-gray-500 hover:text-gray-600 transition-colors uppercase tracking-widest cursor-pointer">
                             {{ $t("common.cancel") }}
                         </button>
                         <button @click="saveEnrollment()" :disabled="isModifying"
-                            class="px-6 py-2 bg-emerald-600 text-white rounded-xl text-sm font-black hover:bg-emerald-700 shadow-lg shadow-emerald-50 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2">
+                            class="px-6 py-2 bg-emerald-700 text-white rounded-xl text-sm font-black hover:bg-emerald-800 shadow-lg shadow-emerald-50 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
@@ -418,7 +418,7 @@ async function refreshData() {
 
         <!-- Add Enrollment Button at the bottom -->
         <button @click="showEnrollModal = true"
-            class="w-full py-5 bg-white border-2 border-dashed border-gray-200 rounded-[2.5rem] text-gray-500 text-lg font-black uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-600 transition-all cursor-pointer group shadow-sm">
+            class="w-full py-5 bg-white border-2 border-dashed border-gray-200 rounded-[2.5rem] text-gray-500 text-lg font-black uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 transition-all cursor-pointer group shadow-sm">
             <div class="p-2 bg-gray-100 rounded-xl group-hover:bg-emerald-100 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3"
                     stroke="currentColor" class="w-5 h-5">

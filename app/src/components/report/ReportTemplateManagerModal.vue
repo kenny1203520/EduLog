@@ -82,7 +82,7 @@ const reportTemplateModal = ref<InstanceType<typeof CopyTemplateEditorModal> | n
                             class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500"  id="edulog-reporteditor-681-47986"/>
                     </div>
                     <button @click="emit('apply')"
-                        class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700">
+                        class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-800">
                         {{ $t('report.editor.template_apply_to_report') }}
                     </button>
                 </div>
