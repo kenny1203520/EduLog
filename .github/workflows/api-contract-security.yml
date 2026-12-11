@@ -31,12 +31,7 @@ jobs:
       - name: Run migration and security static tests
         run: >-
           deno test --allow-read
-          supabase/tests/migration_chain_static_test.ts
-          supabase/tests/core_rls_fixture_static_test.ts
-          supabase/tests/teacher_permission_migration_static_test.ts
-          supabase/tests/migration_hardening_static_test.ts
+          supabase/tests/baseline_static_test.ts
           supabase/tests/frontend_runtime_config_static_test.ts
-          supabase/tests/rate_limit_static_test.ts
-          supabase/tests/database_linter_static_test.ts
       - name: Verify Caddy runtime authentication query redaction
         run: bash supabase/tests/caddy_runtime_log_redaction_test.sh
