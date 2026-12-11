@@ -59,6 +59,19 @@ Production Docker image 使用 Nginx 服務 `dist` 靜態檔，不使用 `vite p
 - `npm run preview`：預覽建置輸出
 - `npm run start`：使用 `vite preview --host` 啟動本機預覽，不用於 production image
 
+## 無障礙檢查（axe）
+
+CI 會在建置後執行 `scripts/release/app-a11y-browser.mjs`：以模擬的 `/api/*` 資料逐頁執行 axe（亮色與暗色），並檢查對話框的鍵盤行為。在專案根目錄執行：
+
+```bash
+npm ci && npm run build --prefix app
+node scripts/release/app-a11y-browser.mjs
+```
+
+- 違規只能比 `scripts/release/app-a11y-baseline.json` 少：新增規則或影響節點變多會失敗。
+- 修好違規後，執行 `node scripts/release/app-a11y-browser.mjs --update-baseline`，並在同一個 PR 提交新的 baseline。
+- 某個對話框改用 `AppDialog` 並通過鍵盤檢查後，請從腳本的 `knownDialogFailures` 移除它。
+
 ## 目錄重點
 
 - `src/views/`：頁面層
