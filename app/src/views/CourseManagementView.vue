@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useCapabilityStore } from '@/stores/useCapabilityStore'
+import AppDialog from '@/components/ui/AppDialog.vue'
 import { ref, onMounted, computed, watch } from 'vue' // Added watch
 import { CourseCatalogService } from '@/services/course/CourseCatalogService'
 import { Course, Lesson, type CourseDTO } from '@/models/Course'
@@ -597,57 +598,50 @@ async function deleteLesson(id: string) {
         </div>
 
         <!-- Create/Edit Modal -->
-        <div v-if="iscreateModalOpen"
-            class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div
-                class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
-                <h3 class="text-xl font-bold mb-6 text-gray-800">{{ editingCourse ? $t('course.edit_course') :
-                    $t('course.add_course') }}</h3>
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-coursemanagementview-337-26122">{{ $t('course.subject')
-                        }}</label>
-                        <input v-model="courseForm.subject" :placeholder="$t('course.subject_placeholder')"
-                            class="w-full border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" id="edulog-coursemanagementview-337-26122">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-coursemanagementview-343-26549">{{ $t('course.stage') }}</label>
-                        <input v-model="courseForm.stage" :placeholder="$t('course.stage_placeholder')"
-                            class="w-full border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" id="edulog-coursemanagementview-343-26549">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-coursemanagementview-348-26946">
-                            {{ $t('course.display_name') }}
-                            <span class="text-xs text-gray-400 block font-normal mt-0.5">{{
-                                $t('course.display_name_hint') }}</span>
-                        </label>
-                        <input v-model="courseForm.display_name" :placeholder="$t('course.display_name_placeholder')"
-                            class="w-full border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" id="edulog-coursemanagementview-348-26946">
-                    </div>
-                    <div>
-                        <p class="block text-sm font-semibold text-gray-700 mb-1.5">{{ $t('course.description')
-                        }}</p>
-                        <TextEditor v-model="courseDescriptionContent" :aria-label="$t('course.description')" preset="form" :min-height="96" />
-                    </div>
-                </div>
-                <div class="flex justify-end gap-3 mt-8 pt-4 border-t border-gray-50">
-                    <button @click="iscreateModalOpen = false" :disabled="isSaving"
-                        class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium transition-colors">{{
-                            $t('common.cancel') }}</button>
-                    <button @click="saveCourse" :disabled="isSaving"
-                        class="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shadow-sm font-bold transition-all flex items-center gap-2">
-                        <svg v-if="isSaving" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                            </circle>
-                            <path class="opacity-75" fill="currentColor"
-                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                            </path>
-                        </svg>
-                        {{ editingCourse ? $t('course.save_changes') : $t('common.add') }}
-                    </button>
+        <AppDialog :open="iscreateModalOpen" :title="editingCourse ? $t('course.edit_course') : $t('course.add_course')"
+            :dismissible="!isSaving" @close="iscreateModalOpen = false">
+            <div class="space-y-4 py-1">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-coursemanagementview-337-26122">{{ $t('course.subject')
+                    }}</label>
+                    <input v-model="courseForm.subject" :placeholder="$t('course.subject_placeholder')"
+                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30" id="edulog-coursemanagementview-337-26122">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-coursemanagementview-343-26549">{{ $t('course.stage') }}</label>
+                    <input v-model="courseForm.stage" :placeholder="$t('course.stage_placeholder')"
+                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30" id="edulog-coursemanagementview-343-26549">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-coursemanagementview-348-26946">
+                        {{ $t('course.display_name') }}
+                        <span class="text-xs text-gray-600 block font-normal mt-0.5">{{
+                            $t('course.display_name_hint') }}</span>
+                    </label>
+                    <input v-model="courseForm.display_name" :placeholder="$t('course.display_name_placeholder')"
+                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30" id="edulog-coursemanagementview-348-26946">
+                </div>
+                <div>
+                    <p class="block text-sm font-semibold text-gray-700 mb-1.5">{{ $t('course.description')
+                    }}</p>
+                    <TextEditor v-model="courseDescriptionContent" :aria-label="$t('course.description')" preset="form" :min-height="96" />
                 </div>
             </div>
-        </div>
+
+            <template #footer>
+                <button type="button" @click="iscreateModalOpen = false" :disabled="isSaving"
+                    class="min-h-11 rounded-lg px-4 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:opacity-50">{{
+                        $t('common.cancel') }}</button>
+                <button type="button" @click="saveCourse" :disabled="isSaving" :aria-busy="isSaving || undefined"
+                    class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-700 px-6 py-2 font-bold text-white shadow-sm transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:opacity-50">
+                    <svg v-if="isSaving" class="h-4 w-4 animate-spin text-white" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    {{ editingCourse ? $t('course.save_changes') : $t('common.add') }}
+                </button>
+            </template>
+        </AppDialog>
 
         <ConfirmModal :is-open="genericConfirm.isOpen" :title="genericConfirm.title" :message="genericConfirm.message"
             :confirm-text="genericConfirm.confirmText" :is-dangerous="genericConfirm.isDangerous"

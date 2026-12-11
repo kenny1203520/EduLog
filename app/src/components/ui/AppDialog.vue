@@ -6,7 +6,7 @@ import { nextTick, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } fr
  * inert background and Escape handling. `dismissible: false` blocks Escape
  * and backdrop clicks for steps the user must finish or explicitly cancel.
  */
-const props = withDefaults(defineProps<{ open: boolean; title: string; description?: string; dismissible?: boolean; size?: 'md' | 'lg' | 'xl' }>(), {
+const props = withDefaults(defineProps<{ open: boolean; title: string; description?: string; dismissible?: boolean; size?: 'md' | 'lg' | 'xl' | 'full' }>(), {
     description: undefined, dismissible: true, size: 'md',
 })
 const emit = defineEmits<{ close: [] }>()
@@ -43,9 +43,9 @@ function onBackdrop(event: MouseEvent) {
 <template>
     <dialog ref="dialog" :aria-labelledby="titleId" :aria-describedby="description ? descriptionId : undefined"
         class="app-dialog m-auto w-[calc(100%-2rem)] overflow-visible rounded-3xl bg-transparent p-0 text-gray-900 backdrop:bg-gray-950/50 backdrop:backdrop-blur-sm"
-        :class="size === 'xl' ? 'max-w-5xl' : size === 'lg' ? 'max-w-2xl' : 'max-w-lg'" @cancel="onCancel" @click="onBackdrop">
+        :class="{ full: 'max-w-7xl', xl: 'max-w-5xl', lg: 'max-w-2xl', md: 'max-w-lg' }[size]" @cancel="onCancel" @click="onBackdrop">
         <!-- Header and footer stay put; only the body scrolls, so long forms keep their actions in view. -->
-        <div v-if="open" class="flex max-h-[calc(100dvh-2rem)] flex-col rounded-3xl bg-white shadow-2xl">
+        <div v-if="open" class="flex max-h-[calc(100dvh-2rem)] flex-col rounded-3xl bg-white shadow-2xl" :class="{ 'h-[calc(100dvh-2rem)]': size === 'full' }">
             <header class="flex shrink-0 items-start justify-between gap-4 px-6 pb-5 pt-6 sm:px-8 sm:pt-8">
                 <div class="flex min-w-0 items-center gap-4">
                     <slot name="icon" />

@@ -11,6 +11,7 @@ import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import type { ClassroomDTO, ClassSessionDTO } from '@/models/Classroom'
 
+import AppDialog from '@/components/ui/AppDialog.vue'
 import ConfirmModal from '../components/ui/ConfirmModal.vue'
 import SearchableSelect from '@/components/ui/SearchableSelect.vue'
 import BasePageHeader from '@/components/ui/BasePageHeader.vue'
@@ -898,168 +899,157 @@ function closeModal() {
         </template>
 
         <!-- Add/Edit Modal -->
-        <div v-if="isAddModalOpen"
-            class="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4">
-            <div data-tour="holidays.form"
-                class="bg-white p-10 rounded-[2.5rem] w-full max-w-lg shadow-2xl animate-in zoom-in fade-in duration-300 overflow-y-auto max-h-[90vh]">
-                <h3 class="text-3xl font-black text-gray-900 mb-8 tracking-tight">
-                    {{ editingId ? $t('common.edit') :
-                        (holidayForm.kind === 'teacher_leave' ? $t('holiday.add_teacher_leave') : $t('holiday.add_closure')) }}
-                </h3>
-
-                <div class="space-y-8">
-                    <div class="space-y-3">
-                        <p class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1">
-                            {{ $t('holiday.kind_label') }}</p>
-                        <div role="group" :aria-label="$t('holiday.kind_label')" class="grid grid-cols-2 gap-1 bg-gray-50 p-1.5 rounded-2xl border border-gray-100">
-                            <button @click="holidayForm.kind = 'closure'"
-                                class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-                                :class="holidayForm.kind === 'closure' ? 'bg-white text-emerald-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'">
-                                {{ $t('holiday.kind_closure') }}
-                            </button>
-                            <button @click="holidayForm.kind = 'teacher_leave'"
-                                class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-                                :class="holidayForm.kind === 'teacher_leave' ? 'bg-white text-amber-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'">
-                                {{ $t('holiday.kind_teacher_leave') }}
-                            </button>
-                        </div>
-                    </div>
-
-                    <div v-if="holidayForm.kind === 'teacher_leave'"
-                        class="space-y-3 animate-in fade-in slide-in-from-top-2">
-                        <label class="block text-[10px] font-black text-amber-600 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-458-32597">
-                            {{ $t('holiday.teacher_leave_teachers') }}</label>
-
-                        <SearchableSelect v-model="holidayForm.teacherIds" :options="teacherOptions" :multiple="true"
-                            :placeholder="$t('holiday.teacher_leave_teachers')"
-                            font-size-class="text-sm font-bold text-gray-700"  id="edulog-holidaymanagementview-458-32597"/>
-
-                        <p
-                            class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-2">
-                            {{ $t('holiday.teacher_leave_hint') }}
-                        </p>
-                    </div>
-
-                    <div class="space-y-3">
-                        <p class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1">
-                            {{ $t('holiday.scope_label') }}</p>
-                        <div role="group" :aria-label="$t('holiday.scope_label')" class="flex bg-gray-50 p-1.5 rounded-2xl border border-gray-100 gap-1">
-                            <button @click="scopeType = 'global'"
-                                class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-                                :class="scopeType === 'global' ? 'bg-white text-emerald-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'">
-                                {{ $t('holiday.scope_global') }}
-                            </button>
-                            <button @click="scopeType = 'classroom'"
-                                class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-                                :class="scopeType === 'classroom' ? 'bg-white text-emerald-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'">
-                                {{ $t('holiday.scope_classroom') }}
-                            </button>
-                            <button @click="scopeType = 'session'"
-                                class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-                                :class="scopeType === 'session' ? 'bg-white text-emerald-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'">
-                                {{ $t('holiday.scope_session') }}
-                            </button>
-                        </div>
-                    </div>
-
-                    <div v-if="scopeType === 'classroom'" class="space-y-3 animate-in fade-in slide-in-from-top-2">
-                        <label class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-494-35190">
-                            {{ $t('holiday.scope_classroom') }}</label>
-                        <SearchableSelect v-model="holidayForm.classroomIds" :options="classroomOptions" :multiple="true"
-                            :placeholder="$t('holiday.scope_classroom')"
-                            font-size-class="text-sm font-bold text-gray-700"  id="edulog-holidaymanagementview-494-35190"/>
-                    </div>
-
-                    <div v-if="scopeType === 'session'" class="space-y-3 animate-in fade-in slide-in-from-top-2">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                            <div>
-                                <p class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1">
-                                    {{ $t('holiday.scope_session') }}</p>
-                                <p class="mt-1 text-[11px] font-bold text-gray-400">
-                                    {{ $t('holiday.session_schedule_hint') }}</p>
-                            </div>
-                            <div class="w-full sm:w-56">
-                                <label
-                                    class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 ml-1" for="edulog-holidaymanagementview-510-36403">
-                                    {{ $t('holiday.filter_by_classroom') }}
-                                </label>
-                                <SearchableSelect v-model="selectedSessionClassroomFilter"
-                                    :options="classroomFilterOptions" :placeholder="$t('classroom.all_rooms')"
-                                    font-size-class="text-sm font-bold text-gray-700"  id="edulog-holidaymanagementview-510-36403"/>
-                            </div>
-                        </div>
-                        <div
-                            class="grid grid-cols-1 gap-1 max-h-60 overflow-y-auto p-3 border border-gray-100 rounded-2xl bg-gray-50 custom-scrollbar">
-                            <label v-for="s in filteredSessions" :key="s.id"
-                                class="flex items-start gap-4 p-3 hover:bg-white rounded-xl cursor-pointer transition-all border border-transparent hover:border-emerald-100 select-none"
-                                :class="holidayForm.classSessionIds.includes(s.id!) ? 'bg-white border-emerald-100 ring-1 ring-emerald-50' : ''">
-                                <input type="checkbox" :value="s.id" v-model="holidayForm.classSessionIds"
-                                    class="mt-1 w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 border-gray-300">
-                                <div class="flex flex-col min-w-0 flex-1">
-                                    <div class="flex items-start justify-between gap-2">
-                                        <span class="text-sm font-black text-gray-900 break-words">{{ s.name }}</span>
-                                        <span
-                                            class="shrink-0 text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-2 py-1 whitespace-nowrap mt-0.5">
-                                            {{ formatSessionSchedule(s) }}
-                                        </span>
-                                    </div>
-                                    <span
-                                        class="text-[10px] font-bold text-gray-400 uppercase tracking-wider break-words mt-1">
-                                        {{ getRoomName(s.classroom_id) }} · {{ DateUtils.formatTimeZoneLabel(s.time_zone || preferences.timeZone, preferences.locale) }}
-                                    </span>
-                                </div>
-                            </label>
-                            <div v-if="filteredSessions.length === 0"
-                                class="py-8 text-center text-xs font-bold text-gray-400">
-                                {{ $t('holiday.no_sessions_for_classroom') }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-6">
-                        <div class="space-y-2">
-                            <label
-                                class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-549-39433">
-                                {{ $t('holiday.date_label') }} ({{ $t('common.start') }})</label>
-                            <input type="date" v-model="holidayForm.startDate"
-                                class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700" id="edulog-holidaymanagementview-549-39433">
-                        </div>
-                        <div class="space-y-2">
-                            <label
-                                class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-556-40055">
-                                {{ $t('common.end') }}</label>
-                            <input type="date" v-model="holidayForm.endDate"
-                                class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700" id="edulog-holidaymanagementview-556-40055">
-                        </div>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-565-40660">
-                            {{ $t('holiday.name_label') }}</label>
-                        <input v-model="holidayForm.name" :placeholder="$t('holiday.holiday_placeholder')"
-                            class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 placeholder:text-gray-300" id="edulog-holidaymanagementview-565-40660">
-                    </div>
-                </div>
-
-                <div class="flex gap-4 pt-8 mt-4 border-t border-gray-50">
-                    <button @click="closeModal" :disabled="isSaving"
-                        class="flex-1 px-8 py-4 text-gray-400 hover:text-gray-600 font-black transition-colors disabled:opacity-50">
-                        {{ $t('common.cancel') }}
-                    </button>
-                    <button @click="handleSaveHoliday" :disabled="isSaving"
-                        class="flex-1 px-8 py-4 bg-emerald-600 text-white rounded-2xl hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-100 disabled:opacity-50 font-black flex items-center justify-center gap-3 active:scale-95">
-                        <svg v-if="isSaving" class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                            </circle>
-                            <path class="opacity-75" fill="currentColor"
-                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                            </path>
-                        </svg>
-                        {{ editingId ? $t('common.save') : $t('common.add') }}
-                    </button>
+        <AppDialog :open="isAddModalOpen" size="lg" :dismissible="!isSaving" @close="closeModal"
+            :title="editingId ? $t('common.edit') : (holidayForm.kind === 'teacher_leave' ? $t('holiday.add_teacher_leave') : $t('holiday.add_closure'))">
+            <div data-tour="holidays.form" class="space-y-8 py-1">
+                <div class="space-y-3">
+                    <p class="block text-[10px] font-black text-emerald-700 uppercase tracking-widest ml-1">
+                        {{ $t('holiday.kind_label') }}</p>
+                    <div role="group" :aria-label="$t('holiday.kind_label')" class="grid grid-cols-2 gap-1 bg-gray-50 p-1.5 rounded-2xl border border-gray-100">
+                        <button type="button" @click="holidayForm.kind = 'closure'"
+                            class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
+                            :class="holidayForm.kind === 'closure' ? 'bg-white text-emerald-700 shadow-sm border border-gray-100' : 'text-gray-600 hover:text-gray-600'">
+                            {{ $t('holiday.kind_closure') }}
+                        </button>
+                        <button type="button" @click="holidayForm.kind = 'teacher_leave'"
+                            class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
+                            :class="holidayForm.kind === 'teacher_leave' ? 'bg-white text-amber-700 shadow-sm border border-gray-100' : 'text-gray-600 hover:text-gray-600'">
+                            {{ $t('holiday.kind_teacher_leave') }}
+                        </button>
+                    </div>
+                </div>
+
+                <div v-if="holidayForm.kind === 'teacher_leave'"
+                    class="space-y-3 animate-in fade-in slide-in-from-top-2">
+                    <label class="block text-[10px] font-black text-amber-700 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-458-32597">
+                        {{ $t('holiday.teacher_leave_teachers') }}</label>
+
+                    <SearchableSelect v-model="holidayForm.teacherIds" :options="teacherOptions" :multiple="true"
+                        :placeholder="$t('holiday.teacher_leave_teachers')"
+                        font-size-class="text-sm font-bold text-gray-700"  id="edulog-holidaymanagementview-458-32597"/>
+
+                    <p
+                        class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-2">
+                        {{ $t('holiday.teacher_leave_hint') }}
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <p class="block text-[10px] font-black text-emerald-700 uppercase tracking-widest ml-1">
+                        {{ $t('holiday.scope_label') }}</p>
+                    <div role="group" :aria-label="$t('holiday.scope_label')" class="flex bg-gray-50 p-1.5 rounded-2xl border border-gray-100 gap-1">
+                        <button type="button" @click="scopeType = 'global'"
+                            class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
+                            :class="scopeType === 'global' ? 'bg-white text-emerald-700 shadow-sm border border-gray-100' : 'text-gray-600 hover:text-gray-600'">
+                            {{ $t('holiday.scope_global') }}
+                        </button>
+                        <button type="button" @click="scopeType = 'classroom'"
+                            class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
+                            :class="scopeType === 'classroom' ? 'bg-white text-emerald-700 shadow-sm border border-gray-100' : 'text-gray-600 hover:text-gray-600'">
+                            {{ $t('holiday.scope_classroom') }}
+                        </button>
+                        <button type="button" @click="scopeType = 'session'"
+                            class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
+                            :class="scopeType === 'session' ? 'bg-white text-emerald-700 shadow-sm border border-gray-100' : 'text-gray-600 hover:text-gray-600'">
+                            {{ $t('holiday.scope_session') }}
+                        </button>
+                    </div>
+                </div>
+
+                <div v-if="scopeType === 'classroom'" class="space-y-3 animate-in fade-in slide-in-from-top-2">
+                    <label class="block text-[10px] font-black text-emerald-700 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-494-35190">
+                        {{ $t('holiday.scope_classroom') }}</label>
+                    <SearchableSelect v-model="holidayForm.classroomIds" :options="classroomOptions" :multiple="true"
+                        :placeholder="$t('holiday.scope_classroom')"
+                        font-size-class="text-sm font-bold text-gray-700"  id="edulog-holidaymanagementview-494-35190"/>
+                </div>
+
+                <div v-if="scopeType === 'session'" class="space-y-3 animate-in fade-in slide-in-from-top-2">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p class="block text-[10px] font-black text-emerald-700 uppercase tracking-widest ml-1">
+                                {{ $t('holiday.scope_session') }}</p>
+                            <p class="mt-1 text-[11px] font-bold text-gray-600">
+                                {{ $t('holiday.session_schedule_hint') }}</p>
+                        </div>
+                        <div class="w-full sm:w-56">
+                            <label
+                                class="block text-[10px] font-black text-gray-600 uppercase tracking-widest mb-1 ml-1" for="edulog-holidaymanagementview-510-36403">
+                                {{ $t('holiday.filter_by_classroom') }}
+                            </label>
+                            <SearchableSelect v-model="selectedSessionClassroomFilter"
+                                :options="classroomFilterOptions" :placeholder="$t('classroom.all_rooms')"
+                                font-size-class="text-sm font-bold text-gray-700"  id="edulog-holidaymanagementview-510-36403"/>
+                        </div>
+                    </div>
+                    <div
+                        class="grid grid-cols-1 gap-1 max-h-60 overflow-y-auto p-3 border border-gray-100 rounded-2xl bg-gray-50 custom-scrollbar">
+                        <label v-for="s in filteredSessions" :key="s.id"
+                            class="flex items-start gap-4 p-3 hover:bg-white rounded-xl cursor-pointer transition-all border border-transparent hover:border-emerald-100 select-none"
+                            :class="holidayForm.classSessionIds.includes(s.id!) ? 'bg-white border-emerald-100 ring-1 ring-emerald-50' : ''">
+                            <input type="checkbox" :value="s.id" v-model="holidayForm.classSessionIds"
+                                class="mt-1 w-5 h-5 rounded text-emerald-700 focus:ring-emerald-500 border-gray-300">
+                            <div class="flex flex-col min-w-0 flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="text-sm font-black text-gray-900 break-words">{{ s.name }}</span>
+                                    <span
+                                        class="shrink-0 text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-2 py-1 whitespace-nowrap mt-0.5">
+                                        {{ formatSessionSchedule(s) }}
+                                    </span>
+                                </div>
+                                <span
+                                    class="text-[10px] font-bold text-gray-600 uppercase tracking-wider break-words mt-1">
+                                    {{ getRoomName(s.classroom_id) }} · {{ DateUtils.formatTimeZoneLabel(s.time_zone || preferences.timeZone, preferences.locale) }}
+                                </span>
+                            </div>
+                        </label>
+                        <div v-if="filteredSessions.length === 0"
+                            class="py-8 text-center text-xs font-bold text-gray-600">
+                            {{ $t('holiday.no_sessions_for_classroom') }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label
+                            class="block text-[10px] font-black text-emerald-700 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-549-39433">
+                            {{ $t('holiday.date_label') }} ({{ $t('common.start') }})</label>
+                        <input type="date" v-model="holidayForm.startDate"
+                            class="w-full bg-gray-50 border border-gray-300 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700" id="edulog-holidaymanagementview-549-39433">
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block text-[10px] font-black text-emerald-700 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-556-40055">
+                            {{ $t('common.end') }}</label>
+                        <input type="date" v-model="holidayForm.endDate"
+                            class="w-full bg-gray-50 border border-gray-300 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700" id="edulog-holidaymanagementview-556-40055">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-black text-emerald-700 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-565-40660">
+                        {{ $t('holiday.name_label') }}</label>
+                    <input v-model="holidayForm.name" :placeholder="$t('holiday.holiday_placeholder')"
+                        class="w-full bg-gray-50 border border-gray-300 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 placeholder:text-gray-500" id="edulog-holidaymanagementview-565-40660">
                 </div>
             </div>
-        </div>
+
+            <template #footer>
+                <button type="button" @click="closeModal" :disabled="isSaving"
+                    class="min-h-11 flex-1 rounded-2xl px-8 py-4 font-black text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:opacity-50">
+                    {{ $t('common.cancel') }}
+                </button>
+                <button type="button" @click="handleSaveHoliday" :disabled="isSaving" :aria-busy="isSaving || undefined"
+                    class="inline-flex min-h-11 flex-1 items-center justify-center gap-3 rounded-2xl bg-emerald-700 px-8 py-4 font-black text-white shadow-xl shadow-emerald-100 transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-50">
+                    <svg v-if="isSaving" class="h-5 w-5 animate-spin text-white" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    {{ editingId ? $t('common.save') : $t('common.add') }}
+                </button>
+            </template>
+        </AppDialog>
         <ConfirmModal :is-open="showDeleteConfirm" :title="$t('common.delete')" :message="$t('holiday.delete_confirm')"
             :confirm-text="$t('common.delete')" :is-dangerous="true" :is-loading="isDeleting" @confirm="confirmDelete"
             @close="showDeleteConfirm = false" />
