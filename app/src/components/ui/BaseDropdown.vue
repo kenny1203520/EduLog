@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
+import { useAnchoredMenu } from '@/components/ui/useAnchoredMenu'
 import { vTopLayer } from '@/components/ui/vTopLayer'
 
 interface Option {
@@ -105,54 +106,13 @@ const themeClasses = computed(() => {
     return themes[props.theme]
 })
 
-function toggle() {
-    if (!isOpen.value) {
-        updatePosition()
-        window.addEventListener('scroll', updatePosition, true)
-        window.addEventListener('resize', updatePosition)
-        document.addEventListener('pointerdown', onPointerDownOutside, true)
-    } else {
-        cleanup()
-    }
-    isOpen.value = !isOpen.value
-}
-
-function close() {
-    cleanup()
-    isOpen.value = false
-}
-
-function cleanup() {
-    window.removeEventListener('scroll', updatePosition, true)
-    window.removeEventListener('resize', updatePosition)
-    document.removeEventListener('pointerdown', onPointerDownOutside, true)
-}
-
-/** Closes on a press outside the trigger and the menu. */
-function onPointerDownOutside(event: PointerEvent) {
-    const target = event.target
-    if (!(target instanceof Node)) return
-    if (containerRef.value?.contains(target) || menuRef.value?.contains(target)) return
-    close()
-}
-
-/** Escape closes the open menu only, not a dialog around it. */
-function onEscape(event: KeyboardEvent) {
-    if (!isOpen.value) return
-    event.preventDefault()
-    event.stopPropagation()
-    close()
-}
+const { toggle, close, onEscape } = useAnchoredMenu({ isOpen, containerRef, menuRef, updatePosition })
 
 function select(value: any) {
     emit('update:modelValue', value)
     emit('change', value)
     close()
 }
-
-onUnmounted(() => {
-    cleanup()
-})
 </script>
 
 <template>
