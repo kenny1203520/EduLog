@@ -21,6 +21,14 @@ describe('Docker runtime contract', () => {
     expect(dockerfile).not.toContain('/etc/nginx/templates/default.conf.template')
   })
 
+  it('pins every base image by digest', () => {
+    const dockerfile = readFileSync(resolve(appRoot, 'Dockerfile'), 'utf8')
+    const bases = dockerfile.split('\n').filter((line) => line.startsWith('FROM '))
+
+    expect(bases.length).toBeGreaterThan(0)
+    for (const line of bases) expect(line).toMatch(/^FROM \S+@sha256:[0-9a-f]{64}\b/)
+  })
+
   it('writes the active nginx config and hands off to the container command', () => {
     const bootstrap = readFileSync(
       resolve(appRoot, 'nginx/docker-entrypoint.d/05-edulog-runtime.envsh'),
