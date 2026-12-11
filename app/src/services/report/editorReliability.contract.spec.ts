@@ -16,7 +16,10 @@ const readEditor = () => EDITOR_FILES.map(file => readFileSync(resolve(process.c
 
 describe('editor reliability contracts', () => {
     it('keeps the collaboration snapshot RPC lock-free and version guarded', () => {
-        const migration = readFileSync(resolve(repoRoot, 'supabase/migrations/1000036_editor_collaboration_reliability.sql'), 'utf8')
+        const schema = readFileSync(resolve(repoRoot, 'supabase/migrations/2000001_baseline_schema.sql'), 'utf8')
+        const start = schema.indexOf('CREATE FUNCTION public.save_report_collab_snapshot(')
+        expect(start).toBeGreaterThan(-1)
+        const migration = schema.slice(start, schema.indexOf('\nCREATE ', start + 1))
         expect(migration).not.toMatch(/FOR\s+UPDATE/i)
         expect(migration).toContain('report.version = p_base_report_version')
         expect(migration).toContain('report_collab_docs.base_report_version <= EXCLUDED.base_report_version')
