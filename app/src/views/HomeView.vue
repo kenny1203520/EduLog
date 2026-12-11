@@ -138,7 +138,7 @@ function formatReportDate(date: string | Date | undefined): string {
                 </div>
                 <div
                     class="hidden lg:block absolute right-1/4 top-1/2 -translate-y-1/2 opacity-10 transform -rotate-12 scale-125">
-                    <img src="/pwa-512x512.png" alt="" class="w-64 h-64 grayscale contrast-200" />
+                    <img src="/pwa-512x512.png" alt="" width="256" height="256" class="w-64 h-64 grayscale contrast-200" />
                 </div>
                 <div class="flex gap-4 shrink-0 mt-4 md:mt-0">
                     <router-link :to="{ name: 'students' }"

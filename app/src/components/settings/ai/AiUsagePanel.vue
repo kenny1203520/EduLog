@@ -3,12 +3,14 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Pagination from '@/components/ui/Pagination.vue'
 import { useFeedback } from '@/composables/useFeedback'
+import { useDateFormat } from '@/composables/useDateFormat'
 import { AiSettingsService, type GenerationLogRow, type UsageReport } from '@/services/ai/AiSettingsService'
 import { copyToClipboard } from '@/utils/clipboard'
 
 /** Usage statistics for a date range, and the de-identified generation log. */
 const { t, n } = useI18n()
 const { reportError } = useFeedback()
+const { formatInstant } = useDateFormat()
 
 const today = new Date()
 const iso = (date: Date) => date.toISOString().slice(0, 10)
@@ -129,7 +131,7 @@ onMounted(() => { void loadUsage(); void loadLog() })
                     <button type="button" class="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 text-left" :aria-expanded="expanded === row.id" @click="expanded = expanded === row.id ? null : row.id">
                         <span>
                             <span class="font-bold text-gray-900">{{ log.user_names[row.user_id ?? ''] ?? row.user_id ?? '—' }}</span>
-                            <span class="ml-2 text-gray-600">{{ new Date(row.created_at).toLocaleString() }}</span>
+                            <span class="ml-2 text-gray-600">{{ formatInstant(row.created_at) }}</span>
                         </span>
                         <span class="flex flex-wrap items-center gap-2 text-xs">
                             <span class="rounded-full px-2 py-0.5 font-bold" :class="row.status === 'succeeded' ? 'bg-emerald-50 text-emerald-800' : row.status === 'failed' ? 'bg-red-50 text-red-800' : row.status === 'running' ? 'bg-sky-50 text-sky-800' : 'bg-gray-100 text-gray-700'">{{ t(`ai.settings.log_status_${row.status}`) }}</span>

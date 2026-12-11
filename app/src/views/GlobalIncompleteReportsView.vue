@@ -213,17 +213,10 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
-                                {{ new Date(report.updatedAt || report.lastEditedAt).toLocaleDateString(preferences.locale, {
-                                    month:
-                                        'short', day: 'numeric'
-                                }) }}
+                                {{ formatInstant(report.updatedAt || report.lastEditedAt, { month: 'short', day: 'numeric' }) }}
                             </div>
                             <div class="text-[11px] font-bold text-gray-400 bg-gray-50 px-2 py-0.5 rounded-md">
-                                {{ new Date(report.updatedAt || report.lastEditedAt).toLocaleTimeString(preferences.locale, {
-                                    hour:
-                                        '2-digit',
-                                    minute: '2-digit'
-                                }) }}
+                                {{ formatInstant(report.updatedAt || report.lastEditedAt, { hour: '2-digit', minute: '2-digit' }) }}
                             </div>
                         </div>
                     </div>
@@ -419,6 +412,7 @@ import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import BasePageHeader from '@/components/ui/BasePageHeader.vue'
 import { useI18n } from 'vue-i18n'
 import { useFeedback } from '@/composables/useFeedback'
+import { useDateFormat } from '@/composables/useDateFormat'
 import { CourseCatalogService } from '@/services/course/CourseCatalogService'
 import { DateUtils } from '@/utils/dateUtils'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
@@ -432,6 +426,7 @@ const { locale, t } = useI18n()
 const feedback = useFeedback()
 const { reportError } = feedback
 const preferences = usePreferencesStore()
+const { formatInstant } = useDateFormat()
 const route = useRoute()
 const router = useRouter()
 

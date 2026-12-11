@@ -79,8 +79,8 @@ export function groupAttendancePreviewNames(t: Translate, enrollments: Enrollmen
     const names = groupAttendanceNames(enrollments, reportMap)
     if (Object.values(names).some(list => list.length)) return names
     return {
-        present_list: ['王小明', '陳小華'],
-        absent_list: ['林小美'],
+        present_list: t('classroom.preview_present_names').split('|'),
+        absent_list: t('classroom.preview_absent_names').split('|'),
         pending_list: [t('classroom.pending_list')],
     }
 }
