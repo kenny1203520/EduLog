@@ -27,7 +27,6 @@ describe('text editor localization', () => {
     it('localizes toolbar labels, tooltips, accessibility names, and link prompt', async () => {
         const i18n = createEditorI18n('en')
         const execute = vi.fn(() => true)
-        const prompt = vi.spyOn(window, 'prompt').mockReturnValue('https://example.com')
         const wrapper = mount(TextEditorToolbar, {
             props: { state: formattingState, execute, canExecute: () => true },
             global: { plugins: [i18n] }
@@ -38,7 +37,16 @@ describe('text editor localization', () => {
         expect(wrapper.text()).toContain('Bullet list')
 
         await wrapper.get('button[aria-label="Link"]').trigger('click')
-        expect(prompt).toHaveBeenCalledWith('Link URL', 'https://')
+        const urlField = wrapper.get<HTMLInputElement>('input[type="url"]')
+        expect(wrapper.get(`label[for="${urlField.attributes('id')}"]`).text()).toBe('Link URL')
+        expect(urlField.element.value).toBe('https://')
+        // An unchanged or unsafe address is refused in place.
+        await urlField.setValue('javascript:alert(1)')
+        await wrapper.get('form').trigger('submit')
+        expect(execute).not.toHaveBeenCalledWith('set-link', expect.anything())
+        expect(wrapper.get('[role="alert"]').text()).toContain('valid address')
+        await urlField.setValue('https://example.com')
+        await wrapper.get('form').trigger('submit')
         expect(execute).toHaveBeenCalledWith('set-link', { href: 'https://example.com' })
 
         i18n.global.locale.value = 'zh-TW'

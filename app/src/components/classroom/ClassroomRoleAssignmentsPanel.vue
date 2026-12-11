@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmAction } from '@/composables/useConfirm'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { describeError } from '@/services/errors/describeError'
 import { useI18n } from 'vue-i18n'
@@ -244,7 +245,7 @@ async function submitAssignment() {
 }
 
 async function revokeAssignment(assignment: ClassroomRoleAssignmentDTO) {
-    if (!props.classroomId || !window.confirm(t('classroom.role_assignments.confirm_revoke', { user: assignmentUserLabel(assignment), role: assignmentRoleLabel(assignment) }))) return
+    if (!props.classroomId || !(await confirmAction({ message: t('classroom.role_assignments.confirm_revoke', { user: assignmentUserLabel(assignment), role: assignmentRoleLabel(assignment) }), confirmText: t('common.remove'), isDangerous: true }))) return
     saving.value = true
     try {
         const capabilities = await RoleService.getCapabilities()

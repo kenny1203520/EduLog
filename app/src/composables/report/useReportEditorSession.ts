@@ -1,3 +1,4 @@
+import { confirmAction } from '@/composables/useConfirm'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, inject, type Ref, type WatchStopHandle } from 'vue'
 import { onBeforeRouteLeave, routerViewLocationKey } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -1421,7 +1422,7 @@ export function useReportEditorSession(
             if (!hasUnsavedChanges.value) return true
             if (await saveNow()) return true
             await localDraft.flush()
-            return window.confirm(t('report.editor.leave_unsaved_confirm'))
+            return confirmAction({ message: t('report.editor.leave_unsaved_confirm'), confirmText: t('common.leave'), isDangerous: true })
         })
     }
     function handleVisibilityChange() {

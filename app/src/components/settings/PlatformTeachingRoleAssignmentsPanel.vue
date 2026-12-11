@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmAction } from '@/composables/useConfirm'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
@@ -297,7 +298,7 @@ async function excludeRole() {
 }
 
 async function removeAssignment(assignment: TeachingRoleAssignment, target: 'root' | 'local' | 'exclusion') {
-    if (!window.confirm(t('rbac.platform_teaching_assignments.remove_confirm', { role: roleName(assignment), user: userName(assignment) }))) return
+    if (!(await confirmAction({ message: t('rbac.platform_teaching_assignments.remove_confirm', { role: roleName(assignment), user: userName(assignment) }), confirmText: t('common.remove'), isDangerous: true }))) return
     saving.value = true
     try {
         const scope = { type: scopeType.value, id: scopeId.value }

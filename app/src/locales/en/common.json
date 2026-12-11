@@ -1,5 +1,7 @@
-{
+{
     "add": "Add",
+    "leave": "Leave",
+    "remove": "Remove",
     "no_results": "No results",
     "select_placeholder": "-- Select --",
     "search": "Search",

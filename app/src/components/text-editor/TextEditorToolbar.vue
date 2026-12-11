@@ -16,12 +16,31 @@
             @pointerdown.prevent @click="run('unset-link')">
             {{ t('editor.toolbar.remove_link') }}
         </button>
+
+        <AppDialog :open="linkOpen" :title="t('editor.toolbar.link')" @close="linkOpen = false">
+            <form :id="linkFormId" class="py-1" novalidate @submit.prevent="applyLink">
+                <label :for="linkInputId" class="block text-sm font-bold text-gray-700">{{ t('editor.toolbar.link_url_prompt') }}</label>
+                <input :id="linkInputId" v-model="linkHref" data-autofocus type="url" inputmode="url" autocomplete="url" spellcheck="false"
+                    class="mt-1 min-h-11 w-full rounded-lg border px-3 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                    :class="linkInvalid ? 'border-red-500' : 'border-gray-300'"
+                    :aria-invalid="linkInvalid || undefined" :aria-describedby="linkInvalid ? linkErrorId : undefined" />
+                <p v-if="linkInvalid" :id="linkErrorId" class="mt-1 text-sm text-red-700" role="alert">{{ t('editor.toolbar.link_url_invalid') }}</p>
+            </form>
+            <template #footer>
+                <button type="button" class="min-h-11 rounded-lg px-4 font-medium text-gray-700 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+                    @click="linkOpen = false">{{ t('editor.toolbar.link_cancel') }}</button>
+                <button type="submit" :form="linkFormId" class="min-h-11 rounded-lg bg-emerald-700 px-5 font-bold text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
+                    {{ t('editor.toolbar.link_apply') }}</button>
+            </template>
+        </AppDialog>
     </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AppDialog from '@/components/ui/AppDialog.vue'
+import { isAllowedEditorUrl } from './extensions'
 import type { TextEditorCommand, TextEditorCommandOptions, TextEditorFormattingState } from './types'
 
 const props = withDefaults(defineProps<{
@@ -41,9 +60,28 @@ function can(command: TextEditorCommand, options?: TextEditorCommandOptions): bo
     return props.canExecute(command, options)
 }
 
+const linkOpen = ref(false)
+const linkHref = ref('')
+const linkInvalid = ref(false)
+const linkFormId = useId()
+const linkInputId = useId()
+const linkErrorId = useId()
+
+/** Asks for the address in a dialog; the editor keeps its selection while focus is in the dialog. */
 function setLink(): void {
-    const href = window.prompt(t('editor.toolbar.link_url_prompt'), 'https://')
-    if (href) run('set-link', { href })
+    linkHref.value = 'https://'
+    linkInvalid.value = false
+    linkOpen.value = true
+}
+
+function applyLink(): void {
+    const href = linkHref.value.trim()
+    if (!href || href === 'https://' || !isAllowedEditorUrl(href)) {
+        linkInvalid.value = true
+        return
+    }
+    linkOpen.value = false
+    run('set-link', { href })
 }
 
 const items = computed(() => [
