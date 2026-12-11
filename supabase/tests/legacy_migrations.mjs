@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 const LEGACY_TAG = 'v2.0.0-alpha.12'
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url))
-const git = args => execFileSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] })
+const git = args => execFileSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', shell: false, maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] }) // NOSONAR: This test helper intentionally uses the caller's Git installation; arguments are passed without a shell.
 let tagReady = false
 
 /** A file as it was at the v2.0.0-alpha.12 tag, by repository path. */

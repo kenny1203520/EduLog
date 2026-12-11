@@ -13,7 +13,8 @@ const migrationFiles: string[] = []
 for await (const entry of Deno.readDir(migrationDir)) {
   if (entry.isFile && /^\d+_.*\.sql$/.test(entry.name)) migrationFiles.push(entry.name)
 }
-migrationFiles.sort()
+// Byte order, as the runner applies them.
+migrationFiles.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 const baselineFiles = migrationFiles.filter(name => name.includes('_baseline_'))
 const laterFiles = migrationFiles.filter(name => !name.includes('_baseline_'))
 const baseline = (await Promise.all(baselineFiles.map(name => readText(new URL(name, migrationDir))))).join('\n')
