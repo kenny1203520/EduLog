@@ -67,6 +67,8 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/rbac_scope_constraint_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/report_lifecycle_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/report_occurrence_correction_integration.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/unscheduled_report_update_integration.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/source_enrollment_integration.sql
           bash supabase/tests/report_lifecycle_concurrency.sh
           psql -v ON_ERROR_STOP=1 -f supabase/tests/report_version_null_content_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/student_create_permission_integration.sql
@@ -81,6 +83,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/rbac_review_fixes_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/privilege_lockdown_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/external_oauth_boundary_integration.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/koding_comparison_candidates_integration.sql
       - name: Reconciliation migrations are rerunnable
         shell: bash
         run: |

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { usePreferencesStore } from './usePreferencesStore'
 import { AggregateService } from '@/services/api/AggregateService'
+import { resetPreferenceStorageForTests } from '@/consent/preferenceStorage'
 
 // Mock dependencies
 vi.mock('@/services/api/AggregateService', () => ({
@@ -53,6 +54,7 @@ describe('usePreferencesStore', () => {
 
     setActivePinia(createPinia())
     localStorage.clear()
+    resetPreferenceStorageForTests()
     vi.clearAllMocks()
     // Reset DOM
     document.documentElement.style.fontSize = ''

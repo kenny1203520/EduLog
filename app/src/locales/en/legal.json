@@ -1,0 +1,172 @@
+{
+  "common": {
+    "last_updated": "Last updated: {date}",
+    "operator_fallback": "the operator of this site",
+    "contact_email": "Contact email: {email}",
+    "contact_fallback": "This site has not published a contact email. Please contact your institution or the operator of this site.",
+    "external_notice": "The operator of this site has its own {link}, which takes precedence. The text below describes the EduLog software itself."
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "description": "How EduLog collects, processes, and uses personal data, and which cookies and browser storage this site uses.",
+    "external_link": "privacy policy",
+    "intro": "This policy covers the notice items of Article 8 of Taiwan's Personal Data Protection Act and explains how EduLog on this site collects, processes, and uses personal data. EduLog is open-source, self-hosted software for teaching records; each site is installed and managed by its own operator.",
+    "controller": {
+      "heading": "Who is responsible for your data",
+      "p1": "This EduLog site is installed and run by {operator}, who collects and manages the personal data on this site (the data controller). The developers of the EduLog open-source project do not run this site and do not receive its data."
+    },
+    "data": {
+      "heading": "What data is processed",
+      "intro": "EduLog is used by teachers, tutors, other teaching staff, and administrators. Accounts are created or approved by the institution. Students and parents do not sign in to EduLog; staff enter their data.",
+      "account": "Account data: email address, name or nickname, sign-in methods (password, OAuth sign-in such as Google, SAML single sign-on, passkeys), and multi-factor authentication settings.",
+      "students": "Student and class data: student names, schools, contact details, attendance, enrollment and course records, learning reports, and any student account details or school records the institution chooses to keep.",
+      "reports": "Report content and version history: report text, its edit history, and who made each edit.",
+      "audit": "Audit logs: who did which important actions and when, for security and troubleshooting.",
+      "ai": "AI assistant usage: records of how the AI report assistant is used, once an administrator turns it on.",
+      "technical": "Connection data: IP addresses, browser details, and error logs that the server processes to run and protect the service."
+    },
+    "purposes": {
+      "heading": "Why it is processed",
+      "teaching": "To provide teaching services: lesson records, attendance, course and class management, and learning reports.",
+      "account": "To create and manage accounts, verify sign-ins, and control access by role.",
+      "security": "To keep the system secure, prevent abuse, and investigate errors and unusual activity.",
+      "ai": "To help write report drafts, when an administrator has turned this on."
+    },
+    "use": {
+      "heading": "How long, where, by whom, and how",
+      "period": "How long: for as long as the account exists and the institution uses this site. After an account or record is deleted, it is handled under the operator's retention settings and the law. A sign-in expires after 8 idle hours or at most 30 days. Unsaved report drafts stay only on your device, for at most 7 days.",
+      "region": "Where: on the server that {operator} hosts. When the AI assistant is on, de-identified text is sent to the chosen AI provider, whose servers may be in another country.",
+      "recipients": "By whom: {operator}, and the teaching staff and administrators who can see data under their permissions; the sign-in service you use (such as Google or your institution's SAML single sign-on); the email service the operator configures, to send sign-in, password, and account emails; and, when the AI assistant is on, the AI provider that receives de-identified text.",
+      "method": "How: stored and processed electronically, in a Supabase (PostgreSQL) database that the operator hosts and that only this site's server accesses. Your browser connects only to this site's own address."
+    },
+    "ai": {
+      "heading": "AI report assistant",
+      "p1": "The AI report assistant is off unless an administrator turns it on. It uses an AI service account or key that you or the operator supply, such as OpenRouter or a ChatGPT plan.",
+      "p2": "Before any text is sent, this site's server uses Presidio to remove names and other details that identify a person. De-identification lowers the risk, but it cannot guarantee that every identifying detail is removed.",
+      "p3": "The AI only writes drafts. It never changes a report by itself; you decide what to use. How the AI provider handles the text it receives is governed by that provider's own terms and privacy policy."
+    },
+    "not_sold": {
+      "heading": "What EduLog does not do",
+      "p1": "EduLog has no analytics, no advertising, and no cross-site tracking, and it does not sell or rent personal data."
+    },
+    "rights": {
+      "heading": "Your rights",
+      "intro": "Under Article 3 of Taiwan's Personal Data Protection Act, you may, for your own personal data:",
+      "access": "ask what is held, or ask to review it",
+      "copy": "ask for a copy",
+      "correct": "ask for it to be completed or corrected",
+      "stop": "ask that its collection, processing, or use stop",
+      "erase": "ask for it to be deleted",
+      "how": "Contact {operator} to use these rights; students and parents may also ask through their institution. The operator may need to confirm who you are first. Where the law provides otherwise, some requests may not be possible in full, and the operator will explain why. Once signed in, you can also manage your sign-in methods and some personal settings on the Settings page."
+    },
+    "not_providing": {
+      "heading": "If you do not provide data",
+      "p1": "Providing personal data is your choice. Without an email address and the other account details needed, an account cannot be created or used. Student data that is not entered does not appear in records or reports. Declining preference storage does not stop you using the site; your display preferences just return to the defaults when the page reloads."
+    },
+    "security": {
+      "heading": "Security",
+      "p1": "Your sign-in is kept in HttpOnly cookies that scripts on the page cannot read. Only this site's server accesses the database, and each account sees only the data its role and permissions allow. No system can be guaranteed completely secure; if a personal data breach happens, {operator} is responsible for notifying the people affected as the law requires."
+    },
+    "cookies": {
+      "heading": "Cookies and storage on this device",
+      "p1": "This site uses only the cookies and browser storage that sign-in and security need. Display preferences, such as language and font size, are kept on this device only with your permission. There are no analytics, advertising, or tracking cookies. The tables below list every item this site writes.",
+      "p2": "You can change your choice at any time.",
+      "panel": "The EduLog browser extension keeps its own data on your device; its privacy notice describes that data."
+    },
+    "eu": {
+      "heading": "Users in the EU and EEA",
+      "p1": "Where the EU General Data Protection Regulation (GDPR) applies to this site, the legal bases for processing may include: performing the contract under which the institution provides teaching services, the operator's legitimate interest in keeping the system secure, legal obligations, and your consent to preference storage. Which bases actually apply is for {operator} to decide and explain.",
+      "p2": "Under the GDPR you also have the rights to data portability, to restrict processing, and to object, and you may complain to the data protection authority where you live."
+    },
+    "changes": {
+      "heading": "Changes to this policy",
+      "p1": "When this policy changes, the date at the top of the page changes too. After the effective date changes, this site asks for your cookie choice again on your next visit."
+    }
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "description": "The conditions for using EduLog on this site: accounts, acceptable use, responsibility for content, AI drafts, and limits of liability.",
+    "external_link": "terms of service",
+    "intro": "By using EduLog on this site, you agree to these terms. This site is installed and run by {operator}. EduLog is open-source software released under the Apache-2.0 license.",
+    "accounts": {
+      "heading": "Who may use this site",
+      "p1": "This site is for an institution's teaching staff and administrators. Accounts are created or approved by the institution. Keep your sign-in methods safe and do not share your account. The institution may change your permissions or disable your account."
+    },
+    "acceptable_use": {
+      "heading": "Acceptable use",
+      "p1": "You agree to use this site only for teaching and running the institution, and not to:",
+      "access": "access data beyond your permissions, or try to get around permission or security controls;",
+      "harm": "disrupt the service, for example with mass automated requests or by uploading malicious code;",
+      "unlawful": "enter unlawful content, or use student data in a way that harms anyone's rights."
+    },
+    "content": {
+      "heading": "Your content and student data",
+      "p1": "You and your institution are responsible for the records and reports you enter. Make sure student data is accurate and that the institution has a lawful basis to collect and use it, for example by informing students or parents.",
+      "p2": "This content is processed by {operator} only to provide the service, as described in the {privacy}."
+    },
+    "ai": {
+      "heading": "AI-generated content",
+      "p1": "The AI report assistant only writes drafts, and they may be wrong or unsuitable. Before you send or share a report, you must review it and you are responsible for its final content. The AI provider's terms also apply when you use its service."
+    },
+    "availability": {
+      "heading": "Availability and no warranty",
+      "p1": "EduLog is provided \"AS IS\" under the Apache-2.0 license, without warranties of any kind, express or implied. While {operator} makes reasonable efforts to keep the service running, there is no promise that it will be uninterrupted or error-free. Keep your own copies of important data, for example by exporting reports regularly."
+    },
+    "liability": {
+      "heading": "Limitation of liability",
+      "p1": "To the extent the law allows, neither {operator} nor the contributors to the EduLog open-source project are liable for indirect, incidental, or consequential damages arising from use of, or inability to use, this site. This does not limit any liability that the law does not allow to be excluded."
+    },
+    "termination": {
+      "heading": "Suspension and termination",
+      "p1": "Your account may be suspended or closed by {operator} or your institution if you break these terms, or to protect other users and the system. When you leave the institution, your account may be disabled; the teaching records you created are handled under the institution's retention rules."
+    },
+    "changes": {
+      "heading": "Changes to these terms",
+      "p1": "When these terms change, the date at the top of the page changes too. Continuing to use this site after a change means you accept the updated terms."
+    },
+    "law": {
+      "heading": "Governing law and contact",
+      "p1": "The governing law and the competent court for these terms are determined by the law where {operator} is based. If you have questions about these terms, contact this site."
+    }
+  },
+  "accessibility": {
+    "title": "Accessibility Statement",
+    "description": "EduLog's accessibility target, the measures taken, known limitations, and how to report a problem.",
+    "intro": "We want everyone to be able to use EduLog, including people who use a screen reader, use only a keyboard, or need larger text.",
+    "commitment": {
+      "heading": "Our target",
+      "p1": "EduLog aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. This is ongoing work: a full audit has not been done yet, so we do not claim full conformance."
+    },
+    "measures": {
+      "heading": "Measures taken",
+      "intro": "The public pages (home, sign-in, policy, and error pages) have the following; the signed-in screens are following step by step:",
+      "landmarks": "Semantic header, navigation, main content, and footer regions, with a \"Skip to main content\" link.",
+      "keyboard": "Pages can be used with a keyboard alone, and the focus position is clearly visible.",
+      "contrast": "Text has at least 4.5:1 contrast with its background, and control borders at least 3:1.",
+      "motion": "The system \"reduce motion\" setting is respected, and nothing animates on its own for long.",
+      "forced_colors": "Forced colors modes, such as Windows high contrast, are supported.",
+      "languages": "The interface is available in Traditional Chinese and English, and the page language is marked correctly.",
+      "zoom": "Text can be enlarged to 200%, and content reflows on narrow screens without sideways scrolling."
+    },
+    "limitations": {
+      "heading": "Known limitations",
+      "intro": "These are the gaps we know about:",
+      "app_design": "The signed-in screens are still moving to the new design, so contrast, focus styles, and target sizes may be inconsistent on some pages.",
+      "light_only": "The signed-in screens currently have a light mode only; dark mode is available on the public pages.",
+      "editor": "The rich-text report editor and the calendar may still have gaps when used with assistive technology."
+    },
+    "feedback": {
+      "heading": "Feedback and help",
+      "p1": "If you run into an accessibility problem in EduLog, please tell us. Say which page you were on, what went wrong, and which browser or assistive technology you use.",
+      "github": "You can also report problems with the software itself on {link}. Please do not include student personal data or sign-in details in a public issue.",
+      "github_link": "GitHub Issues"
+    }
+  },
+  "not_found": {
+    "title": "Page not found",
+    "eyebrow": "Error 404",
+    "body": "The address may be mistyped, or the page may have been removed.",
+    "home": "Go to the home page",
+    "dashboard": "Go to the dashboard"
+  }
+}

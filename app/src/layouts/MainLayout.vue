@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useCapabilityStore } from '@/stores/useCapabilityStore'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
 import { useFeedback } from '@/composables/useFeedback'
@@ -11,9 +11,15 @@ import { inExtensionPanel } from '@/composables/useExtensionPanel'
 import { usePendingAccounts } from '@/composables/usePendingAccounts'
 import { useIdleSignOut } from '@/composables/useIdleSignOut'
 import { authService, sessionIdleTimeoutMs } from '@/services/auth/AuthService'
+import { useTutorialStore } from '@/tutorial/useTutorialStore'
+import TutorialOverlay from '@/tutorial/components/TutorialOverlay.vue'
+import TutorialBanner from '@/tutorial/components/TutorialBanner.vue'
+import WelcomeCard from '@/tutorial/components/WelcomeCard.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
+const tutorial = useTutorialStore()
 const preferences = usePreferencesStore()
 const capabilities = useCapabilityStore()
 const pendingAccounts = usePendingAccounts()
@@ -27,6 +33,11 @@ const pendingRequests = ref(0)
 const { accountDisplayName, accountInitial } = useAccountIdentity()
 // In the extension side panel the panel page supplies its own header; only the content is shown.
 const panel = inExtensionPanel()
+/** The lesson that teaches the page on screen, offered as "How this page works". */
+const pageLesson = computed(() => tutorial.active || panel ? null : tutorial.lessonForPage(typeof route.name === 'string' ? route.name : null))
+function startPageLesson() {
+    if (pageLesson.value) tutorial.start(pageLesson.value.id, route.fullPath)
+}
 
 function onOnline() { isOnline.value = true }
 function onOffline() { isOnline.value = false }
@@ -41,6 +52,7 @@ onMounted(() => {
     void pendingAccounts.refresh()
     preferences.loadUserPreferences()
     void capabilities.ensureLoaded()
+    void tutorial.loadProgress()
     window.addEventListener('online', onOnline)
     window.addEventListener('offline', onOffline)
     window.addEventListener('edulog:api-request-start', onRequestStart)
@@ -109,9 +121,14 @@ async function handleLogout() {
                 <div class="font-bold text-emerald-600 text-lg">EduLog</div>
             </div>
 
+            <div class="flex items-center gap-1">
+            <button v-if="pageLesson" type="button" class="flex min-h-11 min-w-11 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :aria-label="$t('tour.page_help')" :title="$t('tour.page_help')" @click="startPageLesson">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
+            </button>
             <button type="button" class="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-700" :aria-label="$t('nav.account_menu')" :aria-expanded="isSidebarOpen" @click="isSidebarOpen = true; accountMenuOpen = true">
                 {{ accountInitial }}
             </button>
+            </div>
         </div>
 
         <!-- Sidebar Overlay (Mobile) -->
@@ -154,7 +171,7 @@ async function handleLogout() {
 
             <!-- Font Size Switcher in Sidebar -->
             <div class="px-6 py-2">
-                <div class="flex items-center justify-between bg-gray-100 rounded-xl p-1 gap-1 select-none touch-manipulation">
+                <div class="flex items-center justify-between bg-gray-100 rounded-xl p-1 gap-1 select-none touch-manipulation" data-tour="nav.font-size">
                     <button @click="preferences.adjustGlobalScale(-preferences.STEP)"
                         class="w-10 h-10 flex items-center justify-center rounded-lg bg-white shadow-sm text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 transition-all font-bold text-sm">
                         -A
@@ -172,7 +189,7 @@ async function handleLogout() {
             <!-- Subtle Divider -->
             <div class="mx-6 mt-2 h-px bg-gray-100/60"></div>
 
-            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto" data-tour="nav.menu">
                 <router-link v-if="capabilities.can('teaching.dashboard.access')" to="/dashboard" @click="isSidebarOpen = false"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
                     exact-active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
@@ -285,6 +302,15 @@ async function handleLogout() {
                     </div>
                 </router-link>
 
+                <router-link to="/dashboard/tutorials" @click="isSidebarOpen = false" data-tour="nav.tutorials"
+                    class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
+                    active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    <div class="flex items-center gap-3">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>
+                        {{ $t('tour.center.title') }}
+                    </div>
+                </router-link>
+
                 <router-link to="/dashboard/about" @click="isSidebarOpen = false"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
                     active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
@@ -302,7 +328,7 @@ async function handleLogout() {
             <!-- Subtle Divider -->
             <div class="mx-6 h-px bg-gray-100/60"></div>
 
-            <div class="relative p-3">
+            <div class="relative p-3" data-tour="nav.account">
                 <button type="button" class="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-xl px-2 text-left hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :aria-label="$t('nav.account_menu')" :aria-expanded="accountMenuOpen" aria-haspopup="menu" @click="accountMenuOpen = !accountMenuOpen">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-700">{{ accountInitial }}</span>
                     <span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold text-gray-800">{{ accountDisplayName }}</span><span class="block truncate text-xs text-gray-500">{{ auth.user?.email }}</span></span>
@@ -310,6 +336,7 @@ async function handleLogout() {
                 </button>
                 <div v-if="accountMenuOpen" class="absolute bottom-full left-3 right-3 z-50 mb-2 rounded-2xl border border-gray-200 bg-white p-2 shadow-xl" role="group" :aria-label="$t('nav.account_menu')">
                     <router-link to="/dashboard/settings?tab=personal" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-gray-700 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" @click="accountMenuOpen = false; isSidebarOpen = false">{{ $t('nav.account_settings') }}</router-link>
+                    <router-link to="/dashboard/tutorials" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-gray-700 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" @click="accountMenuOpen = false; isSidebarOpen = false">{{ $t('tour.center.title') }}</router-link>
                     <button type="button" @click="handleLogout" :disabled="logoutBusy" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-red-600 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600 disabled:opacity-50">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
@@ -324,6 +351,7 @@ async function handleLogout() {
 
         <!-- Main Content -->
         <main class="relative min-w-0 flex-1 overflow-auto bg-gray-50 transition-all duration-300 lg:pt-0" :class="panel ? 'pt-0' : 'pt-16'">
+            <TutorialBanner v-if="tutorial.active" />
             <div v-if="!isOnline" class="sticky top-0 z-40 border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm font-bold text-amber-900" role="status" aria-live="polite">{{ $t('common.offline_notice') }}</div>
             <div v-else-if="pendingRequests > 0" class="fixed left-0 right-0 top-0 z-[70] h-1 bg-emerald-100 lg:left-64" role="status" aria-live="polite">
                 <div class="h-full w-1/3 motion-safe:animate-pulse rounded-full bg-emerald-600" aria-hidden="true"></div>
@@ -349,11 +377,19 @@ async function handleLogout() {
                         {{ $t('nav.expand') || 'Expand Menu' }}
                     </span>
                 </button>
+                <button v-if="pageLesson" type="button" class="ml-auto flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-bold text-gray-500 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" data-testid="page-help" @click="startPageLesson">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
+                    {{ $t('tour.page_help') }}
+                </button>
             </div>
 
             <div class="min-w-0 px-3 pb-4 lg:px-6 lg:pb-6">
                 <router-view />
             </div>
+            <!-- Room to scroll the last items on a page above the tutorial card. -->
+            <div v-if="tutorial.active" class="h-64" aria-hidden="true" data-testid="tutorial-scroll-space"></div>
         </main>
+        <TutorialOverlay v-if="tutorial.active" />
+        <WelcomeCard v-else-if="tutorial.welcomeDue && !panel && route.name !== 'tutorials'" />
     </div>
 </template>

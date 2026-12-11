@@ -1,0 +1,192 @@
+# Web brand migration: emerald to brand tokens
+
+The public pages (Landing, Login, the legal pages, 404) and three shared components (`LanguageSwitcher`, `PasswordInput`, `AdditionalLogin`) use the teal + orange brand tokens. The signed-in app still uses raw Tailwind `emerald-*` / `teal-*` classes. This guide finishes that migration. Track progress in [kenny1203520/EduLog#129](https://github.com/kenny1203520/EduLog/issues/129).
+
+## Tokens
+
+All tokens live in `app/src/style.css` under `@theme`. Use the semantic tokens first, and the brand scale only for decoration.
+
+| Token | Use for | Light | Dark (`[data-theme="auto"]` only) |
+| --- | --- | --- | --- |
+| `surface` | page background | #F7FAF9 | #0B1615 |
+| `surface-raised` | cards, dialogs | #FFFFFF | #13211F |
+| `ink` | body text | #0F172A | #E7F0EE |
+| `ink-muted` | secondary text | #475569 | #A7BAB7 |
+| `line` | decorative dividers only | #E2E8F0 | #24332F |
+| `line-strong` | form control borders (3:1) | #64748B | #6B807D |
+| `brand-ink` | brand-colored text and links | #0F766E | #5EEAD4 |
+| `brand-soft` | tinted backgrounds, chips | #F0FDFA | #123A36 |
+| `accent` / `accent-hover` | the one primary action per view, white text | #C2410C / #9A3412 | same |
+| `accent-ink` | orange text | #C2410C | #FDBA74 |
+| `danger-ink` | error text | #B91C1C | #FCA5A5 |
+| `brand-50` … `brand-950` | Tailwind teal scale | | |
+
+Contrast rules that the scale alone does not give you:
+
+- Small text in brand color: use `text-brand-ink`, never `text-brand-500/600` (teal-600 on white is 3.74:1).
+- White text on a brand fill: use `bg-brand-700` or darker (5.47:1), or `bg-accent` (5.18:1).
+- Control borders need 3:1: use `border-line-strong`, not `border-line`.
+
+## How to migrate a file
+
+1. Run the codemod. It renames `emerald-*` and `teal-*` to `brand-*` (same shade), is idempotent, and prints the classes to check by hand:
+
+   ```sh
+   node scripts/brand-codemod.mjs app/src/views/HomeView.vue app/src/layouts/MainLayout.vue
+   ```
+
+2. Fix every line the codemod lists under "Check by hand".
+3. Replace raw grays with semantic tokens where the element is a surface or text (`bg-white` → `bg-surface-raised`, `text-gray-900` → `text-ink`, `text-gray-500` → `text-ink-muted`, `border-gray-100` → `border-line`). This is what makes dark mode possible later.
+4. Check the view in the browser at 375 px and 1280 px, and tick it off below.
+
+Migrate one directory per pull request so each review stays small.
+
+## Last step: dark mode for the whole app
+
+Dark values apply only where `<html data-theme="auto">` is set. The router sets it for routes with `meta.themeAuto`. When every file below is ticked, set `themeAuto` on the signed-in routes (or set the attribute unconditionally), then check the editor, calendar and dialogs in dark mode.
+
+## Legal templates
+
+The privacy policy, terms and accessibility statement describe what the software does. They are not legal advice. Each operator should review them, fill in `EDULOG_OPERATOR_NAME`, `EDULOG_CONTACT_EMAIL` and `EDULOG_LEGAL_EFFECTIVE_DATE`, or point `EDULOG_PRIVACY_POLICY_URL` / `EDULOG_TERMS_URL` at their own policies. See `docs/deployment/environment.md`.
+
+## Remaining files
+
+Generated with `grep -rcE "(emerald|teal)-[0-9]" app/src --include=*.vue` on 2026-12-10: 105 files, 808 class uses. The number after each file is its count.
+
+### components/classroom
+
+- [ ] `app/src/components/classroom/AttendanceCopyTemplateModal.vue` (2)
+- [ ] `app/src/components/classroom/ClassHeldCard.vue` (2)
+- [ ] `app/src/components/classroom/ClassroomManagementPanel.vue` (8)
+- [ ] `app/src/components/classroom/ClassroomRoleAssignmentsPanel.vue` (9)
+- [ ] `app/src/components/classroom/MakeupStudentModal.vue` (8)
+- [ ] `app/src/components/classroom/OccurrenceNavigatorCard.vue` (1)
+- [ ] `app/src/components/classroom/QuickAttendancePanel.vue` (10)
+- [ ] `app/src/components/classroom/SessionHeader.vue` (3)
+- [ ] `app/src/components/classroom/StudentFilterBar.vue` (2)
+- [ ] `app/src/components/classroom/StudentRosterPanel.vue` (13)
+- [ ] `app/src/components/classroom/TeacherAssignmentModal.vue` (11)
+- [ ] `app/src/components/classroom/TeacherAttendanceCard.vue` (5)
+- [ ] `app/src/components/classroom/TransferredOutStudents.vue` (1)
+
+### components/copy-template
+
+- [ ] `app/src/components/copy-template/CopyTemplateEditorModal.vue` (16)
+
+### components/enrollment
+
+- [ ] `app/src/components/enrollment/ClassTimeline.vue` (2)
+- [ ] `app/src/components/enrollment/EnrollStudentModal.vue` (7)
+- [ ] `app/src/components/enrollment/KodingCodeCheckModal.vue` (1)
+- [ ] `app/src/components/enrollment/PlacementBadge.vue` (1)
+- [ ] `app/src/components/enrollment/SingleLessonTransferHistoryModal.vue` (8)
+- [ ] `app/src/components/enrollment/TransferReportConflictModal.vue` (5)
+
+### components/occurrence
+
+- [ ] `app/src/components/occurrence/OccurrenceCalendar.vue` (10)
+
+### components/report
+
+- [ ] `app/src/components/report/ConflictModal.vue` (32)
+- [ ] `app/src/components/report/PanelOccurrenceBar.vue` (1)
+- [ ] `app/src/components/report/ReportAttendanceSection.vue` (1)
+- [ ] `app/src/components/report/ReportEditor.vue` (15)
+- [ ] `app/src/components/report/ReportLessonEntriesEditor.vue` (1)
+- [ ] `app/src/components/report/ReportReferencePanel.vue` (1)
+- [ ] `app/src/components/report/ReportTemplateManagerModal.vue` (2)
+- [ ] `app/src/components/report/ReportVersionHistoryModal.vue` (11)
+- [ ] `app/src/components/report/UnscheduledReportDialog.vue` (8)
+- [ ] `app/src/components/report/ai/AiGenerateSettings.vue` (11)
+- [ ] `app/src/components/report/ai/AiHistoryList.vue` (3)
+- [ ] `app/src/components/report/ai/AiNotice.vue` (2)
+- [ ] `app/src/components/report/ai/AiReportPanel.vue` (9)
+- [ ] `app/src/components/report/ai/AiResultView.vue` (8)
+- [ ] `app/src/components/report/ai/AiSectionCard.vue` (3)
+- [ ] `app/src/components/report/ai/AiSourcePicker.vue` (6)
+
+### components/settings
+
+- [ ] `app/src/components/settings/AccountApprovalPanel.vue` (7)
+- [ ] `app/src/components/settings/AuditLogPanel.vue` (18)
+- [ ] `app/src/components/settings/DashboardScheduleModeEditor.vue` (3)
+- [ ] `app/src/components/settings/DashboardScheduleVisibilitySettings.vue` (1)
+- [ ] `app/src/components/settings/FactorChallenge.vue` (3)
+- [ ] `app/src/components/settings/IncompleteReportNotificationSettings.vue` (1)
+- [ ] `app/src/components/settings/LinkedIdentities.vue` (4)
+- [ ] `app/src/components/settings/LoginProviders.vue` (2)
+- [ ] `app/src/components/settings/OutboundOAuthClients.vue` (2)
+- [ ] `app/src/components/settings/PlatformTeachingRoleAssignmentsPanel.vue` (6)
+- [ ] `app/src/components/settings/RolePermissionEditor.vue` (6)
+- [ ] `app/src/components/settings/ScopedRolePolicyEditor.vue` (2)
+- [ ] `app/src/components/settings/SystemSettingsPanel.vue` (5)
+- [ ] `app/src/components/settings/WebExtensionIntegrations.vue` (2)
+- [ ] `app/src/components/settings/ai/AiAdminPanel.vue` (9)
+- [ ] `app/src/components/settings/ai/AiCredentialList.vue` (8)
+- [ ] `app/src/components/settings/ai/AiDeidentificationPanel.vue` (16)
+- [ ] `app/src/components/settings/ai/AiQuotaSettings.vue` (2)
+- [ ] `app/src/components/settings/ai/AiUsagePanel.vue` (4)
+- [ ] `app/src/components/settings/ai/ModelPicker.vue` (1)
+- [ ] `app/src/components/settings/ai/MyAiCredentials.vue` (3)
+- [ ] `app/src/components/settings/security/AuthMethodRow.vue` (2)
+- [ ] `app/src/components/settings/security/EnrollFactorDialog.vue` (4)
+- [ ] `app/src/components/settings/security/ProviderIcon.vue` (1)
+- [ ] `app/src/components/settings/security/RecoveryCodesPanel.vue` (1)
+
+### components/student
+
+- [ ] `app/src/components/student/StudentContacts.vue` (21)
+- [ ] `app/src/components/student/StudentCredentials.vue` (17)
+- [ ] `app/src/components/student/StudentEnrollments.vue` (14)
+- [ ] `app/src/components/student/StudentMainDetails.vue` (11)
+- [ ] `app/src/components/student/StudentSchools.vue` (22)
+- [ ] `app/src/components/student/StudentSuspensions.vue` (18)
+
+### components/teacher
+
+- [ ] `app/src/components/teacher/TeacherAccountLinkDialog.vue` (2)
+- [ ] `app/src/components/teacher/TeacherAssignmentsSection.vue` (5)
+- [ ] `app/src/components/teacher/TeacherDetailPane.vue` (10)
+- [ ] `app/src/components/teacher/TeacherFormDialog.vue` (13)
+- [ ] `app/src/components/teacher/TeacherListTable.vue` (12)
+
+### components/ui
+
+- [ ] `app/src/components/ui/AppDialog.vue` (1)
+- [ ] `app/src/components/ui/BaseCalendar.vue` (7)
+- [ ] `app/src/components/ui/BaseDatePicker.vue` (3)
+- [ ] `app/src/components/ui/BaseDropdown.vue` (5)
+- [ ] `app/src/components/ui/BasePageHeader.vue` (3)
+- [ ] `app/src/components/ui/CapacityProgressBar.vue` (5)
+- [ ] `app/src/components/ui/ConfirmModal.vue` (2)
+- [ ] `app/src/components/ui/Pagination.vue` (2)
+- [ ] `app/src/components/ui/RatingInput.vue` (3)
+- [ ] `app/src/components/ui/RealtimeStatusBadge.vue` (4)
+- [ ] `app/src/components/ui/SearchableSelect.vue` (5)
+- [ ] `app/src/components/ui/ToggleSwitch.vue` (2)
+
+### layouts
+
+- [ ] `app/src/layouts/MainLayout.vue` (32)
+
+### views
+
+- [ ] `app/src/views/AboutView.vue` (2)
+- [ ] `app/src/views/AccountDisabledView.vue` (1)
+- [ ] `app/src/views/AccountPendingView.vue` (1)
+- [ ] `app/src/views/ChangelogView.vue` (5)
+- [ ] `app/src/views/ClassroomManagementView.vue` (42)
+- [ ] `app/src/views/CourseManagementView.vue` (26)
+- [ ] `app/src/views/ForgotPasswordView.vue` (6)
+- [ ] `app/src/views/GlobalIncompleteReportsView.vue` (27)
+- [ ] `app/src/views/HolidayManagementView.vue` (33)
+- [ ] `app/src/views/HomeView.vue` (17)
+- [ ] `app/src/views/OutboundOAuthConsentView.vue` (2)
+- [ ] `app/src/views/SessionDetailsView.vue` (9)
+- [ ] `app/src/views/SetPasswordView.vue` (5)
+- [ ] `app/src/views/SettingsView.vue` (10)
+- [ ] `app/src/views/StudentAllReportsView.vue` (6)
+- [ ] `app/src/views/StudentManagementView.vue` (15)
+- [ ] `app/src/views/StudentProfileView.vue` (3)
+- [ ] `app/src/views/StudentReportsView.vue` (20)
+- [ ] `app/src/views/TeacherManagementView.vue` (7)

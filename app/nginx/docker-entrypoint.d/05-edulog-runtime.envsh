@@ -5,6 +5,10 @@ set -eu
 
 DEFAULT_CSP_HEADER="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors __FRAME_ANCESTORS__; form-action 'self'; upgrade-insecure-requests"
 DEFAULT_HSTS_HEADER="max-age=31536000; includeSubDomains; preload"
+HTML_DIR=/usr/share/nginx/html
+# The image's html files stay pristine templates. Per-deployment copies are rendered here on every
+# start, in the directory this script must already be able to write.
+SITE_DIR=/etc/nginx/conf.d/edulog-site
 
 is_enabled() {
   case "$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')" in
@@ -45,6 +49,71 @@ nginx_size() {
     echo "edulog: invalid EDULOG_API_BODY_LIMIT '${1:-}'; using 1m" >&2
     printf '1m'
   fi
+}
+
+# Prints EDULOG_WEB_BASE_URL without trailing slashes, or nothing when it is unset or unsafe.
+# The allowed characters exclude quotes, '&', '|' and '\', so the value is safe in HTML, JSON and sed.
+site_url() {
+  value="$(printf '%s' "${1:-}" | sed 's|/*$||')"
+  [ -n "$value" ] || return 0
+  if printf '%s\n' "$value" | grep -Eq '^https?://([A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(:[0-9]+)?(/[A-Za-z0-9._~%/-]*)?$' \
+    && [ "$(printf '%s' "$value" | tr -d '\n')" = "$value" ]; then
+    printf '%s' "$value"
+  else
+    echo "edulog: ignoring EDULOG_WEB_BASE_URL '$1'; expected http(s)://host[:port][/path]" >&2
+  fi
+}
+
+# Prints a JSON string literal. '<' and '>' are escaped so the value can never close a script
+# element; U+2028/U+2029 and newlines are escaped; other control characters are dropped.
+json_string() {
+  line_sep="$(printf '\342\200\250')"
+  para_sep="$(printf '\342\200\251')"
+  escaped="$(printf '%s' "$1" | tr -d '\001-\011\013-\037\177' | sed \
+    -e 's/\\/\\\\/g' \
+    -e 's/"/\\"/g' \
+    -e 's/</\\u003c/g' \
+    -e 's/>/\\u003e/g' \
+    -e "s/$line_sep/\\\\u2028/g" \
+    -e "s/$para_sep/\\\\u2029/g" \
+    | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/\\n/g')"
+  printf '"%s"' "$escaped"
+}
+
+# Prints /runtime-config.js, the site settings src/config/siteConfig.ts reads, for the site URL in $1.
+# Unset values are left out.
+runtime_config_js() {
+  fields=""
+  for pair in \
+    "siteUrl=${1:-}" \
+    "operatorName=${EDULOG_OPERATOR_NAME:-}" \
+    "contactEmail=${EDULOG_CONTACT_EMAIL:-}" \
+    "privacyPolicyUrl=${EDULOG_PRIVACY_POLICY_URL:-}" \
+    "termsUrl=${EDULOG_TERMS_URL:-}" \
+    "legalEffectiveDate=${EDULOG_LEGAL_EFFECTIVE_DATE:-}"; do
+    key="${pair%%=*}"
+    value="${pair#*=}"
+    [ -n "$value" ] || continue
+    fields="$fields${fields:+,}\"$key\":$(json_string "$value")"
+  done
+  printf 'window.__EDULOG_CONFIG__ = Object.freeze({%s});\n' "$fields"
+}
+
+# Renders the files that carry __EDULOG_SITE_URL__ from the pristine copies in $1 into $2.
+# Rerunning with another base URL converges on the new value.
+render_site_files() {
+  source_dir="$1"
+  target_dir="$2"
+  url="$(site_url "${EDULOG_WEB_BASE_URL:-}")"
+  [ -n "$url" ] || echo "edulog: EDULOG_WEB_BASE_URL is unset; canonical, Open Graph and sitemap URLs stay relative" >&2
+  mkdir -p "$target_dir"
+  for file in index.html robots.txt sitemap.xml; do
+    [ -f "$source_dir/$file" ] || continue
+    sed "s|__EDULOG_SITE_URL__|$url|g" "$source_dir/$file" > "$target_dir/$file.tmp"
+    mv "$target_dir/$file.tmp" "$target_dir/$file"
+  done
+  runtime_config_js "$url" > "$target_dir/runtime-config.js.tmp"
+  mv "$target_dir/runtime-config.js.tmp" "$target_dir/runtime-config.js"
 }
 
 api_location() {
@@ -189,8 +258,24 @@ common_locations() {
   }
 
   location = /index.html {
+    root $SITE_DIR;
     try_files \$uri =404;
     add_header Cache-Control "no-store" always;
+    include $headers_include;
+  }
+
+  location = /runtime-config.js {
+    root $SITE_DIR;
+    charset utf-8;
+    try_files \$uri =404;
+    add_header Cache-Control "no-store" always;
+    include $headers_include;
+  }
+
+  location ~ ^/(robots\.txt|sitemap\.xml)$ {
+    root $SITE_DIR;
+    try_files \$uri =404;
+    add_header Cache-Control "public, max-age=3600" always;
     include $headers_include;
   }
 
@@ -297,6 +382,7 @@ EOF
 
 write_connection_map
 write_security_headers
+render_site_files "$HTML_DIR" "$SITE_DIR"
 
 http_enabled="${EDULOG_HTTP_ENABLED:-true}"
 https_enabled="${EDULOG_HTTPS_ENABLED:-false}"

@@ -192,13 +192,14 @@ export function createExtensionIntegrationRouter(clients: SupabaseClients, confi
   extensionApi.use(requireExtensionToken(admin, config))
   extensionApi.get('/me', wrap(async (req, res) => {
     const tokenHash = hash(req.header('authorization')!.replace(/^Bearer\s+/i, ''))
-    const [readiness, catalog, fieldMappings, syncPreferences, workRecords, reportDecisions] = await Promise.all([
+    const [readiness, catalog, fieldMappings, syncPreferences, workRecords, reportDecisions, attendanceSync] = await Promise.all([
       admin.rpc('web_extension_workspace', { p_token_id: req.extensionPrincipal!.tokenId, p_token_hash: tokenHash, p_operation: 'capabilities', p_input: {} }),
       admin.rpc('web_extension_catalog', { p_token_id: req.extensionPrincipal!.tokenId, p_token_hash: tokenHash, p_operation: 'capabilities', p_input: {} }),
       admin.rpc('web_extension_field_mappings', { p_token_id: req.extensionPrincipal!.tokenId, p_token_hash: tokenHash, p_operation: 'capabilities', p_input: {} }),
       admin.rpc('web_extension_sync_preferences', { p_token_id: req.extensionPrincipal!.tokenId, p_token_hash: tokenHash, p_operation: 'capabilities', p_input: { source_origin: 'https://corp.orangeapple.co', adapter_version: 'orange-apple-v1' } }),
       admin.rpc('web_extension_work_records', { p_token_id: req.extensionPrincipal!.tokenId, p_token_hash: tokenHash, p_operation: 'capabilities', p_input: {} }),
       admin.rpc('web_extension_report_decisions', { p_token_id: req.extensionPrincipal!.tokenId, p_token_hash: tokenHash, p_operation: 'capabilities', p_input: {} }),
+      admin.rpc('web_extension_attendance_sync', { p_token_id: req.extensionPrincipal!.tokenId, p_token_hash: tokenHash, p_operation: 'capabilities', p_input: {} }),
     ])
     const ready = !readiness.error && readiness.data?.workspace_version === 1
     return res.json(envelope(req, {
@@ -226,6 +227,8 @@ export function createExtensionIntegrationRouter(clients: SupabaseClients, confi
         per_occurrence_report_routing: ready && readiness.data?.per_occurrence_report_routing === true,
         source_report_identity: ready && readiness.data?.source_report_identity === true,
         attendance_evidence: ready && readiness.data?.attendance_evidence === true,
+        attendance_autosync: ready && !attendanceSync.error && attendanceSync.data?.attendance_autosync === true,
+        makeup_reports: ready && !attendanceSync.error && attendanceSync.data?.makeup_reports === true,
         nearest_report_candidates: !catalog.error && catalog.data?.nearest_report_candidates === true,
       },
       integration_limits: { batch_records: 50, batch_bytes: extensionBatchBytes(config.API_BODY_LIMIT) },

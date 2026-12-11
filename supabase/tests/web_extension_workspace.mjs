@@ -691,6 +691,46 @@ try {
   const completeJob=await rpc('job',{...destination,source_class_id:'complete-repreview'})
   await rpc('job-status',{job_id:completeJob.id,status:'complete'})
   await assert.rejects(rpc('preview',{...update,job_id:completeJob.id,key:id(9992)}),/JOB_STOPPED/,'completed jobs remain terminal')
+  // Source-roster attendance sync (1000190): pending students missing from the
+  // source day become absent with the system reason; a teacher value is kept;
+  // a reappearing student goes back to pending; stale previews are skipped.
+  await db.exec(read('1000190_extension_attendance_autosync.sql'))
+  const syncRpc=async(operation,input)=>{ await db.exec("SELECT set_config('request.jwt.claim.role','service_role',false)"); return (await db.query('SELECT public.web_extension_attendance_sync($1,$2,$3,$4) AS data',[token,'a'.repeat(64),operation,JSON.stringify(input)])).rows[0].data }
+  const syncSession=id(9500),syncOccurrence=id(9501),[inClass,missing,teacherSet,skipped]=[id(9510),id(9511),id(9512),id(9513)],teacherReport=id(9520)
+  await db.exec(`INSERT INTO public.class_sessions(id,name,classroom_id,course_ids,start_time,end_time,user_id,teaching_id) VALUES('${syncSession}','Sync class','${room}',ARRAY['${course}'::uuid],'09:00','10:00','${actor}','${teaching}');
+    INSERT INTO public.students(id,name,user_id) VALUES('${id(9530)}','在班','${actor}'),('${id(9531)}','缺席','${actor}'),('${id(9532)}','老師已填','${actor}'),('${id(9533)}','未對應','${actor}');
+    INSERT INTO public.enrollments(id,student_id,course_id,class_session_id,classroom_id,start_date,status,user_id) VALUES
+      ('${inClass}','${id(9530)}','${course}','${syncSession}','${room}','2026-01-01','regular','${actor}'),('${missing}','${id(9531)}','${course}','${syncSession}','${room}','2026-01-01','regular','${actor}'),
+      ('${teacherSet}','${id(9532)}','${course}','${syncSession}','${room}','2026-01-01','regular','${actor}'),('${skipped}','${id(9533)}','${course}','${syncSession}','${room}','2026-01-01','regular','${actor}');
+    INSERT INTO public.class_occurrences(id,class_session_id,occurrence_date,original_start_time,original_end_time) VALUES('${syncOccurrence}','${syncSession}','2026-11-20','09:00','10:00');
+    INSERT INTO public.occurrence_reports(id,enrollment_id,class_occurrence_id,content,attendance_status) VALUES('${teacherReport}','${teacherSet}','${syncOccurrence}','','present');`)
+  assert.deepEqual(await syncRpc('capabilities',{}),{attendance_autosync:true,makeup_reports:true})
+  const syncJob=await rpc('job',{...destination,source_class_id:'attendance-sync',class_session_id:syncSession})
+  const day={date:'2026-11-20',keep:[{enrollment_id:inClass,source_status:'present'}],skip_enrollment_ids:[skipped]}
+  assert.deepEqual((await syncRpc('preview',{job_id:syncJob.id,days:[{...day,keep:[]}]})).items,[],'an empty source day never marks the class absent')
+  const absentPreview=await syncRpc('preview',{job_id:syncJob.id,days:[day]})
+  assert.deepEqual(absentPreview.items.map(item=>[item.action,item.enrollment_id]),[['absent',missing]],'only the pending, mapped, missing student is marked; teacher values and unmapped days stay')
+  assert.equal(absentPreview.items[0].can_write,true)
+  const absentApplied=await syncRpc('apply',{job_id:syncJob.id,items:absentPreview.items})
+  assert.equal(absentApplied.applied.length,1)
+  const marked=(await db.query('SELECT id,version,attendance_status,absence_reason FROM public.occurrence_reports WHERE enrollment_id=$1 AND class_occurrence_id=$2',[missing,syncOccurrence])).rows[0]
+  assert.equal(marked.attendance_status,'absent'); assert.equal(marked.absence_reason,absentPreview.reason)
+  assert.equal((await db.query('SELECT attendance_status FROM public.occurrence_reports WHERE id=$1',[teacherReport])).rows[0].attendance_status,'present','teacher-entered attendance is never changed')
+  const replay=await syncRpc('apply',{job_id:syncJob.id,items:absentPreview.items})
+  assert.deepEqual(replay.skipped.map(item=>item.reason),['PREVIEW_STALE'],'a replayed or outdated preview is skipped')
+  const restorePreview=await syncRpc('preview',{job_id:syncJob.id,days:[{...day,keep:[...day.keep,{enrollment_id:missing,source_status:null}]}]})
+  assert.deepEqual(restorePreview.items.map(item=>[item.action,item.enrollment_id]),[['restore',missing]],'a student back on the source roster leaves the system absence')
+  await db.query('UPDATE public.occurrence_reports SET absence_reason=$1,version=version+1 WHERE id=$2',['老師改的理由',marked.id])
+  assert.deepEqual((await syncRpc('apply',{job_id:syncJob.id,items:restorePreview.items})).skipped.map(item=>item.reason),['PREVIEW_STALE'],'a teacher-edited reason is never restored over')
+  assert.deepEqual((await syncRpc('preview',{job_id:syncJob.id,days:[{...day,keep:[...day.keep,{enrollment_id:missing,source_status:null}]}]})).items,[])
+  await db.query('UPDATE public.occurrence_reports SET absence_reason=$1,version=version+1 WHERE id=$2',[absentPreview.reason,marked.id])
+  const restoreAgain=await syncRpc('preview',{job_id:syncJob.id,days:[{...day,keep:[...day.keep,{enrollment_id:missing,source_status:null}]}]})
+  assert.equal((await syncRpc('apply',{job_id:syncJob.id,items:restoreAgain.items})).applied.length,1)
+  assert.deepEqual({...(await db.query('SELECT attendance_status,absence_reason FROM public.occurrence_reports WHERE id=$1',[marked.id])).rows[0]},{attendance_status:'pending',absence_reason:null})
+  assert.deepEqual(await syncRpc('makeup',{job_id:syncJob.id,enrollment_id:missing,date:'2026-11-21'}),{report_id:null,reason:'NO_OCCURRENCE'})
+  assert.equal((await syncRpc('makeup',{job_id:syncJob.id,enrollment_id:missing,date:'2026-11-20'})).report_id,marked.id,'an existing report is reused instead of creating a makeup')
+  await assert.rejects(syncRpc('preview',{job_id:id(9599),days:[]}),/NOT_FOUND/)
+  console.log('PASS: 1000190 attendance sync marks only pending missing students, restores system absences, keeps teacher values and skips stale previews')
   await db.exec(`UPDATE public.web_extension_tokens SET revoked_at=now() WHERE id='${token}'`)
   await assert.rejects(rpc('context',{}),/EXTENSION_AUTH_INVALID/)
   await assert.rejects(fieldRpc('resolve',[field]),/EXTENSION_AUTH_INVALID/)

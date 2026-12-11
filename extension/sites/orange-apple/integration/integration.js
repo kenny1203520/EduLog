@@ -7,6 +7,8 @@
   const text = node => node?.textContent?.trim().replace(/\s+/g, ' ').slice(0, 256) || ''
   const path = value => { try { const u = new URL(value, ORIGIN); return u.origin === ORIGIN ? u.pathname : '' } catch { return '' } }
   const links = node => [...node.querySelectorAll('a[href]')].map(a => ({ path: path(a.getAttribute('href')), node: a }))
+  // The site's 設為不出席 button names exactly one report: /dt/admissions/lesson_reports/attendance_status?report_ids[]=X.
+  const attendanceLookupIds = node => [...new Set([...node.querySelectorAll('a[href]')].flatMap(a=>{try{const u=new URL(a.getAttribute('href'),ORIGIN);if(u.origin!==ORIGIN||u.pathname!=='/dt/admissions/lesson_reports/attendance_status')return [];const ids=u.searchParams.getAll('report_ids[]');return ids.length===1&&/^\d+$/.test(ids[0])?ids:[]}catch{return []}}))]
   const dates = globalThis.edulogSourceDate
   const fullDate = value => dates.parse(value).date
   const contexts = new Map(), answers = new Map()
@@ -241,7 +243,7 @@
   function extractClass(doc, sourcePath) {
     const classId = path(sourcePath).match(/^\/courses\/dt\/(\d+)(?:\/lesson[-_]reports)?$/)?.[1]
     if (!classId || !doc.querySelector('#page-body > .content')) throw new Error(tx('此頁無法辨識班級，請從班級工作區開始。'))
-    const records = [], issues = [], students = new Map(), admissions = new Map(), reportIds = new Set()
+    const records = [], issues = [], students = new Map(), admissions = new Map(), reportIds = new Set(), sessionRoster = {}
     const title = text(doc.querySelector('#page-body > .content h2, #page-body > .content h1')) || `班級 ${classId}`
     for (const row of doc.querySelectorAll('#reports tbody tr, #students-table tbody tr')) {
       const rowLinks = links(row), admission = rowLinks.find(a => /^\/dt_admissions\/\d+$/.test(a.path))?.path.split('/').pop() || rowLinks.find(a => /^\/admissions\/comments\/\d+\/edit_teacher$/.test(a.path))?.path.split('/')[3]
@@ -285,9 +287,22 @@
         const dateNeeds=dateEvidence.dateInfo.conflict?'來源日期欄頭、儲存格與課程期間不一致，請核對日期。':!date?dateEvidence.dateInfo.reason||'缺少可確認年份的日期依據，請核對日期。':null
         records.push({ kind: 'report', source_id: reportId, enrollment_source_id: admission, sourceClassId: classId, sourceClassBasis: 'class-page', date, dateRaw:dateEvidence.dateRaw,dateInfo:{...dateEvidence.dateInfo,raw:[...dateEvidence.headers,dateEvidence.cellText,...dateEvidence.courseRange].filter(Boolean)},dateEvidence:{explicit:link.node.getAttribute('data-date')||'',headers:dateEvidence.headers,cellText:dateEvidence.cellText,courseRange:dateEvidence.courseRange}, sourceEvidence: [evidence(row, sourcePath, [['admission_id','來源報名 ID',admission],['report_id','來源報告 ID',reportId],['date','課次日期',date||''],['date_header','日期欄頭',dateEvidence.headers.join(' | ')],['date_cell','日期儲存格原文',dateEvidence.cellText],['course_date_range','同列課程期間',dateEvidence.courseRange.join(' ~ ')],['date_resolution','日期判定',dateNeeds||'已由日期欄頭及課程期間確認']])], data: { external_link: `${ORIGIN}${link.path}` }, needs: ['既有報告欄位', ...(dateNeeds?[dateNeeds]:[])] })
       }
+      // 課次報告 grid: one column per week. A report link (or the grid's own 設為不出席
+      // button) in a student's cell means the student was in this class on that date.
+      if (row.closest('#reports')) for (const cell of row.cells) {
+        const dateEvidence = reportDateEvidence(cell)
+        if (!dateTokens(dateEvidence.headers.join(' ')).length || !dateEvidence.date || dateEvidence.dateInfo.conflict) continue
+        const editLink = links(cell).find(a => /^\/dt_admissions\/\d+\/reports\/\d+\/edit$/.test(a.path)), lookup = attendanceLookupIds(cell)
+        const reportId = editLink?.path.match(/reports\/(\d+)/)[1] || (lookup.length === 1 ? lookup[0] : null)
+        const state = reportId ? 'in-class' : site.pattern('休假日', '停課', '課程取消').test(reportText(cell)) ? 'holiday' : 'not-in-class'
+        ;(sessionRoster[dateEvidence.date] ||= {})[admission] = { state, report_id: reportId }
+        if (editLink || !reportId || reportIds.has(reportId)) continue
+        reportIds.add(reportId)
+        records.push({ kind: 'report', source_id: reportId, enrollment_source_id: admission, sourceClassId: classId, sourceClassBasis: 'class-page', sourceReportIdFromAttendanceAction: true, date: dateEvidence.date, dateRaw: dateEvidence.dateRaw, dateInfo: { ...dateEvidence.dateInfo, raw: [...dateEvidence.headers, dateEvidence.cellText].filter(Boolean) }, sourceEvidence: [evidence(row, sourcePath, [['admission_id','來源報名 ID',admission],['attendance_lookup_id','設為不出席連結報告 ID',reportId],['date','課次日期',dateEvidence.date]])], data: { external_link: `${ORIGIN}/dt_admissions/${admission}/reports/${reportId}/edit` }, needs: ['既有報告欄位'] })
+      }
     }
     for (const r of admissions.values()) if (!r.student_source_id) issues.push({ kind: 'enrollment', source_id: r.source_id, reason: `${r.sourceStudentName || '姓名尚未辨識'}：缺少可靠學生 ID，可指定既有學生；不能新建學生。` })
-    return { extractionVersion: 2, sourceOrigin: ORIGIN, sourcePath: path(sourcePath), classId, title, records, issues, admissionPaths: [...admissions.keys()].map(id => `/dt_admissions/${id}`), completeness: 'partial', note: '只列出目前可辨識資料；日期、教材、時段及未取得內容需確認。' }
+    return { extractionVersion: 2, sourceOrigin: ORIGIN, sourcePath: path(sourcePath), classId, title, records, issues, admissionPaths: [...admissions.keys()].map(id => `/dt_admissions/${id}`), sessionRoster, rosterComplete: Boolean(doc.querySelector('#reports tbody')), completeness: 'partial', note: '只列出目前可辨識資料；日期、教材、時段及未取得內容需確認。' }
   }
   function extractHistory(doc, admissionId) {
     const results=[]
@@ -307,9 +322,11 @@
       const ownerAdmission=ownerRef?.path.match(/^\/dt_admissions\/(\d+)\//)?.[1]||(isPreviousAdmission?null:admissionId)
       // A single published report ID can be verified against its actual editor;
       // multiple IDs or row numbers never supply a permanent report identity.
-      const queryIds=[...row.querySelectorAll('a[href]')].flatMap(a=>{try{const u=new URL(a.getAttribute('href'),ORIGIN);if(u.origin!==ORIGIN||u.pathname!=='/dt/admissions/lesson_reports/attendance_status')return [];const ids=u.searchParams.getAll('report_ids[]');return ids.length===1&&/^\d+$/.test(ids[0])?ids:[]}catch{return []}})
-      const reportId=ownerRef?.path.match(/reports\/(\d+)/)?.[1]||null
-      const lookupReportIds=[...new Set(queryIds)]
+      const lookupReportIds=attendanceLookupIds(row)
+      // A lone 設為不出席 button on this admission's own row names its report; readReport
+      // then verifies it against the actual editor. It never says which class the lesson was in.
+      const lookupReportId=!ownerRef&&!isPreviousAdmission&&lookupReportIds.length===1?lookupReportIds[0]:null
+      const reportId=ownerRef?.path.match(/reports\/(\d+)/)?.[1]||lookupReportId
       // The history page uses label + sibling paragraphs as well as table columns.
       // Never capture administrative cells or the whole evaluation container.
       const assessment=teachingCell(row,['學習評估'])||cells.find(c=>c.querySelector('label,strong,b')||site.labelPattern('評語','學習表現','聯絡欄','紀錄','內部紀錄').test(reportText(c)))
@@ -338,7 +355,7 @@
       const editPath=reportId&&ownerAdmission?`/dt_admissions/${ownerAdmission}/reports/${reportId}/edit`:null
       const sessionOrdinal=sessionRaw.match(/\d+/)?.[0]||null
       const sameAdmission=ownerAdmission===admissionId
-      results.push({kind:'report',source_id:reportId,enrollment_source_id:ownerAdmission||admissionId,sourceOwnerAdmissionId:ownerAdmission,sourceAdmissionContextVerified:sameAdmission,sourceRowType:rowType,sourceRowReason:isPreviousAdmission&&!ownerRef?'無法從原生報告連結確認前一報名。':undefined,sourceLookupReportId:lookupReportIds.length===1?lookupReportIds[0]:null,sourceLookupReportIds:lookupReportIds,sourceAttendanceAction:attendanceAction,sourceStudentName:sameAdmission?student.sourceStudentName:'',student_source_id:sameAdmission?student.student_source_id:null,date,dateRaw,sourceSessionOrdinal:sessionOrdinal,sourceSessionLabel:sessionRaw,sourceCourseName:sameAdmission?course.sourceCourseName:'',sourceCourseCode:sameAdmission?course.sourceCourseCode:null,sourceCourseLabel:sameAdmission?course.sourceCourseLabel:null,
+      results.push({kind:'report',source_id:reportId,enrollment_source_id:ownerAdmission||admissionId,sourceOwnerAdmissionId:ownerAdmission,sourceAdmissionContextVerified:sameAdmission,sourceRowType:rowType,sourceRowReason:isPreviousAdmission&&!ownerRef?'無法從原生報告連結確認前一報名。':undefined,sourceLookupReportId:lookupReportIds.length===1?lookupReportIds[0]:null,sourceReportIdFromAttendanceAction:Boolean(lookupReportId),sourceLookupReportIds:lookupReportIds,sourceAttendanceAction:attendanceAction,sourceStudentName:sameAdmission?student.sourceStudentName:'',student_source_id:sameAdmission?student.student_source_id:null,date,dateRaw,sourceSessionOrdinal:sessionOrdinal,sourceSessionLabel:sessionRaw,sourceCourseName:sameAdmission?course.sourceCourseName:'',sourceCourseCode:sameAdmission?course.sourceCourseCode:null,sourceCourseLabel:sameAdmission?course.sourceCourseLabel:null,
         identityUnverified:!reportId,
         sourceEvidence:[evidence(row,`/dt_admissions/${admissionId}`,[['admission_id','目前頁面報名 ID',admissionId],['owner_admission_id','列所屬報名 ID',ownerAdmission],['student_id','來源學生 ID',sameAdmission?student.student_source_id:null],['student_name','學生姓名原文',sameAdmission?student.sourceStudentName:''],['report_id','原生報告編輯 ID',reportId],['attendance_lookup_id','設為不出席連結查找 ID',lookupReportIds.join(',')],['course_name','來源課程名稱',sameAdmission?course.sourceCourseName:''],['course_code','來源課程代碼',sameAdmission?course.sourceCourseCode:''],['date','課次日期原文',dateRaw],['row_type','來源列類型',rowType],...sourceFields.map(f=>[f.key,f.label,f.value])])],
         sourceFields,sourceLessonLabel:stageLabel||stageRaw||undefined,sourceLessonSequence:lessonStage(stageLabel||stageRaw||''),sourceLearningStatus:sourceFields.find(f=>f.learningStatus)?.learningStatus||null,sourceLearningStatusRaw:sourceFields.find(f=>f.label==='學習狀態原文')?.value||'',sourceInternalNotes:sourceFields.filter(f=>f.internal&&!f.learningStatus).map(f=>f.value).join('\n'),
@@ -516,6 +533,7 @@
         else { if (previous.sourceCourseLabel && record.sourceCourseLabel && previous.sourceCourseLabel !== record.sourceCourseLabel) previous.sourceCourseConflict = true; for (const [key, value] of Object.entries(record)) if (value != null && value !== '') previous[key] = key === 'sourceCourseConflict' ? previous[key] || value : key === 'data' ? { ...previous.data, ...value } : key === 'sourceEvidence' ? mergeEvidence(previous.sourceEvidence || [], value) : value }
       }
       snapshot.admissionPaths = [...new Set([...snapshot.admissionPaths, ...richer.admissionPaths])]
+      snapshot.sessionRoster = richer.sessionRoster; snapshot.rosterComplete = richer.rosterComplete
     }
     if(input.history)for(const sourcePath of snapshot.admissionPaths){
       if(doc.location.pathname!==initialPath)throw new Error(tx('來源頁已導覽，工作已暫停。'))

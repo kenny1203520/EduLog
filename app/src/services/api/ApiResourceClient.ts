@@ -68,10 +68,12 @@ function queryString(options: ResourceListOptions = {}) {
 
 export function mapApiError(error: unknown): Error {
   if (!(error instanceof ApiV1Error)) return error instanceof Error ? error : new NetworkError({ cause: error })
+  // The tutorial sandbox does not support this action; say so instead of blaming the network.
+  if (error.code === 'TUTORIAL_UNSUPPORTED') return new AppError('errors.domain.TUTORIAL_UNSUPPORTED', { message: error.message, cause: error })
   if (error.status === 401 || error.status === 403) return new AuthorizationError({ message: error.message, cause: error })
   if (error.status === 409) return new ConflictError({ message: error.message, cause: error })
   if (error.status === 400 || error.status === 413 || error.status === 422) {
-    return new ValidationError('errors.validation', { message: error.message, params: { code: error.code }, cause: error })
+    return new ValidationError('errors.validation_failed', { message: error.message, params: { code: error.code }, cause: error })
   }
   if (error.status >= 500 || error.status === 429) return new NetworkError({ message: error.message, cause: error })
   return new AppError('errors.unknown', { message: error.message, cause: error })

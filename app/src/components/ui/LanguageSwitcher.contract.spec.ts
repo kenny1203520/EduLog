@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 const files = [
     'src/layouts/MainLayout.vue',
     'src/views/LoginView.vue',
-    'src/views/LandingView.vue',
+    'src/components/site/SiteHeader.vue',
     'src/views/SettingsView.vue'
 ]
 
@@ -20,7 +20,8 @@ describe('LanguageSwitcher integration contract', () => {
     })
 
     it('keeps the mobile landing entry visible and menu semantics accessible', () => {
-        const landing = readFileSync(resolve(process.cwd(), 'src/views/LandingView.vue'), 'utf8')
+        // The landing page's header (and its language entry) is the shared site header.
+        const landing = readFileSync(resolve(process.cwd(), 'src/components/site/SiteHeader.vue'), 'utf8')
         const component = readFileSync(resolve(process.cwd(), 'src/components/ui/LanguageSwitcher.vue'), 'utf8')
         expect(landing).not.toContain('hidden md:flex gap-1')
         expect(landing).toContain('flex shrink-0 items-center gap-2 sm:gap-3')
