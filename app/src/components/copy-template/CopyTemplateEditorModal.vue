@@ -3,16 +3,16 @@
         <div class="relative h-full">
             <div class="h-full">
                 <div class="flex h-full min-h-0 flex-col gap-4 overflow-y-auto pr-1 sm:pr-2">
-                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-                        <p class="text-sm font-semibold text-slate-700">{{ hint }}</p>
-                        <p class="mt-1 text-xs text-slate-500">{{ previewHint }}</p>
+                    <div class="rounded-2xl border border-line bg-surface/70 px-4 py-3">
+                        <p class="text-sm font-semibold text-ink-muted">{{ hint }}</p>
+                        <p class="mt-1 text-xs text-ink-muted">{{ previewHint }}</p>
                     </div>
 
                     <slot name="controls" />
 
                     <div class="space-y-3">
                         <div class="flex items-center justify-between gap-3">
-                            <p class="text-sm font-bold text-gray-700">{{ variableTitle }}</p>
+                            <p class="text-sm font-bold text-ink-muted">{{ variableTitle }}</p>
                             <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">{{ t('editor.template.variable_count', variableCount, { named: { count: variableCount } }) }}</span>
                         </div>
                         <slot name="variables" />
@@ -41,16 +41,16 @@
                                 />
                             </div>
 
-                            <div class="flex flex-col rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-sm">
+                            <div class="flex flex-col rounded-2xl border border-brand-200 bg-brand-soft/40 p-4 shadow-sm">
                                 <div class="mb-3 shrink-0">
                                     <div class="mb-1 flex items-center justify-between gap-3">
-                                        <p class="text-sm font-bold text-emerald-900">{{ field.label }}</p>
-                                        <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-emerald-700">{{ t('editor.template.preview') }}</span>
+                                        <p class="text-sm font-bold text-brand-ink">{{ field.label }}</p>
+                                        <span class="rounded-full bg-brand-muted px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-ink">{{ t('editor.template.preview') }}</span>
                                     </div>
-                                    <p class="text-xs text-emerald-700/80">{{ previewHint }}</p>
+                                    <p class="text-xs text-brand-ink/80">{{ previewHint }}</p>
                                 </div>
-                                <div class="flex-1 overflow-auto rounded-2xl border border-emerald-200 bg-white p-4">
-                                    <pre class="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-slate-800">{{ getPairPreview(index) || previewEmpty }}</pre>
+                                <div class="flex-1 overflow-auto rounded-2xl border border-brand-200 bg-surface-raised p-4">
+                                    <pre class="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-ink">{{ getPairPreview(index) || previewEmpty }}</pre>
                                 </div>
                             </div>
                         </div>
@@ -74,29 +74,29 @@
                             />
                         </div>
 
-                        <div class="flex min-h-[18rem] flex-col rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-sm">
+                        <div class="flex min-h-[18rem] flex-col rounded-2xl border border-brand-200 bg-brand-soft/40 p-4 shadow-sm">
                             <div class="mb-3 shrink-0">
                                 <div class="mb-1 flex items-center justify-between gap-3">
-                                    <p class="text-sm font-bold text-emerald-900">{{ previewTitle }}</p>
-                                    <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-emerald-700">{{ t('editor.template.preview') }}</span>
+                                    <p class="text-sm font-bold text-brand-ink">{{ previewTitle }}</p>
+                                    <span class="rounded-full bg-brand-muted px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-ink">{{ t('editor.template.preview') }}</span>
                                 </div>
-                                <p class="text-xs text-emerald-700/80">{{ previewHint }}</p>
+                                <p class="text-xs text-brand-ink/80">{{ previewHint }}</p>
                             </div>
 
-                            <div v-if="previewSections.length > 0" class="flex-1 overflow-auto rounded-2xl border border-emerald-200 bg-white p-3 space-y-3">
+                            <div v-if="previewSections.length > 0" class="flex-1 overflow-auto rounded-2xl border border-brand-200 bg-surface-raised p-3 space-y-3">
                                 <div
                                     v-for="section in previewSections"
                                     :key="section.title"
-                                    class="rounded-xl border border-emerald-100 bg-emerald-50/40 p-3"
+                                    class="rounded-xl border border-brand-100 bg-brand-soft/40 p-3"
                                 >
-                                    <p class="mb-1 text-xs font-bold uppercase tracking-wide text-emerald-800">{{ section.title }}</p>
-                                    <pre class="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-slate-800">{{ section.content || previewEmpty }}</pre>
+                                    <p class="mb-1 text-xs font-bold uppercase tracking-wide text-brand-ink">{{ section.title }}</p>
+                                    <pre class="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-ink">{{ section.content || previewEmpty }}</pre>
                                 </div>
                             </div>
-                            <div v-else-if="previewText" class="flex-1 overflow-auto rounded-2xl border border-emerald-200 bg-white p-4">
-                                <pre class="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-slate-800">{{ previewText }}</pre>
+                            <div v-else-if="previewText" class="flex-1 overflow-auto rounded-2xl border border-brand-200 bg-surface-raised p-4">
+                                <pre class="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-ink">{{ previewText }}</pre>
                             </div>
-                            <div v-else class="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-emerald-300 bg-white px-4 py-6 text-center text-sm text-emerald-700">
+                            <div v-else class="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-brand-300 bg-surface-raised px-4 py-6 text-center text-sm text-brand-ink">
                                 {{ previewEmpty }}
                             </div>
                         </div>
@@ -110,15 +110,15 @@
                 <div class="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 transform bg-gray-900"></div>
             </div>
 
-            <div v-if="isLoading" class="absolute inset-0 z-10 flex items-center justify-center rounded-3xl bg-white/70 backdrop-blur-[1px]">
-                <div class="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-lg">
-                    <svg class="h-8 w-8 animate-spin text-emerald-700" viewBox="0 0 24 24" fill="none">
+            <div v-if="isLoading" class="absolute inset-0 z-10 flex items-center justify-center rounded-3xl bg-surface-raised/70 backdrop-blur-[1px]">
+                <div class="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface-raised px-6 py-5 shadow-lg">
+                    <svg class="h-8 w-8 animate-spin text-brand-ink" viewBox="0 0 24 24" fill="none">
                         <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                         <path class="opacity-100" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                     </svg>
                     <div class="text-center">
-                        <p class="text-sm font-bold text-slate-800">{{ loadingText }}</p>
-                        <p class="mt-1 text-xs text-slate-500">{{ loadingHint }}</p>
+                        <p class="text-sm font-bold text-ink">{{ loadingText }}</p>
+                        <p class="mt-1 text-xs text-ink-muted">{{ loadingHint }}</p>
                     </div>
                 </div>
             </div>
@@ -126,11 +126,11 @@
 
         <template #footer>
             <button type="button" @click="closeModal"
-                class="min-h-11 cursor-pointer rounded-xl px-5 py-2.5 font-bold text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
+                class="min-h-11 cursor-pointer rounded-xl px-5 py-2.5 font-bold text-ink-muted transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700">
                 {{ cancelText }}
             </button>
             <button type="button" @click="emit('save')" :disabled="saveLoading || saveDisabled" :aria-busy="saveLoading || undefined"
-                class="min-h-11 cursor-pointer rounded-xl bg-emerald-700 px-6 py-2.5 font-bold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                class="min-h-11 cursor-pointer rounded-xl bg-brand-700 px-6 py-2.5 font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
                 {{ saveLoading ? savingText : saveText }}
             </button>
         </template>

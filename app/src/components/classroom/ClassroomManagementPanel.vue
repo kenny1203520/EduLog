@@ -189,10 +189,10 @@ watch(() => props.roomId, () => {
 <template>
     <AppDialog open :title="roomId ? $t('classroom.edit_room') : $t('classroom.add_room')" :description="$t('classroom.room_management')"
         size="xl" :dismissible="!saving" @close="requestClose">
-        <nav class="-mx-1 mb-4 flex gap-1 overflow-x-auto border-b border-gray-100 px-1 pb-2" :aria-label="$t('classroom.room_management')">
+        <nav class="-mx-1 mb-4 flex gap-1 overflow-x-auto border-b border-line px-1 pb-2" :aria-label="$t('classroom.room_management')">
             <button v-for="tab in (roomId ? ['details', 'notifications', 'sessions', 'role_assignments'] : ['details', 'notifications', 'role_assignments'])" :key="tab"
-                type="button" class="min-h-11 shrink-0 rounded-xl px-4 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
-                :class="activeTab === tab ? 'bg-emerald-700 text-white' : 'text-gray-600 hover:bg-gray-100'"
+                type="button" class="min-h-11 shrink-0 rounded-xl px-4 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
+                :class="activeTab === tab ? 'bg-brand-700 text-white' : 'text-ink-muted hover:bg-surface-muted'"
                 :aria-current="activeTab === tab ? 'page' : undefined"
                 @click="selectTab(tab as PanelTab)">
                 {{ $t(`classroom.panel_${tab}`) }}
@@ -202,24 +202,24 @@ watch(() => props.roomId, () => {
         <div class="pb-1">
             <div v-if="activeTab === 'details'" class="mx-auto grid max-w-3xl grid-cols-1 gap-5 md:grid-cols-2">
                 <label class="space-y-2 md:col-span-2">
-                    <span class="text-sm font-bold text-gray-700">{{ $t('classroom.room_name') }}</span>
-                    <input v-model="roomModel.name" :placeholder="$t('classroom.room_placeholder')" class="min-h-11 w-full rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30" :aria-label="$t('classroom.room_placeholder')">
+                    <span class="text-sm font-bold text-ink-muted">{{ $t('classroom.room_name') }}</span>
+                    <input v-model="roomModel.name" :placeholder="$t('classroom.room_placeholder')" class="min-h-11 w-full rounded-xl border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" :aria-label="$t('classroom.room_placeholder')">
                 </label>
                 <label class="space-y-2">
-                    <span class="text-sm font-bold text-gray-700">{{ $t('classroom.address') }}</span>
-                    <input v-model="roomModel.address" class="min-h-11 w-full rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30">
+                    <span class="text-sm font-bold text-ink-muted">{{ $t('classroom.address') }}</span>
+                    <input v-model="roomModel.address" class="min-h-11 w-full rounded-xl border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30">
                 </label>
                 <label class="space-y-2">
-                    <span class="text-sm font-bold text-gray-700">{{ $t('classroom.phone') }}</span>
-                    <input v-model="roomModel.phone" class="min-h-11 w-full rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30">
+                    <span class="text-sm font-bold text-ink-muted">{{ $t('classroom.phone') }}</span>
+                    <input v-model="roomModel.phone" class="min-h-11 w-full rounded-xl border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30">
                 </label>
                 <label class="min-w-0 space-y-2 md:col-span-2">
-                    <span class="text-sm font-bold text-gray-700">{{ $t('classroom.external_link') }}</span>
-                    <input v-model="roomModel.external_link" type="url" :placeholder="$t('classroom.external_link_placeholder')" class="min-h-11 w-full min-w-0 rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30" :aria-label="$t('classroom.external_link_placeholder')">
+                    <span class="text-sm font-bold text-ink-muted">{{ $t('classroom.external_link') }}</span>
+                    <input v-model="roomModel.external_link" type="url" :placeholder="$t('classroom.external_link_placeholder')" class="min-h-11 w-full min-w-0 rounded-xl border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" :aria-label="$t('classroom.external_link_placeholder')">
                 </label>
                 <label class="space-y-2 md:col-span-2">
-                    <span class="text-sm font-bold text-gray-700">{{ $t('classroom.color_label') }}</span>
-                    <input v-model="roomModel.color" type="color" class="h-12 w-full cursor-pointer rounded-xl border border-gray-300 bg-white p-1">
+                    <span class="text-sm font-bold text-ink-muted">{{ $t('classroom.color_label') }}</span>
+                    <input v-model="roomModel.color" type="color" class="h-12 w-full cursor-pointer rounded-xl border border-line-strong bg-surface-raised p-1">
                 </label>
             </div>
 
@@ -227,16 +227,16 @@ watch(() => props.roomId, () => {
                 <p v-if="!canManageRbac" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">{{ $t('errors.permission_required_for_settings') }}</p>
                 <section class="space-y-4" aria-labelledby="room-notification-settings">
                     <div>
-                        <h4 id="room-notification-settings" class="font-black text-gray-900">{{ $t('settings.incomplete_notifications.title') }}</h4>
-                        <p class="mt-1 text-sm font-bold leading-6 text-gray-500">{{ $t('classroom.room_notification_hint') }}</p>
+                        <h4 id="room-notification-settings" class="font-black text-ink">{{ $t('settings.incomplete_notifications.title') }}</h4>
+                        <p class="mt-1 text-sm font-bold leading-6 text-ink-muted">{{ $t('classroom.room_notification_hint') }}</p>
                     </div>
                     <ScopedRolePolicyEditor v-model="roomPolicyModel" :roles="roles" :policies="policies"
                         scope-type="classroom" :scope-id="roomId" :classroom-id="roomId" :disabled="saving || !canManageRbac" />
                 </section>
-                <section class="space-y-4 border-t border-gray-100 pt-8" aria-labelledby="room-schedule-settings">
+                <section class="space-y-4 border-t border-line pt-8" aria-labelledby="room-schedule-settings">
                     <div>
-                        <h4 id="room-schedule-settings" class="font-black text-gray-900">{{ $t('settings.dashboard_schedule.title') }}</h4>
-                        <p class="mt-1 text-sm font-bold leading-6 text-gray-500">{{ $t('settings.dashboard_schedule.scope_hint') }}</p>
+                        <h4 id="room-schedule-settings" class="font-black text-ink">{{ $t('settings.dashboard_schedule.title') }}</h4>
+                        <p class="mt-1 text-sm font-bold leading-6 text-ink-muted">{{ $t('settings.dashboard_schedule.scope_hint') }}</p>
                     </div>
                     <DashboardScheduleModeEditor v-model="roomScheduleModel" :roles="roles" :policies="schedulePolicies"
                         scope-type="classroom" :scope-id="roomId" :classroom-id="roomId" :disabled="saving || !canManageRbac" />
@@ -246,45 +246,45 @@ watch(() => props.roomId, () => {
             <ClassroomRoleAssignmentsPanel v-else-if="activeTab === 'role_assignments'" :classroom-id="roomId" />
 
             <div v-else class="mx-auto max-w-4xl space-y-4">
-                <div class="sticky top-0 z-10 bg-white pb-2">
+                <div class="sticky top-0 z-10 bg-surface-raised pb-2">
                     <input v-model="search" type="search" :placeholder="$t('classroom.search_child_sessions')"
-                        class="w-full rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 font-bold" :aria-label="$t('classroom.search_child_sessions')">
+                        class="w-full rounded-xl border border-line-strong bg-surface px-4 py-3 font-bold" :aria-label="$t('classroom.search_child_sessions')">
                 </div>
-                <article v-for="session in filteredSessions" :key="session.id" class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                <article v-for="session in filteredSessions" :key="session.id" class="overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-sm">
                     <button type="button" class="grid w-full min-w-0 gap-3 p-4 text-left sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
                         @click="toggleSession(session)">
                         <div class="min-w-0">
                             <div class="flex min-w-0 flex-wrap items-center gap-2">
-                                <h4 class="min-w-0 break-words font-black text-gray-900">{{ session.name }}</h4>
-                                <span class="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-black text-emerald-700">{{ sessionTypeLabel(session) }}</span>
+                                <h4 class="min-w-0 break-words font-black text-ink">{{ session.name }}</h4>
+                                <span class="rounded-full bg-brand-soft px-2 py-1 text-[10px] font-black text-brand-ink">{{ sessionTypeLabel(session) }}</span>
                             </div>
-                            <p class="mt-1 break-words text-xs font-bold text-gray-600">{{ timeSummary(session) }} · {{ DateUtils.formatTimeZoneLabel(session.time_zone || '') }}</p>
+                            <p class="mt-1 break-words text-xs font-bold text-ink-muted">{{ timeSummary(session) }} · {{ DateUtils.formatTimeZoneLabel(session.time_zone || '') }}</p>
                         </div>
-                        <span class="text-sm font-black text-emerald-700">{{ expandedSessionId === session.id ? '−' : '+' }}</span>
+                        <span class="text-sm font-black text-brand-ink">{{ expandedSessionId === session.id ? '−' : '+' }}</span>
                     </button>
-                    <div v-if="expandedSessionId === session.id" class="space-y-4 border-t border-gray-100 bg-gray-50/60 p-4">
-                        <h5 class="text-sm font-black text-gray-700">{{ $t('settings.incomplete_notifications.title') }}</h5>
+                    <div v-if="expandedSessionId === session.id" class="space-y-4 border-t border-line bg-surface/60 p-4">
+                        <h5 class="text-sm font-black text-ink-muted">{{ $t('settings.incomplete_notifications.title') }}</h5>
                         <ScopedRolePolicyEditor v-model="sessionSelections" :roles="roles" :policies="policies"
                             scope-type="class_session" :scope-id="session.id" :classroom-id="roomId"
                             :class-session-id="session.id" compact :disabled="savingSessionPolicy || !canManageRbac" />
-                        <h5 class="border-t border-gray-200 pt-4 text-sm font-black text-gray-700">{{ $t('settings.dashboard_schedule.title') }}</h5>
+                        <h5 class="border-t border-line pt-4 text-sm font-black text-ink-muted">{{ $t('settings.dashboard_schedule.title') }}</h5>
                         <DashboardScheduleModeEditor v-model="sessionScheduleSelections" :roles="roles" :policies="schedulePolicies"
                             scope-type="class_session" :scope-id="session.id" :classroom-id="roomId"
                             :class-session-id="session.id" compact :disabled="savingSessionPolicy || !canManageRbac" />
                         <div class="flex flex-wrap justify-end gap-2">
-                            <button type="button" class="rounded-xl px-4 py-2 text-sm font-black text-gray-600 hover:bg-white" @click="resetSessionPolicy">{{ $t('common.reset') }}</button>
-                            <button type="button" class="rounded-xl px-4 py-2 text-sm font-black text-emerald-700 hover:bg-white" @click="requestFullEdit(session)">{{ $t('classroom.full_edit_session') }}</button>
-                            <button v-if="canManageRbac" type="button" :disabled="savingSessionPolicy || !sessionPolicyDirty" class="min-h-11 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-black text-white hover:bg-emerald-800 disabled:opacity-40" @click="saveSessionPolicy()">{{ $t('classroom.save_notification_settings') }}</button>
+                            <button type="button" class="rounded-xl px-4 py-2 text-sm font-black text-ink-muted hover:bg-surface-raised" @click="resetSessionPolicy">{{ $t('common.reset') }}</button>
+                            <button type="button" class="rounded-xl px-4 py-2 text-sm font-black text-brand-ink hover:bg-surface-raised" @click="requestFullEdit(session)">{{ $t('classroom.full_edit_session') }}</button>
+                            <button v-if="canManageRbac" type="button" :disabled="savingSessionPolicy || !sessionPolicyDirty" class="min-h-11 rounded-xl bg-brand-700 px-4 py-2 text-sm font-black text-white hover:bg-brand-800 disabled:opacity-40" @click="saveSessionPolicy()">{{ $t('classroom.save_notification_settings') }}</button>
                         </div>
                     </div>
                 </article>
-                <p v-if="filteredSessions.length === 0" class="rounded-2xl border border-dashed border-gray-200 p-10 text-center font-bold text-gray-600">{{ $t('classroom.no_sessions') }}</p>
+                <p v-if="filteredSessions.length === 0" class="rounded-2xl border border-dashed border-line p-10 text-center font-bold text-ink-muted">{{ $t('classroom.no_sessions') }}</p>
             </div>
         </div>
 
         <template #footer>
-            <button type="button" :disabled="saving" class="min-h-11 rounded-xl px-5 py-3 font-bold text-gray-700 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:opacity-40" @click="requestClose">{{ $t('common.cancel') }}</button>
-            <button type="button" :disabled="saving || !room.name" :aria-busy="saving || undefined" class="min-h-11 rounded-xl bg-emerald-700 px-6 py-3 font-black text-white shadow-sm hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:opacity-40" @click="emit('save')">
+            <button type="button" :disabled="saving" class="min-h-11 rounded-xl px-5 py-3 font-bold text-ink-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 disabled:opacity-40" @click="requestClose">{{ $t('common.cancel') }}</button>
+            <button type="button" :disabled="saving || !room.name" :aria-busy="saving || undefined" class="min-h-11 rounded-xl bg-brand-700 px-6 py-3 font-black text-white shadow-sm hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 disabled:opacity-40" @click="emit('save')">
                 {{ saving ? $t('common.loading') : $t('common.save') }}
             </button>
         </template>
@@ -294,9 +294,9 @@ watch(() => props.roomId, () => {
     <AppDialog :open="showUnsavedDialog" :title="$t('classroom.unsaved_notification_title')" :description="$t('classroom.unsaved_notification_message')"
         :dismissible="!savingSessionPolicy" @close="showUnsavedDialog = false; pendingAction = null">
         <template #footer>
-            <button type="button" data-autofocus class="min-h-11 rounded-xl px-4 py-2 font-bold text-gray-700 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" @click="showUnsavedDialog = false; pendingAction = null">{{ $t('common.cancel') }}</button>
+            <button type="button" data-autofocus class="min-h-11 rounded-xl px-4 py-2 font-bold text-ink-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700" @click="showUnsavedDialog = false; pendingAction = null">{{ $t('common.cancel') }}</button>
             <button type="button" class="min-h-11 rounded-xl px-4 py-2 font-bold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600" @click="discardAndContinue">{{ $t('common.discard') }}</button>
-            <button v-if="canManageRbac" type="button" :disabled="savingSessionPolicy" class="min-h-11 rounded-xl bg-emerald-700 px-4 py-2 font-black text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:opacity-40" @click="saveSessionPolicy(true)">{{ $t('common.save') }}</button>
+            <button v-if="canManageRbac" type="button" :disabled="savingSessionPolicy" class="min-h-11 rounded-xl bg-brand-700 px-4 py-2 font-black text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 disabled:opacity-40" @click="saveSessionPolicy(true)">{{ $t('common.save') }}</button>
         </template>
     </AppDialog>
 </template>

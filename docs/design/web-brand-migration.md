@@ -57,23 +57,23 @@ Generated with `grep -rcE "(emerald|teal)-[0-9]" app/src --include=*.vue` on 202
 
 ### components/classroom
 
-- [ ] `app/src/components/classroom/AttendanceCopyTemplateModal.vue` (2)
-- [ ] `app/src/components/classroom/ClassHeldCard.vue` (2)
-- [ ] `app/src/components/classroom/ClassroomManagementPanel.vue` (8)
-- [ ] `app/src/components/classroom/ClassroomRoleAssignmentsPanel.vue` (9)
-- [ ] `app/src/components/classroom/MakeupStudentModal.vue` (8)
-- [ ] `app/src/components/classroom/OccurrenceNavigatorCard.vue` (1)
-- [ ] `app/src/components/classroom/QuickAttendancePanel.vue` (10)
-- [ ] `app/src/components/classroom/SessionHeader.vue` (3)
-- [ ] `app/src/components/classroom/StudentFilterBar.vue` (2)
-- [ ] `app/src/components/classroom/StudentRosterPanel.vue` (13)
-- [ ] `app/src/components/classroom/TeacherAssignmentModal.vue` (11)
-- [ ] `app/src/components/classroom/TeacherAttendanceCard.vue` (5)
-- [ ] `app/src/components/classroom/TransferredOutStudents.vue` (1)
+- [x] `app/src/components/classroom/AttendanceCopyTemplateModal.vue` (2)
+- [x] `app/src/components/classroom/ClassHeldCard.vue` (2)
+- [x] `app/src/components/classroom/ClassroomManagementPanel.vue` (8)
+- [x] `app/src/components/classroom/ClassroomRoleAssignmentsPanel.vue` (9)
+- [x] `app/src/components/classroom/MakeupStudentModal.vue` (8)
+- [x] `app/src/components/classroom/OccurrenceNavigatorCard.vue` (1)
+- [x] `app/src/components/classroom/QuickAttendancePanel.vue` (10)
+- [x] `app/src/components/classroom/SessionHeader.vue` (3)
+- [x] `app/src/components/classroom/StudentFilterBar.vue` (2)
+- [x] `app/src/components/classroom/StudentRosterPanel.vue` (13)
+- [x] `app/src/components/classroom/TeacherAssignmentModal.vue` (11)
+- [x] `app/src/components/classroom/TeacherAttendanceCard.vue` (5)
+- [x] `app/src/components/classroom/TransferredOutStudents.vue` (1)
 
 ### components/copy-template
 
-- [ ] `app/src/components/copy-template/CopyTemplateEditorModal.vue` (16)
+- [x] `app/src/components/copy-template/CopyTemplateEditorModal.vue` (16)
 
 ### components/enrollment
 
@@ -86,7 +86,7 @@ Generated with `grep -rcE "(emerald|teal)-[0-9]" app/src --include=*.vue` on 202
 
 ### components/occurrence
 
-- [ ] `app/src/components/occurrence/OccurrenceCalendar.vue` (10)
+- [x] `app/src/components/occurrence/OccurrenceCalendar.vue` (10)
 
 ### components/report
 
