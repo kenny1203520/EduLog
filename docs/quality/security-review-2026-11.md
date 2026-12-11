@@ -72,41 +72,41 @@ No real credential was found in history, so nothing needs rotating.
 
 ## Remaining work
 
-**Medium**
-
-- **Extension pairing consent phishing** (`extensionIntegrationRouter.ts`). Anyone with an allow-listed extension can start a pairing request and send the approval link to a teacher. Fix: show a confirmation code on both the extension and the approval page, add a warning, and make requests expire and be single-use.
+Re-checked against `develop` a3341653 on 2026-12-11.
 
 **Low**
 
-- AI output goes to Tiptap as HTML. Insert it as a text node instead.
-- Production starts with the demo Supabase keys, `DB_ENC_KEY=supabaserealtime`, or `COOKIE_SECURE=false`. Refuse all three.
-- The CSP `connect-src https: wss:` and `img-src https:` are broader than the app needs.
-- Logout does not clear local drafts when the API call fails.
-- Sessions: 30-day refresh with no idle timeout. Decided policy: 8-hour idle timeout with a 30-day absolute cap.
-- `only_unlinked=false` is coerced to `true`.
-- The teacher create path passes the raw body instead of the validated body.
-- `rbac_policy_epoch` has no RLS.
-- The login page can show raw server messages.
-- Extension `frontendBase()` allows `http:` on any host.
-- `.gitignore` does not cover `supabase/volumes/functions/` or `supabase/volumes/storage/`.
-- The API runtime image uses the `-dev` base, and base images are pinned by tag, not digest.
 - `vue-toastification@2.0.0-rc.5` is an unmaintained release candidate.
 
 **Accepted / informational**
 
 - Token and account-status caches last up to 30 seconds after a revocation.
 - `/api/openapi.json` is public.
-- The CORS preflight method list omits `PUT`.
+- The CORS preflight method list omits `PUT`. The only `PUT` route, `/api/copy-templates/...`, is called from the same origin by the web app, so no preflight is involved.
 
-**CI**
+## Closed since the review
 
-- Add gitleaks, `npm audit` or osv-scanner, and a trivy gate before the GHCR push.
-- Add the `docker` ecosystem to Dependabot.
+| Finding | Where it was fixed |
+| --- | --- |
+| Extension pairing consent phishing (Medium) | #112: a six-digit code shown on the extension and the approval page; requests expire and are single-use |
+| Sessions had no idle timeout | #112: 8 idle hours, 30-day absolute cap |
+| CSP `connect-src https: wss:` and `img-src https:` | #112: `connect-src 'self'` and `img-src 'self' data: blob:` in `vite.security.ts`, the nginx entrypoint and the Caddy and nginx Compose overlays |
+| AI output inserted into Tiptap as HTML | #112: `insertText` inserts text nodes in `TextEditor.vue` and `CollaborativeTextEditor.vue`. Report templates go through `insertContent` as structured content, not HTML strings |
+| Production starts with demo Supabase keys, `DB_ENC_KEY=supabaserealtime` or `COOKIE_SECURE=false` | #112: `server/src/config/config.ts` refuses all of them |
+| `only_unlinked=false` coerced to `true` | #112 |
+| Teacher create passed the raw body | #112: creates from the validated body |
+| Login page showed raw server messages | #112: fixed translated messages |
+| Extension `frontendBase()` allowed `http:` on any host | #112: plain http only on localhost |
+| `.gitignore` missed `supabase/volumes/functions/` and `storage/` | #112 |
+| API runtime on the `-dev` base, images pinned by tag | #112 for `server/` and `docker/presidio/`; #137 for `app/` |
+| Logout kept local drafts when the API call failed | #112: `useAuthStore.signOut` clears drafts in a `finally` block; covered by `useAuthStore.spec.ts` |
+| `rbac_policy_epoch` had no RLS | #112: migration `1000183_security_hardening_p2` |
+| CI scanning | gitleaks and `npm audit` in `security-scan.yml`, a Trivy gate in `docker-publish.yml`, and the `docker` ecosystem in Dependabot |
 
-## Before mounting any of the untracked routers
+## Former `domainRouter` and `rpcRouter`
 
-The working tree that was reviewed contains untracked, unreferenced files: `server/src/routes/rest/domainRouter.ts`, `rpcRouter.ts`, `userSearch.ts`, several unused `app/src/services/*` clients, and `supabase/volumes/functions/`. They are not shipped. If `domainRouter` is ever mounted, fix these first:
+The files the review saw were stale, untracked copies. `domainRouter` was split into per-domain routers in 434939f3, and the generic `/api/rpc/:name` router was replaced by `POST /api/enrollment-history/:operation` in 1958a3e0. Both are gone from the tree. The routers that replaced `domainRouter` are mounted and already have the checks the review asked for:
 
-- Authorize every id in `session_ids`, not only `class_session_id`, in the occurrence list.
-- Call `authorizeCopyTemplateScope` in `putCopyTemplate`.
-- Authorize each teacher in bulk delete and do not use the service-role client.
+- `GET /api/occurrences` checks `teaching.occurrences.list` for every id in `session_ids` (`occurrenceRouter.ts`).
+- `PUT /api/copy-templates/...` calls `authorizeCopyTemplateScope` (`copyTemplateRouter.ts`).
+- `POST /api/teachers/bulk-delete` runs the single-delete `authorizeResource` check for each teacher before the delete (`teacherRouter.ts`). The delete itself still uses the service role, as a single delete does; it only runs once every id has passed the check.
