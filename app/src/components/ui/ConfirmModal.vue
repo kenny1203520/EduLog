@@ -28,14 +28,14 @@ defineEmits<{
     <AppDialog :open="isOpen" :title="title" :description="message" :dismissible="!isLoading" @close="$emit('close')">
         <template #footer>
             <button type="button" :data-autofocus="isDangerous ? '' : undefined" :disabled="isLoading"
-                class="min-h-11 flex-1 cursor-pointer rounded-xl bg-gray-100 px-6 py-3 font-bold text-gray-700 transition-colors hover:bg-gray-200 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+                class="min-h-11 flex-1 cursor-pointer rounded-xl bg-surface-muted px-6 py-3 font-bold text-ink-muted transition-colors hover:bg-line hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
                 @click="$emit('close')">
                 {{ cancelText || $t('common.cancel') }}
             </button>
             <button type="button" :data-autofocus="isDangerous ? undefined : ''" :disabled="isLoading"
                 :aria-busy="isLoading || undefined"
                 class="min-h-11 flex-1 cursor-pointer rounded-xl px-6 py-3 font-bold text-white shadow-lg transition-transform active:scale-95 inline-flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                :class="isDangerous ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-600' : 'bg-emerald-700 hover:bg-emerald-800 focus-visible:ring-emerald-700'"
+                :class="isDangerous ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-600' : 'bg-brand-700 hover:bg-brand-800 focus-visible:ring-brand-700'"
                 @click="$emit('confirm')">
                 <svg v-if="isLoading" class="h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg"
                     fill="none" viewBox="0 0 24 24" aria-hidden="true">

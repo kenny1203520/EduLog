@@ -49,8 +49,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="auth.loading" class="flex items-center justify-center min-h-screen bg-gray-100">
-    <p class="text-gray-500">{{ t('common.loading') }}</p>
+  <div v-if="auth.loading" class="flex items-center justify-center min-h-screen bg-surface-muted">
+    <p class="text-ink-muted">{{ t('common.loading') }}</p>
   </div>
   <router-view v-else />
   <ConfirmModal
