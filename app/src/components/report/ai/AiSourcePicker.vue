@@ -67,7 +67,7 @@ function onKeydown(event: KeyboardEvent) {
                     @click="choose(source)" @keydown.enter.prevent="choose(source)" @keydown.space.prevent="choose(source)">
                     <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2"
                         :class="source.model_row_id === modelValue ? 'border-emerald-600' : 'border-gray-400'" aria-hidden="true">
-                        <span v-if="source.model_row_id === modelValue" class="h-2.5 w-2.5 rounded-full bg-emerald-600"></span>
+                        <span v-if="source.model_row_id === modelValue" class="h-2.5 w-2.5 rounded-full bg-emerald-700"></span>
                     </span>
                     <span class="min-w-0 flex-1">
                         <span class="block break-words text-sm font-semibold">{{ source.display_name }}</span>

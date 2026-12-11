@@ -222,7 +222,7 @@ async function submitActivateTrial() {
                     <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-54-3560">{{
                         $t('student.activate_trial_modal.effective_date') }}</label>
                     <input type="date" v-model="activateTrialForm.effective_date"
-                        class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-activatetrialmodal-54-3560">
+                        class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-3 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-activatetrialmodal-54-3560">
                 </div>
 
                 <div class="space-y-2">
@@ -230,7 +230,7 @@ async function submitActivateTrial() {
                         $t('student.activate_trial_modal.regular_reports') }}</label>
                     <input type="number" min="1" max="200" step="1" inputmode="numeric" v-model.number="activateTrialForm.regular_reports"
                         :disabled="isLoadingEnrollment" aria-describedby="edulog-activatetrialmodal-61-4132-hint"
-                        class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-gray-700 shadow-sm disabled:opacity-60" id="edulog-activatetrialmodal-61-4132">
+                        class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-3 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-gray-700 shadow-sm disabled:opacity-60" id="edulog-activatetrialmodal-61-4132">
                     <p id="edulog-activatetrialmodal-61-4132-hint" class="text-xs font-bold text-gray-600 ml-1 leading-relaxed">
                         {{ $t('student.activate_trial_modal.regular_reports_hint', { total: courseLessonCount, attended: attendedTrialCount, count: defaultReportCount }) }}
                     </p>

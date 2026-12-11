@@ -55,7 +55,7 @@ function requestAttendance(student: QuickAttendanceStudent, status: QuickAttenda
 
 function statusClass(status: QuickAttendanceStatus, active: boolean): string {
     if (!active) return 'border-gray-100 bg-white text-gray-500 hover:border-gray-300 hover:bg-gray-50'
-    if (status === 'present') return 'border-emerald-600 bg-emerald-600 text-white'
+    if (status === 'present') return 'border-emerald-600 bg-emerald-700 text-white'
     if (status === 'absent') return 'border-red-600 bg-red-600 text-white'
     return 'border-gray-700 bg-gray-700 text-white'
 }
@@ -67,14 +67,14 @@ function statusClass(status: QuickAttendanceStatus, active: boolean): string {
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <button type="button" class="flex min-w-0 items-center gap-4 text-left" @click="emit('update:expanded', !expanded)"
                     :aria-expanded="expanded">
-                    <span class="shrink-0 rounded-2xl bg-emerald-50 p-3 text-emerald-600">
+                    <span class="shrink-0 rounded-2xl bg-emerald-50 p-3 text-emerald-700">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </span>
                     <span class="min-w-0">
                         <span class="block text-xl font-black text-gray-900">{{ t('classroom.quick_attendance_title') }}</span>
-                        <span class="block text-xs font-bold text-gray-400">{{ t('classroom.quick_attendance_subtitle') }}</span>
+                        <span class="block text-xs font-bold text-gray-500">{{ t('classroom.quick_attendance_subtitle') }}</span>
                     </span>
                 </button>
                 <div class="flex flex-wrap items-center gap-2">
@@ -82,7 +82,7 @@ function statusClass(status: QuickAttendanceStatus, active: boolean): string {
                         @click="emit('add-student')">
                         {{ t('classroom.add_student_to_class') }}
                     </button>
-                    <button type="button" class="rounded-xl bg-gray-50 p-2 text-gray-400" @click="emit('update:expanded', !expanded)"
+                    <button type="button" class="rounded-xl bg-gray-50 p-2 text-gray-500" @click="emit('update:expanded', !expanded)"
                         :aria-label="t('classroom.quick_attendance_title')" :aria-expanded="expanded">
                         <svg class="h-5 w-5 transition-transform" :class="expanded ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
@@ -115,7 +115,7 @@ function statusClass(status: QuickAttendanceStatus, active: boolean): string {
                         :disabled="selectableStudents.length === 0" @click="emit('toggle-select-all')">
                         {{ allVisibleSelected ? t('common.deselect_all') : t('common.select_all') }}
                     </button>
-                    <span class="text-xs font-black text-gray-400">{{ selectedIds.length }} {{ t('common.selected') }}</span>
+                    <span class="text-xs font-black text-gray-500">{{ selectedIds.length }} {{ t('common.selected') }}</span>
                 </div>
                 <div class="flex flex-1 flex-wrap justify-end gap-2">
                     <button v-for="status in statuses" :key="status" type="button"
@@ -139,7 +139,7 @@ function statusClass(status: QuickAttendanceStatus, active: boolean): string {
             <div v-else class="attendance-grid">
                 <article v-for="student in students" :key="student.id" :data-student-id="student.id" class="min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
                     <div class="flex min-w-0 items-start gap-3">
-                        <input type="checkbox" class="mt-1 h-5 w-5 shrink-0 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                        <input type="checkbox" class="mt-1 h-5 w-5 shrink-0 rounded border-gray-300 text-emerald-700 focus:ring-emerald-500"
                             :checked="selectedSet.has(student.id)" :aria-label="`${t('classroom.attendance_select_student')} ${student.name}`"
                             :disabled="student.disabled" :title="student.disabledReason"
                             @change="emit('toggle-selection', student.id)">
@@ -150,7 +150,7 @@ function statusClass(status: QuickAttendanceStatus, active: boolean): string {
                             </button>
                             <p class="mt-1 break-words text-xs font-bold text-slate-500">{{ student.currentCourse }}</p>
                             <CourseProgressGapHint :lessons="student.progressGaps || []" />
-                            <p class="mt-1 text-xs font-bold" :class="student.status === 'present' ? 'text-emerald-600' : student.status === 'absent' ? 'text-red-600' : 'text-gray-400'">
+                            <p class="mt-1 text-xs font-bold" :class="student.status === 'present' ? 'text-emerald-700' : student.status === 'absent' ? 'text-red-600' : 'text-gray-500'">
                                 {{ student.disabled ? student.disabledReason : t(`attendance.${student.status}`) + ' · ' + (student.isSaving ? t('common.saving') : t('classroom.attendance_saved')) }}
                             </p>
                         </div>

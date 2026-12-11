@@ -126,12 +126,12 @@ onMounted(load)
     <section id="incomplete-notifications" class="overflow-hidden rounded-[2.5rem] border border-gray-100 bg-white shadow-sm">
         <div class="border-b border-gray-50 p-6 sm:p-8">
             <h3 class="text-2xl font-black tracking-tight text-gray-900">{{ $t(props.titleKey) }}</h3>
-            <p class="mt-1 text-sm font-bold text-gray-400">{{ $t(props.descriptionKey) }}</p>
+            <p class="mt-1 text-sm font-bold text-gray-500">{{ $t(props.descriptionKey) }}</p>
         </div>
         <div class="space-y-6 p-6 sm:p-8">
             <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <label class="space-y-2" for="edulog-incompletereportnotificationsettings-9-521">
-                    <span class="text-xs font-black uppercase tracking-widest text-gray-400">{{ $t('settings.incomplete_notifications.scope') }}</span>
+                    <span class="text-xs font-black uppercase tracking-widest text-gray-500">{{ $t('settings.incomplete_notifications.scope') }}</span>
                     <select v-model="scopeType" class="w-full rounded-xl border-gray-200 bg-gray-50 px-4 py-3 font-bold">
                         <option value="system">{{ $t('settings.incomplete_notifications.system') }}</option>
                         <option value="classroom">{{ $t('settings.incomplete_notifications.classroom') }}</option>
@@ -139,15 +139,15 @@ onMounted(load)
                     </select>
                 </label>
                 <div v-if="scopeType !== 'system'" class="space-y-2">
-                    <span class="text-xs font-black uppercase tracking-widest text-gray-400">{{ $t('classroom.room') }}</span>
+                    <span class="text-xs font-black uppercase tracking-widest text-gray-500">{{ $t('classroom.room') }}</span>
                     <SearchableSelect v-model="classroomId" :options="classroomOptions" :placeholder="$t('common.select_placeholder')" :aria-label="$t('classroom.room')"  id="edulog-incompletereportnotificationsettings-9-521"/>
                 </div>
                 <div v-if="scopeType === 'class_session'" class="space-y-2">
-                    <span class="text-xs font-black uppercase tracking-widest text-gray-400">{{ $t('classroom.session') }}</span>
+                    <span class="text-xs font-black uppercase tracking-widest text-gray-500">{{ $t('classroom.session') }}</span>
                     <SearchableSelect v-model="sessionId" :options="sessionOptions" :placeholder="$t('common.select_placeholder')" :aria-label="$t('classroom.session')" />
                 </div>
             </div>
-            <div v-if="loading" class="py-8 text-center font-bold text-gray-400">{{ $t('common.loading') }}</div>
+            <div v-if="loading" class="py-8 text-center font-bold text-gray-500">{{ $t('common.loading') }}</div>
             <template v-else>
                 <p v-if="!canManageRbac" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">
                     {{ $t('errors.permission_required_for_settings') }}
@@ -160,7 +160,7 @@ onMounted(load)
             <div class="flex flex-col gap-3 rounded-2xl bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-xs font-bold leading-5 text-amber-800">{{ $t('settings.incomplete_notifications.inheritance_hint') }}</p>
                 <button v-if="canManageRbac" type="button" @click="save" :disabled="saving || !canSave"
-                    class="shrink-0 rounded-xl bg-emerald-600 px-6 py-3 font-black text-white transition hover:bg-emerald-700 disabled:opacity-40">
+                    class="shrink-0 rounded-xl bg-emerald-700 px-6 py-3 font-black text-white transition hover:bg-emerald-800 disabled:opacity-40">
                     {{ saving ? $t('common.loading') : $t('common.save') }}
                 </button>
             </div>

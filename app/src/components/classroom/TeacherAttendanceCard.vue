@@ -33,7 +33,7 @@ function requestAttendanceChange(teacherId: string | undefined, current: string,
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
                 <h3 class="font-black text-gray-900">{{ $t('classroom.teacher_attendance_title') }}</h3>
-                <p class="text-xs font-bold text-gray-400">
+                <p class="text-xs font-bold text-gray-500">
                     {{ $t('classroom.teacher_attendance_subtitle') }}
                     <span v-if="canManage"> · {{ $t('classroom.teacher_attendance_manager_edit') }}</span>
                 </p>
@@ -46,7 +46,7 @@ function requestAttendanceChange(teacherId: string | undefined, current: string,
             </div>
 
             <button v-if="canManage" type="button" @click="emit('edit')"
-                class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-50 border border-gray-100 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 transition-all text-xs font-black uppercase tracking-widest">
+                class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-50 border border-gray-100 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 transition-all text-xs font-black uppercase tracking-widest">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -95,7 +95,7 @@ function requestAttendanceChange(teacherId: string | undefined, current: string,
         </div>
         <div v-else
             class="text-center py-6 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
-            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">{{
+            <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
                 $t('classroom.no_teachers_assigned') }}</p>
         </div>
     </div>

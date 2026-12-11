@@ -32,7 +32,7 @@ const preferences = usePreferencesStore()
         <div class="min-w-0 flex-1">
             <div class="flex min-w-0 items-start gap-3 sm:gap-4">
                 <router-link :to="{ name: 'classrooms' }"
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gray-100 bg-white text-gray-400 shadow-sm transition-all hover:border-emerald-100 hover:bg-emerald-50 hover:text-emerald-600 active:scale-90 sm:h-12 sm:w-12"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gray-100 bg-white text-gray-500 shadow-sm transition-all hover:border-emerald-100 hover:bg-emerald-50 hover:text-emerald-700 active:scale-90 sm:h-12 sm:w-12"
                     :aria-label="$t('common.back')">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
@@ -75,7 +75,7 @@ const preferences = usePreferencesStore()
                             {{ sessionTimeLabel }}
                         </span>
                         <span class="inline-grid max-w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-1.5 rounded-xl bg-white px-3 py-2 shadow-sm ring-1 ring-gray-100">
-                            <span class="whitespace-nowrap text-[10px] font-black uppercase tracking-wide text-gray-400">{{ $t('classroom.session_time_zone') }}</span>
+                            <span class="whitespace-nowrap text-[10px] font-black uppercase tracking-wide text-gray-500">{{ $t('classroom.session_time_zone') }}</span>
                             <span class="min-w-0 [overflow-wrap:anywhere]">{{ DateUtils.formatTimeZoneLabel(session.time_zone || preferences.timeZone, preferences.locale) }}</span>
                         </span>
                         <a v-if="safeExternalHref(session.external_link)" :href="safeExternalHref(session.external_link) || undefined" target="_blank"
@@ -108,7 +108,7 @@ const preferences = usePreferencesStore()
                 <TimeZoneSelect :label="$t('common.display_time_zone')" dense />
             </div>
             <button @click="emit('refresh-schedule')"
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gray-100 bg-white text-gray-400 shadow-sm transition-all hover:border-emerald-100 hover:bg-emerald-50 hover:text-emerald-600 active:scale-90"
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gray-100 bg-white text-gray-500 shadow-sm transition-all hover:border-emerald-100 hover:bg-emerald-50 hover:text-emerald-700 active:scale-90"
                 :title="$t('classroom.refresh_schedule')" :aria-label="$t('classroom.refresh_schedule')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">

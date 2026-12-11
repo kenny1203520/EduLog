@@ -5,7 +5,7 @@
         <div v-if="!panel" class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <button @click="router.back()"
-                    class="mb-4 text-gray-600 hover:text-emerald-600 font-medium flex items-center gap-2 transition cursor-pointer">
+                    class="mb-4 text-gray-600 hover:text-emerald-700 font-medium flex items-center gap-2 transition cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -33,7 +33,7 @@
 
         <!-- Incomplete Reports Module -->
         <div v-if="incompleteReports.length > 0 && !loading && !panel"
-            class="mb-6 bg-amber-50 border border-amber-200 rounded-2xl overflow-hidden shadow-sm animate-in fade-in slide-in-from-top-4 duration-500">
+            class="mb-6 bg-amber-50 border border-amber-200 rounded-2xl overflow-hidden shadow-sm duration-500">
             <button @click="showIncompleteModule = !showIncompleteModule"
                 class="w-full flex items-center justify-between p-4 bg-amber-100/50 hover:bg-amber-100 transition cursor-pointer">
                 <div class="flex items-center gap-4">
@@ -63,23 +63,23 @@
             </button>
 
             <div v-if="showIncompleteModule" class="divide-y divide-amber-100 bg-white/50 backdrop-blur-sm">
-                <div v-for="item in incompleteReports" :key="item.id" @click="handleIncompleteClick(item)"
-                    class="p-4 hover:bg-amber-50 transition cursor-pointer flex items-center justify-between group">
-                    <div class="flex items-center gap-6">
+                <button type="button" v-for="item in incompleteReports" :key="item.id" @click="handleIncompleteClick(item)"
+                    class="w-full text-left p-4 hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700 transition cursor-pointer flex items-center justify-between group">
+                    <span class="flex items-center gap-6">
                         <!-- Date Box -->
-                        <div
+                        <span
                             class="flex flex-col items-center w-16 shrink-0 bg-white rounded-lg p-2 border border-amber-100 shadow-sm">
-                            <span class="text-xs font-bold text-gray-400 uppercase">{{ formatWeekday(item.date)
+                            <span class="block text-xs font-bold text-gray-500 uppercase">{{ formatWeekday(item.date)
                             }}</span>
-                            <span class="text-lg font-black text-gray-800">{{ formatDayOfMonth(item.date) }}</span>
-                            <span class="text-[10px] font-bold text-emerald-600 truncate w-full text-center"
+                            <span class="block text-lg font-black text-gray-800">{{ formatDayOfMonth(item.date) }}</span>
+                            <span class="block text-[10px] font-bold text-emerald-700 truncate w-full text-center"
                                 v-if="item.startTime">{{ item.startTime.slice(0, 5) }}</span>
-                        </div>
+                        </span>
 
-                        <div>
-                            <div class="text-xs text-gray-400 font-bold mb-1">{{ $t('common.version') }}: {{
-                                item.version }}</div>
-                            <div class="flex flex-wrap gap-2">
+                        <span>
+                            <span class="block text-xs text-gray-500 font-bold mb-1">{{ $t('common.version') }}: {{
+                                item.version }}</span>
+                            <span class="flex flex-wrap gap-2">
                                 <span v-if="item.missingContent"
                                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-rose-50 text-rose-600 border border-rose-100">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20"
@@ -99,20 +99,20 @@
                                     </svg>
                                     {{ $t('report.missing_unit') }}
                                 </span>
-                            </div>
-                        </div>
-                    </div>
+                            </span>
+                        </span>
+                    </span>
 
                     <!-- Action Arrow -->
-                    <div
+                    <span
                         class="w-10 h-10 rounded-full bg-white border border-amber-100 flex items-center justify-center text-amber-300 group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500 transition-all shadow-sm">
                         <svg xmlns="http://www.w3.org/2000/svg"
                             class="h-5 w-5 transform group-hover:translate-x-0.5 transition-transform" fill="none"
                             viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
                         </svg>
-                    </div>
-                </div>
+                    </span>
+                </button>
             </div>
         </div>
         <div v-if="!panel" class="flex justify-between items-end mb-4">
@@ -149,7 +149,7 @@
             <div class="bg-gray-100 p-1 rounded-lg inline-flex">
                 <button @click="viewMode = 'calendar'"
                     class="px-4 py-2 rounded-md text-sm font-medium transition-colors"
-                    :class="viewMode === 'calendar' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'">
+                    :class="viewMode === 'calendar' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'">
                     <div class="flex items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -160,7 +160,7 @@
                     </div>
                 </button>
                 <button @click="switchToListView" class="px-4 py-2 rounded-md text-sm font-medium transition-colors"
-                    :class="viewMode === 'list' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'">
+                    :class="viewMode === 'list' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'">
                     <div class="flex items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -187,7 +187,7 @@
             class="flex flex-col items-center justify-center py-20 text-center bg-white rounded-2xl shadow-sm border border-red-100">
             <p class="font-black text-red-700 mb-4">{{ loadError }}</p>
             <button type="button" @click="loadOccurrences"
-                class="px-4 py-2 rounded-md bg-emerald-500 text-white text-sm font-medium hover:bg-emerald-600 transition-colors">
+                class="px-4 py-2 rounded-md bg-emerald-500 text-white text-sm font-medium hover:bg-emerald-700 transition-colors">
                 {{ $t('common.refresh') }}
             </button>
         </div>
@@ -216,7 +216,7 @@
 
                     <!-- Placeholder Indicator -->
                     <div v-if="!displayReport.id"
-                        class="absolute top-2 right-2 text-[10px] font-bold text-gray-400 border border-gray-200 px-1 rounded uppercase tracking-tighter">
+                        class="absolute top-2 right-2 text-[10px] font-bold text-gray-500 border border-gray-200 px-1 rounded uppercase tracking-tighter">
                         {{ $t('attendance.scheduled') }}
                     </div>
 
@@ -230,7 +230,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2 md:flex-col md:gap-0">
-                            <div class="text-xs font-bold text-emerald-600 md:mt-0.5">{{
+                            <div class="text-xs font-bold text-emerald-700 md:mt-0.5">{{
                                 displayReport.startTime.slice(0, 5) }}
                             </div>
                             <div class="px-2 py-1 rounded text-xs font-medium md:mt-2"
@@ -269,7 +269,7 @@
                                     :placement="reportPlacements.get(displayReport.id)!.placement"
                                     :class-name="reportPlacements.get(displayReport.id)!.class_session_name" />
                             </div>
-                            <div class="text-xs text-gray-400 font-mono">{{ $t('common.version') }}: {{ displayReport.version }}</div>
+                            <div class="text-xs text-gray-500 font-mono">{{ $t('common.version') }}: {{ displayReport.version }}</div>
                         </div>
 
                         <!-- Main Content Summary -->
@@ -339,12 +339,12 @@
 
                 <!-- Class Context Info (Bottom Left) -->
                 <div v-if="enrollmentInfo" class="mt-6 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
-                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">{{
+                    <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">{{
                         $t('classroom.class_info', 'CLASS INFO') }}</h3>
                     <div class="space-y-3">
                         <div class="flex items-center gap-3">
                             <div
-                                class="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+                                class="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -424,7 +424,7 @@
                         class="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-5 mb-6 border border-emerald-100 shadow-sm">
                         <div class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <h2 class="font-bold text-gray-900 text-lg flex items-center gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-emerald-600"
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-emerald-700"
                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -443,25 +443,25 @@
                         </div>
                         <div class="grid min-w-0 grid-cols-1 gap-4 text-sm text-gray-600 sm:grid-cols-2">
                             <div v-if="selectedOccurrence.classroomName" class="bg-white/50 p-2 rounded-lg">
-                                <span class="font-semibold block text-gray-400 text-[10px] uppercase tracking-wider">{{
+                                <span class="font-semibold block text-gray-500 text-[10px] uppercase tracking-wider">{{
                                     $t('classroom.title') }}</span>
                                 <span class="text-gray-800 font-medium">{{ selectedOccurrence.classroomName }}</span>
                             </div>
                             <div v-if="selectedOccurrence.sessionName" class="bg-white/50 p-2 rounded-lg">
-                                <span class="font-semibold block text-gray-400 text-[10px] uppercase tracking-wider">{{
+                                <span class="font-semibold block text-gray-500 text-[10px] uppercase tracking-wider">{{
                                     $t('classroom.session') }}</span>
                                 <span class="break-words whitespace-normal font-medium text-gray-800"
                                     :title="selectedOccurrence.sessionName">{{
                                         selectedOccurrence.sessionName }}</span>
                             </div>
                             <div class="bg-white/50 p-2 rounded-lg">
-                                <span class="font-semibold block text-gray-400 text-[10px] uppercase tracking-wider">{{
+                                <span class="font-semibold block text-gray-500 text-[10px] uppercase tracking-wider">{{
                                     $t('report.status') }}</span>
                                 <span class="text-gray-800 font-medium">{{ $t('attendance.' +
                                     selectedOccurrence.status) }}</span>
                             </div>
                             <div v-if="selectedOccurrence.effectiveStartTime" class="bg-white/50 p-2 rounded-lg">
-                                <span class="font-semibold block text-gray-400 text-[10px] uppercase tracking-wider">{{
+                                <span class="font-semibold block text-gray-500 text-[10px] uppercase tracking-wider">{{
                                     $t('report.time') }}</span>
                                 <span class="break-words whitespace-normal font-medium text-gray-800">{{ selectedOccurrence.effectiveStartTime }} - {{
                                     selectedOccurrence.effectiveEndTime }}</span>
@@ -470,12 +470,12 @@
                                 class="col-span-2 bg-white/50 p-2 rounded-lg flex items-center justify-between">
                                 <div>
                                     <span
-                                        class="font-semibold block text-gray-400 text-[10px] uppercase tracking-wider">{{
+                                        class="font-semibold block text-gray-500 text-[10px] uppercase tracking-wider">{{
                                             $t('report.last_updated') }}</span>
                                     <span class="text-gray-800 font-medium">{{ formatInstant(selectedReport.updatedAt || selectedReport.lastEditedAt) }}</span>
                                 </div>
                                 <span v-if="selectedReport.lastEditedBy"
-                                    class="text-[10px] text-gray-400 font-bold italic">{{ $t('common.edited_by') }}: {{
+                                    class="text-[10px] text-gray-500 font-bold italic">{{ $t('common.edited_by') }}: {{
                                         selectedReport.lastEditedBy }}</span>
                             </div>
                         </div>
@@ -489,7 +489,7 @@
                             <p class="text-xs text-gray-600" role="status" aria-live="polite">{{ sourceFillStatus('hint') }}</p>
                         </div>
                         <button type="button" @click="fillSource" :disabled="sourceFill.state.value === 'sending'"
-                            class="min-h-[44px] cursor-pointer rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60">
+                            class="min-h-[44px] cursor-pointer rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60">
                             {{ $t('report.source_fill.action') }}
                         </button>
                     </div>
@@ -528,7 +528,7 @@
                         class="sticky bottom-0 z-10 -mx-3 mt-3 flex items-center gap-3 border-t border-emerald-200 bg-white/95 px-3 py-2 shadow-[0_-4px_12px_rgba(15,23,42,0.06)] backdrop-blur">
                         <p class="min-w-0 flex-1 text-xs leading-snug text-gray-700" role="status" aria-live="polite">{{ sourceFillStatus('hint_short') }}</p>
                         <button type="button" @click="fillSource" :disabled="sourceFill.state.value === 'sending'"
-                            class="min-h-[44px] shrink-0 cursor-pointer rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60">
+                            class="min-h-[44px] shrink-0 cursor-pointer rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60">
                             {{ $t('report.source_fill.action') }}
                         </button>
                     </div>
@@ -1149,7 +1149,7 @@ function getStatusColor(status: string) {
         case 'cancelled': return 'bg-gray-100 text-gray-500 line-through'
         case 'pending': return 'bg-amber-100 text-amber-700'
         case 'scheduled': return 'bg-gray-100 text-gray-600'
-        case 'bookable': return 'bg-gray-50 text-gray-400 border border-gray-100'
+        case 'bookable': return 'bg-gray-50 text-gray-500 border border-gray-100'
         default: return 'bg-gray-100 text-gray-700'
     }
 }

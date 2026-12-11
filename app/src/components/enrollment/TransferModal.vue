@@ -617,7 +617,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                         :placeholder="$t('common.select_placeholder')" :disabled="!currentEnrollment"  id="edulog-transfermodal-200-14573"/>
 
                     <!-- Modular Capacity Progress Bar -->
-                    <div v-if="transferForm.to_session_id" class="mt-4 p-4 bg-gray-50 rounded-2xl border border-gray-100 animate-in fade-in duration-500">
+                    <div v-if="transferForm.to_session_id" class="mt-4 p-4 bg-gray-50 rounded-2xl border border-gray-100 duration-500">
                         <CapacityProgressBar 
                             :current="maxEnrollment" 
                             :capacity="capacity" 

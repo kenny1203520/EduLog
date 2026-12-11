@@ -203,19 +203,19 @@ watch(() => props.roomId, () => {
             <div v-if="activeTab === 'details'" class="mx-auto grid max-w-3xl grid-cols-1 gap-5 md:grid-cols-2">
                 <label class="space-y-2 md:col-span-2">
                     <span class="text-sm font-bold text-gray-700">{{ $t('classroom.room_name') }}</span>
-                    <input v-model="roomModel.name" :placeholder="$t('classroom.room_placeholder')" class="min-h-11 w-full rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30" :aria-label="$t('classroom.room_placeholder')">
+                    <input v-model="roomModel.name" :placeholder="$t('classroom.room_placeholder')" class="min-h-11 w-full rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30" :aria-label="$t('classroom.room_placeholder')">
                 </label>
                 <label class="space-y-2">
                     <span class="text-sm font-bold text-gray-700">{{ $t('classroom.address') }}</span>
-                    <input v-model="roomModel.address" class="min-h-11 w-full rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30">
+                    <input v-model="roomModel.address" class="min-h-11 w-full rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30">
                 </label>
                 <label class="space-y-2">
                     <span class="text-sm font-bold text-gray-700">{{ $t('classroom.phone') }}</span>
-                    <input v-model="roomModel.phone" class="min-h-11 w-full rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30">
+                    <input v-model="roomModel.phone" class="min-h-11 w-full rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30">
                 </label>
                 <label class="min-w-0 space-y-2 md:col-span-2">
                     <span class="text-sm font-bold text-gray-700">{{ $t('classroom.external_link') }}</span>
-                    <input v-model="roomModel.external_link" type="url" :placeholder="$t('classroom.external_link_placeholder')" class="min-h-11 w-full min-w-0 rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30" :aria-label="$t('classroom.external_link_placeholder')">
+                    <input v-model="roomModel.external_link" type="url" :placeholder="$t('classroom.external_link_placeholder')" class="min-h-11 w-full min-w-0 rounded-xl border border-gray-300 px-3 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/30" :aria-label="$t('classroom.external_link_placeholder')">
                 </label>
                 <label class="space-y-2 md:col-span-2">
                     <span class="text-sm font-bold text-gray-700">{{ $t('classroom.color_label') }}</span>

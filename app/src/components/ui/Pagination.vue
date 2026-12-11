@@ -96,10 +96,10 @@ const visiblePages = computed(() => {
             </button>
 
             <template v-for="(p, index) in visiblePages" :key="index">
-                <span v-if="p === '...'" class="px-2 text-gray-400">...</span>
+                <span v-if="p === '...'" class="px-2 text-gray-500">...</span>
                 <button v-else @click="changePage(p as number)" class="px-3 py-1 text-sm rounded border transition"
                     :class="p === modelValue
-                        ? 'bg-emerald-600 border-emerald-600 text-white font-medium'
+                        ? 'bg-emerald-700 border-emerald-600 text-white font-medium'
                         : 'border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-emerald-700'">
                     {{ p }}
                 </button>

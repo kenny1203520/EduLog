@@ -406,7 +406,7 @@ onMounted(load)
                             {{ t('aiDeid.test.use_draft') }}
                         </label>
                         <button v-if="draft && !drawerOpen" type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-emerald-700 hover:bg-emerald-50" @click="drawerOpen = true">{{ t('aiDeid.test.continue_draft') }}</button>
-                        <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="testing || !testForm.text.trim() || overview.connection !== 'ok'">
+                        <button type="submit" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="testing || !testForm.text.trim() || overview.connection !== 'ok'">
                             {{ testing ? t('aiDeid.test.running') : t('aiDeid.test.run') }}
                         </button>
                     </div>
@@ -507,7 +507,7 @@ onMounted(load)
                         </label>
                     </div>
                     <div class="mt-auto flex flex-wrap gap-2 border-t border-gray-100 pt-4">
-                        <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving">{{ t('aiDeid.form.save') }}</button>
+                        <button type="submit" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving">{{ t('aiDeid.form.save') }}</button>
                         <button type="button" class="min-h-11 rounded-xl border border-gray-200 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                             :disabled="overview?.connection !== 'ok'" @click="testDraft">{{ t('aiDeid.form.test_draft') }}</button>
                         <button type="button" class="min-h-11 rounded-xl px-4 text-sm font-bold text-gray-700 hover:bg-gray-50" @click="discardDraft">{{ t('aiDeid.form.cancel') }}</button>

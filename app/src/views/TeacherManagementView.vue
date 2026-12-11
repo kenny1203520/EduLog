@@ -210,12 +210,12 @@ onMounted(async () => {
     <div class="space-y-5">
         <BasePageHeader :overline="t('nav.teachers')" :title="t('teacher.management_title')" :subtitle="t('teacher.management_subtitle')">
             <template #icon>
-                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600" aria-hidden="true">
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700" aria-hidden="true">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" /></svg>
                 </div>
             </template>
             <template #actions>
-                <button v-if="canCreate" type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-black text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                <button v-if="canCreate" type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-black text-white shadow-sm transition-colors hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                     @click="openCreate">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" /></svg>
                     {{ t('teacher.add_teacher') }}
@@ -285,7 +285,7 @@ onMounted(async () => {
                     <p v-else-if="status === 'active'" class="mt-1 text-sm text-slate-500">{{ t('teacher.no_data_hint') }}</p>
                     <div class="mt-4 flex justify-center gap-2">
                         <button v-if="search.trim()" type="button" class="min-h-11 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 hover:bg-slate-50" @click="clearSearch">{{ t('teacher.directory.clear_search') }}</button>
-                        <button v-else-if="canCreate && status === 'active'" type="button" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700" @click="openCreate">{{ t('teacher.add_teacher') }}</button>
+                        <button v-else-if="canCreate && status === 'active'" type="button" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white hover:bg-emerald-800" @click="openCreate">{{ t('teacher.add_teacher') }}</button>
                     </div>
                 </div>
                 <template v-else>

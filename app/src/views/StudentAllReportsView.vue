@@ -3,7 +3,7 @@
         <!-- Header -->
         <div class="mb-6">
             <button @click="router.back()"
-                class="mb-4 text-gray-600 hover:text-emerald-600 font-medium flex items-center gap-2 transition">
+                class="mb-4 text-gray-600 hover:text-emerald-700 font-medium flex items-center gap-2 transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -32,7 +32,7 @@
                 class="text-center py-20 bg-gray-50 rounded-3xl border border-dashed border-gray-200">
                 <div
                     class="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm ring-1 ring-gray-100 mx-auto">
-                    <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
@@ -63,16 +63,16 @@
                                 {{ enrollment.classroomName }}
                             </span>
                             <span class="capitalize font-semibold" :class="{
-                                'text-emerald-600': enrollment.status === 'regular',
+                                'text-emerald-700': enrollment.status === 'regular',
                                 'text-amber-600': enrollment.status === 'trial',
-                                'text-gray-400': enrollment.status !== 'regular' && enrollment.status !== 'trial'
+                                'text-gray-500': enrollment.status !== 'regular' && enrollment.status !== 'trial'
                             }">
                                 {{ $t('student.internal_courses.status_' + enrollment.status) }}
                             </span>
                         </div>
                     </div>
                     <div
-                        class="flex items-center gap-2 text-emerald-600 group-hover:translate-x-2 transition-transform">
+                        class="flex items-center gap-2 text-emerald-700 group-hover:translate-x-2 transition-transform">
                         <span class="text-sm font-bold">{{ $t('common.view') }}</span>
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">

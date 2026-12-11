@@ -224,7 +224,7 @@ defineExpose({ reload: load, activeCount: computed(() => activeAssignments.value
                 </label>
             </div>
             <button type="submit" :disabled="saving || !form.sessionId || !form.roleId || !form.effectiveFrom"
-                class="min-h-11 w-full rounded-xl bg-emerald-600 px-4 text-sm font-black text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
+                class="min-h-11 w-full rounded-xl bg-emerald-700 px-4 text-sm font-black text-white transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">
                 {{ saving ? t('common.saving') : t('teacher.directory.assignment_add') }}
             </button>
         </form>

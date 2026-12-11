@@ -36,7 +36,7 @@ async function signOut() {
       <p v-if="authStore.user?.email" class="mt-4 rounded-xl bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700">{{ authStore.user.email }}</p>
       <p v-if="failed" role="alert" class="mt-4 text-sm font-semibold text-rose-700">{{ t('auth.sign_out_failed') }}</p>
       <button type="button" :disabled="signingOut"
-        class="mt-7 inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        class="mt-7 inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         @click="signOut">
         {{ signingOut ? t('common.processing') : t('auth.sign_out') }}
       </button>

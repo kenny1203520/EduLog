@@ -34,12 +34,12 @@
             <div v-else
                 class="relative space-y-8 before:absolute before:inset-0 before:ml-6 before:-translate-x-px before:h-full before:w-0.5 before:bg-gray-200/60">
                 <div v-for="(version, index) in versions" :key="version.id || index"
-                    class="relative pl-14 group animate-in slide-in-from-bottom-4 duration-500"
+                    class="relative pl-14 group duration-500"
                     :style="{ animationDelay: `${index * 50}ms` }">
                     <!-- Timeline Node -->
                     <div class="absolute left-0 w-12 h-12 flex items-center justify-center">
                         <div class="w-4 h-4 rounded-full border-4 border-white bg-gray-300 ring-1 ring-gray-200 z-10 transition-all duration-300 group-hover:bg-emerald-500 group-hover:ring-emerald-200 group-hover:scale-125"
-                            :class="{ '!bg-emerald-600 !ring-emerald-100 ring-4': index === 0 }"></div>
+                            :class="{ '!bg-emerald-700 !ring-emerald-100 ring-4': index === 0 }"></div>
                     </div>
 
                     <!-- Card -->

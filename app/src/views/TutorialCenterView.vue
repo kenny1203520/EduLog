@@ -65,7 +65,7 @@ onMounted(() => {
           <button
             type="button"
             class="min-h-11 shrink-0 rounded-xl px-4 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 md:min-h-9"
-            :class="tutorial.statusOf(lesson.id) === 'done' ? 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50' : 'bg-emerald-600 text-white hover:bg-emerald-700'"
+            :class="tutorial.statusOf(lesson.id) === 'done' ? 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50' : 'bg-emerald-700 text-white hover:bg-emerald-800'"
             :aria-label="t('tour.center.action_label', { action: startLabel(lesson), lesson: t(lesson.titleKey) })"
             @click="tutorial.start(lesson.id, '/dashboard/tutorials')"
           >{{ startLabel(lesson) }}</button>

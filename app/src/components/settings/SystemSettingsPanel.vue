@@ -276,9 +276,9 @@ watch(assignmentPageSize, () => { assignmentPage.value = 1; void loadAssignments
     <section class="space-y-6">
         <div class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
             <h2 class="text-xl font-black text-gray-900">{{ t('rbac.system_title') }}</h2>
-            <p class="mt-1 text-sm font-bold text-gray-400">{{ t('rbac.system_subtitle') }}</p>
+            <p class="mt-1 text-sm font-bold text-gray-500">{{ t('rbac.system_subtitle') }}</p>
             <nav class="mt-5 flex flex-wrap gap-2" role="group" :aria-label="t('rbac.system_sections.label')">
-                <button v-for="section in visibleSections" :key="section" type="button" :aria-pressed="activeSection === section" class="min-h-11 rounded-xl px-4 py-2 text-sm font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :class="activeSection === section ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-600'" @click="selectSection(section)">
+                <button v-for="section in visibleSections" :key="section" type="button" :aria-pressed="activeSection === section" class="min-h-11 rounded-xl px-4 py-2 text-sm font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :class="activeSection === section ? 'bg-emerald-700 text-white' : 'bg-gray-100 text-gray-600'" @click="selectSection(section)">
                     {{ t(`rbac.system_sections.${section}`) }}
                     <span v-if="section === 'account_approval' && pendingAccounts.count.value > 0" class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-xs font-black text-white" :aria-label="t('rbac.account_approval.pending_count', { n: pendingAccounts.count.value })">{{ pendingAccounts.count.value }}</span>
                 </button>
@@ -296,14 +296,14 @@ watch(assignmentPageSize, () => { assignmentPage.value = 1; void loadAssignments
                         <label class="space-y-1 text-xs font-bold text-gray-500"><span>{{ t('rbac.system_ui.effective_to') }}</span><input v-model="effectiveTo" type="date" :min="effectiveFrom" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-800" /></label>
                     </div>
                     <p v-if="assignmentConflict" role="alert" class="rounded-xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-700">{{ t('rbac.system_ui.assignment_overlap') }}</p>
-                    <button :disabled="saving || assignmentLoading || !selectedUserId || !selectedRoleId || !effectiveFrom || assignmentConflict || Boolean(effectiveTo && effectiveTo < effectiveFrom)" class="min-h-11 rounded-xl bg-emerald-600 px-4 py-2 font-black text-white disabled:opacity-40" @click="assignRole">{{ saving ? t('common.saving') : t('rbac.system_ui.assign_role') }}</button>
+                    <button :disabled="saving || assignmentLoading || !selectedUserId || !selectedRoleId || !effectiveFrom || assignmentConflict || Boolean(effectiveTo && effectiveTo < effectiveFrom)" class="min-h-11 rounded-xl bg-emerald-700 px-4 py-2 font-black text-white disabled:opacity-40" @click="assignRole">{{ saving ? t('common.saving') : t('rbac.system_ui.assign_role') }}</button>
                 </div>
                 <div v-if="selectedUser" class="mt-5 rounded-xl bg-gray-50 px-4 py-3"><p class="font-bold text-gray-900">{{ selectedUser.display_name?.trim() || selectedUser.email }}</p><p class="text-sm text-gray-500">{{ selectedUser.email }}</p></div>
                 <p v-if="loading || assignmentLoading" role="status" aria-live="polite" class="mt-4 text-sm text-gray-500" :aria-busy="assignmentLoading">{{ t('rbac.system_ui.assignments_loading', { user: selectedUser?.display_name?.trim() || selectedUser?.email || selectedUserId }) }}</p>
                 <div v-else-if="assignmentLoadError" role="alert" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-800"><span>{{ t('rbac.system_ui.assignment_load_failed') }}</span><button type="button" class="min-h-11 rounded-lg px-3 font-bold underline" @click="loadAssignments">{{ t('rbac.system_ui.retry') }}</button></div>
                 <p v-else-if="!selectedUserId" class="mt-4 rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500">{{ t('rbac.system_ui.search_user_to_view') }}</p>
                 <div v-for="assignment in assignments" :key="assignment.id" class="mt-4 flex items-center justify-between gap-3 border-t border-gray-50 pt-3">
-                    <div class="min-w-0"><p class="truncate font-bold">{{ userName(assignment.user_id) }}</p><p v-if="userEmail(assignment.user_id)" class="truncate text-xs text-gray-500">{{ userEmail(assignment.user_id) }}</p><p class="mt-1 text-xs font-semibold text-gray-700">{{ roleLabel(assignment.roles) || t('rbac.system_ui.system_role') }} · {{ assignmentStatus(assignment) }}</p><p class="text-xs text-gray-400">{{ assignment.effective_from }} - {{ assignment.effective_to || t('rbac.system_ui.no_end_date') }}</p></div>
+                    <div class="min-w-0"><p class="truncate font-bold">{{ userName(assignment.user_id) }}</p><p v-if="userEmail(assignment.user_id)" class="truncate text-xs text-gray-500">{{ userEmail(assignment.user_id) }}</p><p class="mt-1 text-xs font-semibold text-gray-700">{{ roleLabel(assignment.roles) || t('rbac.system_ui.system_role') }} · {{ assignmentStatus(assignment) }}</p><p class="text-xs text-gray-500">{{ assignment.effective_from }} - {{ assignment.effective_to || t('rbac.system_ui.no_end_date') }}</p></div>
                     <button class="min-h-11 rounded-lg px-3 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-40" :disabled="saving" @click="removeAssignment(assignment)">{{ saving ? t('common.processing') : t('common.delete') }}</button>
                 </div>
                 <p v-if="selectedUserId && !assignmentLoading && !assignmentLoadError && assignments.length === 0" class="mt-4 rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500">{{ t('rbac.system_ui.no_assignments_for_user') }}</p>
@@ -326,11 +326,11 @@ watch(assignmentPageSize, () => { assignmentPage.value = 1; void loadAssignments
                         <label class="space-y-1 text-xs font-bold text-gray-600"><span>{{ t('rbac.system_ui.change_to') }}</span><select v-model="selectedStatus" class="min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 py-2" :aria-label="t('rbac.system_ui.change_to')"><option value="active">{{ t('rbac.system_ui.active') }}</option><option value="disabled">{{ t('rbac.system_ui.disabled') }}</option></select></label>
                         <label v-if="selectedStatus === 'disabled' && currentStatus !== 'disabled'" class="space-y-1 text-xs font-bold text-gray-600"><span>{{ t('rbac.system_ui.disable_reason') }}</span><input v-model="statusReason" class="min-h-11 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm" :placeholder="t('rbac.system_ui.disable_reason')"  :aria-label="t('rbac.system_ui.disable_reason')"/></label>
                         <div v-else></div>
-                        <button :disabled="saving || !statusChanged || (selectedStatus === 'disabled' && statusReason.trim().length < 3)" class="min-h-11 rounded-xl bg-emerald-600 px-4 py-2 font-black text-white disabled:opacity-40" @click="updateStatus">{{ saving ? t('common.saving') : t('common.save') }}</button>
+                        <button :disabled="saving || !statusChanged || (selectedStatus === 'disabled' && statusReason.trim().length < 3)" class="min-h-11 rounded-xl bg-emerald-700 px-4 py-2 font-black text-white disabled:opacity-40" @click="updateStatus">{{ saving ? t('common.saving') : t('common.save') }}</button>
                     </div>
                 </section>
                 <p v-else class="mt-4 rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center text-sm text-gray-500">{{ t('rbac.system_ui.search_user_to_view') }}</p>
-                <p class="mt-4 text-xs text-gray-400">{{ t('rbac.system_ui.last_owner_guard') }}</p>
+                <p class="mt-4 text-xs text-gray-500">{{ t('rbac.system_ui.last_owner_guard') }}</p>
             </div>
         </div>
 

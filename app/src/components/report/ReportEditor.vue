@@ -41,7 +41,7 @@
         <div class="flex items-center gap-4">
             <!-- Reference Panel Toggle -->
             <button @click="showReferencePanel = !showReferencePanel"
-                class="text-sm font-medium text-gray-600 hover:text-indigo-600 flex items-center gap-1 focus:outline-none"
+                class="text-sm font-medium text-gray-600 hover:text-indigo-600 flex items-center gap-1"
                 :title="$t('report.reference_panel.title')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -53,7 +53,7 @@
 
 
             <button @click="showVersionHistoryModal = true"
-                class="text-sm font-medium text-gray-600 hover:text-blue-600 flex items-center gap-1 focus:outline-none"
+                class="text-sm font-medium text-gray-600 hover:text-blue-600 flex items-center gap-1"
                 :title="$t('report.editor.version_history_title')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -64,7 +64,7 @@
             </button>
 
             <button @click="openReportTemplateManagerModal" data-tour="report.templates"
-                class="text-sm font-medium text-gray-600 hover:text-emerald-600 flex items-center gap-1 focus:outline-none"
+                class="text-sm font-medium text-gray-600 hover:text-emerald-700 flex items-center gap-1"
                 :title="$t('report.editor.templates')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -100,7 +100,7 @@
 
             <!-- Delete Button (not in the side panel: too easy to hit by mistake there) -->
             <button v-if="props.reportId && !props.compact" @click="handleDeleteReport" data-testid="report-delete"
-                class="text-sm font-medium text-red-500 hover:text-red-700 flex items-center gap-1 focus:outline-none"
+                class="text-sm font-medium text-red-500 hover:text-red-700 flex items-center gap-1"
                 :title="$t('report.editor.delete_report')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -130,7 +130,7 @@
                         </label>
                         <button type="button" @click="copyCourseInfo"
                             :disabled="!courseCopySelections.length || courseCopyLoading || props.loading"
-                            class="min-h-6 min-w-6 p-1 text-gray-400 hover:text-indigo-600 transition-colors disabled:opacity-50"
+                            class="min-h-6 min-w-6 p-1 text-gray-500 hover:text-indigo-600 transition-colors disabled:opacity-50"
                             :title="$t(courseCopySelections.length ? 'report.editor.copy_course_info' : 'report.editor.copy_course_select_lesson')"
                             :aria-label="$t('report.editor.copy_course_info')">
                             <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="h-4 w-4" fill="none"
@@ -142,7 +142,7 @@
                         <span role="status" class="text-xs font-bold text-emerald-700">{{
                             justCopiedCourse ? $t('report.editor.copy_success_simple') : '' }}</span>
                         <button @click="openCourseCopyTemplateModal"
-                            class="p-1 text-gray-400 hover:text-indigo-600 transition-colors"
+                            class="p-1 text-gray-500 hover:text-indigo-600 transition-colors"
                             :title="$t('report.editor.copy_course_template_settings')">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
@@ -295,14 +295,14 @@
         <div v-if="!props.compact" class="flex items-center gap-4 mb-4 justify-end">
             <div class="flex items-center gap-1 bg-gray-50 border border-gray-100 rounded-xl p-1 shadow-sm select-none touch-manipulation">
                 <button @click="preferences.adjustEditorScale(-preferences.STEP)"
-                    class="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 transition-all font-bold text-xs shadow-sm">
+                    class="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all font-bold text-xs shadow-sm">
                     -A
                 </button>
                 <div class="px-3 min-w-[3.5rem] text-center">
-                    <span class="text-xs font-bold text-emerald-600">{{ preferences.editorFontScale }}%</span>
+                    <span class="text-xs font-bold text-emerald-700">{{ preferences.editorFontScale }}%</span>
                 </div>
                 <button @click="preferences.adjustEditorScale(preferences.STEP)"
-                    class="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 transition-all font-bold text-xs shadow-sm">
+                    class="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all font-bold text-xs shadow-sm">
                     +A
                 </button>
             </div>
@@ -403,7 +403,7 @@
         <div class="mb-6">
             <div class="block text-sm font-medium text-gray-700 mb-2 flex items-center justify-between">
                 <span class="flex items-center gap-2">
-                    <svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-5 h-5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
@@ -477,7 +477,7 @@
         <!-- Manual Save Button (Optional) -->
         <div v-if="showManualSave" class="mt-4">
             <button @click="() => saveNow()" :disabled="isSaving || !hasUnsavedChanges || !canSave"
-                class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                class="px-4 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed transition">
                 {{ isSaving ? $t('report.saving') : $t('report.editor.save_now') }}
             </button>
         </div>

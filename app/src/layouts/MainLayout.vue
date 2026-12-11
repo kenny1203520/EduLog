@@ -155,7 +155,7 @@ async function handleLogout() {
                     </svg>
                 </button>
                 <img src="/pwa-192x192.png" alt="" width="32" height="32" class="h-8 w-8 rounded-lg shadow-sm" />
-                <div class="font-bold text-emerald-600 text-lg">EduLog</div>
+                <div class="font-bold text-emerald-700 text-lg">EduLog</div>
             </div>
 
             <div class="flex items-center gap-1">
@@ -185,7 +185,7 @@ async function handleLogout() {
                     <div class="flex items-center gap-3">
                         <img src="/pwa-192x192.png" alt="" width="40" height="40" class="w-10 h-10 rounded-xl shadow-md" />
                         <div>
-                            <h1 class="text-2xl font-bold text-emerald-600">EduLog</h1>
+                            <h1 class="text-2xl font-bold text-emerald-700">EduLog</h1>
                             <p class="text-xs text-gray-500 mt-1">{{ $t('nav.subtitle') }}</p>
                         </div>
                     </div>
@@ -212,14 +212,14 @@ async function handleLogout() {
             <div class="px-6 py-2">
                 <div class="flex items-center justify-between bg-gray-100 rounded-xl p-1 gap-1 select-none touch-manipulation" data-tour="nav.font-size">
                     <button @click="preferences.adjustGlobalScale(-preferences.STEP)"
-                        class="w-10 h-10 flex items-center justify-center rounded-lg bg-white shadow-sm text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 transition-all font-bold text-sm">
+                        class="w-10 h-10 flex items-center justify-center rounded-lg bg-white shadow-sm text-gray-600 hover:text-emerald-700 hover:bg-emerald-50 transition-all font-bold text-sm">
                         -A
                     </button>
                     <div class="flex-1 text-center">
                         <span class="text-xs font-bold text-emerald-700">{{ preferences.globalFontScale }}%</span>
                     </div>
                     <button @click="preferences.adjustGlobalScale(preferences.STEP)"
-                        class="w-10 h-10 flex items-center justify-center rounded-lg bg-white shadow-sm text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 transition-all font-bold text-sm">
+                        class="w-10 h-10 flex items-center justify-center rounded-lg bg-white shadow-sm text-gray-600 hover:text-emerald-700 hover:bg-emerald-50 transition-all font-bold text-sm">
                         +A
                     </button>
                 </div>
@@ -231,7 +231,7 @@ async function handleLogout() {
             <nav class="flex-1 p-4 space-y-2 overflow-y-auto" data-tour="nav.menu">
                 <router-link v-if="capabilities.can('teaching.dashboard.access')" to="/dashboard" @click="isSidebarOpen = false"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    exact-active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    exact-active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -244,7 +244,7 @@ async function handleLogout() {
 
                 <router-link v-if="capabilities.can('teaching.students.access')" to="/dashboard/students" @click="isSidebarOpen = false"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -257,7 +257,7 @@ async function handleLogout() {
 
                 <router-link v-if="capabilities.can('teaching.courses.access')" to="/dashboard/courses" @click="isSidebarOpen = false"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -270,7 +270,7 @@ async function handleLogout() {
 
                 <router-link v-if="capabilities.can('teaching.classrooms.access')" to="/dashboard/classrooms" @click="isSidebarOpen = false"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -283,7 +283,7 @@ async function handleLogout() {
 
                 <router-link v-if="capabilities.can('teaching.holidays.access')" to="/dashboard/holidays" @click="isSidebarOpen = false"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -296,7 +296,7 @@ async function handleLogout() {
 
                 <router-link v-if="capabilities.can('teaching.teachers.list')" to="/dashboard/teachers" @click="isSidebarOpen = false"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -312,7 +312,7 @@ async function handleLogout() {
 
                 <router-link v-if="capabilities.can('teaching.reports.access')" to="/dashboard/reports/incomplete" @click="isSidebarOpen = false"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -325,7 +325,7 @@ async function handleLogout() {
 
                 <router-link to="/dashboard/settings" @click="isSidebarOpen = false"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -343,7 +343,7 @@ async function handleLogout() {
 
                 <router-link to="/dashboard/tutorials" @click="isSidebarOpen = false" data-tour="nav.tutorials"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>
                         {{ $t('tour.center.title') }}
@@ -352,7 +352,7 @@ async function handleLogout() {
 
                 <router-link to="/dashboard/about" @click="isSidebarOpen = false"
                     class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-600 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -368,10 +368,10 @@ async function handleLogout() {
             <div class="mx-6 h-px bg-gray-100/60"></div>
 
             <div class="relative p-3" data-tour="nav.account">
-                <button type="button" class="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-xl px-2 text-left hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :aria-label="$t('nav.account_menu')" :aria-expanded="accountMenuOpen" aria-haspopup="menu" @click="accountMenuOpen = !accountMenuOpen">
+                <button type="button" class="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-xl px-2 text-left hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :aria-expanded="accountMenuOpen" aria-haspopup="menu" @click="accountMenuOpen = !accountMenuOpen">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-700">{{ accountInitial }}</span>
                     <span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold text-gray-800">{{ accountDisplayName }}</span><span class="block truncate text-xs text-gray-500">{{ auth.user?.email }}</span></span>
-                    <svg class="h-4 w-4 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 011.06 0L10 11.19l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.53a.75.75 0 010-1.06z" clip-rule="evenodd" /></svg>
+                    <svg class="h-4 w-4 shrink-0 text-gray-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 011.06 0L10 11.19l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.53a.75.75 0 010-1.06z" clip-rule="evenodd" /></svg>
                 </button>
                 <div v-if="accountMenuOpen" class="absolute bottom-full left-3 right-3 z-50 mb-2 rounded-2xl border border-gray-200 bg-white p-2 shadow-xl" role="group" :aria-label="$t('nav.account_menu')">
                     <router-link to="/dashboard/settings?tab=personal" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-gray-700 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" @click="accountMenuOpen = false; isSidebarOpen = false">{{ $t('nav.account_settings') }}</router-link>
@@ -393,7 +393,7 @@ async function handleLogout() {
             <TutorialBanner v-if="tutorial.active" />
             <div v-if="!isOnline" class="sticky top-0 z-40 border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm font-bold text-amber-900" role="status" aria-live="polite">{{ $t('common.offline_notice') }}</div>
             <div v-else-if="pendingRequests > 0" class="fixed left-0 right-0 top-0 z-[70] h-1 bg-emerald-100 lg:left-64" role="status" aria-live="polite">
-                <div class="h-full w-1/3 motion-safe:animate-pulse rounded-full bg-emerald-600" aria-hidden="true"></div>
+                <div class="h-full w-1/3 motion-safe:animate-pulse rounded-full bg-emerald-700" aria-hidden="true"></div>
                 <span class="sr-only">{{ $t('common.processing') }}</span>
             </div>
             <!-- Desktop Toggle Bar (Sticky) -->
@@ -401,7 +401,7 @@ async function handleLogout() {
                 <button type="button" @click="isDesktopSidebarOpen = !isDesktopSidebarOpen"
                     :aria-expanded="isDesktopSidebarOpen" aria-controls="app-sidebar"
                     :aria-label="isDesktopSidebarOpen ? $t('nav.collapse') : $t('nav.expand')"
-                    class="min-h-11 min-w-11 p-2 -ml-2 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all flex items-center gap-2 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
+                    class="min-h-11 min-w-11 p-2 -ml-2 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all flex items-center gap-2 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
                     :title="isDesktopSidebarOpen ? $t('nav.collapse') : $t('nav.expand')">
                     <div
                         class="p-1 rounded-md border border-gray-200 bg-white group-hover:border-emerald-200 transition-colors shadow-sm">
@@ -414,7 +414,7 @@ async function handleLogout() {
                         </svg>
                     </div>
                     <span v-if="!isDesktopSidebarOpen"
-                        class="text-sm font-bold text-gray-500 group-hover:text-emerald-600 animate-in fade-in slide-in-from-left-2">
+                        class="text-sm font-bold text-gray-500 group-hover:text-emerald-700">
                         {{ $t('nav.expand') || 'Expand Menu' }}
                     </span>
                 </button>

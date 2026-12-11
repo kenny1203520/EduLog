@@ -170,7 +170,7 @@ onMounted(async () => {
                 <p class="text-xs text-gray-600">{{ t('ai.settings.key_storage_note') }}</p>
                 <p v-if="form.provider === 'ollama'" class="text-xs text-gray-600">{{ t('ai.settings.ollama_public_help') }}</p>
                 <p v-else-if="form.provider === 'google'" class="text-xs text-gray-600">{{ t('ai.settings.gemini_note') }}</p>
-                <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || (form.provider === 'ollama' ? !form.base_url.trim() : !form.secret.trim()) || (!storageAvailable && (form.provider !== 'ollama' || !!form.secret.trim()))">
+                <button type="submit" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || (form.provider === 'ollama' ? !form.base_url.trim() : !form.secret.trim()) || (!storageAvailable && (form.provider !== 'ollama' || !!form.secret.trim()))">
                     {{ saving ? t('common.saving') : t('ai.settings.add_key') }}
                 </button>
             </form>

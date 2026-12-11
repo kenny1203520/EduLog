@@ -73,7 +73,7 @@ onMounted(() => { void loadUsage(); void loadLog() })
                 <label class="text-sm font-bold text-gray-700">{{ t('ai.settings.usage_to') }}
                     <input v-model="to" type="date" required :min="from" class="mt-1 block min-h-11 rounded-xl border border-gray-200 px-3 text-sm" />
                 </label>
-                <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white">{{ t('ai.settings.usage_apply') }}</button>
+                <button type="submit" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white">{{ t('ai.settings.usage_apply') }}</button>
             </form>
             <p v-if="truncated" class="rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-900">{{ t('ai.settings.usage_truncated') }}</p>
 

@@ -213,7 +213,7 @@ const labelClass = 'block text-sm font-bold text-gray-700'
                 {{ t('common.cancel') }}
             </button>
             <button type="submit" form="unscheduled-report-form" :disabled="saving" data-testid="unscheduled-save"
-                class="min-h-11 cursor-pointer rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800">
+                class="min-h-11 cursor-pointer rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800">
                 {{ saving ? t('common.saving') : t('common.save') }}
             </button>
         </template>

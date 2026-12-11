@@ -115,7 +115,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
             </div>
             <div v-if="!generating && current" class="relative flex items-center gap-2">
                 <button type="button" data-testid="ai-insert-all" data-tour="ai.insert-all"
-                    class="min-h-[44px] cursor-pointer rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                    class="min-h-[44px] cursor-pointer rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                     @click="emit('insert-all')">{{ $t('ai.panel.insert_all') }}</button>
                 <button ref="menuButton" type="button" aria-haspopup="menu" :aria-expanded="menuOpen" aria-controls="ai-result-menu" data-testid="ai-more"
                     class="flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 text-sm font-semibold text-gray-800 transition-colors duration-200 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
@@ -126,10 +126,10 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
                 <div v-if="menuOpen" id="ai-result-menu" ref="menuRef" role="menu" :aria-label="$t('ai.panel.more')"
                     class="absolute right-0 top-full z-10 mt-1 w-48 rounded-xl border border-gray-200 bg-white py-1 shadow-lg" @keydown="onMenuKeydown">
                     <button type="button" role="menuitem" tabindex="-1" data-testid="ai-replace-all"
-                        class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-sm font-semibold text-red-700 hover:bg-red-50 focus:bg-red-50 focus:outline-none"
+                        class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-sm font-semibold text-red-700 hover:bg-red-50 focus:bg-red-50"
                         @click="choose('replace-all')">{{ $t('ai.panel.replace_all') }}</button>
                     <button type="button" role="menuitem" tabindex="-1" data-testid="ai-copy-all"
-                        class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-sm font-semibold text-gray-800 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
+                        class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-sm font-semibold text-gray-800 hover:bg-gray-50 focus:bg-gray-50"
                         @click="choose('copy-all')">{{ $t('ai.panel.copy_all') }}</button>
                 </div>
             </div>

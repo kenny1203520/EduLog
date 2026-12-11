@@ -34,7 +34,7 @@ defineEmits<{
             </button>
             <button type="button" :data-autofocus="isDangerous ? undefined : ''" :disabled="isLoading"
                 :aria-busy="isLoading || undefined"
-                class="min-h-11 flex-1 cursor-pointer rounded-xl px-6 py-3 font-bold text-white shadow-lg transition-transform active:scale-95 inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                class="min-h-11 flex-1 cursor-pointer rounded-xl px-6 py-3 font-bold text-white shadow-lg transition-transform active:scale-95 inline-flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 :class="isDangerous ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-600' : 'bg-emerald-700 hover:bg-emerald-800 focus-visible:ring-emerald-700'"
                 @click="$emit('confirm')">
                 <svg v-if="isLoading" class="h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg"

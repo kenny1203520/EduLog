@@ -142,14 +142,14 @@ async function handleLogin() {
                 <div class="space-y-2">
                     <label class="ml-1 block text-sm font-bold text-brand-ink" for="edulog-loginview-28-1916">{{ $t('auth.email') }}</label>
                     <input v-model="email" type="email" required autocomplete="username"
-                        class="w-full rounded-2xl border border-line-strong bg-surface-raised px-5 py-4 font-medium text-ink placeholder-ink-muted outline-none transition-shadow duration-200 focus:border-brand-ink focus:ring-4 focus:ring-brand-ink/25"
+                        class="w-full rounded-2xl border border-line-strong bg-surface-raised px-5 py-4 font-medium text-ink placeholder-ink-muted transition-shadow duration-200 focus:border-brand-ink focus:ring-4 focus:ring-brand-ink/25"
                         :placeholder="$t('auth.email_placeholder')" id="edulog-loginview-28-1916">
                 </div>
 
                 <div class="space-y-2">
                     <label for="login-password" class="ml-1 block text-sm font-bold text-brand-ink">{{ $t('auth.password') }}</label>
                     <PasswordInput id="login-password" v-model="password" required purpose="current"
-                        input-class="w-full rounded-2xl border border-line-strong bg-surface-raised px-5 py-4 font-medium text-ink placeholder-ink-muted outline-none transition-shadow duration-200 focus:border-brand-ink focus:ring-4 focus:ring-brand-ink/25"
+                        input-class="w-full rounded-2xl border border-line-strong bg-surface-raised px-5 py-4 font-medium text-ink placeholder-ink-muted transition-shadow duration-200 focus:border-brand-ink focus:ring-4 focus:ring-brand-ink/25"
                         :placeholder="$t('auth.password_placeholder')">
                     </PasswordInput>
                 </div>

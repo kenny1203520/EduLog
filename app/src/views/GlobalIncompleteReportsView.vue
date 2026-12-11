@@ -30,7 +30,7 @@
 
                     <!-- Sidebar Toggle (Desktop) -->
                     <button @click="isSidebarCollapsed = !isSidebarCollapsed"
-                        class="hidden xl:flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-white border border-gray-100 shadow-sm text-gray-400 hover:text-emerald-600 hover:border-emerald-100 transition-all active:scale-95"
+                        class="hidden xl:flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-white border border-gray-100 shadow-sm text-gray-500 hover:text-emerald-700 hover:border-emerald-100 transition-all active:scale-95"
                         :title="isSidebarCollapsed ? t('nav.expand') : t('nav.collapse')">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition-transform duration-500"
                             :class="{ 'rotate-180': isSidebarCollapsed }" fill="none" viewBox="0 0 24 24"
@@ -43,7 +43,7 @@
                     <!-- Refresh Buttons -->
                     <div class="flex items-center bg-gray-50 p-1 rounded-xl border border-gray-100 shrink-0 shadow-sm">
                         <button @click="requestRefresh"
-                            class="p-1.5 sm:p-2 rounded-lg hover:bg-white hover:text-amber-600 hover:shadow-sm transition-all text-gray-400 active:scale-95"
+                            class="p-1.5 sm:p-2 rounded-lg hover:bg-white hover:text-amber-600 hover:shadow-sm transition-all text-gray-500 active:scale-95"
                             :class="{ 'animate-spin opacity-50 pointer-events-none': isRefreshing }"
                             :disabled="isRefreshing" :title="t('report.refresh_all')">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -77,12 +77,12 @@
                     <div class="flex bg-gray-100 p-1 rounded-xl border border-gray-100">
                         <button type="button" @click="setScope('my_notifications')" data-scope="my_notifications"
                             class="px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all"
-                            :class="scope === 'my_notifications' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'">
+                            :class="scope === 'my_notifications' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'">
                             {{ t('report.incomplete_scope_my_notifications') }}
                         </button>
                         <button type="button" @click="setScope('all')" data-scope="all"
                             class="px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all"
-                            :class="scope === 'all' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'">
+                            :class="scope === 'all' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'">
                             {{ t('report.incomplete_scope_all') }}
                         </button>
                     </div>
@@ -100,13 +100,13 @@
                             </svg>
                         </div>
                         <input type="text" v-model="searchQuery"
-                            class="w-full pl-9 pr-4 py-2.5 bg-white border border-gray-100 rounded-xl text-sm font-bold text-gray-700 placeholder:text-gray-300 outline-none focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-200 transition-all shadow-sm"
+                            class="w-full pl-9 pr-4 py-2.5 bg-white border border-gray-100 rounded-xl text-sm font-bold text-gray-700 placeholder:text-gray-300 focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-200 transition-all shadow-sm"
                             :placeholder="t('report.search_placeholder')"  :aria-label="t('report.search_placeholder')"/>
                     </div>
 
                     <!-- Refresh Button -->
                     <button @click="loadReports(false)"
-                        class="shrink-0 p-2.5 rounded-xl bg-white border border-gray-100 shadow-sm text-gray-400 hover:text-emerald-600 hover:border-emerald-100 transition-all active:scale-95"
+                        class="shrink-0 p-2.5 rounded-xl bg-white border border-gray-100 shadow-sm text-gray-500 hover:text-emerald-700 hover:border-emerald-100 transition-all active:scale-95"
                         :class="{ 'animate-spin opacity-50 pointer-events-none': loading }" :disabled="loading"
                         :title="t('common.refresh')">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -130,11 +130,11 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-sm font-black text-gray-400 uppercase tracking-widest">{{ $t('common.loading') }}</p>
+                    <p class="text-sm font-black text-gray-500 uppercase tracking-widest">{{ $t('common.loading') }}</p>
                 </div>
 
                 <div v-else-if="filteredReports.length === 0"
-                    class="flex-1 flex flex-col items-center justify-center p-8 text-gray-400 text-center bg-gradient-to-b from-white to-gray-50">
+                    class="flex-1 flex flex-col items-center justify-center p-8 text-gray-500 text-center bg-gradient-to-b from-white to-gray-50">
                     <div
                         class="w-20 h-20 bg-emerald-50 rounded-[2.5rem] flex items-center justify-center mb-6 shadow-inner">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-emerald-200" fill="none"
@@ -146,7 +146,7 @@
                     <p class="font-black text-gray-900 text-lg uppercase tracking-tight mb-2">{{
                         $t('report.all_caught_up') }}
                     </p>
-                    <p class="text-sm font-medium text-gray-400 max-w-[200px] mx-auto leading-relaxed">{{
+                    <p class="text-sm font-medium text-gray-500 max-w-[200px] mx-auto leading-relaxed">{{
                         $t('report.no_incomplete_reports') }}</p>
                 </div>
 
@@ -162,14 +162,14 @@
                         <div class="flex items-start justify-between gap-4 mb-3">
                             <div class="flex-1 min-w-0">
                                 <div
-                                    class="font-black text-gray-900 text-lg leading-tight truncate group-hover:text-emerald-600 transition-colors">
+                                    class="font-black text-gray-900 text-lg leading-tight truncate group-hover:text-emerald-700 transition-colors">
                                     {{ report.studentName }}</div>
                                 <div class="flex items-center gap-2 mt-1.5">
                                     <div
                                         class="px-2 py-0.5 rounded-lg bg-gray-50 border border-gray-100 text-[12px] font-black text-gray-500 uppercase tracking-tighter shadow-inner">
                                         {{ formatDate(report.date) }}
                                     </div>
-                                    <div class="text-[12px] font-bold text-emerald-600/70">
+                                    <div class="text-[12px] font-bold text-emerald-700/70">
                                         {{ formatTimeRange(report.startTime, report.endTime) }}
                                     </div>
                                 </div>
@@ -188,7 +188,7 @@
                             class="flex items-center gap-2 text-xs text-gray-500 font-bold bg-gray-50/50 p-2 rounded-xl border border-gray-100/50 mb-3">
                             <span class="truncate">{{ report.className }}</span>
                             <span v-if="report.classroomName" class="shrink-0 text-gray-300 text-[8px]">•</span>
-                            <span v-if="report.classroomName" class="truncate text-gray-400">{{ report.classroomName
+                            <span v-if="report.classroomName" class="truncate text-gray-500">{{ report.classroomName
                                 }}</span>
                         </div>
 
@@ -215,7 +215,7 @@
                                 </svg>
                                 {{ formatInstant(report.updatedAt || report.lastEditedAt, { month: 'short', day: 'numeric' }) }}
                             </div>
-                            <div class="text-[11px] font-bold text-gray-400 bg-gray-50 px-2 py-0.5 rounded-md">
+                            <div class="text-[11px] font-bold text-gray-500 bg-gray-50 px-2 py-0.5 rounded-md">
                                 {{ formatInstant(report.updatedAt || report.lastEditedAt, { hour: '2-digit', minute: '2-digit' }) }}
                             </div>
                         </div>
@@ -227,7 +227,7 @@
                             class="px-3 py-2 rounded-xl border border-gray-100 text-xs font-black text-gray-500 disabled:opacity-40">
                             {{ t('common.previous') }}
                         </button>
-                        <span class="text-xs font-bold text-gray-400">{{ pageNumber }} / {{ totalPages }}</span>
+                        <span class="text-xs font-bold text-gray-500">{{ pageNumber }} / {{ totalPages }}</span>
                         <button type="button" :disabled="pageOffset + pageSize >= totalReports || loading" @click="goToPage(1)"
                             class="px-3 py-2 rounded-xl border border-gray-100 text-xs font-black text-gray-500 disabled:opacity-40">
                             {{ t('common.next') }}
@@ -243,7 +243,7 @@
                 <div v-if="selectedReport" class="flex-1 flex flex-col max-w-7xl mx-auto w-full h-full min-h-0">
                     <!-- Context Banner -->
                     <div
-                        class="bg-white p-3 sm:p-3 lg:p-3 rounded-[2.5rem] shadow-xl shadow-gray-200/40 border border-gray-100/50 mb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 animate-in fade-in slide-in-from-bottom-4 shrink-0 overflow-hidden relative group">
+                        class="bg-white p-3 sm:p-3 lg:p-3 rounded-[2.5rem] shadow-xl shadow-gray-200/40 border border-gray-100/50 mb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shrink-0 overflow-hidden relative group">
 
                         <!-- Background Decoration -->
                         <div
@@ -254,7 +254,7 @@
                             <div class="flex items-center gap-3">
                                 <!-- Back Button (Mobile) -->
                                 <button @click="selectedReport = null"
-                                    class="xl:hidden p-3 -ml-2 text-gray-400 hover:text-emerald-600 bg-gray-50 hover:bg-white rounded-2xl active:scale-95 transition-all shadow-sm"
+                                    class="xl:hidden p-3 -ml-2 text-gray-500 hover:text-emerald-700 bg-gray-50 hover:bg-white rounded-2xl active:scale-95 transition-all shadow-sm"
                                     :aria-label="t('common.back') || 'Back to list'"
                                     :title="t('common.back') || 'Back to list'">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
@@ -268,14 +268,14 @@
                                 <div
                                     class="text-center bg-white p-3 rounded-[1.5rem] border border-gray-100 min-w-[80px] sm:min-w-[100px] shadow-xl shadow-emerald-500/5">
                                     <div
-                                        class="text-[11px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">
+                                        class="text-[11px] font-black text-gray-500 uppercase tracking-widest leading-none mb-1">
                                         {{ formatWeekday(selectedReport.date) }}
                                     </div>
                                     <div class="text-2xl sm:text-4xl font-black text-gray-900 leading-none my-1">
                                         {{ new Date(selectedReport.date).getDate() }}
                                     </div>
                                     <div v-if="selectedReport.startTime"
-                                        class="text-[11px] font-black text-emerald-600/70 whitespace-nowrap uppercase tracking-tighter">
+                                        class="text-[11px] font-black text-emerald-700/70 whitespace-nowrap uppercase tracking-tighter">
                                         {{ formatTimeRange(selectedReport.startTime, selectedReport.endTime) }}
                                     </div>
                                 </div>
@@ -288,7 +288,7 @@
                                     </h3>
                                     <router-link v-if="selectedReport.fullStudent?.id"
                                         :to="`/dashboard/student/${selectedReport.fullStudent.id}`"
-                                        class="relative w-10 h-10 flex items-center justify-center text-emerald-600 bg-emerald-50 hover:bg-emerald-600 hover:text-white rounded-xl transition-all shrink-0 shadow-sm border border-emerald-100/50 group/link"
+                                        class="relative w-10 h-10 flex items-center justify-center text-emerald-700 bg-emerald-50 hover:bg-emerald-700 hover:text-white rounded-xl transition-all shrink-0 shadow-sm border border-emerald-100/50 group/link"
                                         :aria-label="t('report.view_student_profile')">
                                         <svg xmlns="http://www.w3.org/2000/svg"
                                             class="h-4 w-4 group-hover/link:scale-110 transition-transform" fill="none"
@@ -317,7 +317,7 @@
                             <div class="text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-2 px-1">{{
                                 $t('report.report_id') }}</div>
                             <div
-                                class="bg-gray-50/80 px-4 py-2 rounded-xl border border-gray-100/50 font-mono text-[10px] font-bold text-gray-400 shadow-inner">
+                                class="bg-gray-50/80 px-4 py-2 rounded-xl border border-gray-100/50 font-mono text-[10px] font-bold text-gray-500 shadow-inner">
                                 #{{ selectedReport.id.split('-')[0].toUpperCase() }}
                             </div>
                         </div>
@@ -370,7 +370,7 @@
                                     </svg>
                                 </div>
                             </div>
-                            <p class="text-xs font-black text-gray-400 uppercase tracking-widest mt-6 animate-pulse">
+                            <p class="text-xs font-black text-gray-500 uppercase tracking-widest mt-6 animate-pulse">
                                 {{ $t('common.loading') }}
                             </p>
                         </div>
@@ -394,7 +394,7 @@
                     <p class="text-xl font-black text-gray-900 uppercase tracking-tight mb-2">
                         {{ $t('report.select_incomplete_to_edit') }}
                     </p>
-                    <p class="text-sm font-medium text-gray-400 max-w-xs text-center leading-relaxed">
+                    <p class="text-sm font-medium text-gray-500 max-w-xs text-center leading-relaxed">
                         {{ $t('report.select_incomplete_hint') }}
                     </p>
                 </div>

@@ -89,7 +89,7 @@ onMounted(load)
             <nav class="mt-5 flex flex-wrap gap-2" role="group" :aria-label="t('ai.settings.admin_title')">
                 <button v-for="item in (forbidden ? ['usage'] : ['general', 'providers', 'prompt', 'quota', 'deid', 'usage']) as Section[]" :key="item" type="button"
                     :aria-pressed="section === item" class="min-h-11 rounded-xl px-4 py-2 text-sm font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
-                    :class="section === item ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-700'" @click="section = item">
+                    :class="section === item ? 'bg-emerald-700 text-white' : 'bg-gray-100 text-gray-700'" @click="section = item">
                     {{ item === 'deid' ? t('aiDeid.tab') : t(`ai.settings.sections.${item}`) }}
                 </button>
             </nav>
@@ -149,7 +149,7 @@ onMounted(load)
                         <span v-if="credentialForm.provider !== 'ollama'" class="mt-1 block text-xs font-normal text-gray-500">{{ t('ai.settings.base_url_optional_hint') }}</span>
                     </label>
                     <div class="md:col-span-2">
-                        <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || !overview.secret_storage_available">{{ t('ai.settings.add_key') }}</button>
+                        <button type="submit" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || !overview.secret_storage_available">{{ t('ai.settings.add_key') }}</button>
                     </div>
                 </form>
                 <AiCredentialList v-model="credentials" mode="site" :default-model-id="overview.settings?.default_model_id ?? null" @set-default="saveSettings({ default_model_id: $event })" />
@@ -165,7 +165,7 @@ onMounted(load)
                     <textarea v-model="promptDraft" rows="14" maxlength="100000" class="mt-1 w-full rounded-xl border border-gray-200 p-3 font-mono text-sm leading-relaxed"></textarea>
                 </label>
                 <div class="flex flex-wrap gap-2">
-                    <button type="button" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || !promptDraft.trim()" @click="savePrompt">{{ t('ai.settings.prompt_save') }}</button>
+                    <button type="button" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving || !promptDraft.trim()" @click="savePrompt">{{ t('ai.settings.prompt_save') }}</button>
                     <button type="button" class="min-h-11 rounded-xl border border-gray-200 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50" @click="promptDraft = overview.prompt.default_body">{{ t('ai.settings.prompt_load_default') }}</button>
                     <button v-if="activePrompt" type="button" class="min-h-11 rounded-xl border border-gray-200 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50" :disabled="saving" @click="resetPrompt">{{ t('ai.settings.prompt_use_default') }}</button>
                 </div>

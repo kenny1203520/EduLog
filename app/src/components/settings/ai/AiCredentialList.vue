@@ -326,7 +326,7 @@ const statusClass: Record<AiCredentialDTO['status'], string> = {
                             </template>
                             <p class="text-xs text-gray-600" :class="site ? 'sm:col-span-4' : ''">{{ t('ai.settings.model_id_fixed', { id: model.model_id }) }}</p>
                             <div class="flex flex-wrap gap-2" :class="site ? 'sm:col-span-4' : ''">
-                                <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white disabled:opacity-50" :disabled="busy !== null || !editDraft.display_name.trim()">
+                                <button type="submit" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white disabled:opacity-50" :disabled="busy !== null || !editDraft.display_name.trim()">
                                     {{ busy === `model-edit:${model.id}` ? t('common.saving') : t('ai.settings.save') }}
                                 </button>
                                 <button type="button" class="min-h-11 rounded-xl border border-gray-200 bg-white px-4 text-sm font-bold text-gray-700 hover:bg-gray-50" @click="editingId = null">{{ t('common.cancel') }}</button>
@@ -366,7 +366,7 @@ const statusClass: Record<AiCredentialDTO['status'], string> = {
                             <input v-model="draftFor(credential.id).price_input_per_mtok" type="number" min="0" step="0.01" class="min-h-11 rounded-xl border border-gray-200 px-3 text-sm" :placeholder="t('ai.settings.price_input')" :aria-label="t('ai.settings.price_input')" />
                             <input v-model="draftFor(credential.id).price_output_per_mtok" type="number" min="0" step="0.01" class="min-h-11 rounded-xl border border-gray-200 px-3 text-sm" :placeholder="t('ai.settings.price_output')" :aria-label="t('ai.settings.price_output')" />
                         </template>
-                        <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white disabled:opacity-50" :disabled="busy !== null || !draftFor(credential.id).model_id">{{ t('ai.settings.add_model') }}</button>
+                        <button type="submit" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white disabled:opacity-50" :disabled="busy !== null || !draftFor(credential.id).model_id">{{ t('ai.settings.add_model') }}</button>
                     </div>
                     <p v-if="site" class="text-xs text-gray-600">{{ t('ai.settings.price_hint') }}</p>
                 </form>

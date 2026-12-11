@@ -258,7 +258,7 @@ onUnmounted(() => {
             </span>
             <span v-else class="min-w-0 flex-1 truncate" :class="!selectedLabel ? 'text-gray-500' : 'text-gray-700'">{{ selectedLabel || (placeholder || $t('common.select_placeholder')) }}</span>
 
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400 shrink-0 transition-transform"
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500 shrink-0 transition-transform"
                 :class="isOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
@@ -279,7 +279,7 @@ onUnmounted(() => {
                         <span class="mt-0.5 block whitespace-normal break-words text-xs leading-4 text-gray-500">{{ opt.description }}</span>
                     </span>
                     <span v-else class="min-w-0 flex-1 truncate text-left">{{ opt.label }}<span v-if="opt.description" class="ml-2 text-xs text-gray-500">{{ opt.description }}</span></span>
-                    <svg v-if="isSelected(opt) && multiple" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600 shrink-0 ml-2" viewBox="0 0 20 20" fill="currentColor">
+                    <svg v-if="isSelected(opt) && multiple" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-700 shrink-0 ml-2" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                     </svg>
                 </li>

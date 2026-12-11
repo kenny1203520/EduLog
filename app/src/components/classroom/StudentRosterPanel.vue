@@ -206,7 +206,7 @@ function requestAttendance(item: StudentRosterItem) {
 
                 <div class="mt-auto grid grid-cols-2 gap-2 pt-4 sm:grid-cols-4">
                     <a v-if="item.reportAvailable !== false" :href="item.reportHref"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-black text-white transition hover:bg-emerald-700"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-black text-white transition hover:bg-emerald-800"
                         :aria-label="`${t('classroom.view_reports')}: ${item.name}`">
                         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                         <span>{{ t('classroom.view_reports') }}</span>
@@ -300,7 +300,7 @@ function requestAttendance(item: StudentRosterItem) {
                         </td>
                         <td class="px-6 py-5">
                             <div class="grid grid-cols-2 gap-2">
-                                <a v-if="item.reportAvailable !== false" :href="item.reportHref" class="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 px-2 py-2 text-[10px] font-black text-white hover:bg-emerald-700">
+                                <a v-if="item.reportAvailable !== false" :href="item.reportHref" class="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-700 px-2 py-2 text-[10px] font-black text-white hover:bg-emerald-800">
                                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                                     <span>{{ t('classroom.view_reports') }}</span>
                                 </a>

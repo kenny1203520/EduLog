@@ -24,5 +24,5 @@ const initial = computed(() => providerLabel(props.provider).charAt(0).toUpperCa
         <rect x="1" y="12.5" width="10.5" height="10.5" fill="#00A4EF" />
         <rect x="12.5" y="12.5" width="10.5" height="10.5" fill="#FFB900" />
     </svg>
-    <span v-else class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-sm font-black text-white" aria-hidden="true">{{ initial }}</span>
+    <span v-else class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-700 text-sm font-black text-white" aria-hidden="true">{{ initial }}</span>
 </template>

@@ -88,7 +88,7 @@ const { t } = useI18n()
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                     <input v-model="searchQuery" type="search" :placeholder="$t('common.search_teacher')" :aria-label="$t('common.search_teacher')"
-                        class="min-h-11 flex-1 border-none bg-transparent py-2 text-sm font-bold text-gray-800 outline-none placeholder:text-gray-500" />
+                        class="min-h-11 flex-1 border-none bg-transparent py-2 text-sm font-bold text-gray-800 placeholder:text-gray-500" />
                 </div>
 
                 <ul class="mt-4 space-y-3">

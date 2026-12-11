@@ -8,7 +8,7 @@ defineProps<{ title: string; description?: string; status?: 'enabled' | 'not_set
         :class="muted ? 'border-dashed border-gray-200 bg-gray-50/60' : 'border-gray-100 bg-white hover:border-gray-200'">
         <div class="flex min-w-0 flex-1 items-start gap-4">
             <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-                :class="muted ? 'bg-gray-100 text-gray-400' : 'bg-emerald-50 text-emerald-700'" aria-hidden="true">
+                :class="muted ? 'bg-gray-100 text-gray-500' : 'bg-emerald-50 text-emerald-700'" aria-hidden="true">
                 <slot name="icon" />
             </div>
             <div class="min-w-0 flex-1">

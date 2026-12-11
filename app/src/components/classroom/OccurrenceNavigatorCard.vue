@@ -34,7 +34,7 @@ const emit = defineEmits<{
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div>
                 <h3 class="font-black text-gray-900">{{ $t('classroom.teaching_day_navigation') }}</h3>
-                <p class="text-xs font-bold text-gray-400">{{ displayedDate }}</p>
+                <p class="text-xs font-bold text-gray-500">{{ displayedDate }}</p>
             </div>
 
             <div class="flex items-center gap-2 flex-wrap md:justify-end">
@@ -68,7 +68,7 @@ const emit = defineEmits<{
             </div>
         </div>
 
-        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ navigationLabel }}
+        <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest">{{ navigationLabel }}
         </p>
 
         <Transition name="fade-slide">

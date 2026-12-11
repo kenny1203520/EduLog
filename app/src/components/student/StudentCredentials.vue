@@ -185,7 +185,7 @@ function credentialUrl(url: string): string {
 <template>
     <section class="h-fit min-w-0 overflow-hidden rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-all hover:shadow-md sm:p-6">
         <h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-gray-800">
-            <div class="p-2 bg-emerald-50 rounded-lg text-emerald-600">
+            <div class="p-2 bg-emerald-50 rounded-lg text-emerald-700">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="w-6 h-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -203,12 +203,12 @@ function credentialUrl(url: string): string {
                         <div class="font-bold text-gray-800 text-lg flex items-center gap-2">
                             {{ c.platform }}
                             <span v-if="c.notes"
-                                class="text-[12px] font-medium text-gray-400 border border-gray-200 px-1.5 py-0.5 rounded italic truncate max-w-[150px]"
+                                class="text-[12px] font-medium text-gray-500 border border-gray-200 px-1.5 py-0.5 rounded italic truncate max-w-[150px]"
                                 :title="c.notes">{{ c.notes }}</span>
                         </div>
                         <div class="flex space-x-1">
                             <button v-if="canUpdate" @click="startEditCredential(c)"
-                                class="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                                class="p-1.5 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
                                 :title="$t('common.edit')">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
@@ -217,7 +217,7 @@ function credentialUrl(url: string): string {
                                 </svg>
                             </button>
                             <button v-if="canUpdate" @click="confirmDeleteCredential(c.id!)"
-                                class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                class="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                                 :title="$t('common.delete')">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
@@ -231,12 +231,12 @@ function credentialUrl(url: string): string {
                         <div v-if="c.username"
                             class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-gray-100 group">
                             <div class="flex flex-col">
-                                <span class="text-[12px] text-gray-400 uppercase font-bold tracking-wider">{{
+                                <span class="text-[12px] text-gray-500 uppercase font-bold tracking-wider">{{
                                     $t('student.credentials.username') }}</span>
                                 <span class="text-sm font-mono text-gray-700 break-all">{{ c.username }}</span>
                             </div>
                             <button @click="copyToClipboard(c.username)"
-                                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-emerald-50 hover:text-emerald-600 cursor-pointer"
+                                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-500 transition-all hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer"
                                 :title="$t('student.credentials.copy_username')">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
@@ -248,7 +248,7 @@ function credentialUrl(url: string): string {
                         <div v-if="c.password"
                             class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-gray-100 group">
                             <div class="flex flex-col">
-                                <span class="text-[12px] text-gray-400 uppercase font-bold tracking-wider">{{
+                                <span class="text-[12px] text-gray-500 uppercase font-bold tracking-wider">{{
                                     $t('student.credentials.password') }}</span>
                                 <span class="text-sm font-mono text-gray-700 break-all">
                                     {{ visiblePasswords.has(c.id) ? c.password : '••••••••' }}
@@ -273,7 +273,7 @@ function credentialUrl(url: string): string {
                                     </svg>
                                 </button>
                                 <button @click="copyToClipboard(c.password)"
-                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-emerald-50 hover:text-emerald-600 cursor-pointer"
+                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-500 transition-all hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer"
                                     :title="$t('student.credentials.copy_password')">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
@@ -295,14 +295,14 @@ function credentialUrl(url: string): string {
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="w-full">
                             <label
-                                class="text-[12px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-113-10123">{{
+                                class="text-[12px] font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-113-10123">{{
                                     $t('student.credentials.platform') }}</label>
                             <BaseDropdown v-model="editCredentialForm.platform" :options="platformOptions"
                                 theme="emerald"  id="edulog-studentcredentials-113-10123"/>
                         </div>
                         <div v-if="editCredentialForm.platform === 'Other'">
                             <label
-                                class="text-[12px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-120-10628">{{
+                                class="text-[12px] font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-120-10628">{{
                                     $t('student.credentials.platform_name') }}</label>
                             <input v-model="otherPlatformEdit" :placeholder="$t('student.credentials.platform_name')"
                                 class="w-full border-gray-300 rounded-xl px-4 py-2.5 text-sm font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none" id="edulog-studentcredentials-120-10628">
@@ -312,7 +312,7 @@ function credentialUrl(url: string): string {
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-50">
                         <div class="w-full">
                             <label
-                                class="text-[12px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-130-11358">{{
+                                class="text-[12px] font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-130-11358">{{
                                     $t('student.credentials.username') }}</label>
                             <input v-model="editCredentialForm.username"
                                 :placeholder="$t('student.credentials.username')"
@@ -320,7 +320,7 @@ function credentialUrl(url: string): string {
                         </div>
                         <div class="w-full">
                             <label
-                                class="text-[12px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-138-11991">{{
+                                class="text-[12px] font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-138-11991">{{
                                     $t('student.credentials.password') }}</label>
                             <input v-model="editCredentialForm.password"
                                 :placeholder="$t('student.credentials.password')"
@@ -328,7 +328,7 @@ function credentialUrl(url: string): string {
                         </div>
                         <div class="sm:col-span-2">
                             <label
-                                class="text-[12px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-146-12631">{{
+                                class="text-[12px] font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-146-12631">{{
                                     $t('student.credentials.url') }}</label>
                             <input v-model="editCredentialForm.url" :placeholder="$t('student.credentials.url')"
                                 class="w-full border-gray-300 rounded-xl px-4 py-2.5 text-sm font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none" id="edulog-studentcredentials-146-12631">
@@ -337,11 +337,11 @@ function credentialUrl(url: string): string {
 
                     <div class="flex justify-end gap-3 pt-2">
                         <button @click="cancelEditCredential"
-                            class="px-4 py-2 text-sm font-black text-gray-400 hover:text-gray-600 transition-colors uppercase tracking-widest cursor-pointer">
+                            class="px-4 py-2 text-sm font-black text-gray-500 hover:text-gray-600 transition-colors uppercase tracking-widest cursor-pointer">
                             {{ $t('common.cancel') }}
                         </button>
                         <button @click="saveCredential" :disabled="isModifying"
-                            class="bg-emerald-600 text-white px-8 py-2.5 rounded-xl text-sm font-black hover:bg-emerald-700 shadow-lg shadow-emerald-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                            class="bg-emerald-700 text-white px-8 py-2.5 rounded-xl text-sm font-black hover:bg-emerald-800 shadow-lg shadow-emerald-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
@@ -375,12 +375,12 @@ function credentialUrl(url: string): string {
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="w-full">
-                        <label class="text-[12px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-194-16094">{{
+                        <label class="text-[12px] font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-194-16094">{{
                             $t('student.credentials.platform') }}</label>
                         <BaseDropdown v-model="newCredential.platform" :options="platformOptions" theme="emerald"  id="edulog-studentcredentials-194-16094"/>
                     </div>
                     <div v-if="newCredential.platform === 'Other'" class="w-full">
-                        <label class="text-[12px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-199-16516">{{
+                        <label class="text-[12px] font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-199-16516">{{
                             $t('student.credentials.platform_name') }}</label>
                         <input v-model="otherPlatformAdd" :placeholder="$t('student.credentials.platform_name')"
                             class="w-full border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none" id="edulog-studentcredentials-199-16516">
@@ -389,19 +389,19 @@ function credentialUrl(url: string): string {
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
                     <div class="w-full">
-                        <label class="text-[12px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-208-17178">{{
+                        <label class="text-[12px] font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-208-17178">{{
                             $t('student.credentials.username') }}</label>
                         <input v-model="newCredential.username" :placeholder="$t('student.credentials.username')"
                             class="w-full border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none" id="edulog-studentcredentials-208-17178">
                     </div>
                     <div class="w-full">
-                        <label class="text-[12px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-214-17714">{{
+                        <label class="text-[12px] font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-214-17714">{{
                             $t('student.credentials.password') }}</label>
                         <input v-model="newCredential.password" :placeholder="$t('student.credentials.password')"
                             class="w-full border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none" id="edulog-studentcredentials-214-17714">
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="text-[12px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-220-18257">{{
+                        <label class="text-[12px] font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcredentials-220-18257">{{
                             $t('student.credentials.url') }}</label>
                         <input v-model="newCredential.url" :placeholder="$t('student.credentials.url')"
                             class="w-full border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none" id="edulog-studentcredentials-220-18257">
@@ -414,7 +414,7 @@ function credentialUrl(url: string): string {
                         {{ $t('common.cancel') }}
                     </button>
                     <button @click="addCredential" :disabled="isModifying"
-                        class="w-full bg-emerald-600 text-white py-3 rounded-xl hover:bg-emerald-700 text-sm font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-50 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        class="w-full bg-emerald-700 text-white py-3 rounded-xl hover:bg-emerald-800 text-sm font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-50 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                         <svg v-if="isModifying" class="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
                             </circle>

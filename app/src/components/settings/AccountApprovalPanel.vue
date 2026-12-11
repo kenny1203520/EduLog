@@ -177,7 +177,7 @@ onMounted(load)
                     </div>
                     <div v-else class="mt-3 flex flex-wrap justify-end gap-2">
                         <button type="button" :disabled="busy !== null" class="min-h-11 rounded-xl border border-rose-200 px-4 font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-40" @click="startReject(account)">{{ t('rbac.account_approval.reject') }}</button>
-                        <button type="button" :disabled="busy !== null" class="min-h-11 rounded-xl bg-emerald-600 px-4 font-black text-white hover:bg-emerald-700 disabled:opacity-40" @click="approve(account)">
+                        <button type="button" :disabled="busy !== null" class="min-h-11 rounded-xl bg-emerald-700 px-4 font-black text-white hover:bg-emerald-800 disabled:opacity-40" @click="approve(account)">
                             {{ busy === `approve:${account.id}` ? t('common.processing') : t('rbac.account_approval.approve') }}
                         </button>
                     </div>
@@ -191,7 +191,7 @@ onMounted(load)
             <form class="mt-4 flex flex-wrap gap-2" @submit.prevent="invite">
                 <label class="sr-only" for="invite-email">{{ t('auth.email') }}</label>
                 <input id="invite-email" v-model="inviteEmail" type="email" required maxlength="320" autocomplete="off" :placeholder="t('auth.email_placeholder')" class="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-200 px-3 text-sm" />
-                <button type="submit" :disabled="busy !== null || !inviteEmail.trim()" class="min-h-11 rounded-xl bg-emerald-600 px-4 font-black text-white hover:bg-emerald-700 disabled:opacity-40">
+                <button type="submit" :disabled="busy !== null || !inviteEmail.trim()" class="min-h-11 rounded-xl bg-emerald-700 px-4 font-black text-white hover:bg-emerald-800 disabled:opacity-40">
                     {{ busy === 'invite' ? t('common.processing') : t('rbac.account_approval.send_invite') }}
                 </button>
             </form>
@@ -214,7 +214,7 @@ onMounted(load)
                 <p v-if="!defaultRoleIds.length" class="text-xs text-gray-500">{{ t('rbac.account_approval.defaults_none') }}</p>
             </fieldset>
             <div class="mt-3 flex justify-end">
-                <button type="button" :disabled="busy !== null || !defaultsChanged" class="min-h-11 rounded-xl bg-emerald-600 px-4 font-black text-white hover:bg-emerald-700 disabled:opacity-40" @click="saveDefaults">
+                <button type="button" :disabled="busy !== null || !defaultsChanged" class="min-h-11 rounded-xl bg-emerald-700 px-4 font-black text-white hover:bg-emerald-800 disabled:opacity-40" @click="saveDefaults">
                     {{ busy === 'defaults' ? t('common.saving') : t('common.save') }}
                 </button>
             </div>
