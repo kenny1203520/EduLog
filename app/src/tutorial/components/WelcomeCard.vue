@@ -23,7 +23,7 @@ const later = ref(false)
       </div>
     </div>
     <div class="mt-4 flex flex-wrap items-center gap-2">
-      <button type="button" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 md:min-h-9" data-testid="tutorial-welcome-start" @click="tutorial.start(FIRST_LESSON, route.fullPath)">{{ $t('tour.welcome.start') }}</button>
+      <button type="button" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 md:min-h-9" data-testid="tutorial-welcome-start" @click="tutorial.start(FIRST_LESSON, route.fullPath)">{{ $t('tour.welcome.start') }}</button>
       <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-gray-600 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 md:min-h-9" @click="later = true">{{ $t('tour.welcome.later') }}</button>
       <button type="button" class="ml-auto min-h-11 rounded-xl px-3 text-sm text-gray-500 hover:text-gray-800 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 md:min-h-9" data-testid="tutorial-welcome-dismiss" @click="tutorial.dismissWelcome()">{{ $t('tour.welcome.dismiss') }}</button>
     </div>

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import ConfirmHost from '@/components/ui/ConfirmHost.vue'
+import ToastHost from '@/components/ui/ToastHost.vue'
 import { useAppUpdatePrompt } from '@/composables/useAppUpdatePrompt'
 import ConsentBanner from '@/components/consent/ConsentBanner.vue'
 import ConsentDialog from '@/components/consent/ConsentDialog.vue'
@@ -62,6 +63,7 @@ onBeforeUnmount(() => {
     @close="updatePrompt.dismiss()"
   />
   <ConfirmHost />
+  <ToastHost />
   <ConsentBanner />
   <ConsentDialog />
 </template>

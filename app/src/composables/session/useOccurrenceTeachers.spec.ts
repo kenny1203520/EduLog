@@ -12,7 +12,6 @@ vi.mock('@/services/occurrence/OccurrenceCommandService', () => ({ OccurrenceCom
 vi.mock('@/services/occurrence/OccurrenceSyncService', () => ({ OccurrenceSyncService: occurrenceApi }))
 vi.mock('@/services/teacher/TeacherService', () => ({ TeacherService: roster }))
 vi.mock('vue-i18n', async importOriginal => ({ ...(await importOriginal<typeof import('vue-i18n')>()), useI18n: () => ({ t: (key: string) => key }) }))
-vi.mock('vue-toastification', () => ({ useToast: () => ({ success: vi.fn() }) }))
 vi.mock('@/composables/useFeedback', () => ({ useFeedback: () => feedback }))
 vi.mock('@/stores/useAuthStore', () => ({ useAuthStore: () => ({ user: { id: 'user-a' } }) }))
 

@@ -36,12 +36,6 @@ vi.mock('vue-i18n', () => ({
     })
 }))
 
-vi.mock('vue-toastification', () => ({
-    useToast: () => ({
-        success: vi.fn(),
-        error: vi.fn()
-    })
-}))
 
 vi.mock('@/stores/usePreferencesStore', () => ({
     usePreferencesStore: () => ({
