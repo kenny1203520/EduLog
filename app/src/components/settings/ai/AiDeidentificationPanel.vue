@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmAction } from '@/composables/useConfirm'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -174,8 +175,8 @@ function toggleRule(rule: DeidRuleDTO, enabled: boolean) {
     })
 }
 
-function deleteRule(rule: DeidRuleDTO) {
-    if (!window.confirm(t('aiDeid.rules.delete_confirm', { name: rule.name }))) return
+async function deleteRule(rule: DeidRuleDTO) {
+    if (!(await confirmAction({ message: t('aiDeid.rules.delete_confirm', { name: rule.name }), confirmText: t('common.delete'), isDangerous: true }))) return
     void save(async () => {
         await AiDeidService.deleteRule(rule.id)
         overview.value = { ...overview.value!, rules: overview.value!.rules.filter((item) => item.id !== rule.id) }
