@@ -16,14 +16,6 @@ vi.mock('vue-i18n', () => ({
   })
 }))
 
-vi.mock('vue-toastification', () => ({
-  useToast: () => ({
-    success: vi.fn(),
-    error: vi.fn(),
-    info: vi.fn(),
-    warning: vi.fn()
-  })
-}))
 
 vi.mock('@/composables/useFeedback', () => ({
   useFeedback: () => ({

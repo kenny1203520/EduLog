@@ -2,7 +2,6 @@
 import AppDialog from '@/components/ui/AppDialog.vue'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { domainErrorCode, hasDomainErrorCode } from '@/services/errors/mapDomainError'
 import { SessionService } from '@/services/session/SessionService'
@@ -35,8 +34,8 @@ const props = defineProps<{
 const emit = defineEmits(['close', 'success'])
 
 const { t } = useI18n()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const preferences = usePreferencesStore()
 
 const isSubmitting = ref(false)
@@ -361,7 +360,7 @@ async function submitTransfer() {
                 transferForm.value.note
             )
             // Keep the dialog open on the summary so the moves can be reviewed.
-            toast.success(t('common.success'))
+            feedback.success('common.success')
             emit('success')
             classSummary.value = classResult
             return
@@ -372,7 +371,7 @@ async function submitTransfer() {
             return
         }
 
-        toast.success(t('common.success'))
+        feedback.success('common.success')
         emit('success')
         emit('close')
     } catch (e: any) {
@@ -416,7 +415,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
         )
         if (result.status === 'completed') {
             transferConflict.value = null
-            toast.success(t('common.success'))
+            feedback.success('common.success')
             emit('success')
             emit('close')
         }
@@ -449,26 +448,26 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
 
         <!-- Result: what the class transfer did to the reports -->
         <div v-if="classSummary" class="space-y-4 py-1" role="status">
-            <h3 class="text-lg font-black text-gray-900">{{ $t('student.transfer_modal.summary_title') }}</h3>
-            <p class="text-sm font-medium text-gray-600 leading-relaxed">
+            <h3 class="text-lg font-black text-ink">{{ $t('student.transfer_modal.summary_title') }}</h3>
+            <p class="text-sm font-medium text-ink-muted leading-relaxed">
                 {{ $t('student.transfer_modal.summary_effective', { date: DateUtils.displayDateWithWeekday(classSummary.effectiveDate, preferences.locale) }) }}
             </p>
             <dl class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div class="rounded-2xl border border-gray-100 bg-gray-50 px-3 py-3">
-                    <dt class="text-xs font-bold text-gray-500">{{ $t('student.transfer_modal.summary_moved') }}</dt>
-                    <dd class="text-xl font-black text-gray-900 tabular-nums">{{ classSummary.movedReports }}</dd>
+                <div class="rounded-2xl border border-line bg-surface px-3 py-3">
+                    <dt class="text-xs font-bold text-ink-muted">{{ $t('student.transfer_modal.summary_moved') }}</dt>
+                    <dd class="text-xl font-black text-ink tabular-nums">{{ classSummary.movedReports }}</dd>
                 </div>
-                <div class="rounded-2xl border border-gray-100 bg-gray-50 px-3 py-3">
-                    <dt class="text-xs font-bold text-gray-500">{{ $t('student.transfer_modal.summary_created') }}</dt>
-                    <dd class="text-xl font-black text-gray-900 tabular-nums">{{ classSummary.createdReports }}</dd>
+                <div class="rounded-2xl border border-line bg-surface px-3 py-3">
+                    <dt class="text-xs font-bold text-ink-muted">{{ $t('student.transfer_modal.summary_created') }}</dt>
+                    <dd class="text-xl font-black text-ink tabular-nums">{{ classSummary.createdReports }}</dd>
                 </div>
-                <div class="rounded-2xl border border-gray-100 bg-gray-50 px-3 py-3">
-                    <dt class="text-xs font-bold text-gray-500">{{ $t('student.transfer_modal.summary_retained') }}</dt>
-                    <dd class="text-xl font-black text-gray-900 tabular-nums">{{ classSummary.retainedReports.length }}</dd>
+                <div class="rounded-2xl border border-line bg-surface px-3 py-3">
+                    <dt class="text-xs font-bold text-ink-muted">{{ $t('student.transfer_modal.summary_retained') }}</dt>
+                    <dd class="text-xl font-black text-ink tabular-nums">{{ classSummary.retainedReports.length }}</dd>
                 </div>
-                <div class="rounded-2xl border border-gray-100 bg-gray-50 px-3 py-3">
-                    <dt class="text-xs font-bold text-gray-500">{{ $t('student.transfer_modal.summary_removed') }}</dt>
-                    <dd class="text-xl font-black text-gray-900 tabular-nums">{{ classSummary.removedPlaceholders }}</dd>
+                <div class="rounded-2xl border border-line bg-surface px-3 py-3">
+                    <dt class="text-xs font-bold text-ink-muted">{{ $t('student.transfer_modal.summary_removed') }}</dt>
+                    <dd class="text-xl font-black text-ink tabular-nums">{{ classSummary.removedPlaceholders }}</dd>
                 </div>
             </dl>
             <p v-if="classSummary.missingCount > 0"
@@ -479,12 +478,12 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                 <span>{{ $t('student.transfer_modal.summary_missing', { count: classSummary.missingCount }) }}</span>
             </p>
             <template v-if="classSummary.retainedReports.length">
-                <p class="text-sm font-medium text-gray-600 leading-relaxed">{{ $t('student.transfer_modal.retained_body', { count: classSummary.retainedReports.length }) }}</p>
+                <p class="text-sm font-medium text-ink-muted leading-relaxed">{{ $t('student.transfer_modal.retained_body', { count: classSummary.retainedReports.length }) }}</p>
             </template>
             <ul v-if="classSummary.retainedReports.length" class="space-y-2">
                 <li v-for="report in classSummary.retainedReports" :key="report.reportId"
                     class="flex items-center justify-between gap-3 rounded-2xl border border-amber-100 bg-amber-50/60 px-4 py-3">
-                    <span class="font-bold text-gray-800">{{ DateUtils.displayDateWithWeekday(report.occurrenceDate, preferences.locale) }}</span>
+                    <span class="font-bold text-ink">{{ DateUtils.displayDateWithWeekday(report.occurrenceDate, preferences.locale) }}</span>
                     <router-link v-if="fromEnrollmentId" :to="{ name: 'lesson-reports', params: { enrollmentId: fromEnrollmentId } }"
                         class="min-h-[44px] inline-flex items-center rounded-xl px-3 text-xs font-black text-amber-700 transition-colors hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                         @click="closeModal">
@@ -498,13 +497,13 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
             <div class="space-y-5 sm:space-y-6">
                 <TimeZoneSelect :label="$t('common.time_zone')" dense />
 
-                <div class="grid grid-cols-2 gap-2 rounded-2xl bg-gray-100 p-1">
+                <div class="grid grid-cols-2 gap-2 rounded-2xl bg-surface-muted p-1">
                     <button type="button" @click="transferForm.mode = 'class'"
                         :class="[
                             'rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest transition-all',
                             transferForm.mode === 'class'
-                                ? 'bg-white text-amber-700 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-600'
+                                ? 'bg-surface-raised text-amber-700 shadow-sm'
+                                : 'text-ink-muted hover:text-ink-muted'
                         ]">
                         {{ $t('student.transfer_modal.mode_class') }}
                     </button>
@@ -512,59 +511,59 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                         :class="[
                             'rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest transition-all',
                             transferForm.mode === 'single'
-                                ? 'bg-white text-amber-700 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-600'
+                                ? 'bg-surface-raised text-amber-700 shadow-sm'
+                                : 'text-ink-muted hover:text-ink-muted'
                         ]">
                         {{ $t('student.transfer_modal.mode_single') }}
                     </button>
                 </div>
 
-                <div v-if="transferForm.mode === 'class'" class="bg-gray-50 rounded-2xl p-4 sm:p-5 border border-gray-100">
-                    <p class="text-xs font-black text-gray-600 uppercase tracking-widest mb-2">
+                <div v-if="transferForm.mode === 'class'" class="bg-surface rounded-2xl p-4 sm:p-5 border border-line">
+                    <p class="text-xs font-black text-ink-muted uppercase tracking-widest mb-2">
                         {{ $t('student.transfer_modal.current_class') }}
                     </p>
-                    <p v-if="isLoadingEnrollment" class="text-sm font-black text-gray-800 leading-relaxed">
+                    <p v-if="isLoadingEnrollment" class="text-sm font-black text-ink leading-relaxed">
                         {{ $t('common.loading') }}
                     </p>
                     <div v-else-if="currentEnrollmentDetails" class="space-y-3">
                         <div class="grid grid-cols-[4rem_1fr] gap-3">
-                            <span class="text-xs font-black text-gray-600 uppercase tracking-widest pt-0.5">
+                            <span class="text-xs font-black text-ink-muted uppercase tracking-widest pt-0.5">
                                 {{ $t('student.transfer_modal.class_label') }}
                             </span>
-                            <span class="min-w-0 text-sm font-black text-gray-900 leading-relaxed break-words">
+                            <span class="min-w-0 text-sm font-black text-ink leading-relaxed break-words">
                                 {{ currentEnrollmentDetails.className || '-' }}
                             </span>
                         </div>
                         <div class="grid grid-cols-[4rem_1fr] gap-3">
-                            <span class="text-xs font-black text-gray-600 uppercase tracking-widest pt-0.5">
+                            <span class="text-xs font-black text-ink-muted uppercase tracking-widest pt-0.5">
                                 {{ $t('student.transfer_modal.course_label') }}
                             </span>
-                            <span class="min-w-0 text-sm font-bold text-gray-700 leading-relaxed break-words">
+                            <span class="min-w-0 text-sm font-bold text-ink-muted leading-relaxed break-words">
                                 {{ currentEnrollmentDetails.courseName || '-' }}
                             </span>
                         </div>
                         <div class="grid grid-cols-[4rem_1fr] gap-3">
-                            <span class="text-xs font-black text-gray-600 uppercase tracking-widest pt-0.5">
+                            <span class="text-xs font-black text-ink-muted uppercase tracking-widest pt-0.5">
                                 {{ $t('student.transfer_modal.classroom_label') }}
                             </span>
-                            <span class="min-w-0 text-sm font-bold text-gray-700 leading-relaxed break-words">
+                            <span class="min-w-0 text-sm font-bold text-ink-muted leading-relaxed break-words">
                                 {{ currentEnrollmentDetails.classroomName || '-' }}
                             </span>
                         </div>
                     </div>
-                    <p v-else class="text-sm font-black text-gray-800 leading-relaxed">
+                    <p v-else class="text-sm font-black text-ink leading-relaxed">
                         {{ $t('student.transfer_modal.current_class_unavailable') }}
                     </p>
                 </div>
 
                 <div v-if="transferForm.mode === 'single'" class="space-y-4">
-                    <div class="grid grid-cols-2 gap-2 rounded-2xl bg-gray-100 p-1">
+                    <div class="grid grid-cols-2 gap-2 rounded-2xl bg-surface-muted p-1">
                         <button type="button" @click="transferForm.single_source_mode = 'report'"
                             :class="[
                                 'rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest transition-all',
                                 transferForm.single_source_mode === 'report'
-                                    ? 'bg-white text-amber-700 shadow-sm'
-                                    : 'text-gray-600 hover:text-gray-600'
+                                    ? 'bg-surface-raised text-amber-700 shadow-sm'
+                                    : 'text-ink-muted hover:text-ink-muted'
                             ]">
                             {{ $t('student.transfer_modal.source_report') }}
                         </button>
@@ -572,22 +571,22 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                             :class="[
                                 'rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest transition-all',
                                 transferForm.single_source_mode === 'date'
-                                    ? 'bg-white text-amber-700 shadow-sm'
-                                    : 'text-gray-600 hover:text-gray-600'
+                                    ? 'bg-surface-raised text-amber-700 shadow-sm'
+                                    : 'text-ink-muted hover:text-ink-muted'
                             ]">
                             {{ $t('student.transfer_modal.source_date') }}
                         </button>
                     </div>
 
                     <div v-if="transferForm.single_source_mode === 'report'" class="space-y-2">
-                        <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-transfermodal-168-12251">{{
+                        <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-transfermodal-168-12251">{{
                             $t('student.transfer_modal.original_report') }}</label>
                         <SearchableSelect v-model="transferForm.selected_report_id" :options="reportOptions"
                             :placeholder="isLoadingReports ? $t('common.loading') : $t('student.transfer_modal.original_report_placeholder')"  id="edulog-transfermodal-168-12251"/>
                     </div>
 
                     <div v-else class="space-y-2">
-                        <label for="transfer-original-date" class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block">{{
+                        <label for="transfer-original-date" class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block">{{
                             $t('student.transfer_modal.original_date') }}</label>
                         <BaseDatePicker v-model="transferForm.original_date"
                             id="transfer-original-date" theme="amber" :placeholder="$t('student.transfer_modal.original_date')" />
@@ -605,20 +604,20 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
 
                 <div class="space-y-4">
                     <div class="space-y-2">
-                        <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-transfermodal-193-14041">{{
+                        <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-transfermodal-193-14041">{{
                             $t('student.transfer_modal.classroom_filter') }}</label>
                         <SearchableSelect v-model="selectedClassroomId" :options="classroomOptions"
                             :placeholder="isLoadingClassrooms ? $t('common.loading') : $t('classroom.all_rooms')"
                             :disabled="!currentEnrollment"  id="edulog-transfermodal-193-14041"/>
                     </div>
 
-                    <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-transfermodal-200-14573">{{
+                    <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-transfermodal-200-14573">{{
                         $t('student.transfer_modal.to_classroom') }}</label>
                     <SearchableSelect v-model="transferForm.to_session_id" :options="sessionOptions"
                         :placeholder="$t('common.select_placeholder')" :disabled="!currentEnrollment"  id="edulog-transfermodal-200-14573"/>
 
                     <!-- Modular Capacity Progress Bar -->
-                    <div v-if="transferForm.to_session_id" class="mt-4 p-4 bg-gray-50 rounded-2xl border border-gray-100 animate-in fade-in duration-500">
+                    <div v-if="transferForm.to_session_id" class="mt-4 p-4 bg-surface rounded-2xl border border-line duration-500">
                         <CapacityProgressBar 
                             :current="maxEnrollment" 
                             :capacity="capacity" 
@@ -628,7 +627,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                 </div>
 
                 <div class="space-y-2">
-                    <label for="transfer-target-date" class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block">{{
+                    <label for="transfer-target-date" class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block">{{
                         transferForm.mode === 'single'
                             ? $t('student.transfer_modal.target_date')
                             : $t('student.transfer_modal.effective_date') }}</label>
@@ -639,14 +638,14 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                 </div>
 
                 <div v-if="transferForm.mode === 'class'" class="space-y-2">
-                    <label for="transfer-note" class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1">
+                    <label for="transfer-note" class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1">
                         {{ $t('student.transfer_modal.note_label') }}
                     </label>
                     <textarea id="transfer-note" v-model="transferForm.note" rows="2" :maxlength="NOTE_MAX_LENGTH"
                         :placeholder="$t('student.transfer_modal.note_placeholder')"
                         aria-describedby="transfer-note-count"
-                        class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-900 placeholder:text-gray-600 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200"></textarea>
-                    <p id="transfer-note-count" class="text-right text-xs font-bold text-gray-500 tabular-nums">
+                        class="w-full rounded-2xl border border-line-strong bg-surface-raised px-4 py-3 text-base text-ink placeholder:text-ink-muted focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200"></textarea>
+                    <p id="transfer-note-count" class="text-right text-xs font-bold text-ink-muted tabular-nums">
                         {{ transferForm.note.length }} / {{ NOTE_MAX_LENGTH }}
                     </p>
                 </div>
@@ -668,7 +667,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
             </button>
             <template v-else>
                 <button type="button" :disabled="isSubmitting" @click="closeModal"
-                    class="min-h-11 flex-1 cursor-pointer rounded-2xl px-4 py-4 text-sm font-black uppercase tracking-widest text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
+                    class="min-h-11 flex-1 cursor-pointer rounded-2xl px-4 py-4 text-sm font-black uppercase tracking-widest text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
                     {{ $t('common.cancel') }}
                 </button>
                 <button type="button" :disabled="isSubmitting" :aria-busy="isSubmitting || undefined" @click="submitTransfer()"

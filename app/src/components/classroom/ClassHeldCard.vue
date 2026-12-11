@@ -13,18 +13,18 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <div class="bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm flex items-center justify-between">
+    <div class="bg-surface-raised p-6 rounded-[2.5rem] border border-line shadow-sm flex items-center justify-between">
         <div>
-            <h3 class="font-black text-gray-900">{{ $t('classroom.class_held_title') }}
+            <h3 class="font-black text-ink">{{ $t('classroom.class_held_title') }}
             </h3>
-            <p class="text-xs font-bold text-gray-400">
+            <p class="text-xs font-bold text-ink-muted">
                 {{ $t('classroom.class_held_subtitle') }}
             </p>
         </div>
 
         <div class="flex items-center gap-4">
             <button type="button" :disabled="copyDisabled" @click="emit('copy-attendance')"
-                class="p-2 rounded-full bg-gray-50 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors disabled:opacity-50"
+                class="p-2 rounded-full bg-surface text-ink-muted hover:text-brand-ink hover:bg-brand-soft transition-colors disabled:opacity-50"
                 :aria-label="$t('classroom.copy_attendance')"
                 :title="$t('classroom.copy_attendance')">
                 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -35,7 +35,7 @@ const emit = defineEmits<{
             </button>
 
             <button @click="emit('edit-template')"
-                class="p-2 rounded-full bg-gray-50 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                class="p-2 rounded-full bg-surface text-ink-muted hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
                 :title="$t('classroom.copy_template_settings')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -51,8 +51,8 @@ const emit = defineEmits<{
                 <input type="checkbox" :checked="isConducted"
                     :disabled="isHoliday" @change="emit('toggle-conducted', $event)"
                     :aria-label="$t('classroom.class_held')" class="sr-only peer">
-                <div :class="isHoliday ? 'bg-red-100' : 'bg-gray-200'"
-                    class="w-14 h-7 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-emerald-500">
+                <div :class="isHoliday ? 'bg-red-100' : 'bg-line'"
+                    class="w-14 h-7 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-surface-raised after:border-line-strong after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-brand-500">
                 </div>
             </label>
         </div>

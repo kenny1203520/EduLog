@@ -54,7 +54,6 @@ import ConfirmModal from '/src/components/ui/ConfirmModal.vue'
 import SearchableSelect from '/src/components/ui/SearchableSelect.vue'
 import BaseDropdown from '/src/components/ui/BaseDropdown.vue'
 import BaseDatePicker from '/src/components/ui/BaseDatePicker.vue'
-import Toast from 'vue-toastification'
 import EnrollStudentModal from '/src/components/enrollment/EnrollStudentModal.vue'
 import ActivateTrialModal from '/src/components/enrollment/ActivateTrialModal.vue'
 import TransferModal from '/src/components/enrollment/TransferModal.vue'
@@ -69,6 +68,8 @@ import ClassroomManagementPanel from '/src/components/classroom/ClassroomManagem
 import TutorialOverlay from '/src/tutorial/components/TutorialOverlay.vue'
 import ReportReferencePanel from '/src/components/report/ReportReferencePanel.vue'
 import AiReportPanel from '/src/components/report/ai/AiReportPanel.vue'
+import ToastHost from '/src/components/ui/ToastHost.vue'
+import { showToast } from '/src/services/feedback/toasts.ts'
 const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:pathMatch(.*)*', name: 'classrooms', component: { render: () => null } }] })
 const selectValue = ref(''), dropdownValue = ref(''), dateValue = ref('2026-11-02')
 const menuFields = () => [
@@ -94,6 +95,10 @@ const dialogs = {
   ReportReferencePanel: (open, close) => h(ReportReferencePanel, { show: open, studentId: 'student-1', onClose: close }),
   AiReportPanel: (open, close) => h(AiReportPanel, { show: open, reportId: 'report-1', onClose: close }),
   TutorialInAiPanel: (open, close) => open ? [h(AiReportPanel, { show: open, reportId: 'report-1', onClose: close }), h(TutorialOverlay)] : null,
+  ToastInDialog: (open, close) => open ? h(AppDialog, { open, title: 'Dialog with a toast', onClose: close, onVnodeMounted: () => setTimeout(() => {
+    showToast('success', 'Saved the room', false)
+    showToast('error', { title: 'Could not save', message: 'The network is offline.', hint: 'Try again when you are back online.', code: 'NETWORK · req-1' }, false)
+  }) }, () => h('input', { 'aria-label': 'Field in the dialog' })) : null,
   MenusInDialog: (open, close) => h(AppDialog, { open, title: 'Menus in a dialog', onClose: close }, () => menuFields()),
   AppDialog: (open, close) => h(AppDialog, { open, title: 'App dialog', onClose: close }, () => [h('input', { 'aria-label': 'Field' }), h('button', { onClick: close }, 'Done')]),
   ConfirmModal: (open, close) => h(ConfirmModal, { isOpen: open, title: 'Confirm dialog', message: 'Are you sure?', onClose: close, onConfirm: close }),
@@ -106,9 +111,10 @@ createApp({
       h('a', { href: '#behind' }, 'Link behind the dialog'),
       ...Object.keys(dialogs).map(name => h('button', { 'data-opener': name, onClick: () => { openName.value = name } }, 'Open ' + name)),
       ...Object.entries(dialogs).map(([name, render]) => render(openName.value === name, () => { openName.value = null })),
+      h(ToastHost),
     ])
   },
-}).use(createPinia()).use(i18n).use(Toast).use(router).mount('#app')
+}).use(createPinia()).use(i18n).use(router).mount('#app')
 `
 const fixtureId = join(appRoot, 'a11y-dialog-fixture.js').replaceAll('\\', '/')
 const fixtureBundle = await build({
@@ -191,6 +197,11 @@ async function scan(browser, route, scheme, signedIn) {
     // A redirect (to /login or the dashboard) would scan the wrong page.
     assert.equal(new URL(page.url()).pathname, route, `${route} redirected to ${page.url()}`)
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    // A11Y_DETAILS=button-name,link-name prints where those rules fail, to find what to fix.
+    const details = (process.env.A11Y_DETAILS ?? '').split(',').filter(Boolean)
+    for (const violation of violations.filter(v => details.includes(v.id))) {
+      for (const node of violation.nodes) console.log(`${route} ${violation.id}: ${node.target.join(' ')} ${node.html.slice(0, 160)}`)
+    }
     return Object.fromEntries(violations.map(v => [`${v.id} (${v.impact})`, v.nodes.length]).sort())
   } finally {
     await context.close()
@@ -201,6 +212,7 @@ async function scan(browser, route, scheme, signedIn) {
 const pageDialogs = {
   StudentsPageAddDialog: { path: '/dashboard/students', opener: '[data-tour="students.create"]' },
   HolidaysPageAddDialog: { path: '/dashboard/holidays', opener: '[data-tour="holidays.add"]' },
+  LanguagePicker: { path: '/dashboard/about', opener: '#app-sidebar button[aria-haspopup="dialog"]' },
 }
 
 async function checkDialog(browser, name) {
@@ -241,6 +253,7 @@ async function checkMenusInDialog(browser) {
   const page = await context.newPage()
   page.setDefaultTimeout(5000)
   try {
+    await mockApi(page, true)
     await page.goto(origin + '/__fixture/')
     await page.locator('[data-opener="MenusInDialog"]').click()
     const dialog = page.getByRole('dialog')
@@ -277,6 +290,96 @@ async function checkMenusInDialog(browser) {
       await dialog.getByRole('button', { name: 'Searchable field' }).click()
       await page.screenshot({ path: join(screenshotDir, 'MenusInDialog-open.png') })
     }
+  } finally {
+    await context.close()
+  }
+}
+
+/** Choosing English in the language picker updates the page language and title without a reload. */
+async function checkLanguageSwitch(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'zh-TW', serviceWorkers: 'block' })
+  const page = await context.newPage()
+  page.setDefaultTimeout(5000)
+  try {
+    await mockApi(page, true)
+    await page.goto(origin + '/dashboard/about', { waitUntil: 'networkidle' })
+    assert.equal(await page.evaluate(() => document.documentElement.lang), 'zh-TW', 'the page did not start in Chinese')
+    const before = await page.title()
+    await page.locator('#app-sidebar button[aria-haspopup="dialog"]').click()
+    await page.getByRole('dialog').getByRole('radio', { name: /English/ }).click()
+    await page.waitForFunction(() => document.documentElement.lang === 'en').catch(() => assert.fail('<html lang> did not change to en'))
+    const after = await page.title()
+    assert.notEqual(after, before, 'the page title did not follow the language')
+    assert.ok(/[A-Za-z]/.test(after) && !/[\u4e00-\u9fff]/.test(after), `the title is not in English: ${after}`)
+  } finally {
+    await context.close()
+  }
+}
+
+/**
+ * On a phone the sidebar is a drawer: closed, its links are out of the Tab
+ * order; open, focus moves into it, stays there, and Escape closes it and
+ * returns focus to the menu button.
+ */
+async function checkMobileDrawer(browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'zh-TW', serviceWorkers: 'block' })
+  const page = await context.newPage()
+  page.setDefaultTimeout(5000)
+  try {
+    await mockApi(page, true)
+    await page.goto(origin + '/dashboard/about', { waitUntil: 'networkidle' })
+    const inSidebar = () => page.evaluate(() => !!document.activeElement?.closest('#app-sidebar'))
+    for (let step = 0; step < 12; step += 1) {
+      await page.keyboard.press('Tab')
+      assert.ok(!(await inSidebar()), `Tab ${step + 1} reached a link in the closed drawer`)
+    }
+    const menuButton = page.getByRole('button', { name: '開啟選單' })
+    await menuButton.click()
+    const drawer = page.getByRole('dialog', { name: '選單' })
+    await drawer.waitFor({ state: 'visible' })
+    assert.ok(await drawer.getByRole('button', { name: '關閉選單' }).evaluate(el => el === document.activeElement), 'focus did not move into the open drawer')
+    const { violations } = await new AxeBuilder({ page }).include('#app-sidebar').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    assert.deepEqual(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`), [], 'axe violations in the open drawer')
+    if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'MobileDrawer.png') })
+    for (let step = 0; step < 20; step += 1) {
+      await page.keyboard.press('Tab')
+      const inside = await page.evaluate(() => !!document.activeElement?.closest('#app-sidebar') || document.activeElement === document.body)
+      assert.ok(inside, `Tab ${step + 1} left the open drawer for ${await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 200))}`)
+    }
+    await page.keyboard.press('Escape')
+    await drawer.waitFor({ state: 'detached' }).catch(() => assert.fail('Escape did not close the drawer'))
+    assert.ok(await menuButton.evaluate(el => el === document.activeElement), 'focus did not return to the menu button')
+  } finally {
+    await context.close()
+  }
+}
+
+/** A toast raised while a modal dialog is open must be inside that dialog: readable, announced and closable. */
+async function checkToastInDialog(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'zh-TW' })
+  const page = await context.newPage()
+  page.setDefaultTimeout(5000)
+  try {
+    await mockApi(page, true)
+    await page.goto(origin + '/__fixture/')
+    await page.locator('[data-opener="ToastInDialog"]').click()
+    const region = page.getByRole('region', { name: '通知' })
+    await region.getByText('Could not save').waitFor({ state: 'visible' })
+    assert.ok(await region.evaluate(el => !!el.closest('dialog[open]')), 'the toast region did not move into the open dialog')
+    // Scan once the toasts have faded in: mid-transition opacity reads as low contrast.
+    await region.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)))
+    const { violations } = await new AxeBuilder({ page }).include('[role="region"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    assert.deepEqual(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`), [], 'axe violations in the toast region')
+    if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'ToastInDialog.png') })
+    const close = region.getByRole('button', { name: '關閉通知' })
+    await close.first().click({ timeout: 2000 }).catch(() => assert.fail('a toast inside the dialog cannot be closed'))
+    await region.getByText('Could not save').waitFor({ state: 'detached', timeout: 2000 }).catch(() => assert.fail('closing a toast did not remove it'))
+    // Focus moves to the next toast's close button, not out of the dialog.
+    assert.ok(await close.first().evaluate(el => el === document.activeElement), 'focus did not move to the next toast')
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('dialog[open]').count(), 0, 'Escape did not close the dialog')
+    await region.waitFor({ state: 'attached' })
+    assert.ok(await region.evaluate(el => el.parentElement === document.body), 'the toast region did not return to the page when the dialog closed')
   } finally {
     await context.close()
   }
@@ -363,8 +466,14 @@ try {
   try {
     await checkTutorialInDialog(browser)
     await checkTutorialInAiPanel(browser)
+    await checkToastInDialog(browser)
+    await checkMobileDrawer(browser)
+    console.log('mobile drawer: hidden links skipped, focus kept inside while open, Escape returns focus')
+    await checkLanguageSwitch(browser)
+    console.log('language switch: <html lang> and the title follow the chosen language')
+    console.log('toasts in a dialog: shown inside it, closable, focus moves to the next toast')
     console.log('tutorial in a dialog: card moves into the dialog and the target stays usable')
-  } catch (error) { failures.push(`tutorial in a dialog: ${error.message}`) }
+  } catch (error) { failures.push(`overlay checks: ${error.message}`) }
 
   for (const name of ['AppDialog', 'ConfirmModal', 'MenusInDialog', 'EnrollStudentModal', 'ActivateTrialModal', 'TransferModal', 'MakeupStudentModal', 'TeacherAssignmentModal', 'SingleLessonTransferHistoryModal', 'ReportVersionHistoryModal', 'StudentSuspensions', 'TeacherAccountLinkDialog', 'ClassroomManagementPanel', 'ReportReferencePanel', 'AiReportPanel', ...Object.keys(pageDialogs)]) {
     let error = null

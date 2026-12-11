@@ -2,7 +2,6 @@
 import AppDialog from '@/components/ui/AppDialog.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { SessionService } from '@/services/session/SessionService'
 import { ClassroomService } from '@/services/classroom/ClassroomService'
@@ -25,8 +24,8 @@ const props = defineProps<{
 const emit = defineEmits(['close', 'success'])
 
 const { t } = useI18n()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const preferences = usePreferencesStore()
 
 const isSubmitting = ref(false)
@@ -173,7 +172,7 @@ async function submitActivateTrial() {
             targetRegularReports: Math.min(200, Math.max(1, Math.floor(Number(activateTrialForm.value.regular_reports) || 1)))
         })
 
-        toast.success(t('common.success'))
+        feedback.success('common.success')
         emit('success')
         emit('close')
     } catch (e: any) {
@@ -205,7 +204,7 @@ async function submitActivateTrial() {
                 <TimeZoneSelect :label="$t('common.time_zone')" dense />
 
                 <div class="space-y-2">
-                    <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-39-2516">{{
+                    <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-39-2516">{{
                         $t('student.activate_trial_modal.classroom_filter') }}</label>
                     <SearchableSelect v-model="selectedClassroomId" :options="classroomOptions"
                         :placeholder="isLoadingClassrooms ? $t('common.loading') : $t('classroom.all_rooms')"
@@ -213,26 +212,26 @@ async function submitActivateTrial() {
                 </div>
 
                 <div class="space-y-2">
-                    <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-47-3067">{{
+                    <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-47-3067">{{
                         $t('student.activate_trial_modal.to_classroom') }}</label>
                     <SearchableSelect v-model="activateTrialForm.class_session_id" :options="sessionOptions"
                         :placeholder="$t('common.select_placeholder')" :disabled="!currentEnrollment"  id="edulog-activatetrialmodal-47-3067"/>
                 </div>
 
                 <div class="space-y-2">
-                    <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-54-3560">{{
+                    <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-54-3560">{{
                         $t('student.activate_trial_modal.effective_date') }}</label>
                     <input type="date" v-model="activateTrialForm.effective_date"
-                        class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-activatetrialmodal-54-3560">
+                        class="w-full bg-surface border-line-strong rounded-2xl px-5 py-3 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-ink-muted shadow-sm" id="edulog-activatetrialmodal-54-3560">
                 </div>
 
                 <div class="space-y-2">
-                    <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-61-4132">{{
+                    <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-61-4132">{{
                         $t('student.activate_trial_modal.regular_reports') }}</label>
                     <input type="number" min="1" max="200" step="1" inputmode="numeric" v-model.number="activateTrialForm.regular_reports"
                         :disabled="isLoadingEnrollment" aria-describedby="edulog-activatetrialmodal-61-4132-hint"
-                        class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-gray-700 shadow-sm disabled:opacity-60" id="edulog-activatetrialmodal-61-4132">
-                    <p id="edulog-activatetrialmodal-61-4132-hint" class="text-xs font-bold text-gray-600 ml-1 leading-relaxed">
+                        class="w-full bg-surface border-line-strong rounded-2xl px-5 py-3 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-ink-muted shadow-sm disabled:opacity-60" id="edulog-activatetrialmodal-61-4132">
+                    <p id="edulog-activatetrialmodal-61-4132-hint" class="text-xs font-bold text-ink-muted ml-1 leading-relaxed">
                         {{ $t('student.activate_trial_modal.regular_reports_hint', { total: courseLessonCount, attended: attendedTrialCount, count: defaultReportCount }) }}
                     </p>
                 </div>
@@ -247,7 +246,7 @@ async function submitActivateTrial() {
 
         <template #footer>
             <button type="button" :disabled="isSubmitting" @click="emit('close')"
-                class="min-h-11 flex-1 cursor-pointer rounded-2xl px-4 py-4 text-sm font-black uppercase tracking-widest text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
+                class="min-h-11 flex-1 cursor-pointer rounded-2xl px-4 py-4 text-sm font-black uppercase tracking-widest text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
                 {{ $t('common.cancel') }}
             </button>
             <button type="button" :disabled="isSubmitting" :aria-busy="isSubmitting || undefined" @click="submitActivateTrial()"

@@ -214,7 +214,7 @@ function restart() {
 
 <template>
   <Teleport :to="host ?? 'body'" :disabled="!host">
-    <div class="tutorial-layer" aria-hidden="true">
+    <div class="tutorial-layer" aria-hidden="true" data-over-modal>
       <!-- Dims the page around the highlighted element and stops clicks outside it. -->
       <div v-for="(box, index) in blockers" :key="index" class="tutorial-blocker" :style="px(box)"></div>
       <!-- In a "read this" step the highlighted element itself is not clickable either. -->
@@ -224,6 +224,7 @@ function restart() {
 
     <div
       ref="card"
+      data-over-modal
       popover="manual"
       role="dialog"
       aria-modal="false"

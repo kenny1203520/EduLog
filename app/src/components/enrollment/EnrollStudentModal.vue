@@ -2,7 +2,6 @@
 import AppDialog from '@/components/ui/AppDialog.vue'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { AggregateService } from '@/services/api/AggregateService'
 import { SessionService } from '@/services/session/SessionService'
@@ -26,8 +25,8 @@ const props = defineProps<{
 const emit = defineEmits(['close', 'success'])
 
 const { t } = useI18n()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const preferences = usePreferencesStore()
 
 const isSubmitting = ref(false)
@@ -186,7 +185,7 @@ async function submitEnrollment() {
             targetReportCount: enrollForm.value.generate_count
         })
 
-        toast.success(t('common.success'))
+        feedback.success('common.success')
         emit('success')
         emit('close')
     } catch (e: any) {
@@ -204,7 +203,7 @@ async function submitEnrollment() {
     <AppDialog :open="isOpen" :title="$t('student.enroll_modal.title')" :description="$t('student.enroll_modal.subtitle')"
         size="lg" :dismissible="!isSubmitting" @close="emit('close')">
         <template #icon>
-            <div class="shrink-0 rounded-2xl bg-emerald-50 p-3 text-emerald-700">
+            <div class="shrink-0 rounded-2xl bg-brand-soft p-3 text-brand-ink">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
                     class="h-6 w-6" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -219,7 +218,7 @@ async function submitEnrollment() {
 
                 <div class="space-y-2">
                     <label
-                        class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-40-2386">{{
+                        class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-40-2386">{{
                             $t('student.enroll_modal.course') }}</label>
                     <SearchableSelect v-model="enrollForm.course_catalog_id" :options="catalogOptions"
                         :placeholder="$t('common.select_placeholder')" fontSizeClass="text-lg"  id="edulog-enrollstudentmodal-40-2386"/>
@@ -227,7 +226,7 @@ async function submitEnrollment() {
 
                 <div class="space-y-2">
                     <label
-                        class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-48-2895">{{
+                        class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-48-2895">{{
                             $t('student.enroll_modal.classroom') }}</label>
                     <SearchableSelect v-model="selectedClassroomId" :options="classroomOptions"
                         :placeholder="$t('student.internal_courses.classroom_none')" fontSizeClass="text-lg"
@@ -236,7 +235,7 @@ async function submitEnrollment() {
 
                 <div class="space-y-4">
                     <label
-                        class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-57-3484">{{
+                        class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-57-3484">{{
                             $t('student.enroll_modal.class_session') }}</label>
                     <SearchableSelect v-model="enrollForm.class_session_id" :options="sessionOptions"
                         :placeholder="$t('common.select_placeholder')" fontSizeClass="text-lg"
@@ -244,7 +243,7 @@ async function submitEnrollment() {
 
                     <!-- Modular Capacity Progress Bar -->
                     <div v-if="enrollForm.class_session_id"
-                        class="mt-4 p-4 bg-gray-50 rounded-2xl border border-gray-100 animate-in fade-in duration-500">
+                        class="mt-4 p-4 bg-surface rounded-2xl border border-line duration-500">
                         <CapacityProgressBar :current="maxEnrollment" :capacity="capacity"
                             :is-loading="isChecking" />
                     </div>
@@ -255,7 +254,7 @@ async function submitEnrollment() {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="space-y-2">
                     <label
-                        class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-76-4643">{{
+                        class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-76-4643">{{
                             $t('student.enroll_modal.type') }}</label>
                     <BaseDropdown v-model="enrollForm.enrollment_type" :options="[
                         { label: $t('student.enroll_modal.type_regular'), value: 'regular' },
@@ -265,47 +264,47 @@ async function submitEnrollment() {
 
                 <div class="space-y-2">
                     <label
-                        class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-86-5289">{{
+                        class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-86-5289">{{
                             $t('student.enroll_modal.start_date') }}</label>
                     <input type="date" v-model="enrollForm.start_date"
-                        class="w-full px-5 py-4 text-lg font-bold bg-gray-50 border-gray-100 rounded-2xl outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-gray-700 shadow-sm" id="edulog-enrollstudentmodal-86-5289">
+                        class="w-full px-5 py-4 text-lg font-bold bg-surface border-line-strong rounded-2xl focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all text-ink-muted shadow-sm" id="edulog-enrollstudentmodal-86-5289">
                 </div>
 
                 <div class="space-y-2 md:col-span-2">
                     <label
-                        class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-94-5909">{{
+                        class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-94-5909">{{
                             $t('student.internal_courses.external_link') }}</label>
                     <input type="url" v-model="enrollForm.external_link"
-                        class="w-full px-5 py-4 text-lg font-bold bg-gray-50 border-gray-100 rounded-2xl outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-gray-700 shadow-sm"
+                        class="w-full px-5 py-4 text-lg font-bold bg-surface border-line-strong rounded-2xl focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all text-ink-muted shadow-sm"
                         placeholder="https://" id="edulog-enrollstudentmodal-94-5909">
                 </div>
 
                 <div class="space-y-2">
                     <label
-                        class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-103-6575">{{
+                        class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-103-6575">{{
                             $t('student.internal_courses.koding_admission_id') }}</label>
                     <input type="text" v-model="enrollForm.koding_admission_id"
-                        class="w-full px-5 py-4 text-lg font-bold bg-gray-50 border-gray-100 rounded-2xl outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-gray-700 shadow-sm"
+                        class="w-full px-5 py-4 text-lg font-bold bg-surface border-line-strong rounded-2xl focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all text-ink-muted shadow-sm"
                         :placeholder="$t('common.optional')" id="edulog-enrollstudentmodal-103-6575">
                 </div>
 
                 <div class="space-y-2">
                     <label
-                        class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-112-7268">{{
+                        class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-enrollstudentmodal-112-7268">{{
                             $t('student.enroll_modal.generate_count') || 'Expected Lessons' }}</label>
                     <input type="number" v-model.number="enrollForm.generate_count" min="1" max="100"
-                        class="w-full px-5 py-4 text-lg font-bold bg-gray-50 border-gray-100 rounded-2xl outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-gray-700 shadow-sm" id="edulog-enrollstudentmodal-112-7268">
+                        class="w-full px-5 py-4 text-lg font-bold bg-surface border-line-strong rounded-2xl focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all text-ink-muted shadow-sm" id="edulog-enrollstudentmodal-112-7268">
                 </div>
             </div>
         </div>
 
         <template #footer>
             <button type="button" :disabled="isSubmitting" @click="emit('close')"
-                class="min-h-11 flex-1 cursor-pointer rounded-2xl px-8 py-4 text-base font-black uppercase tracking-widest text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:opacity-50">
+                class="min-h-11 flex-1 cursor-pointer rounded-2xl px-8 py-4 text-base font-black uppercase tracking-widest text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:cursor-not-allowed disabled:opacity-50">
                 {{ $t('common.cancel') }}
             </button>
             <button type="button" :disabled="isSubmitting" :aria-busy="isSubmitting || undefined" @click="submitEnrollment()"
-                class="min-h-11 flex-1 cursor-pointer rounded-2xl bg-emerald-700 px-8 py-4 font-black uppercase tracking-widest text-white shadow-xl shadow-emerald-100 transition-all hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-50 inline-flex items-center justify-center gap-3">
+                class="min-h-11 flex-1 cursor-pointer rounded-2xl bg-brand-700 px-8 py-4 font-black uppercase tracking-widest text-white shadow-xl shadow-brand-100 transition-all hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-50 inline-flex items-center justify-center gap-3">
                 <svg v-if="isSubmitting" class="h-5 w-5 animate-spin text-white" viewBox="0 0 24 24" aria-hidden="true">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />

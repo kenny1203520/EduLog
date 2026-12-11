@@ -9,9 +9,6 @@ vi.mock('vue-i18n', () => ({
     createI18n: () => ({ global: { locale: { value: 'zh-TW' }, t: (key: string) => key } }),
     useI18n: () => ({ t: (key: string) => key })
 }))
-vi.mock('vue-toastification', () => ({
-    useToast: () => ({ success: vi.fn(), error: vi.fn() })
-}))
 vi.mock('@/stores/usePreferencesStore', () => ({
     usePreferencesStore: () => ({ timeZone: 'Asia/Taipei', locale: 'zh-TW' })
 }))

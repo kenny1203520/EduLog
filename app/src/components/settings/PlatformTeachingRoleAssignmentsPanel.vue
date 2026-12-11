@@ -2,7 +2,6 @@
 import { confirmAction } from '@/composables/useConfirm'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import SearchableSelect from '@/components/ui/SearchableSelect.vue'
 import Pagination from '@/components/ui/Pagination.vue'
@@ -23,8 +22,8 @@ type Classroom = { id: string; name: string }
 type Session = ClassSessionDTO & { id: string }
 
 const { t, locale } = useI18n()
-const toast = useToast()
-const { errorKey, reportError } = useFeedback()
+const feedback = useFeedback()
+const { errorKey, reportError } = feedback
 const roles = ref<RoleDTO[]>([])
 const classrooms = ref<Classroom[]>([])
 const sessions = ref<Session[]>([])
@@ -272,7 +271,7 @@ async function mutateAssignment(target: 'root' | 'local') {
         const body = { user_id: userId.value, role_id: roleId.value, effective_from: effectiveFrom.value, effective_to: effectiveTo.value || null, expected_epoch: epoch.value }
         if (target === 'root') await RoleAssignmentService.createTeachingAssignment(body)
         else await RoleAssignmentService.createScopedTeachingAssignment({ type: scopeType.value, id: scopeId.value }, body)
-        toast.success(t('rbac.platform_teaching_assignments.saved'))
+        feedback.success('rbac.platform_teaching_assignments.saved')
         await loadAssignments()
     } catch (error: any) {
         if (error?.code === 'TEACHING_ROLE_ASSIGNMENT_OVERLAP' || error?.code === 'PLATFORM_TEACHING_ROLE_ASSIGNMENT_OVERLAP') errorKey('rbac.platform_teaching_assignments.overlap')
@@ -289,7 +288,7 @@ async function excludeRole() {
             user_id: userId.value, role_id: roleId.value, effective_from: effectiveFrom.value,
             effective_to: effectiveTo.value || null, expected_epoch: epoch.value
         })
-        toast.success(t('rbac.platform_teaching_assignments.exclusion_saved'))
+        feedback.success('rbac.platform_teaching_assignments.exclusion_saved')
         await loadLists()
     } catch (error: any) {
         if (error?.code === 'ROLE_ASSIGNMENT_EXCLUSION_OVERLAP') errorKey('rbac.platform_teaching_assignments.overlap')
@@ -307,7 +306,7 @@ async function removeAssignment(assignment: TeachingRoleAssignment, target: 'roo
         else await RoleAssignmentService.deleteTeachingExclusion(assignment.id, scope, epoch.value)
         if (target === 'root') await loadRootAssignments()
         else await loadLists()
-        toast.success(t('common.deleted'))
+        feedback.success('common.deleted')
     } catch { errorKey('rbac.platform_teaching_assignments.remove_failed') }
     finally { saving.value = false }
 }
@@ -332,47 +331,47 @@ onMounted(load)
 </script>
 
 <template>
-    <section class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
+    <section class="rounded-3xl border border-line bg-surface-raised p-6 shadow-sm sm:p-8">
         <header class="mb-5">
-            <h3 class="text-xl font-black text-gray-900">{{ t('rbac.platform_teaching_assignments.title') }}</h3>
-            <p class="mt-1 text-sm leading-6 text-gray-500">{{ t('rbac.platform_teaching_assignments.description') }}</p>
+            <h3 class="text-xl font-black text-ink">{{ t('rbac.platform_teaching_assignments.title') }}</h3>
+            <p class="mt-1 text-sm leading-6 text-ink-muted">{{ t('rbac.platform_teaching_assignments.description') }}</p>
         </header>
-        <div v-if="loading" class="py-8 text-center text-sm text-gray-400">{{ t('common.loading') }}</div>
+        <div v-if="loading" class="py-8 text-center text-sm text-ink-muted">{{ t('common.loading') }}</div>
         <template v-else>
-            <section class="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 sm:p-5" :aria-busy="rootLoading">
+            <section class="rounded-2xl border border-brand-100 bg-brand-soft/50 p-4 sm:p-5" :aria-busy="rootLoading">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h4 class="font-black text-gray-900">{{ t('rbac.platform_teaching_assignments.root_title') }}</h4>
-                    <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">{{ t('rbac.platform_teaching_assignments.root_badge') }}</span>
+                    <h4 class="font-black text-ink">{{ t('rbac.platform_teaching_assignments.root_title') }}</h4>
+                    <span class="rounded-full bg-brand-muted px-3 py-1 text-xs font-bold text-brand-ink">{{ t('rbac.platform_teaching_assignments.root_badge') }}</span>
                 </div>
-                <p class="mt-1 text-sm text-gray-600">{{ t('rbac.platform_teaching_assignments.root_hint') }}</p>
+                <p class="mt-1 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.root_hint') }}</p>
                 <div v-if="rootCanManage" class="mt-4 grid gap-3 lg:grid-cols-[minmax(12rem,1fr)_minmax(12rem,1fr)_auto]">
                     <SearchableSelect :model-value="userId" :options="userOptions" remote-search :loading="userLoading" :placeholder="t('classroom.role_assignments.search_account')" :aria-label="t('classroom.role_assignments.account')" :no-results-text="!userQuery ? t('classroom.role_assignments.user_search_hint') : userError ? t('classroom.role_assignments.user_search_failed') : t('classroom.role_assignments.no_users_found')" :loading-text="t('common.loading')" @search="searchUsers" @update:model-value="onUserSelected" />
                     <SearchableSelect v-model="roleId" :options="roleOptions" :placeholder="t('classroom.role_assignments.select_role')" :aria-label="t('classroom.role_assignments.role')" :disabled="rootLoading || rolesLoading || !userId" />
-                    <button type="button" class="min-h-11 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-black text-white disabled:opacity-40" :disabled="saving || rootLoading || rolesLoading || !userId || !roleId || !rootCanListUsers" @click="mutateAssignment('root')">{{ saving ? t('common.saving') : t('rbac.platform_teaching_assignments.grant_root') }}</button>
-                    <label class="space-y-1 text-xs font-bold text-gray-500"><span>{{ t('classroom.role_assignments.effective_from') }}</span><input v-model="effectiveFrom" type="date" :disabled="!userId" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 disabled:cursor-not-allowed disabled:bg-gray-100" /></label>
-                    <label class="space-y-1 text-xs font-bold text-gray-500"><span>{{ t('classroom.role_assignments.effective_to') }}</span><input v-model="effectiveTo" type="date" :min="effectiveFrom" :disabled="!userId" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 disabled:cursor-not-allowed disabled:bg-gray-100" /></label>
+                    <button type="button" class="min-h-11 rounded-xl bg-brand-700 px-4 py-2 text-sm font-black text-white disabled:opacity-40" :disabled="saving || rootLoading || rolesLoading || !userId || !roleId || !rootCanListUsers" @click="mutateAssignment('root')">{{ saving ? t('common.saving') : t('rbac.platform_teaching_assignments.grant_root') }}</button>
+                    <label class="space-y-1 text-xs font-bold text-ink-muted"><span>{{ t('classroom.role_assignments.effective_from') }}</span><input v-model="effectiveFrom" type="date" :disabled="!userId" class="w-full rounded-xl border border-line-strong bg-surface-raised px-3 py-2 text-sm text-ink disabled:cursor-not-allowed disabled:bg-surface-muted" /></label>
+                    <label class="space-y-1 text-xs font-bold text-ink-muted"><span>{{ t('classroom.role_assignments.effective_to') }}</span><input v-model="effectiveTo" type="date" :min="effectiveFrom" :disabled="!userId" class="w-full rounded-xl border border-line-strong bg-surface-raised px-3 py-2 text-sm text-ink disabled:cursor-not-allowed disabled:bg-surface-muted" /></label>
                 </div>
-                <p v-else class="mt-4 text-sm text-gray-500">{{ t('rbac.platform_teaching_assignments.read_only') }}</p>
-                <p v-if="userId && selectedUser" class="mt-3 rounded-xl bg-white/80 px-3 py-2 text-sm text-gray-700">{{ t('rbac.platform_teaching_assignments.selected_user', { user: selectedUser.display_name?.trim() || selectedUser.email, email: selectedUser.email }) }}</p>
-                <p v-if="rootLoading" role="status" aria-live="polite" class="mt-3 text-sm text-gray-600">{{ t('rbac.platform_teaching_assignments.loading_user_assignments', { user: selectedUser?.display_name?.trim() || selectedUser?.email || userId }) }}</p>
+                <p v-else class="mt-4 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.read_only') }}</p>
+                <p v-if="userId && selectedUser" class="mt-3 rounded-xl bg-surface-raised/80 px-3 py-2 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.selected_user', { user: selectedUser.display_name?.trim() || selectedUser.email, email: selectedUser.email }) }}</p>
+                <p v-if="rootLoading" role="status" aria-live="polite" class="mt-3 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.loading_user_assignments', { user: selectedUser?.display_name?.trim() || selectedUser?.email || userId }) }}</p>
                 <div v-else-if="rootLoadError" role="alert" class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800"><span>{{ t('rbac.platform_teaching_assignments.load_failed') }}</span><button type="button" class="min-h-11 px-3 font-bold underline" @click="loadRootAssignments">{{ t('rbac.platform_teaching_assignments.retry') }}</button></div>
                 <p v-if="rootCanManage && !rootCanListUsers" class="mt-2 text-xs text-amber-700">{{ t('rbac.platform_teaching_assignments.directory_required') }}</p>
-                <ul v-if="userId && rootAssignments.length" class="mt-4 divide-y divide-emerald-100 rounded-xl border border-emerald-100 bg-white">
+                <ul v-if="userId && rootAssignments.length" class="mt-4 divide-y divide-brand-100 rounded-xl border border-brand-100 bg-surface-raised">
                     <li v-for="assignment in rootAssignments" :key="assignment.id" class="flex flex-wrap items-center justify-between gap-3 p-3">
-                        <div class="min-w-0"><p class="truncate font-bold text-gray-900">{{ userName(assignment) }}</p><p class="text-xs text-gray-500">{{ roleName(assignment) }} · {{ assignmentStatus(assignment) }} · {{ formattedDate(assignment.effective_from) }} — {{ assignment.effective_to ? formattedDate(assignment.effective_to) : t('classroom.role_assignments.no_end_date') }}</p></div>
+                        <div class="min-w-0"><p class="truncate font-bold text-ink">{{ userName(assignment) }}</p><p class="text-xs text-ink-muted">{{ roleName(assignment) }} · {{ assignmentStatus(assignment) }} · {{ formattedDate(assignment.effective_from) }} — {{ assignment.effective_to ? formattedDate(assignment.effective_to) : t('classroom.role_assignments.no_end_date') }}</p></div>
                         <button v-if="rootCanManage" type="button" class="text-sm font-bold text-rose-700" :disabled="saving || !userId" @click="removeAssignment(assignment, 'root')">{{ t('classroom.role_assignments.revoke') }}</button>
                     </li>
                 </ul>
-                <p v-else-if="!userId" role="status" aria-live="polite" class="mt-4 rounded-xl border border-dashed border-emerald-200 bg-white/80 p-3 text-sm text-gray-600">{{ t('rbac.teaching_assignment_guidance.select_user') }}</p>
-                <p v-else-if="!rootLoading && !rootLoadError" class="mt-4 text-sm text-gray-500">{{ t('rbac.platform_teaching_assignments.no_root_assignments') }}</p>
+                <p v-else-if="!userId" role="status" aria-live="polite" class="mt-4 rounded-xl border border-dashed border-brand-200 bg-surface-raised/80 p-3 text-sm text-ink-muted">{{ t('rbac.teaching_assignment_guidance.select_user') }}</p>
+                <p v-else-if="!rootLoading && !rootLoadError" class="mt-4 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.no_root_assignments') }}</p>
                 <Pagination v-if="rootTotal > pageSize" v-model="rootPage" :per-page="pageSize" :total-items="rootTotal" />
             </section>
 
-            <section class="mt-6 rounded-2xl border border-gray-200 p-4 sm:p-5" :aria-busy="localLoading || exclusionLoading || rolesLoading">
+            <section class="mt-6 rounded-2xl border border-line p-4 sm:p-5" :aria-busy="localLoading || exclusionLoading || rolesLoading">
                 <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div><h4 class="font-black text-gray-900">{{ t('rbac.platform_teaching_assignments.local_title') }}</h4><p class="mt-1 text-sm text-gray-500">{{ t('rbac.platform_teaching_assignments.local_hint') }}</p></div>
+                    <div><h4 class="font-black text-ink">{{ t('rbac.platform_teaching_assignments.local_title') }}</h4><p class="mt-1 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.local_hint') }}</p></div>
                     <div class="flex flex-wrap gap-2">
-                        <select v-model="scopeType" :aria-label="t('rbac.scope.label')" class="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-bold"><option value="classroom">{{ t('rbac.scope.classroom') }}</option><option value="class_session">{{ t('rbac.scope.class_session') }}</option></select>
+                        <select v-model="scopeType" :aria-label="t('rbac.scope.label')" class="rounded-xl border border-line-strong bg-surface-raised px-3 py-2 text-sm font-bold"><option value="classroom">{{ t('rbac.scope.classroom') }}</option><option value="class_session">{{ t('rbac.scope.class_session') }}</option></select>
                         <div v-if="scopeType === 'classroom'" class="w-full sm:w-64"><SearchableSelect v-model="classroomId" :options="classroomOptions" :placeholder="t('common.select_placeholder')" :aria-label="t('rbac.scope.classroom')" /></div>
                         <template v-else>
                             <div class="w-full sm:w-64"><SearchableSelect v-model="filterClassroomId" :options="sessionFilterOptions" :placeholder="t('rbac.platform_teaching_assignments.all_classrooms')" :aria-label="t('rbac.platform_teaching_assignments.classroom_filter')" /></div>
@@ -380,24 +379,24 @@ onMounted(load)
                         </template>
                     </div>
                 </div>
-                <p v-if="scopeReady && !localCanManage" class="mt-4 text-sm text-gray-500">{{ t('rbac.platform_teaching_assignments.read_only') }}</p>
+                <p v-if="scopeReady && !localCanManage" class="mt-4 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.read_only') }}</p>
                 <div v-if="scopeReady && localCanManage" class="mt-4 grid gap-3 lg:grid-cols-[minmax(12rem,1fr)_minmax(12rem,1fr)_auto]">
                     <SearchableSelect :model-value="userId" :options="userOptions" remote-search :loading="userLoading" :placeholder="t('classroom.role_assignments.search_account')" :aria-label="t('classroom.role_assignments.account')" :no-results-text="!userQuery ? t('classroom.role_assignments.user_search_hint') : userError ? t('classroom.role_assignments.user_search_failed') : t('classroom.role_assignments.no_users_found')" :loading-text="t('common.loading')" @search="searchUsers" @update:model-value="onUserSelected" />
                     <SearchableSelect v-model="roleId" :options="roleOptions" :placeholder="t('classroom.role_assignments.select_role')" :aria-label="t('classroom.role_assignments.role')" :disabled="rolesLoading || localLoading || exclusionLoading || !userId" />
-                    <div class="flex flex-wrap gap-2"><button type="button" class="min-h-11 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white disabled:opacity-40" :disabled="saving || localLoading || exclusionLoading || rolesLoading || !userId || !roleId || !localCanListUsers" @click="mutateAssignment('local')">{{ saving ? t('common.saving') : t('rbac.platform_teaching_assignments.regrant') }}</button><button type="button" class="min-h-11 rounded-xl border border-amber-300 px-3 py-2 text-xs font-black text-amber-800 disabled:opacity-40" :disabled="saving || localLoading || exclusionLoading || rolesLoading || !userId || !roleId || !localCanListUsers" @click="excludeRole">{{ saving ? t('common.saving') : t('rbac.platform_teaching_assignments.exclude') }}</button></div>
+                    <div class="flex flex-wrap gap-2"><button type="button" class="min-h-11 rounded-xl bg-brand-700 px-3 py-2 text-xs font-black text-white disabled:opacity-40" :disabled="saving || localLoading || exclusionLoading || rolesLoading || !userId || !roleId || !localCanListUsers" @click="mutateAssignment('local')">{{ saving ? t('common.saving') : t('rbac.platform_teaching_assignments.regrant') }}</button><button type="button" class="min-h-11 rounded-xl border border-amber-300 px-3 py-2 text-xs font-black text-amber-800 disabled:opacity-40" :disabled="saving || localLoading || exclusionLoading || rolesLoading || !userId || !roleId || !localCanListUsers" @click="excludeRole">{{ saving ? t('common.saving') : t('rbac.platform_teaching_assignments.exclude') }}</button></div>
                 </div>
                 <p v-if="scopeReady && localCanManage && !localCanListUsers" class="mt-2 text-xs text-amber-700">{{ t('rbac.platform_teaching_assignments.directory_required') }}</p>
-                <p v-if="!userId" role="status" aria-live="polite" class="mt-4 rounded-xl border border-dashed border-gray-200 bg-gray-50 p-3 text-sm text-gray-600">{{ t('rbac.teaching_assignment_guidance.select_user') }}</p>
-                <p v-if="userId && selectedUser" class="mt-3 rounded-xl bg-gray-50 px-3 py-2 text-sm text-gray-700">{{ t('rbac.platform_teaching_assignments.selected_context', { user: selectedUser.display_name?.trim() || selectedUser.email, scope: scopeLabel(scopeType) }) }}</p>
+                <p v-if="!userId" role="status" aria-live="polite" class="mt-4 rounded-xl border border-dashed border-line bg-surface p-3 text-sm text-ink-muted">{{ t('rbac.teaching_assignment_guidance.select_user') }}</p>
+                <p v-if="userId && selectedUser" class="mt-3 rounded-xl bg-surface px-3 py-2 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.selected_context', { user: selectedUser.display_name?.trim() || selectedUser.email, scope: scopeLabel(scopeType) }) }}</p>
                 <EffectiveTeachingRoles v-if="scopeReady && userId" :user-id="userId" :scope-type="scopeType" :scope-id="scopeId" class="mt-4" />
-                <p v-if="rolesLoading" role="status" aria-live="polite" class="mt-3 text-sm text-gray-600">{{ t('rbac.platform_teaching_assignments.loading_scope_roles', { scope: scopeLabel(scopeType) }) }}</p>
+                <p v-if="rolesLoading" role="status" aria-live="polite" class="mt-3 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.loading_scope_roles', { scope: scopeLabel(scopeType) }) }}</p>
                 <div v-else-if="rolesLoadError" role="alert" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800"><span>{{ t('rbac.platform_teaching_assignments.roles_load_failed') }}</span><button type="button" class="min-h-11 px-3 font-bold underline" @click="loadRolesForScope">{{ t('rbac.platform_teaching_assignments.retry') }}</button></div>
                 <div class="mt-5 grid gap-4 xl:grid-cols-2">
-                    <div><h5 class="mb-2 text-sm font-black text-gray-700">{{ t('rbac.platform_teaching_assignments.local_grants') }}</h5><p v-if="localLoading" role="status" aria-live="polite" class="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">{{ t('rbac.platform_teaching_assignments.loading_scope_assignments', { user: selectedUser?.display_name?.trim() || selectedUser?.email || userId, scope: scopeLabel(scopeType) }) }}</p><div v-else-if="localLoadError" role="alert" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{{ t('rbac.platform_teaching_assignments.load_failed') }} <button type="button" class="font-bold underline" @click="loadLists">{{ t('rbac.platform_teaching_assignments.retry') }}</button></div><ul v-else-if="localAssignments.length" class="divide-y divide-gray-100 rounded-xl border border-gray-100"><li v-for="assignment in localAssignments" :key="assignment.id" class="flex items-center justify-between gap-2 p-3"><div class="min-w-0"><p class="truncate text-sm font-bold">{{ roleName(assignment) }} · {{ assignmentStatus(assignment) }}</p><p class="text-xs text-gray-500">{{ formattedDate(assignment.effective_from) }} — {{ assignment.effective_to ? formattedDate(assignment.effective_to) : t('classroom.role_assignments.no_end_date') }}</p></div><button v-if="localCanManage" class="text-xs font-bold text-rose-700" :disabled="saving || localLoading || !userId" @click="removeAssignment(assignment, 'local')">{{ t('classroom.role_assignments.revoke') }}</button></li></ul><p v-else-if="!localLoading && !localLoadError" class="rounded-xl border border-dashed border-gray-200 p-4 text-sm text-gray-500">{{ userId ? t('rbac.platform_teaching_assignments.no_local_grants') : t('rbac.platform_teaching_assignments.search_user_to_view') }}</p><Pagination v-if="localTotal > pageSize" v-model="localPage" :per-page="pageSize" :total-items="localTotal" /></div>
-                    <div><h5 class="mb-2 text-sm font-black text-gray-700">{{ t('rbac.platform_teaching_assignments.exclusions') }}</h5><p v-if="exclusionLoading" role="status" aria-live="polite" class="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">{{ t('rbac.platform_teaching_assignments.loading_scope_exclusions', { user: selectedUser?.display_name?.trim() || selectedUser?.email || userId, scope: scopeLabel(scopeType) }) }}</p><div v-else-if="exclusionLoadError" role="alert" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{{ t('rbac.platform_teaching_assignments.load_failed') }} <button type="button" class="font-bold underline" @click="loadLists">{{ t('rbac.platform_teaching_assignments.retry') }}</button></div><ul v-else-if="exclusions.length" class="divide-y divide-gray-100 rounded-xl border border-gray-100"><li v-for="assignment in exclusions" :key="assignment.id" class="flex items-center justify-between gap-2 p-3"><div class="min-w-0"><p class="truncate text-sm font-bold">{{ roleName(assignment) }} · {{ assignmentStatus(assignment) }}</p><p class="text-xs text-gray-500">{{ formattedDate(assignment.effective_from) }} — {{ assignment.effective_to ? formattedDate(assignment.effective_to) : t('classroom.role_assignments.no_end_date') }}</p></div><button v-if="localCanManage" class="text-xs font-bold text-rose-700" :disabled="saving || exclusionLoading || !userId" @click="removeAssignment(assignment, 'exclusion')">{{ t('classroom.role_assignments.revoke') }}</button></li></ul><p v-else-if="!exclusionLoading && !exclusionLoadError" class="rounded-xl border border-dashed border-gray-200 p-4 text-sm text-gray-500">{{ userId ? t('rbac.platform_teaching_assignments.no_exclusions') : t('rbac.platform_teaching_assignments.search_user_to_view') }}</p><Pagination v-if="exclusionTotal > pageSize" v-model="exclusionPage" :per-page="pageSize" :total-items="exclusionTotal" /></div>
+                    <div><h5 class="mb-2 text-sm font-black text-ink-muted">{{ t('rbac.platform_teaching_assignments.local_grants') }}</h5><p v-if="localLoading" role="status" aria-live="polite" class="rounded-xl bg-surface p-4 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.loading_scope_assignments', { user: selectedUser?.display_name?.trim() || selectedUser?.email || userId, scope: scopeLabel(scopeType) }) }}</p><div v-else-if="localLoadError" role="alert" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{{ t('rbac.platform_teaching_assignments.load_failed') }} <button type="button" class="font-bold underline" @click="loadLists">{{ t('rbac.platform_teaching_assignments.retry') }}</button></div><ul v-else-if="localAssignments.length" class="divide-y divide-line rounded-xl border border-line"><li v-for="assignment in localAssignments" :key="assignment.id" class="flex items-center justify-between gap-2 p-3"><div class="min-w-0"><p class="truncate text-sm font-bold">{{ roleName(assignment) }} · {{ assignmentStatus(assignment) }}</p><p class="text-xs text-ink-muted">{{ formattedDate(assignment.effective_from) }} — {{ assignment.effective_to ? formattedDate(assignment.effective_to) : t('classroom.role_assignments.no_end_date') }}</p></div><button v-if="localCanManage" class="text-xs font-bold text-rose-700" :disabled="saving || localLoading || !userId" @click="removeAssignment(assignment, 'local')">{{ t('classroom.role_assignments.revoke') }}</button></li></ul><p v-else-if="!localLoading && !localLoadError" class="rounded-xl border border-dashed border-line p-4 text-sm text-ink-muted">{{ userId ? t('rbac.platform_teaching_assignments.no_local_grants') : t('rbac.platform_teaching_assignments.search_user_to_view') }}</p><Pagination v-if="localTotal > pageSize" v-model="localPage" :per-page="pageSize" :total-items="localTotal" /></div>
+                    <div><h5 class="mb-2 text-sm font-black text-ink-muted">{{ t('rbac.platform_teaching_assignments.exclusions') }}</h5><p v-if="exclusionLoading" role="status" aria-live="polite" class="rounded-xl bg-surface p-4 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.loading_scope_exclusions', { user: selectedUser?.display_name?.trim() || selectedUser?.email || userId, scope: scopeLabel(scopeType) }) }}</p><div v-else-if="exclusionLoadError" role="alert" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{{ t('rbac.platform_teaching_assignments.load_failed') }} <button type="button" class="font-bold underline" @click="loadLists">{{ t('rbac.platform_teaching_assignments.retry') }}</button></div><ul v-else-if="exclusions.length" class="divide-y divide-line rounded-xl border border-line"><li v-for="assignment in exclusions" :key="assignment.id" class="flex items-center justify-between gap-2 p-3"><div class="min-w-0"><p class="truncate text-sm font-bold">{{ roleName(assignment) }} · {{ assignmentStatus(assignment) }}</p><p class="text-xs text-ink-muted">{{ formattedDate(assignment.effective_from) }} — {{ assignment.effective_to ? formattedDate(assignment.effective_to) : t('classroom.role_assignments.no_end_date') }}</p></div><button v-if="localCanManage" class="text-xs font-bold text-rose-700" :disabled="saving || exclusionLoading || !userId" @click="removeAssignment(assignment, 'exclusion')">{{ t('classroom.role_assignments.revoke') }}</button></li></ul><p v-else-if="!exclusionLoading && !exclusionLoadError" class="rounded-xl border border-dashed border-line p-4 text-sm text-ink-muted">{{ userId ? t('rbac.platform_teaching_assignments.no_exclusions') : t('rbac.platform_teaching_assignments.search_user_to_view') }}</p><Pagination v-if="exclusionTotal > pageSize" v-model="exclusionPage" :per-page="pageSize" :total-items="exclusionTotal" /></div>
                 </div>
-                <p v-if="!scopeReady" class="mt-4 text-sm text-gray-500">{{ t('rbac.platform_teaching_assignments.select_scope') }}</p>
-                <p v-else class="mt-4 text-xs text-gray-400">{{ t('rbac.platform_teaching_assignments.selected_scope', { scope: scopeLabel(scopeType) }) }}</p>
+                <p v-if="!scopeReady" class="mt-4 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.select_scope') }}</p>
+                <p v-else class="mt-4 text-xs text-ink-muted">{{ t('rbac.platform_teaching_assignments.selected_scope', { scope: scopeLabel(scopeType) }) }}</p>
             </section>
         </template>
     </section>

@@ -22,8 +22,8 @@ defineProps<Props>()
     <!-- Background effects -->
     <template v-if="!hideBackground">
       <div class="absolute inset-0 -top-24 -bottom-24 overflow-hidden -z-10 pointer-events-none">
-        <div class="absolute inset-x-0 top-0 h-full bg-gradient-to-br from-emerald-50 via-white to-cyan-50"></div>
-        <div class="absolute -right-24 -top-12 h-96 w-96 rounded-full bg-emerald-200/20 blur-3xl"></div>
+        <div class="absolute inset-x-0 top-0 h-full bg-gradient-to-br from-brand-soft via-surface-raised to-cyan-50"></div>
+        <div class="absolute -right-24 -top-12 h-96 w-96 rounded-full bg-brand-200/20 blur-3xl"></div>
         <div class="absolute -left-24 top-24 h-72 w-72 rounded-full bg-cyan-200/20 blur-3xl"></div>
       </div>
     </template>
@@ -42,13 +42,13 @@ defineProps<Props>()
           </div>
           <div class="flex-1 min-w-0">
             <p v-if="overline || $slots.overline" 
-               class="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-600 mb-0.5"
+               class="text-[10px] font-black uppercase tracking-[0.3em] text-brand-ink mb-0.5"
                :class="inlineActionsMobile ? 'truncate' : ''"
             >
               <slot name="overline">{{ overline }}</slot>
             </p>
             <h1 
-              class="font-black tracking-tight text-slate-900 leading-tight" 
+              class="font-black tracking-tight text-ink leading-tight" 
               :class="[
                 compact ? 'text-xl sm:text-2xl' : 'text-3xl sm:text-4xl lg:text-5xl',
                 inlineActionsMobile ? 'truncate' : ''
@@ -57,7 +57,7 @@ defineProps<Props>()
               {{ title }}
             </h1>
             <p v-if="subtitle" 
-               class="mt-0.5 text-xs font-medium text-slate-500 lg:text-sm"
+               class="mt-0.5 text-xs font-medium text-ink-muted lg:text-sm"
                :class="inlineActionsMobile ? 'line-clamp-1' : ''"
             >
               {{ subtitle }}

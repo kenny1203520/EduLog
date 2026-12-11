@@ -1,10 +1,10 @@
 import { flushPromises, shallowMount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import StudentSchools from './StudentSchools.vue'
+import { clearToasts, toasts } from '@/services/feedback/toasts'
 
 const mocks = vi.hoisted(() => ({ add: vi.fn(), update: vi.fn(), load: vi.fn(), error: vi.fn(), success: vi.fn() }))
 vi.mock('vue-i18n', async importOriginal => ({ ...await importOriginal<typeof import('vue-i18n')>(), useI18n: () => ({ t: (key: string) => key }) }))
-vi.mock('vue-toastification', () => ({ useToast: () => ({ error: mocks.error, success: mocks.success }) }))
 vi.mock('@/services/student/StudentCommandService', () => ({ StudentCommandService: { addSchool: mocks.add, updateSchool: mocks.update } }))
 vi.mock('@/stores/useStudentStore', () => ({ useStudentStore: () => ({ loadStudent: mocks.load }) }))
 vi.mock('@/stores/usePreferencesStore', () => ({ usePreferencesStore: () => ({ timeZone: 'Asia/Taipei', locale: 'zh-TW' }) }))
@@ -19,7 +19,10 @@ const mountForm = (schools = [school]) => shallowMount(StudentSchools, {
 })
 const button = (wrapper: ReturnType<typeof mountForm>, text: string) => wrapper.findAll('button').find(b => b.text().includes(text))!
 
-beforeEach(() => { vi.clearAllMocks() })
+beforeEach(() => {
+    clearToasts()
+    vi.clearAllMocks()
+})
 
 describe('StudentSchools forms', () => {
     it('edits only form fields and lets an enrolled student clear the end date', async () => {
@@ -54,6 +57,6 @@ describe('StudentSchools forms', () => {
         await wrapper.get('button[title="common.edit"]').trigger('click')
         await button(wrapper, 'student.save_details').trigger('click')
         expect(mocks.update).not.toHaveBeenCalled()
-        expect(mocks.error).toHaveBeenCalled()
+        expect(toasts.some(toast => toast.type === 'error')).toBe(true)
     })
 })

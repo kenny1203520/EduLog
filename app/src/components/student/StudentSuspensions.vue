@@ -5,39 +5,39 @@
                 <TimeZoneSelect :label="$t('common.time_zone')" dense />
             </div>
             <!-- Add New Suspension -->
-            <div class="mb-10 p-6 bg-gray-50 rounded-[2rem] border border-gray-100 shadow-sm">
-                <h3 class="text-[10px] font-black text-emerald-700 uppercase tracking-widest mb-6 ml-1">{{
+            <div class="mb-10 p-6 bg-surface rounded-[2rem] border border-line shadow-sm">
+                <h3 class="text-[10px] font-black text-brand-ink uppercase tracking-widest mb-6 ml-1">{{
                     $t('student.suspension.add_new') }}</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-2">
-                        <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentsuspensions-30-1850">
+                        <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentsuspensions-30-1850">
                             {{ $t('student.suspension.start_date') }} <span class="text-red-500">*</span>
                         </label>
                         <input type="date" v-model="newSuspension.startDate"
-                            class="w-full bg-white border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-studentsuspensions-30-1850">
+                            class="w-full bg-surface-raised border-line-strong rounded-2xl px-5 py-3 focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-bold text-ink-muted shadow-sm" id="edulog-studentsuspensions-30-1850">
                     </div>
                     <div class="space-y-2">
-                        <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentsuspensions-37-2503">
+                        <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentsuspensions-37-2503">
                             {{ $t('student.suspension.end_date') }}
                             <span class="text-[10px] lowercase italic lowercase">({{
                                 $t('student.suspension.indefinite_hint')
                             }})</span>
                         </label>
                         <input type="date" v-model="newSuspension.endDate"
-                            class="w-full bg-white border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-studentsuspensions-37-2503">
+                            class="w-full bg-surface-raised border-line-strong rounded-2xl px-5 py-3 focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-bold text-ink-muted shadow-sm" id="edulog-studentsuspensions-37-2503">
                     </div>
                     <div class="md:col-span-2 space-y-2">
-                        <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentsuspensions-47-3339">
+                        <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentsuspensions-47-3339">
                             {{ $t('student.suspension.reason') }}
                         </label>
                         <input type="text" v-model="newSuspension.reason"
                             :placeholder="$t('student.suspension.reason_placeholder')"
-                            class="w-full bg-white border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-studentsuspensions-47-3339">
+                            class="w-full bg-surface-raised border-line-strong rounded-2xl px-5 py-3 focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-bold text-ink-muted shadow-sm" id="edulog-studentsuspensions-47-3339">
                     </div>
                 </div>
                 <div class="mt-8 flex justify-end">
                     <button @click="addSuspension" :disabled="!isValid || isAdding"
-                        class="px-8 py-4 bg-emerald-700 text-white rounded-2xl hover:bg-emerald-800 disabled:opacity-50 transition-all flex items-center gap-3 text-base font-black shadow-xl shadow-emerald-100 active:scale-95 cursor-pointer">
+                        class="px-8 py-4 bg-brand-700 text-white rounded-2xl hover:bg-brand-800 disabled:opacity-50 transition-all flex items-center gap-3 text-base font-black shadow-xl shadow-brand-100 active:scale-95 cursor-pointer">
                         <svg v-if="isAdding" class="animate-spin h-5 w-5 text-white"
                             xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
@@ -53,10 +53,10 @@
 
             <!-- Existing Suspensions -->
             <div class="space-y-4">
-                <h3 class="text-sm font-black text-gray-600 uppercase tracking-widest ml-1 mb-1 block">{{
+                <h3 class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block">{{
                     $t('student.suspension.history') }}</h3>
                 <div v-if="isLoading" class="flex flex-col items-center justify-center py-12">
-                    <svg class="animate-spin h-10 w-10 text-emerald-500 mb-4" xmlns="http://www.w3.org/2000/svg"
+                    <svg class="animate-spin h-10 w-10 text-brand-ink mb-4" xmlns="http://www.w3.org/2000/svg"
                         fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
                         </circle>
@@ -64,51 +64,51 @@
                             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
                         </path>
                     </svg>
-                    <span class="text-xs font-bold text-gray-600 italic tracking-widest">{{ $t('common.loading')
+                    <span class="text-xs font-bold text-ink-muted italic tracking-widest">{{ $t('common.loading')
                     }}</span>
                 </div>
                 <div v-else-if="suspensions.length === 0"
-                    class="text-center py-12 bg-white rounded-[2rem] border border-dashed border-gray-100 text-gray-600 font-bold italic">
+                    class="text-center py-12 bg-surface-raised rounded-[2rem] border border-dashed border-line text-ink-muted font-bold italic">
                     {{ $t('student.suspension.no_records') }}
                 </div>
                 <div v-else class="space-y-4">
                     <div v-for="suspension in suspensions" :key="suspension.id"
-                        class="flex items-center justify-between p-6 bg-white border border-gray-100 rounded-[1.5rem] hover:shadow-lg transition-all relative group"
+                        class="flex items-center justify-between p-6 bg-surface-raised border border-line rounded-[1.5rem] hover:shadow-lg transition-all relative group"
                         :class="{ 'border-l-8 border-l-rose-500 shadow-sm shadow-rose-50': suspension.isActive }">
                         <!-- Edit Mode -->
                         <div v-if="editingId === suspension.id" class="flex-1 flex flex-col gap-6">
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="space-y-1.5">
                                     <label
-                                        class="block text-[10px] font-black text-emerald-700 uppercase tracking-widest ml-1" for="edulog-studentsuspensions-99-7382">{{
+                                        class="block text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1" for="edulog-studentsuspensions-99-7382">{{
                                             $t('student.suspension.end_date') }}</label>
                                     <input type="date" v-model="editForm.endDate"
-                                        class="w-full text-sm font-bold bg-gray-50 border-gray-100 rounded-xl px-4 py-2 hover:bg-white transition-colors focus:ring-4 focus:ring-emerald-500/10 outline-none focus:border-emerald-500" id="edulog-studentsuspensions-99-7382">
+                                        class="w-full text-sm font-bold bg-surface border-line-strong rounded-xl px-4 py-2 hover:bg-surface-raised transition-colors focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500" id="edulog-studentsuspensions-99-7382">
                                     <div class="mt-2 ml-1">
                                         <label
-                                            class="inline-flex items-center text-[10px] font-black text-gray-600 hover:text-emerald-700 cursor-pointer transition-colors uppercase tracking-widest">
+                                            class="inline-flex items-center text-[10px] font-black text-ink-muted hover:text-brand-ink cursor-pointer transition-colors uppercase tracking-widest">
                                             <input type="checkbox" :checked="!editForm.endDate"
                                                 @change="handleEndDateIndefiniteToggle($event, suspension)"
-                                                class="rounded border-gray-300 w-3.5 h-3.5 text-emerald-700 focus:ring-0 mr-2">
+                                                class="rounded border-line-strong w-3.5 h-3.5 text-brand-ink focus:ring-0 mr-2">
                                             {{ $t('student.suspension.indefinite') }}
                                         </label>
                                     </div>
                                 </div>
                                 <div class="space-y-1.5">
                                     <label
-                                        class="block text-[10px] font-black text-emerald-700 uppercase tracking-widest ml-1" for="edulog-studentsuspensions-115-8931">{{
+                                        class="block text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1" for="edulog-studentsuspensions-115-8931">{{
                                             $t('student.suspension.reason') }}</label>
                                     <input type="text" v-model="editForm.reason"
-                                        class="w-full text-sm font-bold bg-gray-50 border-gray-100 rounded-xl px-4 py-2 hover:bg-white transition-colors focus:ring-4 focus:ring-emerald-500/10 outline-none focus:border-emerald-500" id="edulog-studentsuspensions-115-8931">
+                                        class="w-full text-sm font-bold bg-surface border-line-strong rounded-xl px-4 py-2 hover:bg-surface-raised transition-colors focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500" id="edulog-studentsuspensions-115-8931">
                                 </div>
                             </div>
-                            <div class="flex justify-end gap-3 pt-4 border-t border-gray-50">
+                            <div class="flex justify-end gap-3 pt-4 border-t border-line">
                                 <button @click="cancelEdit"
-                                    class="px-4 py-2 text-sm font-black text-gray-600 hover:text-gray-600 transition-colors">
+                                    class="px-4 py-2 text-sm font-black text-ink-muted hover:text-ink-muted transition-colors">
                                     {{ $t('common.cancel') }}
                                 </button>
                                 <button @click="saveEdit(suspension.id!)" :disabled="isSaving"
-                                    class="px-6 py-2 bg-emerald-700 text-white rounded-xl text-sm font-black hover:bg-emerald-800 disabled:opacity-50 shadow-lg shadow-emerald-50 active:scale-95 transition-all">
+                                    class="px-6 py-2 bg-brand-700 text-white rounded-xl text-sm font-black hover:bg-brand-800 disabled:opacity-50 shadow-lg shadow-brand-50 active:scale-95 transition-all">
                                     {{ isSaving ? $t('common.saving') : $t('common.save') }}
                                 </button>
                             </div>
@@ -118,7 +118,7 @@
                         <div v-else class="flex-1">
                             <div class="flex items-center gap-3">
                                 <div
-                                    class="w-10 h-10 rounded-xl bg-gray-50 text-gray-600 flex items-center justify-center shrink-0 border border-gray-50">
+                                    class="w-10 h-10 rounded-xl bg-surface text-ink-muted flex items-center justify-center shrink-0 border border-line">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -126,16 +126,16 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <div class="font-black text-gray-900 text-xl tracking-tight">
+                                    <div class="font-black text-ink text-xl tracking-tight">
                                         {{ formatDate(suspension.startDate, suspension.timeZone) }}
-                                        <span class="mx-3 text-gray-500">→</span>
-                                        <span :class="{ 'text-emerald-700': !suspension.endDate }">
+                                        <span class="mx-3 text-ink-muted">→</span>
+                                        <span :class="{ 'text-brand-ink': !suspension.endDate }">
                                             {{ suspension.endDate ? formatDate(suspension.endDate, suspension.timeZone) :
                                                 $t('student.suspension.indefinite') }}
                                         </span>
-                                        <span class="ml-2 text-[10px] text-gray-600 uppercase tracking-widest">{{ suspension.timeZone }}</span>
+                                        <span class="ml-2 text-[10px] text-ink-muted uppercase tracking-widest">{{ suspension.timeZone }}</span>
                                     </div>
-                                    <div class="text-sm font-bold text-gray-600 uppercase tracking-widest mt-2"
+                                    <div class="text-sm font-bold text-ink-muted uppercase tracking-widest mt-2"
                                         v-if="suspension.reason">
                                         {{ suspension.reason }}
                                     </div>
@@ -155,9 +155,9 @@
                             <!-- End Indefinite Button (Quick Action) -->
                             <button v-if="suspension.isIndefinite && suspension.isActive"
                                 @click="endSuspensionNow(suspension)" :disabled="isEndingNowId === suspension.id"
-                                class="text-xs font-black text-emerald-700 hover:bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-100 shadow-sm transition-all active:scale-95 uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                                class="text-xs font-black text-brand-ink hover:bg-brand-soft px-3 py-2 rounded-xl border border-brand-100 shadow-sm transition-all active:scale-95 uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                                 <svg v-if="isEndingNowId === suspension.id"
-                                    class="animate-spin h-3 w-3 text-emerald-700" viewBox="0 0 24 24">
+                                    class="animate-spin h-3 w-3 text-brand-ink" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                         stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor"
@@ -168,7 +168,7 @@
                             </button>
 
                             <button @click="startEdit(suspension)"
-                                class="p-3 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-xl transition-all"
+                                class="p-3 text-ink-muted hover:text-brand-ink hover:bg-brand-soft rounded-xl transition-all"
                                 :title="$t('common.edit')" :aria-label="$t('common.edit')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">
@@ -178,7 +178,7 @@
                             </button>
 
                             <button @click="deleteSuspension(suspension.id!)"
-                                class="p-3 text-gray-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+                                class="p-3 text-ink-muted hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
                                 :title="$t('common.delete')" :aria-label="$t('common.delete')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">
@@ -201,7 +201,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { SuspensionService } from '@/services/suspension/SuspensionService'
 import type { Suspension } from '@/models/Suspension'
@@ -216,8 +215,8 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const toast = useToast()
-const { reportError } = useFeedback()
+const feedback = useFeedback()
+const { reportError } = feedback
 const preferences = usePreferencesStore()
 const emit = defineEmits(['close'])
 
@@ -318,7 +317,7 @@ async function addSuspension() {
             reason: ''
         }
         await loadSuspensions()
-        toast.success(t('common.success') || 'Suspension added successfully')
+        feedback.success('common.success')
     } catch (e: any) {
         console.error(e)
         reportError(e)
@@ -332,7 +331,7 @@ async function deleteSuspension(id: string) {
         try {
             await SuspensionService.deleteSuspension(id)
             await loadSuspensions()
-            toast.success(t('common.deleted') || 'Suspension deleted successfully')
+            feedback.success('common.deleted')
         } catch (e: any) {
             console.error(e)
             reportError(e)
@@ -372,7 +371,7 @@ async function saveEdit(id: string) {
         })
         await loadSuspensions()
         editingId.value = null
-        toast.success(t('common.success') || 'Suspension updated successfully')
+        feedback.success('common.success')
     } catch (e: any) {
         console.error(e)
         reportError(e)
@@ -396,7 +395,7 @@ async function endSuspensionNow(suspension: Suspension) {
             time_zone: preferences.timeZone
         })
         await loadSuspensions()
-        toast.success(t('common.success') || 'Suspension ended successfully')
+        feedback.success('common.success')
     } catch (e: any) {
         console.error(e)
         reportError(e)

@@ -4,15 +4,17 @@
  * Brand tokens (phase 1 of the web brand migration).
  * brand-* is the Tailwind teal scale. Semantic tokens below are what pages
  * should style against; they switch to dark values only inside
- * [data-theme="auto"]. Public site routes (meta.themeAuto) also put it on
- * <html>, so the page canvas and anything teleported to <body> follow the
- * scheme. The signed-in app has no data-theme and stays light.
+ * [data-theme="auto"]. app/index.html puts it on <html>, so every page, the
+ * canvas and anything teleported to <body> follow the OS scheme from the
+ * first paint.
  *
  * Measured contrast (WCAG 2.x relative luminance):
  *   light  ink/surface 17.00  ink-muted/surface 7.22  brand-ink/surface 5.21
  *          brand-ink/surface-raised 5.47  line-strong/surface-raised 4.76
+ *          ink-muted/surface-muted 6.92  brand-ink/brand-muted 4.86
  *   dark   ink/surface 15.88  ink-muted/surface 9.08  brand-ink/surface 12.45
  *          ink-muted/surface-raised 8.18  line-strong/surface-raised 3.96
+ *          ink-muted/surface-muted 7.18  brand-ink/brand-muted 6.22
  *   white on accent 5.18, on accent-hover 7.31, on brand-700 5.47
  *   white on brand-600 is only 3.74: never put small white text on it.
  */
@@ -38,6 +40,7 @@
     /* Semantic, light values. */
     --color-surface: #f7faf9;
     --color-surface-raised: #ffffff;
+    --color-surface-muted: #f1f5f9;
     --color-ink: #0f172a;
     --color-ink-muted: #475569;
     /* Decorative separators only. Use line-strong for control boundaries (3:1). */
@@ -45,11 +48,31 @@
     --color-line-strong: #64748b;
     --color-brand-ink: #0f766e;
     --color-brand-soft: #f0fdfa;
+    --color-brand-muted: #ccfbf1;
     --color-accent-ink: #c2410c;
     --color-danger-ink: #b91c1c;
 }
 
 @layer base {
+    /*
+     * Tailwind's preflight sets every border to 0, so a colour class such as
+     * border-gray-300 on its own draws nothing. Give text fields a visible
+     * boundary (line-strong is 4.76:1 on white); a utility class still sets
+     * its own width or colour.
+     */
+    input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"])),
+    select,
+    textarea {
+        border-width: 1px;
+        border-color: var(--color-line-strong);
+    }
+
+    /* One visible keyboard focus ring wherever a component draws none of its own. */
+    :focus-visible {
+        outline: 2px solid var(--color-brand-ink);
+        outline-offset: 2px;
+    }
+
     [data-theme="auto"] {
         color-scheme: light dark;
         background-color: var(--color-surface);
@@ -61,40 +84,27 @@
         [data-theme="auto"] {
             --color-surface: #0b1615;
             --color-surface-raised: #13211f;
+            --color-surface-muted: #1c2c29;
             --color-ink: #e7f0ee;
             --color-ink-muted: #a7bab7;
             --color-line: #24332f;
             --color-line-strong: #6b807d;
             --color-brand-ink: #5eead4;
             --color-brand-soft: #123a36;
+            --color-brand-muted: #17504a;
             --color-accent-ink: #fdba74;
             --color-danger-ink: #fca5a5;
         }
     }
 
-    /* Pins a region inside a data-theme="auto" page to the light values
-       (same literals as @theme) for content that is not themed yet. */
-    [data-theme="light"] {
-        color-scheme: light;
-        --color-surface: #f7faf9;
-        --color-surface-raised: #ffffff;
-        --color-ink: #0f172a;
-        --color-ink-muted: #475569;
-        --color-line: #e2e8f0;
-        --color-line-strong: #64748b;
-        --color-brand-ink: #0f766e;
-        --color-brand-soft: #f0fdfa;
-        --color-accent-ink: #c2410c;
-        --color-danger-ink: #b91c1c;
-    }
-
     @media (forced-colors: active) {
         :root,
-        [data-theme="auto"],
-        [data-theme="light"] {
+        [data-theme="auto"] {
             --color-surface: Canvas;
             --color-surface-raised: Canvas;
             --color-brand-soft: Canvas;
+            --color-surface-muted: Canvas;
+            --color-brand-muted: Canvas;
             --color-ink: CanvasText;
             --color-ink-muted: CanvasText;
             --color-line: CanvasText;
@@ -157,6 +167,26 @@
             animation-timeline: view();
             animation-range: entry 0% entry 60%;
         }
+    }
+}
+
+@layer components {
+    /* Secondary action button (OAuth consent and grants). Utilities after it set colour. */
+    .btn-base {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 1px solid var(--color-line-strong);
+        border-radius: 0.75rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+    .btn-base:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
     }
 }
 

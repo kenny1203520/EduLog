@@ -33,5 +33,8 @@
         "about": "Learn about EduLog system information and versions.",
         "incomplete": "Track and finish pending reports to ensure seamless teaching.",
         "settings": "Manage your preferences, time zone, and display settings."
-    }
+    },
+    "menu": "Menu",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu"
 }
