@@ -23,6 +23,7 @@ on:
       - '.github/workflows/docker-publish.yml'
       - 'scripts/release/**'
       - 'scripts/release-image-smoke.sh'
+      - 'scripts/frontend-site-smoke.sh'
       - 'scripts/release-class-smoke.sh'
       - 'scripts/lib/**'
       - '.github/releases/**'
@@ -48,6 +49,7 @@ on:
       - '.github/workflows/docker-publish.yml'
       - 'scripts/release/**'
       - 'scripts/release-image-smoke.sh'
+      - 'scripts/frontend-site-smoke.sh'
       - 'scripts/release-class-smoke.sh'
       - 'scripts/lib/**'
       - '.github/releases/**'
@@ -182,6 +184,8 @@ jobs:
           tags: edulog-release-smoke:presidio
       - name: Verify images before publication
         run: bash scripts/release-image-smoke.sh
+      - name: Verify the frontend's generated head, robots.txt, sitemap.xml and runtime-config.js
+        run: bash scripts/frontend-site-smoke.sh
 
       # The Presidio de-identification tests skip without an analyzer; run them
       # against the image built above. The Ollama pipeline test stays opt-in
