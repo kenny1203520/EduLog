@@ -15,3 +15,7 @@ Date: 2026-10-05
 - Confirm the live effective roster for the selected report date. No source report was submitted by automated tests.
 
 Deploy migration 1000125 after 1000124, restart the API, reload the extension, and recheck the connection. See `docs/deployment/extension-transferred-occurrence.md`.
+
+## Automated since 2026-12-11
+
+Pending items above that concern side-loading, native 200% zoom, keyboard-only use, short viewports, service-worker restarts or the ~600-report load now run in the CI `acceptance` job against de-identified fixtures. See `ACCEPTANCE-browser-automation.md`. Real-site read and write, Edge desktop windows, cross-device resume and the first Chrome Web Store submission remain manual.

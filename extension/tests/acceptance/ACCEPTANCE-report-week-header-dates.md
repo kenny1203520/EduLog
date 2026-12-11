@@ -19,3 +19,7 @@
 
 - Extension version remains 0.1.0. No server API, database migration, or required draft-format change.
 - Existing saved or uncertain batches are not rewritten by date extraction; updated evidence must pass the existing review and preview gates.
+
+## Automated since 2026-12-11
+
+Pending items above that concern side-loading, native 200% zoom, keyboard-only use, short viewports, service-worker restarts or the ~600-report load now run in the CI `acceptance` job against de-identified fixtures. See `ACCEPTANCE-browser-automation.md`. Real-site read and write, Edge desktop windows, cross-device resume and the first Chrome Web Store submission remain manual.

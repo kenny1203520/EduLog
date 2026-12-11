@@ -21,3 +21,7 @@
 - Chrome and Edge real side-load checks remain pending.
 - Live-site confirmation is not performed by this automated acceptance record. No teaching report is written by the synthetic tests.
 - Before rollout, apply migration `1000135`, reload the extension and workspace, reproduce a stale mapping, confirm the one-time local recheck, inspect the preserved selection, then explicitly confirm again.
+
+## Automated since 2026-12-11
+
+Pending items above that concern side-loading, native 200% zoom, keyboard-only use, short viewports, service-worker restarts or the ~600-report load now run in the CI `acceptance` job against de-identified fixtures. See `ACCEPTANCE-browser-automation.md`. Real-site read and write, Edge desktop windows, cross-device resume and the first Chrome Web Store submission remain manual.
