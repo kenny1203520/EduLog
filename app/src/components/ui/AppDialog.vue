@@ -65,6 +65,14 @@ function onBackdrop(event: MouseEvent) {
 </template>
 
 <style scoped>
+/* Keep scroll gestures over the dialog or its backdrop from scrolling the page behind. */
+.app-dialog:modal {
+    overscroll-behavior: contain;
+}
+.app-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
 .app-dialog[open] {
     animation: app-dialog-in 180ms ease-out;
 }
