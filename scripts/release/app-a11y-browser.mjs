@@ -9,9 +9,9 @@
 // Usage: npm run build --prefix app && node scripts/release/app-a11y-browser.mjs [--update-baseline]
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { extname, join, normalize } from 'node:path'
+import { extname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { AxeBuilder } from '@axe-core/playwright'
@@ -77,6 +77,13 @@ const fixtureBundle = await build({
 const fixtureAssets = new Map(fixtureBundle.output.map(asset => [`/__fixture/${asset.fileName}`, asset]))
 const fixtureEntry = fixtureBundle.output.find(asset => asset.type === 'chunk' && asset.isEntry)
 
+const distFiles = new Map(readdirSync(dist, { recursive: true, withFileTypes: true })
+  .filter(entry => entry.isFile())
+  .map(entry => {
+    const file = join(entry.parentPath, entry.name)
+    const url = '/' + relative(dist, file).split(sep).join('/')
+    return [url, [url, readFileSync(file)]]
+  }))
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml' }
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
@@ -93,10 +100,10 @@ const server = createServer((req, res) => {
   }
   // No service worker: a cached shell would hide route changes between runs.
   if (path === '/sw.js') { res.writeHead(404).end(); return }
-  const file = normalize(join(dist, path))
-  const target = file.startsWith(dist) && existsSync(file) && extname(file) ? file : join(dist, 'index.html')
-  res.writeHead(200, { 'content-type': types[extname(target)] ?? 'application/octet-stream' })
-  res.end(readFileSync(target))
+  // Only files listed from dist at startup are served; any other path gets the SPA shell.
+  const [name, body] = distFiles.get(path) ?? ['/index.html', distFiles.get('/index.html')[1]]
+  res.writeHead(200, { 'content-type': types[extname(name)] ?? 'application/octet-stream' })
+  res.end(body)
 })
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
