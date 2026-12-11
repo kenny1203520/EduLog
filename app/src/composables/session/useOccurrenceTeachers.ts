@@ -1,3 +1,4 @@
+import { confirmAction } from '@/composables/useConfirm'
 import { computed, ref, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
@@ -219,7 +220,7 @@ export function useOccurrenceTeachers(source: OccurrenceTeachersSource) {
     }
 
     async function removeAssignment(teacherId: string, effectiveFrom: string) {
-        if (!confirm(t('common.confirm_delete'))) return
+        if (!(await confirmAction({ message: t('common.confirm_delete'), confirmText: t('common.remove'), isDangerous: true }))) return
 
         try {
             isSavingTeachers.value = true

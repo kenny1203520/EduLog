@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { confirmAction } from '@/composables/useConfirm'
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import BasePageHeader from '@/components/ui/BasePageHeader.vue'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
@@ -25,6 +27,7 @@ const preferences = usePreferencesStore()
 const auth = useAuthStore()
 const consent = useConsentStore()
 const { reportError, success } = useFeedback()
+const { t } = useI18n()
 const loading = ref(true)
 const overview = ref<SettingsOverview | null>(null)
 const dirty = ref(false)
@@ -58,7 +61,7 @@ async function savePersonProfile() { profileSaving.value = true; try { personPro
 function securityErrorKey(error: unknown) { const code = (error as { code?: string })?.code; return code === 'CURRENT_PASSWORD_INVALID' ? 'settings.security.current_password_invalid' : code === 'RATE_LIMITED' ? 'settings.security.rate_limited' : 'settings.security.request_failed' }
 async function requestEmailChange() { securityBusy.value = 'email'; securityError.value = ''; securityNotice.value = ''; try { await AccountSettingsService.requestEmailChange(emailChange.value); emailChange.value = { current_password: '', email: '' }; securityNotice.value = 'settings.security.email_confirmation_sent'; success(securityNotice.value) } catch (error) { securityError.value = securityErrorKey(error) } finally { securityBusy.value = null } }
 async function changePassword() { securityError.value = ''; securityNotice.value = ''; if (passwordChange.value.new_password !== passwordChange.value.confirm_password) { securityError.value = 'settings.security.password_mismatch'; return } securityBusy.value = 'password'; try { await AccountSettingsService.changePassword(passwordChange.value); passwordChange.value = { current_password: '', new_password: '', confirm_password: '' }; securityNotice.value = 'settings.security.password_changed'; success(securityNotice.value) } catch (error) { securityError.value = securityErrorKey(error) } finally { securityBusy.value = null } }
-async function selectTab(tab: 'personal' | 'system') { if (dirty.value && !window.confirm('目前有尚未儲存的修改，確定要切換分頁嗎？')) return; if (tab === 'system' && !canSystem.value) return router.replace({ query: { ...route.query, tab: 'personal' } }); dirty.value = false; await router.replace({ query: { ...route.query, tab } }) }
+async function selectTab(tab: 'personal' | 'system') { if (dirty.value && !(await confirmAction({ message: t('settings.unsaved_switch_confirm'), confirmText: t('common.discard'), isDangerous: true }))) return; if (tab === 'system' && !canSystem.value) return router.replace({ query: { ...route.query, tab: 'personal' } }); dirty.value = false; await router.replace({ query: { ...route.query, tab } }) }
 function useBrowserTimeZone() { preferences.timeZone = DateUtils.getBrowserTimeZone() }
 watch([requestedTab, canSystem], ([value]) => { void syncTab(value) })
 watch(() => preferences.timeZone, () => { dirty.value = true })

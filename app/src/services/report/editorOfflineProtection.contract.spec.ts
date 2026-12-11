@@ -36,7 +36,7 @@ describe('report editor offline protection contracts', () => {
         const warn = editor.slice(editor.indexOf('function warnBeforeUnload'), editor.indexOf('onBeforeRouteLeave(async'))
         expect(warn).toMatch(/if \(!hasUnsavedChanges\.value && !isSaving\.value\) return/)
         expect(warn).toContain('event.preventDefault()')
-        expect(editor).toMatch(/onBeforeRouteLeave\(async \(\) => \{[\s\S]*?window\.confirm\(t\('report\.editor\.leave_unsaved_confirm'\)\)/)
+        expect(editor).toMatch(/onBeforeRouteLeave\(async \(\) => \{[\s\S]*?confirmAction\(\{ message: t\('report\.editor\.leave_unsaved_confirm'\)/)
     })
 
     it('shows translated offline/retry status instead of raw English errors', () => {

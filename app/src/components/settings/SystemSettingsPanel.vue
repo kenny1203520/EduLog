@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmAction } from '@/composables/useConfirm'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RoleAssignmentService } from '@/services/rbac/RoleAssignmentService'
@@ -249,7 +250,7 @@ async function updateStatus() {
 }
 
 async function removeAssignment(assignment: Assignment) {
-    if (!window.confirm(t('rbac.system_ui.remove_assignment_confirm'))) return
+    if (!(await confirmAction({ message: t('rbac.system_ui.remove_assignment_confirm'), confirmText: t('common.remove'), isDangerous: true }))) return
     saving.value = true
     try {
         await RoleAssignmentService.deleteSystemAssignment(assignment.id, epoch.value)
