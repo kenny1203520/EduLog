@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDialog from '@/components/ui/AppDialog.vue'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFeedback } from '@/composables/useFeedback'
@@ -336,7 +337,7 @@ onMounted(load)
                         <h3 id="deid-rules-title" class="text-lg font-black text-gray-900">{{ t('aiDeid.rules.title') }}</h3>
                         <p class="mt-1 text-sm text-gray-600">{{ t('aiDeid.rules.hint') }}</p>
                     </div>
-                    <button type="button" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving" @click="openRule()">{{ t('aiDeid.rules.add') }}</button>
+                    <button type="button" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white hover:bg-emerald-800 disabled:opacity-50" :disabled="saving" @click="openRule()">{{ t('aiDeid.rules.add') }}</button>
                 </div>
                 <p v-if="!overview.rules.length" class="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">{{ t('aiDeid.rules.empty') }}</p>
                 <ul v-else class="space-y-2">
@@ -445,22 +446,22 @@ onMounted(load)
         </template>
 
         <!-- Rule drawer -->
-        <Teleport to="body">
-            <div v-if="drawerOpen && draft" class="fixed inset-0 z-[120] flex justify-end bg-gray-900/30" @click.self="drawerOpen = false" @keydown.esc="drawerOpen = false">
-                <form class="flex h-full w-full max-w-lg flex-col overflow-y-auto bg-white p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="deid-rule-title" @submit.prevent="saveRule">
+        <AppDialog :open="drawerOpen && !!draft" variant="drawer" bare labelledby="deid-rule-title"
+            :title="draft?.id ? t('aiDeid.form.edit_title') : t('aiDeid.form.new_title')" @close="drawerOpen = false">
+                <form v-if="draft" class="flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-white p-6" @submit.prevent="saveRule">
                     <div class="flex items-start justify-between gap-3">
                         <h3 id="deid-rule-title" class="text-lg font-black text-gray-900">{{ draft.id ? t('aiDeid.form.edit_title') : t('aiDeid.form.new_title') }}</h3>
                         <button type="button" class="min-h-11 min-w-11 rounded-xl text-gray-600 hover:bg-gray-100" :aria-label="t('aiDeid.form.close')" @click="drawerOpen = false">×</button>
                     </div>
                     <div class="mt-4 space-y-4">
-                        <label class="block text-sm font-bold text-gray-700" for="edulog-aideidentificationpanel-174-15549">{{ t('aiDeid.form.name') }}
-                            <input ref="nameInput" v-model="draft.name" required maxlength="100" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 px-3 text-sm" />
+                        <label class="block text-sm font-bold text-gray-700">{{ t('aiDeid.form.name') }}
+                            <input ref="nameInput" data-autofocus v-model="draft.name" required maxlength="100" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 px-3 text-sm" />
                         </label>
                         <fieldset>
                             <legend class="text-sm font-bold text-gray-700">{{ t('aiDeid.form.kind') }}</legend>
                             <div class="mt-1 flex flex-wrap gap-2">
                                 <label v-for="kind in (['deny_list', 'regex'] as const)" :key="kind" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 px-3 text-sm font-bold text-gray-800">
-                                    <input v-model="draft.kind" type="radio" name="deid-rule-kind" class="h-5 w-5 accent-emerald-600" :value="kind"  id="edulog-aideidentificationpanel-174-15549"/>
+                                    <input v-model="draft.kind" type="radio" name="deid-rule-kind" class="h-5 w-5 accent-emerald-600" :value="kind" />
                                     {{ t(`aiDeid.rules.kind_${kind}`) }}
                                 </label>
                             </div>
@@ -484,7 +485,7 @@ onMounted(load)
                                     :title="example.pattern" @click="draft.pattern = example.pattern; formErrors = {}">{{ t(`aiDeid.examples.${example.key}`) }}</button>
                             </div>
                         </div>
-                        <label class="block text-sm font-bold text-gray-700" for="edulog-aideidentificationpanel-205-19049">{{ t('aiDeid.form.placeholder_kind') }}
+                        <label class="block text-sm font-bold text-gray-700">{{ t('aiDeid.form.placeholder_kind') }}
                             <select v-model="draft.placeholder_kind" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm">
                                 <option v-for="kind in DEID_PLACEHOLDER_KINDS" :key="kind" :value="kind">{{ t(`aiDeid.kinds.${kind}`) }}</option>
                             </select>
@@ -494,7 +495,7 @@ onMounted(load)
                             <p class="text-xs text-gray-600">{{ t('aiDeid.form.languages_hint') }}</p>
                             <div class="mt-1 flex flex-wrap gap-2">
                                 <label v-for="code in overview?.available_languages ?? []" :key="code" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 px-3 text-sm font-bold text-gray-800">
-                                    <input type="checkbox" class="h-5 w-5 accent-emerald-600" :checked="draft.languages.includes(code)" @change="toggleDraftLanguage(code, ($event.target as HTMLInputElement).checked)"  id="edulog-aideidentificationpanel-205-19049"/>
+                                    <input type="checkbox" class="h-5 w-5 accent-emerald-600" :checked="draft.languages.includes(code)" @change="toggleDraftLanguage(code, ($event.target as HTMLInputElement).checked)" />
                                     {{ languageLabel(code) }}
                                 </label>
                             </div>
@@ -511,7 +512,6 @@ onMounted(load)
                         <button type="button" class="min-h-11 rounded-xl px-4 text-sm font-bold text-gray-700 hover:bg-gray-50" @click="discardDraft">{{ t('aiDeid.form.cancel') }}</button>
                     </div>
                 </form>
-            </div>
-        </Teleport>
+        </AppDialog>
     </div>
 </template>

@@ -6,8 +6,20 @@ import { nextTick, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } fr
  * inert background and Escape handling. `dismissible: false` blocks Escape
  * and backdrop clicks for steps the user must finish or explicitly cancel.
  */
-const props = withDefaults(defineProps<{ open: boolean; title: string; description?: string; dismissible?: boolean; size?: 'md' | 'lg' | 'xl' | 'full' }>(), {
-    description: undefined, dismissible: true, size: 'md',
+const props = withDefaults(defineProps<{
+    open: boolean
+    title: string
+    description?: string
+    dismissible?: boolean
+    size?: 'md' | 'lg' | 'xl' | 'full'
+    /** 'drawer' docks the dialog to the end edge at full height. */
+    variant?: 'center' | 'drawer'
+    /** Render only the default slot: the content brings its own header, scrolling and actions. */
+    bare?: boolean
+    /** Id of the content's own heading, for a bare dialog; otherwise `title` names it. */
+    labelledby?: string
+}>(), {
+    description: undefined, dismissible: true, size: 'md', variant: 'center', bare: false, labelledby: undefined,
 })
 const emit = defineEmits<{ close: [] }>()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
@@ -41,11 +53,19 @@ function onBackdrop(event: MouseEvent) {
 </script>
 
 <template>
-    <dialog ref="dialog" :aria-labelledby="titleId" :aria-describedby="description ? descriptionId : undefined"
-        class="app-dialog m-auto w-[calc(100%-2rem)] overflow-visible rounded-3xl bg-transparent p-0 text-gray-900 backdrop:bg-gray-950/50 backdrop:backdrop-blur-sm"
-        :class="{ full: 'max-w-7xl', xl: 'max-w-5xl', lg: 'max-w-2xl', md: 'max-w-lg' }[size]" @cancel="onCancel" @click="onBackdrop">
+    <dialog ref="dialog" :aria-labelledby="labelledby ?? (bare ? undefined : titleId)" :aria-label="bare && !labelledby ? title : undefined"
+        :aria-describedby="description && !bare ? descriptionId : undefined"
+        class="app-dialog bg-transparent p-0 text-gray-900 backdrop:bg-gray-950/50 backdrop:backdrop-blur-sm"
+        :class="variant === 'drawer'
+            ? 'app-dialog--drawer my-0 me-0 ms-auto h-dvh max-h-dvh w-full max-w-none overflow-clip sm:w-[600px]'
+            : ['m-auto w-[calc(100%-2rem)] overflow-visible rounded-3xl', { full: 'max-w-7xl', xl: 'max-w-5xl', lg: 'max-w-2xl', md: 'max-w-lg' }[size]]"
+        @cancel="onCancel" @click="onBackdrop">
+        <div v-if="open && bare" class="flex h-full max-h-dvh flex-col" :class="variant === 'drawer' ? 'bg-gray-50 shadow-2xl' : 'rounded-3xl bg-white shadow-2xl'">
+            <slot />
+        </div>
         <!-- Header and footer stay put; only the body scrolls, so long forms keep their actions in view. -->
-        <div v-if="open" class="flex max-h-[calc(100dvh-2rem)] flex-col rounded-3xl bg-white shadow-2xl" :class="{ 'h-[calc(100dvh-2rem)]': size === 'full' }">
+        <div v-else-if="open" class="flex flex-col bg-white shadow-2xl"
+            :class="variant === 'drawer' ? 'h-full' : ['max-h-[calc(100dvh-2rem)] rounded-3xl', { 'h-[calc(100dvh-2rem)]': size === 'full' }]">
             <header class="flex shrink-0 items-start justify-between gap-4 px-6 pb-5 pt-6 sm:px-8 sm:pt-8">
                 <div class="flex min-w-0 items-center gap-4">
                     <slot name="icon" />
@@ -82,8 +102,15 @@ function onBackdrop(event: MouseEvent) {
 .app-dialog[open] {
     animation: app-dialog-in 180ms ease-out;
 }
+.app-dialog--drawer[open] {
+    animation-name: app-drawer-in;
+    animation-duration: 220ms;
+}
 @keyframes app-dialog-in {
     from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+@keyframes app-drawer-in {
+    from { transform: translateX(100%); }
 }
 @media (prefers-reduced-motion: reduce) {
     .app-dialog[open] { animation: none; }

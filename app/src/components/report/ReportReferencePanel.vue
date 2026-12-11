@@ -1,12 +1,6 @@
 <template>
-    <Teleport to="body">
-        <div v-if="show" class="fixed inset-0 z-[120] overflow-hidden pointer-events-none">
-            <!-- Backdrop Overlay -->
-            <div class="absolute inset-0 bg-black/40 backdrop-blur-sm pointer-events-auto cursor-pointer transition-opacity duration-300"
-                @click="$emit('close')"></div>
-
-            <div ref="drawer" role="dialog" aria-modal="true" :aria-labelledby="headingId"
-                class="absolute inset-y-0 right-0 z-[130] w-full sm:w-[600px] bg-gray-50/98 backdrop-blur-xl shadow-[-20px_0_60px_rgba(0,0,0,0.15)] flex flex-col pointer-events-auto transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1) animate-in slide-in-from-right ring-1 ring-black/5">
+    <AppDialog :open="show" variant="drawer" bare :labelledby="headingId" :title="$t('report.reference_panel.title')" @close="$emit('close')">
+            <div class="flex h-full min-h-0 w-full flex-col bg-gray-50">
 
                 <!-- Header Section (Fixed at top) -->
                 <div class="shrink-0 bg-white/80 backdrop-blur-md border-b border-indigo-100/30 sticky top-0 z-50">
@@ -28,14 +22,14 @@
                                 </h2>
                                 <div class="flex items-center gap-1.5">
                                     <span class="w-1 h-1 rounded-full bg-indigo-500 animate-pulse"></span>
-                                    <p class="text-[9px] font-black text-indigo-400 uppercase tracking-[0.2em]">{{
+                                    <p class="text-[9px] font-black text-indigo-700 uppercase tracking-[0.2em]">{{
                                         activeTab === 'peer' ? $t('report.reference_panel.peer_reports') :
                                             $t('report.reference_panel.student_history') }}</p>
                                 </div>
                             </div>
                         </div>
-                        <button ref="closeButton" type="button" @click="$emit('close')"
-                            class="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-all shrink-0 active:scale-90 group"
+                        <button type="button" data-autofocus @click="$emit('close')"
+                            class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-all shrink-0 active:scale-90 group"
                             :aria-label="$t('common.close')">
                             <svg xmlns="http://www.w3.org/2000/svg"
                                 class="h-5 w-5 sm:h-6 sm:w-6 group-hover:rotate-90 transition-transform duration-300"
@@ -50,7 +44,7 @@
                     <div class="flex px-4 sm:px-6 gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
                         <button type="button" :aria-pressed="activeTab === 'peer'" @click="switchTab('peer')"
                             class="relative py-3 sm:py-4 text-xs sm:text-sm font-black transition-all whitespace-nowrap group"
-                            :class="activeTab === 'peer' ? 'text-indigo-600' : 'text-gray-400 hover:text-gray-600'">
+                            :class="activeTab === 'peer' ? 'text-indigo-600' : 'text-gray-600 hover:text-gray-900'">
                             {{ $t('report.reference_panel.peer_reports') }}
                             <div v-if="activeTab === 'peer'"
                                 class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-indigo-600 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
@@ -58,7 +52,7 @@
                         </button>
                         <button type="button" :aria-pressed="activeTab === 'history'" @click="switchTab('history')"
                             class="relative py-3 sm:py-4 text-xs sm:text-sm font-black transition-all whitespace-nowrap group"
-                            :class="activeTab === 'history' ? 'text-indigo-600' : 'text-gray-400 hover:text-gray-600'">
+                            :class="activeTab === 'history' ? 'text-indigo-600' : 'text-gray-600 hover:text-gray-900'">
                             {{ $t('report.reference_panel.student_history') }}
                             <div v-if="activeTab === 'history'"
                                 class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-indigo-600 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
@@ -77,10 +71,10 @@
                     <div v-else class="relative group">
                         <input ref="searchInput" v-model="searchQuery" type="text" maxlength="200"
                             :placeholder="$t('report.reference_panel.search_placeholder')"
-                            class="w-full pl-10 pr-4 py-2.5 sm:pl-12 sm:py-3.5 bg-white border border-gray-100 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-medium focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 shadow-sm transition-all placeholder:text-gray-300"
+                            class="w-full pl-10 pr-4 py-2.5 sm:pl-12 sm:py-3.5 bg-white border border-gray-100 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-medium focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 shadow-sm transition-all placeholder:text-gray-600"
                             @keyup.enter="applyFilters"  :aria-label="$t('report.reference_panel.search_placeholder')"/>
                         <svg xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4 sm:h-5 sm:w-5 text-gray-300 absolute left-3.5 sm:left-4.5 top-3 sm:top-4 transition-colors group-focus-within:text-indigo-600"
+                            class="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 absolute left-3.5 sm:left-4.5 top-3 sm:top-4 transition-colors group-focus-within:text-indigo-600"
                             fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -149,7 +143,7 @@
                     </div>
 
                     <div v-else-if="reports.length === 0"
-                        class="flex flex-col items-center justify-center py-20 sm:py-32 text-gray-400 bg-white/40 rounded-[2rem] sm:rounded-[2.5rem] border-2 border-dashed border-gray-200/60 shadow-inner">
+                        class="flex flex-col items-center justify-center py-20 sm:py-32 text-gray-600 bg-white/40 rounded-[2rem] sm:rounded-[2.5rem] border-2 border-dashed border-gray-200/60 shadow-inner">
                         <svg class="w-12 h-12 sm:w-16 sm:h-16 mb-4 sm:mb-6 opacity-20" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -346,7 +340,7 @@
                         <div
                             class="bg-gray-50 p-1 rounded-lg sm:rounded-xl border border-gray-100 flex-1 min-w-0 flex items-center gap-2">
                             <span
-                                class="text-[10px] sm:text-[12px] font-black text-gray-400 uppercase tracking-widest pl-2 truncate">
+                                class="text-[10px] sm:text-[12px] font-black text-gray-600 uppercase tracking-widest pl-2 truncate">
                                 {{ $t('report.reference_panel.items_per_page') }}
                             </span>
                             <BaseDropdown v-model="pageSize" :options="pageSizeOptions" theme="indigo"
@@ -356,7 +350,7 @@
                         <div
                             class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 bg-indigo-50/50 rounded-lg sm:rounded-xl border border-indigo-100/50 shrink-0">
                             <span
-                                class="text-[10px] sm:text-[12px] font-black text-indigo-400 uppercase tracking-widest">{{
+                                class="text-[10px] sm:text-[12px] font-black text-indigo-700 uppercase tracking-widest">{{
                                     $t('report.reference_panel.total') }}</span>
                             <span class="text-indigo-600 font-black text-[10px] sm:text-xs">{{ totalCount }}</span>
                         </div>
@@ -365,7 +359,7 @@
                     <div v-if="totalCount > pageSize"
                         class="flex items-center justify-between bg-white rounded-xl sm:rounded-[1.5rem] p-1 sm:p-1.5 border border-indigo-50 shadow-sm">
                         <button type="button" :aria-label="$t('common.previous')" @click="prevPage" :disabled="currentPage === 1 || loading"
-                            class="p-2 sm:p-3 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
+                            class="p-2 sm:p-3 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
                                     d="M15 19l-7-7 7-7" />
@@ -374,11 +368,11 @@
                         <div class="text-[10px] sm:text-[12px] font-black text-gray-900 tracking-tighter uppercase">
                             {{ $t('report.reference_panel.page') }} <span
                                 class="text-indigo-600 text-base sm:text-lg mx-0.5 sm:mx-1">{{
-                                    currentPage }}</span> <span class="text-gray-300 mx-0.5 sm:mx-1">/</span> {{ totalPages
+                                    currentPage }}</span> <span class="text-gray-600 mx-0.5 sm:mx-1">/</span> {{ totalPages
                                 }}
                         </div>
                         <button type="button" :aria-label="$t('common.next')" @click="nextPage" :disabled="currentPage === totalPages || loading"
-                            class="p-2 sm:p-3 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
+                            class="p-2 sm:p-3 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
                                     d="M9 5l7 7-7 7" />
@@ -387,7 +381,7 @@
                     </div>
 
                     <!-- Secondary Close Button (Mobile Only) -->
-                    <button @click="$emit('close')"
+                    <button type="button" @click="$emit('close')"
                         class="sm:hidden w-full py-3.5 bg-gray-900 text-white rounded-xl font-black text-xs hover:bg-indigo-600 shadow-xl shadow-gray-300 transition-all active:scale-95 flex items-center justify-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -398,12 +392,12 @@
                     </button>
                 </div>
             </div>
-        </div>
-    </Teleport>
+    </AppDialog>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted, nextTick, useId } from 'vue'
+import { ref, computed, watch, onMounted, nextTick, useId } from 'vue'
+import AppDialog from '@/components/ui/AppDialog.vue'
 import { CourseCatalogService } from '@/services/course/CourseCatalogService'
 import { ClassroomService } from '@/services/classroom/ClassroomService'
 import { AggregateService } from '@/services/api/AggregateService'
@@ -459,12 +453,9 @@ const emit = defineEmits(['close', 'copy'])
 
 const activeTab = ref<'peer' | 'history'>('peer')
 const focusedHistoryId = ref<string>()
-const drawer = ref<HTMLElement | null>(null)
-const closeButton = ref<HTMLButtonElement | null>(null)
 const searchInput = ref<HTMLInputElement | null>(null)
 const headingId = useId()
 const selectorId = useId()
-let opener: HTMLElement | null = null
 const selectedEntryId = ref('')
 const activeLessonId = computed(() => props.lessonChoices?.find(choice => choice.entryId === selectedEntryId.value)?.lessonId)
 function defaultEntryId() {
@@ -531,49 +522,18 @@ const filteredSessions = computed(() => {
 // Lifecycle
 onMounted(async () => {
     await loadFilterOptions()
-    window.addEventListener('keydown', handleKeyDown)
 })
-
-onUnmounted(() => {
-    window.removeEventListener('keydown', handleKeyDown)
-})
-
-function handleKeyDown(event: KeyboardEvent) {
-    if (!props.show) return
-    if (event.key === 'Escape') {
-        emit('close')
-        return
-    }
-    if (event.key !== 'Tab' || !drawer.value) return
-    const controls = Array.from(drawer.value.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]',
-    )).filter(control => control.getClientRects().length)
-    const first = controls[0]
-    const last = controls.at(-1)
-    if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last?.focus()
-    } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first?.focus()
-    }
-}
 
 let refreshRequestId = 0
-watch(() => [props.show, props.focusedReportId] as const, async ([isOpen, reportId], previous) => {
+watch(() => [props.show, props.focusedReportId] as const, ([isOpen, reportId]) => {
     if (!isOpen) {
         refreshRequestId++
-        opener?.focus()
-        opener = null
         return
     }
-    if (!previous?.[0]) opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     focusedHistoryId.value = reportId
     activeTab.value = reportId ? 'history' : 'peer'
     selectedEntryId.value = defaultEntryId()
     currentPage.value = 1
-    await nextTick()
-    if (props.show) closeButton.value?.focus()
 }, { immediate: true })
 
 watch(() => props.lessonChoices, () => {

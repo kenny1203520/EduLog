@@ -67,6 +67,8 @@ import StudentSuspensions from '/src/components/student/StudentSuspensions.vue'
 import TeacherAccountLinkDialog from '/src/components/teacher/TeacherAccountLinkDialog.vue'
 import ClassroomManagementPanel from '/src/components/classroom/ClassroomManagementPanel.vue'
 import TutorialOverlay from '/src/tutorial/components/TutorialOverlay.vue'
+import ReportReferencePanel from '/src/components/report/ReportReferencePanel.vue'
+import AiReportPanel from '/src/components/report/ai/AiReportPanel.vue'
 const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:pathMatch(.*)*', name: 'classrooms', component: { render: () => null } }] })
 const selectValue = ref(''), dropdownValue = ref(''), dateValue = ref('2026-11-02')
 const menuFields = () => [
@@ -89,6 +91,9 @@ const dialogs = {
     h(AppDialog, { open, title: 'Tutorial target in a dialog', onClose: close }, () => h('form', { 'data-tour': 'students.create-form' }, [h('input', { id: 'tutorial-field', 'aria-label': 'Tutorial field' })])),
     h(TutorialOverlay),
   ] : null,
+  ReportReferencePanel: (open, close) => h(ReportReferencePanel, { show: open, studentId: 'student-1', onClose: close }),
+  AiReportPanel: (open, close) => h(AiReportPanel, { show: open, reportId: 'report-1', onClose: close }),
+  TutorialInAiPanel: (open, close) => open ? [h(AiReportPanel, { show: open, reportId: 'report-1', onClose: close }), h(TutorialOverlay)] : null,
   MenusInDialog: (open, close) => h(AppDialog, { open, title: 'Menus in a dialog', onClose: close }, () => menuFields()),
   AppDialog: (open, close) => h(AppDialog, { open, title: 'App dialog', onClose: close }, () => [h('input', { 'aria-label': 'Field' }), h('button', { onClick: close }, 'Done')]),
   ConfirmModal: (open, close) => h(ConfirmModal, { isOpen: open, title: 'Confirm dialog', message: 'Are you sure?', onClose: close, onConfirm: close }),
@@ -151,6 +156,13 @@ server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const origin = `http://127.0.0.1:${server.address().port}`
 
+const aiBootstrap = {
+  enabled: true, notice: { version: 1, acknowledged: false }, default_model_row_id: 'm1',
+  sources: [{ model_row_id: 'm1', model_id: 'model', display_name: 'Model', provider: 'anthropic', credential_scope: 'site', credential_label: 'School', quota_weight: 1, is_default: true }],
+  quota: { remaining: 3, periodic: null, one_time: { total: 3, used: 0, remaining: 3 } },
+  warnings: [], kept_suggestions: [], latest: null, preferences: {},
+}
+
 function mockApi(page, signedIn) {
   return page.route(url => url.pathname.startsWith('/api/'), route => {
     const path = new URL(route.request().url()).pathname
@@ -161,6 +173,8 @@ function mockApi(page, signedIn) {
     }
     if (path === '/api/auth/csrf') return route.fulfill({ json: { data: { token: 'a11y' } } })
     if (path === '/api/auth/providers') return route.fulfill({ json: { data: { providers: [] } } })
+    // The AI report panel before the first-use notice is acknowledged.
+    if (path === '/api/ai/report-assist/reports/report-1') return route.fulfill({ json: { data: aiBootstrap } })
     // An unreadable capability summary lets every page render, so each route is scanned.
     if (path === '/api/pages/me/capabilities') return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Synthetic' } } })
     return route.fulfill({ json: { data: [], meta: { total: 0 } } })
@@ -274,6 +288,7 @@ async function checkTutorialInDialog(browser) {
   const page = await context.newPage()
   page.setDefaultTimeout(5000)
   try {
+    await mockApi(page, true)
     await page.goto(origin + '/__fixture/')
     await page.evaluate(() => sessionStorage.setItem('edulog.tutorial', JSON.stringify({ lessonId: 'students.directory', step: 2, returnTo: '/' })))
     await page.locator('[data-opener="TutorialInDialog"]').click()
@@ -287,6 +302,30 @@ async function checkTutorialInDialog(browser) {
     await field.fill('typed', { timeout: 2000 }).catch(() => assert.fail('the highlighted field inside the dialog cannot be used'))
     assert.equal(await field.inputValue(), 'typed')
     if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'TutorialInDialog.png') })
+  } finally {
+    await context.close()
+  }
+}
+
+/** The AI report lesson points into the AI drawer (a modal dialog): its card and target must take clicks there. */
+async function checkTutorialInAiPanel(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'zh-TW' })
+  const page = await context.newPage()
+  page.setDefaultTimeout(5000)
+  try {
+    await mockApi(page, true)
+    await page.goto(origin + '/__fixture/')
+    await page.evaluate(() => sessionStorage.setItem('edulog.tutorial', JSON.stringify({ lessonId: 'teaching.report-ai', step: 2, returnTo: '/' })))
+    await page.locator('[data-opener="TutorialInAiPanel"]').click()
+    const card = page.getByTestId('tutorial-card')
+    await card.waitFor({ state: 'visible' })
+    assert.ok(await card.evaluate(el => !!el.closest('dialog[open]')), 'the tutorial card was not moved into the AI drawer')
+    const target = page.locator('[data-tour="ai.acknowledge"]')
+    // A trial click fails if the target is inert or something covers it.
+    await target.click({ trial: true, timeout: 2000 }).catch(() => assert.fail('the highlighted button in the AI drawer cannot be clicked'))
+    await card.locator('.tutorial-button--secondary').last().click({ timeout: 2000 }).catch(() => assert.fail('the tutorial card does not accept clicks in the AI drawer'))
+    assert.ok(await target.evaluate(el => el === document.activeElement), 'the tutorial card did not respond to a click in the AI drawer')
+    if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'TutorialInAiPanel.png') })
   } finally {
     await context.close()
   }
@@ -327,10 +366,11 @@ try {
 
   try {
     await checkTutorialInDialog(browser)
+    await checkTutorialInAiPanel(browser)
     console.log('tutorial in a dialog: card moves into the dialog and the target stays usable')
   } catch (error) { failures.push(`tutorial in a dialog: ${error.message}`) }
 
-  for (const name of ['AppDialog', 'ConfirmModal', 'MenusInDialog', 'EnrollStudentModal', 'ActivateTrialModal', 'TransferModal', 'MakeupStudentModal', 'TeacherAssignmentModal', 'SingleLessonTransferHistoryModal', 'ReportVersionHistoryModal', 'StudentSuspensions', 'TeacherAccountLinkDialog', 'ClassroomManagementPanel', ...Object.keys(pageDialogs)]) {
+  for (const name of ['AppDialog', 'ConfirmModal', 'MenusInDialog', 'EnrollStudentModal', 'ActivateTrialModal', 'TransferModal', 'MakeupStudentModal', 'TeacherAssignmentModal', 'SingleLessonTransferHistoryModal', 'ReportVersionHistoryModal', 'StudentSuspensions', 'TeacherAccountLinkDialog', 'ClassroomManagementPanel', 'ReportReferencePanel', 'AiReportPanel', ...Object.keys(pageDialogs)]) {
     let error = null
     try { await checkDialog(browser, name) } catch (caught) { error = caught }
     if (knownDialogFailures.has(name)) {
