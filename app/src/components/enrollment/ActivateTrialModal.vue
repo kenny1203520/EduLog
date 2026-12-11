@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDialog from '@/components/ui/AppDialog.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
@@ -187,104 +188,78 @@ async function submitActivateTrial() {
 </script>
 
 <template>
-    <div v-if="isOpen" class="fixed inset-0 z-50 flex items-stretch justify-center bg-black/60 backdrop-blur-md p-2 sm:items-center sm:p-4"
-        @click.self="emit('close')">
-        <div
-            class="bg-white rounded-[1.75rem] sm:rounded-[2.5rem] shadow-2xl w-full max-w-xl max-h-[calc(100dvh-1rem)] sm:max-h-[90dvh] min-h-0 flex flex-col overflow-hidden animate-in zoom-in fade-in duration-300">
-            <!-- Header -->
-            <div class="flex items-center justify-between gap-4 p-5 sm:p-8 border-b border-gray-50 shrink-0">
-                <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-                    <div class="p-2.5 sm:p-3 bg-blue-50 rounded-2xl text-blue-600 shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                            stroke="currentColor" class="w-6 h-6">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <h2 class="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight truncate">{{
-                            $t('student.activate_trial_modal.title') }}</h2>
-                        <p class="text-xs sm:text-sm font-bold text-gray-400 uppercase tracking-widest mt-1 leading-snug">{{
-                            $t('student.activate_trial_modal.subtitle') }}</p>
-                    </div>
-                </div>
-                <button @click="emit('close')"
-                    class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                            d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
+    <AppDialog :open="isOpen" :title="$t('student.activate_trial_modal.title')" :description="$t('student.activate_trial_modal.subtitle')"
+        size="lg" :dismissible="!isSubmitting" @close="emit('close')">
+        <template #icon>
+            <div class="shrink-0 rounded-2xl bg-blue-50 p-3 text-blue-700">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
             </div>
+        </template>
 
-            <!-- Body -->
-            <div class="flex-1 min-h-0 p-5 sm:p-8 overflow-y-auto overscroll-contain custom-scrollbar space-y-6 sm:space-y-8">
-                <div class="space-y-5 sm:space-y-6">
-                    <TimeZoneSelect :label="$t('common.time_zone')" dense />
+        <div class="space-y-6 py-1 sm:space-y-8">
+            <div class="space-y-5 sm:space-y-6">
+                <TimeZoneSelect :label="$t('common.time_zone')" dense />
 
-                    <div class="space-y-2">
-                        <label class="block text-sm font-black text-gray-400 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-39-2516">{{
-                            $t('student.activate_trial_modal.classroom_filter') }}</label>
-                        <SearchableSelect v-model="selectedClassroomId" :options="classroomOptions"
-                            :placeholder="isLoadingClassrooms ? $t('common.loading') : $t('classroom.all_rooms')"
-                            :disabled="!currentEnrollment"  id="edulog-activatetrialmodal-39-2516"/>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="block text-sm font-black text-gray-400 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-47-3067">{{
-                            $t('student.activate_trial_modal.to_classroom') }}</label>
-                        <SearchableSelect v-model="activateTrialForm.class_session_id" :options="sessionOptions"
-                            :placeholder="$t('common.select_placeholder')" :disabled="!currentEnrollment"  id="edulog-activatetrialmodal-47-3067"/>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="block text-sm font-black text-gray-400 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-54-3560">{{
-                            $t('student.activate_trial_modal.effective_date') }}</label>
-                        <input type="date" v-model="activateTrialForm.effective_date"
-                            class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-activatetrialmodal-54-3560">
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="block text-sm font-black text-gray-400 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-61-4132">{{
-                            $t('student.activate_trial_modal.regular_reports') }}</label>
-                        <input type="number" min="1" max="200" step="1" inputmode="numeric" v-model.number="activateTrialForm.regular_reports"
-                            :disabled="isLoadingEnrollment" aria-describedby="edulog-activatetrialmodal-61-4132-hint"
-                            class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-gray-700 shadow-sm disabled:opacity-60" id="edulog-activatetrialmodal-61-4132">
-                        <p id="edulog-activatetrialmodal-61-4132-hint" class="text-xs font-bold text-gray-600 ml-1 leading-relaxed">
-                            {{ $t('student.activate_trial_modal.regular_reports_hint', { total: courseLessonCount, attended: attendedTrialCount, count: defaultReportCount }) }}
-                        </p>
-                    </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-39-2516">{{
+                        $t('student.activate_trial_modal.classroom_filter') }}</label>
+                    <SearchableSelect v-model="selectedClassroomId" :options="classroomOptions"
+                        :placeholder="isLoadingClassrooms ? $t('common.loading') : $t('classroom.all_rooms')"
+                        :disabled="!currentEnrollment"  id="edulog-activatetrialmodal-39-2516"/>
                 </div>
 
-                <div class="bg-blue-50 rounded-2xl p-4 border border-blue-100">
-                    <p class="text-[10px] font-bold text-blue-800 leading-relaxed uppercase tracking-wider">
-                        {{ $t('student.activate_trial_modal.note') }}
+                <div class="space-y-2">
+                    <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-47-3067">{{
+                        $t('student.activate_trial_modal.to_classroom') }}</label>
+                    <SearchableSelect v-model="activateTrialForm.class_session_id" :options="sessionOptions"
+                        :placeholder="$t('common.select_placeholder')" :disabled="!currentEnrollment"  id="edulog-activatetrialmodal-47-3067"/>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-54-3560">{{
+                        $t('student.activate_trial_modal.effective_date') }}</label>
+                    <input type="date" v-model="activateTrialForm.effective_date"
+                        class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-gray-700 shadow-sm" id="edulog-activatetrialmodal-54-3560">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-black text-gray-600 uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-61-4132">{{
+                        $t('student.activate_trial_modal.regular_reports') }}</label>
+                    <input type="number" min="1" max="200" step="1" inputmode="numeric" v-model.number="activateTrialForm.regular_reports"
+                        :disabled="isLoadingEnrollment" aria-describedby="edulog-activatetrialmodal-61-4132-hint"
+                        class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-3 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-gray-700 shadow-sm disabled:opacity-60" id="edulog-activatetrialmodal-61-4132">
+                    <p id="edulog-activatetrialmodal-61-4132-hint" class="text-xs font-bold text-gray-600 ml-1 leading-relaxed">
+                        {{ $t('student.activate_trial_modal.regular_reports_hint', { total: courseLessonCount, attended: attendedTrialCount, count: defaultReportCount }) }}
                     </p>
                 </div>
             </div>
 
-            <!-- Footer -->
-            <div class="p-5 sm:p-8 border-t border-gray-50 shrink-0 bg-gray-50/50 flex gap-3 sm:gap-4">
-                <button @click="emit('close')"
-                    class="flex-1 px-4 sm:px-8 py-4 text-sm sm:text-base font-black text-gray-400 hover:text-gray-600 transition-colors uppercase tracking-widest cursor-pointer">
-                    {{ $t('common.cancel') }}
-                </button>
-                <button @click="submitActivateTrial()" :disabled="isSubmitting"
-                    class="flex-1 px-4 sm:px-8 py-4 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 disabled:opacity-50 transition-all flex items-center justify-center gap-3 text-sm sm:text-base font-black shadow-xl shadow-blue-100 active:scale-95 cursor-pointer uppercase tracking-widest">
-                    <svg v-if="isSubmitting" class="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                        </circle>
-                        <path class="opacity-75" fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                        </path>
-                    </svg>
-                    {{ $t('common.confirm') }}
-                </button>
+            <div class="bg-blue-50 rounded-2xl p-4 border border-blue-100">
+                <p class="text-[10px] font-bold text-blue-800 leading-relaxed uppercase tracking-wider">
+                    {{ $t('student.activate_trial_modal.note') }}
+                </p>
             </div>
         </div>
 
-    </div>
+        <template #footer>
+            <button type="button" :disabled="isSubmitting" @click="emit('close')"
+                class="min-h-11 flex-1 cursor-pointer rounded-2xl px-4 py-4 text-sm font-black uppercase tracking-widest text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
+                {{ $t('common.cancel') }}
+            </button>
+            <button type="button" :disabled="isSubmitting" :aria-busy="isSubmitting || undefined" @click="submitActivateTrial()"
+                class="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-3 rounded-2xl bg-blue-700 px-4 py-4 text-sm font-black uppercase tracking-widest text-white shadow-xl shadow-blue-100 transition-all hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
+                <svg v-if="isSubmitting" class="h-5 w-5 animate-spin text-white" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                </svg>
+                {{ $t('common.confirm') }}
+            </button>
+        </template>
+    </AppDialog>
 </template>
 
 <style scoped>
