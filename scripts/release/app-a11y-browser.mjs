@@ -51,7 +51,17 @@ import i18n from '/src/i18n.ts'
 import '/src/style.css'
 import AppDialog from '/src/components/ui/AppDialog.vue'
 import ConfirmModal from '/src/components/ui/ConfirmModal.vue'
+import SearchableSelect from '/src/components/ui/SearchableSelect.vue'
+import BaseDropdown from '/src/components/ui/BaseDropdown.vue'
+import BaseDatePicker from '/src/components/ui/BaseDatePicker.vue'
+const selectValue = ref(''), dropdownValue = ref(''), dateValue = ref('2026-11-02')
+const menuFields = () => [
+  h(SearchableSelect, { ariaLabel: 'Searchable field', modelValue: selectValue.value, options: [{ label: 'Alpha option', value: 'a' }, { label: 'Beta option', value: 'b' }], 'onUpdate:modelValue': value => { selectValue.value = value } }),
+  h(BaseDropdown, { ariaLabel: 'Dropdown field', modelValue: dropdownValue.value, options: [{ label: 'First choice', value: 1 }, { label: 'Second choice', value: 2 }], 'onUpdate:modelValue': value => { dropdownValue.value = value } }),
+  h(BaseDatePicker, { id: 'date-field', modelValue: dateValue.value, 'onUpdate:modelValue': value => { dateValue.value = value } }),
+]
 const dialogs = {
+  MenusInDialog: (open, close) => h(AppDialog, { open, title: 'Menus in a dialog', onClose: close }, () => menuFields()),
   AppDialog: (open, close) => h(AppDialog, { open, title: 'App dialog', onClose: close }, () => [h('input', { 'aria-label': 'Field' }), h('button', { onClick: close }, 'Done')]),
   ConfirmModal: (open, close) => h(ConfirmModal, { isOpen: open, title: 'Confirm dialog', message: 'Are you sure?', onClose: close, onConfirm: close }),
 }
@@ -174,6 +184,54 @@ async function checkDialog(browser, name) {
   }
 }
 
+// Menus inside a modal dialog must render above it, take clicks (the page
+// outside a modal is inert) and close on Escape without closing the dialog.
+async function checkMenusInDialog(browser) {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  page.setDefaultTimeout(5000)
+  try {
+    await page.goto(origin + '/__fixture/')
+    await page.locator('[data-opener="MenusInDialog"]').click()
+    const dialog = page.getByRole('dialog')
+
+    const searchable = dialog.getByRole('button', { name: 'Searchable field' })
+    await searchable.click()
+    await page.getByRole('option', { name: 'Beta option' }).click()
+    assert.match(await searchable.innerText(), /Beta option/, 'SearchableSelect option inside the dialog could not be chosen')
+    await searchable.click()
+    await page.keyboard.press('Escape')
+    assert.equal(await page.getByRole('listbox').count(), 0, 'Escape did not close the SearchableSelect menu')
+    assert.ok(await dialog.isVisible(), 'Escape in SearchableSelect closed the dialog')
+
+    const dropdown = dialog.getByRole('button', { name: 'Dropdown field' })
+    await dropdown.click()
+    await page.getByText('Second choice').click()
+    assert.match(await dropdown.innerText(), /Second choice/, 'BaseDropdown option inside the dialog could not be chosen')
+    await dropdown.click()
+    await page.keyboard.press('Escape')
+    await page.getByText('First choice').waitFor({ state: 'detached' }).catch(() => assert.fail('Escape did not close the BaseDropdown menu'))
+    assert.ok(await dialog.isVisible(), 'Escape in BaseDropdown closed the dialog')
+
+    await dialog.locator('#date-field').click()
+    const menu = page.locator('.top-layer-menu')
+    assert.ok(await menu.isVisible(), 'BaseDatePicker calendar did not open')
+    await page.waitForTimeout(300) // opening transition
+    const box = await menu.evaluate(el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+    assert.ok(box.top >= 0 && box.bottom <= 720, `BaseDatePicker calendar runs off the viewport (${Math.round(box.top)}–${Math.round(box.bottom)})`)
+    assert.ok(await menu.evaluate((el, { x, y }) => document.elementFromPoint(x, y)?.closest('.top-layer-menu') === el, box), 'BaseDatePicker calendar is covered by the dialog')
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'detached' }).catch(() => assert.fail('Escape did not close the BaseDatePicker calendar'))
+    assert.ok(await dialog.isVisible(), 'Escape in BaseDatePicker closed the dialog')
+    if (screenshotDir) {
+      await dialog.getByRole('button', { name: 'Searchable field' }).click()
+      await page.screenshot({ path: join(screenshotDir, 'MenusInDialog-open.png') })
+    }
+  } finally {
+    await context.close()
+  }
+}
+
 const browser = await chromium.launch()
 const failures = []
 try {
@@ -202,7 +260,12 @@ try {
     }
   }
 
-  for (const name of ['AppDialog', 'ConfirmModal']) {
+  try {
+    await checkMenusInDialog(browser)
+    console.log('menus in a dialog: open above it, accept clicks, Escape closes only the menu')
+  } catch (error) { failures.push(`menus in a dialog: ${error.message}`) }
+
+  for (const name of ['AppDialog', 'ConfirmModal', 'MenusInDialog']) {
     let error = null
     try { await checkDialog(browser, name) } catch (caught) { error = caught }
     if (knownDialogFailures.has(name)) {

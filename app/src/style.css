@@ -159,3 +159,10 @@
         }
     }
 }
+
+/* Menus opened with v-top-layer: keep the inline top/left/bottom position
+   instead of the popover's default centring (inset: 0; margin: auto). */
+.top-layer-menu {
+    margin: 0;
+    inset: auto;
+}

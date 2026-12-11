@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
+import { useAnchoredMenu } from '@/components/ui/useAnchoredMenu'
+import { vTopLayer } from '@/components/ui/vTopLayer'
 
 interface Option {
     label: string
@@ -35,6 +37,7 @@ const emit = defineEmits(['update:modelValue', 'change'])
 const isOpen = ref(false)
 const placement = ref<'bottom' | 'top'>('bottom')
 const containerRef = ref<HTMLElement | null>(null)
+const menuRef = ref<HTMLElement | null>(null)
 const menuStyle = ref<Record<string, string>>({})
 
 function updatePosition() {
@@ -58,6 +61,9 @@ function updatePosition() {
 const selectedOption = computed(() => {
     return props.options.find(opt => opt.value === props.modelValue)
 })
+
+/** What the closed trigger shows. An aria-label must contain it, or speech users cannot say what they see. */
+const triggerText = computed(() => selectedOption.value ? selectedOption.value.label : (props.placeholder))
 
 const themeClasses = computed(() => {
     const themes = {
@@ -100,45 +106,22 @@ const themeClasses = computed(() => {
     return themes[props.theme]
 })
 
-function toggle() {
-    if (!isOpen.value) {
-        updatePosition()
-        window.addEventListener('scroll', updatePosition, true)
-        window.addEventListener('resize', updatePosition)
-    } else {
-        cleanup()
-    }
-    isOpen.value = !isOpen.value
-}
-
-function close() {
-    cleanup()
-    isOpen.value = false
-}
-
-function cleanup() {
-    window.removeEventListener('scroll', updatePosition, true)
-    window.removeEventListener('resize', updatePosition)
-}
+const { toggle, close, onEscape } = useAnchoredMenu({ isOpen, containerRef, menuRef, updatePosition })
 
 function select(value: any) {
     emit('update:modelValue', value)
     emit('change', value)
     close()
 }
-
-onUnmounted(() => {
-    cleanup()
-})
 </script>
 
 <template>
-    <div class="relative" :class="widthClass" ref="containerRef">
-        <button :id="id" :aria-label="ariaLabel || undefined" @click="toggle" type="button" :disabled="disabled"
+    <div class="relative" :class="widthClass" ref="containerRef" @keydown.esc="onEscape">
+        <button :id="id" :aria-label="ariaLabel ? `${ariaLabel}: ${triggerText || $t('common.select_placeholder')}` : undefined" @click="toggle" type="button" :disabled="disabled"
             class="w-full flex items-center justify-between gap-2 font-bold border border-gray-100 rounded-xl px-3 py-2.5 bg-white hover:bg-gray-50 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50"
             :class="[themeClasses.ring, isOpen ? 'ring-4' : '', fontSizeClass]">
-            <span class="truncate" :class="modelValue !== '' && modelValue !== null && !disabled ? themeClasses.text : 'text-gray-400'">
-                {{ selectedOption ? selectedOption.label : (placeholder || $t('common.select_placeholder')) }}
+            <span class="truncate" :class="modelValue !== '' && modelValue !== null && !disabled ? themeClasses.text : 'text-gray-500'">
+                {{ triggerText || $t('common.select_placeholder') }}
             </span>
             <svg xmlns="http://www.w3.org/2000/svg" 
                 class="h-3.5 w-3.5 transition-transform duration-300 text-gray-400" 
@@ -148,10 +131,6 @@ onUnmounted(() => {
             </svg>
         </button>
 
-        <Teleport to="body">
-            <!-- Overlay to close when clicking outside -->
-            <div v-if="isOpen" class="fixed inset-0 z-[9998]" @click="close"></div>
-
             <transition
                 enter-active-class="transition duration-200 ease-out"
                 :enter-from-class="placement === 'bottom' ? 'transform scale-95 -translate-y-2 opacity-0' : 'transform scale-95 translate-y-2 opacity-0'"
@@ -160,8 +139,8 @@ onUnmounted(() => {
                 leave-from-class="transform scale-100 translate-y-0 opacity-100"
                 :leave-to-class="placement === 'bottom' ? 'transform scale-95 -translate-y-2 opacity-0' : 'transform scale-95 translate-y-2 opacity-0'"
             >
-                <div v-if="isOpen" 
-                    class="p-1.5 bg-white border rounded-2xl shadow-2xl overflow-y-auto no-scrollbar"
+                <div v-if="isOpen" ref="menuRef" v-top-layer popover="manual"
+                    class="top-layer-menu p-1.5 bg-white text-gray-900 border rounded-2xl shadow-2xl overflow-y-auto no-scrollbar"
                     :style="menuStyle"
                     :class="[
                         themeClasses.border,
@@ -181,7 +160,6 @@ onUnmounted(() => {
                     </div>
                 </div>
             </transition>
-        </Teleport>
     </div>
 </template>
 
