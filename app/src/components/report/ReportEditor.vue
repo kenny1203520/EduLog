@@ -1,25 +1,25 @@
 <template>
-    <div class="report-editor bg-white rounded-lg shadow-sm relative min-h-[400px]" :class="props.compact ? 'p-3' : 'p-4 sm:p-6'" @focusin="handleEditorFieldFocus" @focusout="handleEditorFieldBlur">
+    <div class="report-editor bg-surface-raised rounded-lg shadow-sm relative min-h-[400px]" :class="props.compact ? 'p-3' : 'p-4 sm:p-6'" @focusin="handleEditorFieldFocus" @focusout="handleEditorFieldBlur">
         <!-- Loading Overlay -->
         <div v-if="props.loading"
-            class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/60 backdrop-blur-[2px] rounded-lg transition-all duration-300">
-            <svg class="animate-spin h-10 w-10 text-emerald-500 mb-2" fill="none" viewBox="0 0 24 24">
+            class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-surface-raised/60 backdrop-blur-[2px] rounded-lg transition-all duration-300">
+            <svg class="animate-spin h-10 w-10 text-brand-ink mb-2" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                 <path class="opacity-75" fill="currentColor"
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
             </svg>
-            <span class="text-sm font-bold text-gray-500">{{ $t('report.loading_full') }}</span>
+            <span class="text-sm font-bold text-ink-muted">{{ $t('report.loading_full') }}</span>
         </div>
 
         <!-- Header (compact: title dropped, status and tools share one row) -->
         <div :class="props.compact ? 'mb-3 flex flex-wrap items-center gap-x-3 gap-y-1' : 'contents'" data-testid="report-editor-header">
         <div class="flex items-center justify-between gap-3">
-            <h3 v-if="!props.compact" class="text-lg font-semibold text-gray-800">
+            <h3 v-if="!props.compact" class="text-lg font-semibold text-ink">
                 {{ props.title || $t('report.editor.title') }}
             </h3>
             <div class="flex min-w-0 flex-wrap items-center justify-end gap-2">
-            <div v-if="onlineParticipantCount > 0" class="flex items-center gap-1 text-xs text-slate-500" aria-live="polite">
-                <span class="font-semibold text-emerald-700">{{ onlineParticipantCount }} online</span>
+            <div v-if="onlineParticipantCount > 0" class="flex items-center gap-1 text-xs text-ink-muted" aria-live="polite">
+                <span class="font-semibold text-brand-ink">{{ onlineParticipantCount }} online</span>
                 <span v-for="peer in activePeers.slice(0, 3)" :key="peer.clientId"
                     class="rounded-full px-2 py-0.5 font-medium"
                     :style="{ color: peer.user?.color, backgroundColor: (peer.user?.color || '#94a3b8') + '20' }">
@@ -41,7 +41,7 @@
         <div class="flex items-center gap-4">
             <!-- Reference Panel Toggle -->
             <button @click="showReferencePanel = !showReferencePanel"
-                class="text-sm font-medium text-gray-600 hover:text-indigo-600 flex items-center gap-1"
+                class="text-sm font-medium text-ink-muted hover:text-indigo-600 flex items-center gap-1"
                 :title="$t('report.reference_panel.title')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -53,7 +53,7 @@
 
 
             <button @click="showVersionHistoryModal = true"
-                class="text-sm font-medium text-gray-600 hover:text-blue-600 flex items-center gap-1"
+                class="text-sm font-medium text-ink-muted hover:text-blue-600 flex items-center gap-1"
                 :title="$t('report.editor.version_history_title')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -64,7 +64,7 @@
             </button>
 
             <button @click="openReportTemplateManagerModal" data-tour="report.templates"
-                class="text-sm font-medium text-gray-600 hover:text-emerald-700 flex items-center gap-1"
+                class="text-sm font-medium text-ink-muted hover:text-brand-ink flex items-center gap-1"
                 :title="$t('report.editor.templates')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -87,7 +87,7 @@
                 <span v-else-if="saveProblemStatus" :class="saveProblemStatus.className" role="status" data-testid="report-save-problem">
                     {{ saveProblemStatus.text }}
                 </span>
-                <span v-else-if="lastSaved" class="text-gray-500">
+                <span v-else-if="lastSaved" class="text-ink-muted">
                     {{ getLastSavedString() }}
                 </span>
                 <span v-else-if="hasUnsavedChanges" class="text-amber-600">
@@ -125,12 +125,12 @@
             <div :class="props.compact ? 'mb-4' : 'mb-6'">
                 <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center gap-2">
-                        <label v-if="false" :for="`${editorId}-lesson`" class="block text-sm font-medium text-gray-700">
+                        <label v-if="false" :for="`${editorId}-lesson`" class="block text-sm font-medium text-ink-muted">
                             {{ $t('report.editor.lesson_label') }}
                         </label>
                         <button type="button" @click="copyCourseInfo"
                             :disabled="!courseCopySelections.length || courseCopyLoading || props.loading"
-                            class="min-h-6 min-w-6 p-1 text-gray-500 hover:text-indigo-600 transition-colors disabled:opacity-50"
+                            class="min-h-6 min-w-6 p-1 text-ink-muted hover:text-indigo-600 transition-colors disabled:opacity-50"
                             :title="$t(courseCopySelections.length ? 'report.editor.copy_course_info' : 'report.editor.copy_course_select_lesson')"
                             :aria-label="$t('report.editor.copy_course_info')">
                             <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="h-4 w-4" fill="none"
@@ -139,10 +139,10 @@
                                     d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                             </svg>
                         </button>
-                        <span role="status" class="text-xs font-bold text-emerald-700">{{
+                        <span role="status" class="text-xs font-bold text-brand-ink">{{
                             justCopiedCourse ? $t('report.editor.copy_success_simple') : '' }}</span>
                         <button @click="openCourseCopyTemplateModal"
-                            class="p-1 text-gray-500 hover:text-indigo-600 transition-colors"
+                            class="p-1 text-ink-muted hover:text-indigo-600 transition-colors"
                             :title="$t('report.editor.copy_course_template_settings')">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
@@ -197,14 +197,14 @@
 
             <!-- Report External Link Input -->
             <div v-if="!props.compact" class="mb-4">
-                <label class="block text-xs font-medium text-gray-600 mb-1" for="edulog-reporteditor-225-17005">
+                <label class="block text-xs font-medium text-ink-muted mb-1" for="edulog-reporteditor-225-17005">
                     {{ $t('report.editor.report_link_label') }}
                 </label>
                 <div class="flex gap-2">
                     <input data-collab-field="external_link" type="url" v-model="reportExternalLink" placeholder="https://..."
-                        class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"  id="edulog-reporteditor-225-17005"/>
+                        class="flex-1 px-3 py-2 border border-line-strong rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500"  id="edulog-reporteditor-225-17005"/>
                     <a v-if="safeExternalHref(reportExternalLink)" :href="safeExternalHref(reportExternalLink) || undefined" target="_blank" rel="noopener noreferrer"
-                        class="flex items-center justify-center w-10 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 text-gray-600">
+                        class="flex items-center justify-center w-10 bg-surface border border-line rounded-lg hover:bg-surface-muted text-ink-muted">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -227,22 +227,22 @@
 
         <!-- Progress Letter (for lesson chapter record) -->
         <div v-if="false" class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
-            <label class="block text-sm font-medium text-gray-700 mb-3" for="edulog-reporteditor-308-22308">
+            <label class="block text-sm font-medium text-ink-muted mb-3" for="edulog-reporteditor-308-22308">
                 {{ $t('report.editor.progress_label') }}
             </label>
 
             <div class="mb-4">
                 <label class="flex items-center gap-2 cursor-pointer w-fit">
                     <input data-collab-field="completion" type="checkbox" v-model="isCompleted"
-                        class="w-5 h-5 text-amber-600 border-gray-300 rounded focus:ring-amber-500"  id="edulog-reporteditor-308-22308"/>
-                    <span class="text-sm font-medium text-gray-700">{{ $t('report.editor.lesson_completed') }}</span>
+                        class="w-5 h-5 text-amber-600 border-line-strong rounded focus:ring-amber-500"  id="edulog-reporteditor-308-22308"/>
+                    <span class="text-sm font-medium text-ink-muted">{{ $t('report.editor.lesson_completed') }}</span>
                 </label>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <!-- Start Progress -->
                 <div>
-                    <label class="block text-xs font-medium text-gray-600 mb-1" for="edulog-reporteditor-323-23049">
+                    <label class="block text-xs font-medium text-ink-muted mb-1" for="edulog-reporteditor-323-23049">
                         {{ $t('report.editor.progress_start_label') }}
                     </label>
                     <BaseDropdown data-collab-field="progress" v-model="progressStart" :options="progressOptions" theme="amber"  id="edulog-reporteditor-323-23049"/>
@@ -250,7 +250,7 @@
 
                 <!-- End Progress -->
                 <div>
-                    <label class="block text-xs font-medium text-gray-600 mb-1" for="edulog-reporteditor-331-23445">
+                    <label class="block text-xs font-medium text-ink-muted mb-1" for="edulog-reporteditor-331-23445">
                         {{ $t('report.editor.progress_end_label') }}
                     </label>
                     <BaseDropdown data-collab-field="progress" v-model="progressEnd" :options="progressOptions" theme="amber"  id="edulog-reporteditor-331-23445"/>
@@ -274,7 +274,7 @@
         <!-- Evaluation Section -->
         <div class="flex flex-wrap gap-4 mb-6">
             <div class="flex-1 min-w-[165px]">
-                <p class="block text-sm font-medium text-gray-700 mb-2">
+                <p class="block text-sm font-medium text-ink-muted mb-2">
                     {{ $t('report.editor.class_participation_label') }}
                 </p>
                 <div class="flex items-center gap-2">
@@ -282,7 +282,7 @@
                 </div>
             </div>
             <div class="flex-1 min-w-[165px]">
-                <p class="block text-sm font-medium text-gray-700 mb-2">
+                <p class="block text-sm font-medium text-ink-muted mb-2">
                     {{ $t('report.editor.classroom_behavior_label') }}
                 </p>
                 <div class="flex items-center gap-2">
@@ -293,16 +293,16 @@
 
         <!-- Editor Font Size Stepper -->
         <div v-if="!props.compact" class="flex items-center gap-4 mb-4 justify-end">
-            <div class="flex items-center gap-1 bg-gray-50 border border-gray-100 rounded-xl p-1 shadow-sm select-none touch-manipulation">
+            <div class="flex items-center gap-1 bg-surface border border-line rounded-xl p-1 shadow-sm select-none touch-manipulation">
                 <button @click="preferences.adjustEditorScale(-preferences.STEP)"
-                    class="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all font-bold text-xs shadow-sm">
+                    class="w-8 h-8 flex items-center justify-center rounded-lg bg-surface-raised border border-line text-ink-muted hover:text-brand-ink hover:border-brand-200 hover:bg-brand-soft transition-all font-bold text-xs shadow-sm">
                     -A
                 </button>
                 <div class="px-3 min-w-[3.5rem] text-center">
-                    <span class="text-xs font-bold text-emerald-700">{{ preferences.editorFontScale }}%</span>
+                    <span class="text-xs font-bold text-brand-ink">{{ preferences.editorFontScale }}%</span>
                 </div>
                 <button @click="preferences.adjustEditorScale(preferences.STEP)"
-                    class="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all font-bold text-xs shadow-sm">
+                    class="w-8 h-8 flex items-center justify-center rounded-lg bg-surface-raised border border-line text-ink-muted hover:text-brand-ink hover:border-brand-200 hover:bg-brand-soft transition-all font-bold text-xs shadow-sm">
                     +A
                 </button>
             </div>
@@ -310,7 +310,7 @@
 
         <!-- Contact Notes -->
         <div class="mb-6">
-            <div class="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+            <div class="block text-sm font-medium text-ink-muted mb-2 flex items-center gap-2">
                 <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
@@ -318,7 +318,7 @@
                 {{ $t('report.editor.contact_notes_label') }}
                 <button v-if="props.compact && preferences.editorSettings.formattingEnabled" type="button" data-testid="format-toggle-contact"
                     class="ml-auto inline-flex min-h-[36px] cursor-pointer items-center rounded-md px-2 text-xs font-semibold transition-colors duration-200"
-                    :class="panelUi.toolbars.contact ? 'bg-emerald-50 text-emerald-700' : 'text-gray-500 hover:bg-gray-100'"
+                    :class="panelUi.toolbars.contact ? 'bg-brand-soft text-brand-ink' : 'text-ink-muted hover:bg-surface-muted'"
                     :aria-pressed="panelUi.toolbars.contact" :aria-label="$t('report.editor.formatting_toggle_label', { field: $t('report.editor.contact_notes_label') })"
                     @click.prevent="panelUi.toolbars.contact = !panelUi.toolbars.contact">{{ $t('report.editor.formatting_toggle') }}</button>
             </div>
@@ -355,16 +355,16 @@
 
         <!-- Class Notes -->
         <div class="mb-6">
-            <div class="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+            <div class="block text-sm font-medium text-ink-muted mb-2 flex items-center gap-2">
                 <svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
                 {{ $t('report.editor.class_notes_label') }}
-                <span class="text-xs text-gray-500 font-normal">{{ $t('report.editor.class_notes_subtitle') }}</span>
+                <span class="text-xs text-ink-muted font-normal">{{ $t('report.editor.class_notes_subtitle') }}</span>
                 <button v-if="props.compact && preferences.editorSettings.formattingEnabled" type="button" data-testid="format-toggle-class"
                     class="ml-auto inline-flex min-h-[36px] cursor-pointer items-center rounded-md px-2 text-xs font-semibold transition-colors duration-200"
-                    :class="panelUi.toolbars.class ? 'bg-emerald-50 text-emerald-700' : 'text-gray-500 hover:bg-gray-100'"
+                    :class="panelUi.toolbars.class ? 'bg-brand-soft text-brand-ink' : 'text-ink-muted hover:bg-surface-muted'"
                     :aria-pressed="panelUi.toolbars.class" :aria-label="$t('report.editor.formatting_toggle_label', { field: $t('report.editor.class_notes_label') })"
                     @click.prevent="panelUi.toolbars.class = !panelUi.toolbars.class">{{ $t('report.editor.formatting_toggle') }}</button>
             </div>
@@ -401,30 +401,30 @@
 
         <!-- Learning Report (Main Content) -->
         <div class="mb-6">
-            <div class="block text-sm font-medium text-gray-700 mb-2 flex items-center justify-between">
+            <div class="block text-sm font-medium text-ink-muted mb-2 flex items-center justify-between">
                 <span class="flex items-center gap-2">
-                    <svg class="w-5 h-5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-5 h-5 text-brand-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     {{ $t('report.editor.learning_report_label') }}
-                    <span class="text-xs text-gray-500 font-normal">{{ $t('report.editor.learning_report_subtitle')
+                    <span class="text-xs text-ink-muted font-normal">{{ $t('report.editor.learning_report_subtitle')
                         }}</span>
                 </span>
                 <span class="flex items-center gap-3">
                     <button v-if="props.compact && preferences.editorSettings.formattingEnabled" type="button" data-testid="format-toggle-learning"
                     class="inline-flex min-h-[36px] cursor-pointer items-center rounded-md px-2 text-xs font-semibold transition-colors duration-200"
-                    :class="panelUi.toolbars.learning ? 'bg-emerald-50 text-emerald-700' : 'text-gray-500 hover:bg-gray-100'"
+                    :class="panelUi.toolbars.learning ? 'bg-brand-soft text-brand-ink' : 'text-ink-muted hover:bg-surface-muted'"
                     :aria-pressed="panelUi.toolbars.learning" :aria-label="$t('report.editor.formatting_toggle_label', { field: $t('report.editor.learning_report_label') })"
                     @click.prevent="panelUi.toolbars.learning = !panelUi.toolbars.learning">{{ $t('report.editor.formatting_toggle') }}</button>
-                    <span v-if="wordCount > 0" class="text-xs text-gray-500">
+                    <span v-if="wordCount > 0" class="text-xs text-ink-muted">
                         {{ wordCount }} {{ $t('report.editor.word_count') }} · {{ characterCount }} {{
                             $t('report.editor.character_count') }}
                     </span>
                     <button v-if="!props.disabled" type="button" data-testid="ai-panel-open" data-tour="report.ai-open"
                         :disabled="!props.reportId"
                         :title="props.reportId ? $t('ai.open_button_hint') : $t('ai.open_button_disabled')"
-                        class="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-sm font-semibold text-emerald-700 transition-colors duration-200 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+                        class="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-soft px-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:bg-brand-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
                         @click.prevent="showAiPanel = true">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -435,7 +435,7 @@
                 </span>
             </div>
             <div class="rounded-lg transition-shadow duration-700 motion-reduce:transition-none" data-tour="report.content"
-                :class="aiInsertFlash ? 'ring-2 ring-emerald-400 ring-offset-2' : ''">
+                :class="aiInsertFlash ? 'ring-2 ring-brand-400 ring-offset-2' : ''">
             <CollaborativeTextEditor
                 :key="'collab-content'"
                 ref="contentEditor"
@@ -477,7 +477,7 @@
         <!-- Manual Save Button (Optional) -->
         <div v-if="showManualSave" class="mt-4">
             <button @click="() => saveNow()" :disabled="isSaving || !hasUnsavedChanges || !canSave"
-                class="px-4 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                class="px-4 py-2 bg-brand-700 text-white rounded-lg hover:bg-brand-800 disabled:opacity-50 disabled:cursor-not-allowed transition">
                 {{ isSaving ? $t('report.saving') : $t('report.editor.save_now') }}
             </button>
         </div>

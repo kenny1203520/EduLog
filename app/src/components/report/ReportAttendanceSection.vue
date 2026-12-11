@@ -39,7 +39,7 @@ const absenceReasonOptions = computed(() => [
 
 <template>
     <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-        <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+        <h4 class="font-semibold text-ink mb-3 flex items-center gap-2">
             <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -51,26 +51,26 @@ const absenceReasonOptions = computed(() => [
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="radio" value="pending" v-model="attendanceStatus"
                     :disabled="disabled || isSystemManagedAbsence"
-                    class="w-4 h-4 text-gray-500 border-gray-300 focus:ring-gray-400" />
-                <span class="text-sm font-medium text-gray-700">{{ $t('attendance.pending') }}</span>
+                    class="w-4 h-4 text-ink-muted border-line-strong focus:ring-line-strong" />
+                <span class="text-sm font-medium text-ink-muted">{{ $t('attendance.pending') }}</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="radio" value="present" v-model="attendanceStatus"
                     :disabled="disabled || isSystemManagedAbsence"
-                    class="w-4 h-4 text-emerald-700 border-gray-300 focus:ring-emerald-500" />
-                <span class="text-sm font-medium text-gray-700">{{ $t('attendance.present') }}</span>
+                    class="w-4 h-4 text-brand-ink border-line-strong focus:ring-brand-500" />
+                <span class="text-sm font-medium text-ink-muted">{{ $t('attendance.present') }}</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="radio" value="absent" v-model="attendanceStatus"
                     :disabled="disabled || isSystemManagedAbsence"
-                    class="w-4 h-4 text-red-600 border-gray-300 focus:ring-red-500" />
-                <span class="text-sm font-medium text-gray-700">{{ $t('attendance.absent') }}</span>
+                    class="w-4 h-4 text-red-600 border-line-strong focus:ring-red-500" />
+                <span class="text-sm font-medium text-ink-muted">{{ $t('attendance.absent') }}</span>
             </label>
         </div>
 
         <!-- Absence Reason (conditional) -->
         <div v-if="attendanceStatus === 'absent'" class="mt-3">
-            <label :for="`${editorId}-absence-reason`" class="block text-sm font-medium text-gray-700 mb-2">
+            <label :for="`${editorId}-absence-reason`" class="block text-sm font-medium text-ink-muted mb-2">
                 {{ $t('report.editor.absence_reason_label') }} <span class="text-red-600">*</span>
             </label>
 

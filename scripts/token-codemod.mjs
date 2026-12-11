@@ -13,7 +13,8 @@
  *   text  900, 800, 950            -> text-ink
  *         700, 600, 500, 400       -> text-ink-muted
  *         brand-500 .. brand-950   -> text-brand-ink
- *   bg    white                    -> bg-surface-raised
+ *   bg    white                    -> bg-surface-raised (white/5 .. white/30 stays:
+ *                                     it highlights a coloured element)
  *         50                       -> bg-surface
  *         100                      -> bg-surface-muted
  *         200                      -> bg-line
@@ -59,6 +60,10 @@ const LINE = new Set(['50', '100', '200'])
 const LINE_STRONG = new Set(['300', '400'])
 const BORDER = '(border(?:-[trblxyse])?|divide|ring|outline)'
 
+// White at 30% or less is a highlight on a coloured or dark element (a toast
+// button, a hero gradient), not a surface: it stays white in both themes.
+const isOverlay = (opacity) => opacity !== undefined && Number(opacity.slice(1)) <= 30
+
 const fieldBorders = rule(BORDER, `${NEUTRAL}-(50|100|200|300|400)`, (prefix) => `${prefix}-line-strong`)
 
 const RULES = [
@@ -66,11 +71,11 @@ const RULES = [
         TEXT_INK.has(shade) ? 'text-ink' : TEXT_MUTED.has(shade) ? 'text-ink-muted' : `text-gray-${shade}`),
     rule('text', 'brand-(500|600|700|800|900|950)', () => 'text-brand-ink'),
     rule('placeholder(?::text)?', `${NEUTRAL}-(300|400|500|600)`, () => 'placeholder:text-ink-muted'),
-    rule('bg', 'white', () => 'bg-surface-raised'),
+    rule('bg', 'white', (opacity) => (isOverlay(opacity) ? `bg-white` : 'bg-surface-raised')),
     rule('bg', `${NEUTRAL}-(50|100|200)`, (shade) =>
         ({ 50: 'bg-surface', 100: 'bg-surface-muted', 200: 'bg-line' })[shade]),
     rule('bg', 'brand-(50|100)', (shade) => (shade === '50' ? 'bg-brand-soft' : 'bg-brand-muted')),
-    rule('(from|via|to)', 'white', (prefix) => `${prefix}-surface-raised`),
+    rule('(from|via|to)', 'white', (prefix, opacity) => (isOverlay(opacity) ? `${prefix}-white` : `${prefix}-surface-raised`)),
     rule('(from|via|to)', `${NEUTRAL}-50`, (prefix) => `${prefix}-surface`),
     rule('(from|via|to)', 'brand-50', (prefix) => `${prefix}-brand-soft`),
     rule(BORDER, `${NEUTRAL}-(\\d+)`, (prefix, shade) =>

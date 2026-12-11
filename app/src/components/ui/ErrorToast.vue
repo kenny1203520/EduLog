@@ -43,7 +43,7 @@ async function copyCode() {
             <div class="mt-1 flex items-center gap-2">
                 <code class="min-w-0 flex-1 break-all rounded bg-black/20 px-1.5 py-1 font-mono text-[11px]">{{ code }}</code>
                 <button type="button" @click="copyCode"
-                    class="min-h-8 shrink-0 rounded-lg bg-surface-raised/20 px-2 font-bold transition-colors hover:bg-surface-raised/30 focus-visible:ring-2 focus-visible:ring-white cursor-pointer">
+                    class="min-h-8 shrink-0 rounded-lg bg-white/20 px-2 font-bold transition-colors hover:bg-white/30 focus-visible:ring-2 focus-visible:ring-white cursor-pointer">
                     {{ copied ? labels.copied : labels.copy }}
                 </button>
             </div>
