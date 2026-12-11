@@ -9,7 +9,7 @@ const router = createRouter({
     { path: '/dashboard/student/:id', name: 'student', component: { template: '<div />' } },
     { path: '/login', name: 'login', component: { template: '<div />' } },
     { path: '/account-disabled', name: 'account-disabled', component: { template: '<div />' } },
-    { path: '/:pathMatch(.*)*', redirect: '/dashboard' }
+    { path: '/:pathMatch(.*)*', name: 'not-found', component: { template: '<div />' } }
   ]
 })
 

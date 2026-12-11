@@ -223,7 +223,7 @@ onMounted(async () => {
             </template>
         </BasePageHeader>
 
-        <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <dl data-tour="teachers.stats" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div v-for="stat in stats" :key="stat.key" class="rounded-2xl border border-slate-200 bg-white px-4 py-3">
                 <dt class="text-xs font-bold text-slate-500">{{ stat.label }}</dt>
                 <dd class="mt-1 text-2xl font-black tabular-nums text-slate-900">{{ stat.value }}</dd>
@@ -289,13 +289,13 @@ onMounted(async () => {
                     </div>
                 </div>
                 <template v-else>
-                    <TeacherListTable :items="items" :selected-id="selected?.id ?? null" :checked-ids="checkedIds" :selectable="canDelete"
+                    <TeacherListTable data-tour="teachers.list" :items="items" :selected-id="selected?.id ?? null" :checked-ids="checkedIds" :selectable="canDelete"
                         :aria-busy="loading" @select="select" @toggle="toggle" @toggle-page="togglePage" />
                     <Pagination v-if="total > 0" v-model="page" v-model:per-page="perPage" :total-items="total" />
                 </template>
             </section>
 
-            <TeacherDetailPane v-if="selected" :key="selected.id" :teacher="selected" class="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]"
+            <TeacherDetailPane v-if="selected" :key="selected.id" data-tour="teachers.detail" :teacher="selected" class="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]"
                 :can-edit="canUpdate" :can-archive="canArchive" :can-delete="canDelete" :can-link-account="canSensitive"
                 :can-assign="canAssign" :can-read-contact="canReadContact"
                 @close="closeDetail" @edit="openEdit" @link-account="linkingTeacherId = selected.id"

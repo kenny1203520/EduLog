@@ -331,9 +331,11 @@
         <div v-else-if="viewMode === 'calendar' || panel" class="grid grid-cols-1 gap-6" :class="{ 'lg:grid-cols-2': !panel }">
             <!-- Calendar Section -->
             <div v-if="!panel" class="lg:col-span-1">
-                <OccurrenceCalendar :occurrences="occurrences" :existing-report-ids="existingReportIds"
-                    :occurrence-statuses="occurrenceStatuses"
-                    :model-value="selectedOccurrence?.occurrenceDate || null" @select-occurrence="selectOccurrence" />
+                <div data-tour="reports.calendar">
+                    <OccurrenceCalendar :occurrences="occurrences" :existing-report-ids="existingReportIds"
+                        :occurrence-statuses="occurrenceStatuses"
+                        :model-value="selectedOccurrence?.occurrenceDate || null" @select-occurrence="selectOccurrence" />
+                </div>
 
                 <!-- Class Context Info (Bottom Left) -->
                 <div v-if="enrollmentInfo" class="mt-6 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">

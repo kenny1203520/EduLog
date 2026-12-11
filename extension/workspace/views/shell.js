@@ -64,7 +64,7 @@ function readStep() {
       h('div', { class: 'field' }, say(h('span', { class: 'lbl' }), 'ws.range'), check('all-history', 'ws.allHistory', true),
         h('div', { class: 'date-range' }, field('ws.dateFrom', 'date-from', input('date-from', 'date', { required: true, disabled: true })), field('ws.dateTo', 'date-to', input('date-to', 'date', { required: true, disabled: true })))),
       h('div', { class: 'field' }, say(h('span', { class: 'lbl' }), 'ws.historyLabel'), check('read-history', 'ws.readHistory', true)),
-      h('div', { class: 'field' }, say(h('span', { class: 'lbl' }), 'ws.internalLabel'), check('include-internal-notes', 'ws.internalNotes')),
+      h('div', { class: 'field' }, say(h('span', { class: 'lbl' }), 'ws.internalLabel'), check('include-internal-notes', 'ws.internalNotes', true)),
       h('div', { class: 'field', id: 'source-picker' }, label('ws.sourceTab', 'source-tab'), select('source-tab'), h('p', { id: 'source-label', class: 'caption', 'data-source-raw': '' }))))
   return h('section', { id: 'import-scope', class: 'step-body' },
     h('section', { class: 'panel', 'aria-labelledby': 'read-title' },

@@ -507,7 +507,7 @@ function closeModal() {
                         </button>
                     </div>
 
-                    <div
+                    <div data-tour="holidays.tabs"
                         class="flex bg-gray-100/80 p-1 rounded-2xl border border-gray-100 shadow-inner w-full lg:w-auto overflow-x-auto shrink-0">
                         <button @click="activeTab = 'closures'"
                             class="flex-1 lg:flex-none px-4 sm:px-5 py-2 rounded-xl text-[10px] sm:text-xs font-black transition-all uppercase tracking-widest whitespace-nowrap"
@@ -522,7 +522,7 @@ function closeModal() {
                     </div>
                 </div>
 
-                <button v-if="capabilities.can('teaching.holidays.create')" @click="openAddModal()"
+                <button v-if="capabilities.can('teaching.holidays.create')" data-tour="holidays.add" @click="openAddModal()"
                     class="bg-emerald-600 text-white px-6 py-3 rounded-2xl hover:bg-emerald-700 transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-200 font-bold active:scale-95 w-full lg:w-auto shrink-0">
                     <span class="text-xl leading-none">+</span>
                     {{ activeTab === 'teacherLeaves' ? t('holiday.add_teacher_leave') : t('holiday.add_closure') }}
@@ -565,7 +565,7 @@ function closeModal() {
 
         <!-- CLOSURES TAB -->
         <template v-else-if="activeTab === 'closures'">
-            <div v-if="closureHolidays.length > 0"
+            <div v-if="closureHolidays.length > 0" data-tour="holidays.list"
                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 <div v-for="holiday in closureHolidays" :key="holiday.id"
                     class="bg-white rounded-[2rem] border border-gray-100 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group relative overflow-hidden">
@@ -900,7 +900,7 @@ function closeModal() {
         <!-- Add/Edit Modal -->
         <div v-if="isAddModalOpen"
             class="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4">
-            <div
+            <div data-tour="holidays.form"
                 class="bg-white p-10 rounded-[2.5rem] w-full max-w-lg shadow-2xl animate-in zoom-in fade-in duration-300 overflow-y-auto max-h-[90vh]">
                 <h3 class="text-3xl font-black text-gray-900 mb-8 tracking-tight">
                     {{ editingId ? $t('common.edit') :

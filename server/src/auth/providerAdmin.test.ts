@@ -34,12 +34,12 @@ const create = {
 }
 const json = (value: unknown, status = 200) => Response.json(value, { status })
 
-async function harness(options: { permitted?: boolean; enabled?: boolean; authenticatedAt?: number; blockedTokenOrigin?: boolean } = {}) {
+async function harness(options: { permitted?: boolean; enabled?: boolean; authenticatedAt?: number; blockedTokenOrigin?: boolean; allowedOrigins?: string; provider?: Partial<typeof provider> } = {}) {
   const config = testConfig({
     SUPABASE_JWT_SECRET: jwtSecret,
     GOTRUE_INTERNAL_URL: 'http://gotrue.test',
     AUTH_PROVIDER_ADMIN_ENABLED: String(options.enabled ?? true),
-    AUTH_PROVIDER_ALLOWED_ORIGINS: origin,
+    AUTH_PROVIDER_ALLOWED_ORIGINS: options.allowedOrigins ?? origin,
   })
   const app = express()
   app.use(express.json(), requestContext(pino({ level: 'silent' })))
@@ -48,6 +48,10 @@ async function harness(options: { permitted?: boolean; enabled?: boolean; authen
     next()
   })
   const adminClient = {
+    rpc: async (name: string, args: { p_provider: string }) => {
+      expect(name).toBe('auth_provider_identity_usage')
+      return { data: [{ linked: args.p_provider === key ? 3 : 0, sole_method: args.p_provider === key ? 1 : 0 }], error: null }
+    },
     auth: { getUser: async () => ({ data: { user: { id: userId } }, error: null }) },
     from: () => ({
       select: () => ({
@@ -58,7 +62,7 @@ async function harness(options: { permitted?: boolean; enabled?: boolean; authen
     }),
   }
   const calls: Array<{ method: string; data: unknown }> = []
-  let current = { ...provider }
+  let current = { ...provider, ...options.provider }
   const fetcher = vi.fn(async (input: URL | string | globalThis.Request, init: RequestInit = {}) => {
     const url = new URL(input instanceof globalThis.Request ? input.url : String(input))
     const method = input instanceof globalThis.Request ? input.method : init.method ?? 'GET'
@@ -80,6 +84,10 @@ async function harness(options: { permitted?: boolean; enabled?: boolean; authen
     if (url.origin !== 'http://gotrue.test') throw new Error('unexpected origin')
     expect((init.headers as Record<string, string>).authorization).toBe('Bearer service-role-test-key')
     if (method === 'GET') return json(url.pathname === '/admin/custom-providers' ? { providers: [current] } : current)
+    if (method === 'DELETE') {
+      calls.push({ method, data: decodeURIComponent(url.pathname) })
+      return new Response(null, { status: 204 })
+    }
     const data = JSON.parse(String(init.body))
     calls.push({ method, data })
     current = { ...current, ...data }
@@ -105,6 +113,8 @@ async function harness(options: { permitted?: boolean; enabled?: boolean; authen
     get: () => session(socket.get(prefix)),
     post: (csrf?: boolean) => session(socket.post(prefix), csrf),
     patch: () => session(socket.patch(prefix + '/' + encodeURIComponent(key))),
+    detail: (suffix = '') => session(socket.get(prefix + '/' + encodeURIComponent(key) + suffix)),
+    remove: () => session(socket.delete(prefix + '/' + encodeURIComponent(key))),
     calls,
   }
 }
@@ -124,6 +134,15 @@ describe('provider administration', () => {
     expect(response.text).not.toContain(provider.client_id)
   })
 
+  it('names the deployment variables that keep management disabled', async () => {
+    const ready = await (await harness()).get().expect(200)
+    expect(ready.body.data.missing).toEqual([])
+    const noOrigins = await (await harness({ allowedOrigins: '' })).get().expect(200)
+    expect(noOrigins.body.data).toMatchObject({ enabled: false, missing: ['EDULOG_AUTH_PROVIDER_ALLOWED_ORIGINS'] })
+    const off = await (await harness({ enabled: false, allowedOrigins: '' })).get().expect(200)
+    expect(off.body.data.missing).toEqual(['EDULOG_AUTH_PROVIDER_ADMIN_ENABLED', 'EDULOG_AUTH_PROVIDER_ALLOWED_ORIGINS'])
+  })
+
   it('saves a discovery-URL-only OIDC draft and enables only after callback confirmation', async () => {
     const app = await harness()
     const draft = await app.post().send(create).expect(201)
@@ -139,6 +158,61 @@ describe('provider administration', () => {
       { method: 'PUT', data: { client_secret: 'next-secret' } },
       { method: 'PUT', data: { enabled: false } },
     ])
+  })
+
+  it('returns current endpoints for editing without client credentials', async () => {
+    const app = await harness()
+    const response = await app.detail().expect(200)
+    expect(response.body.data).toMatchObject({ identifier: key, issuer, discovery_url: discoveryUrl })
+    expect(response.text).not.toContain(provider.client_secret)
+    expect(response.text).not.toContain(provider.client_id)
+  })
+
+  it('edits only the submitted fields and re-validates OIDC discovery', async () => {
+    const app = await harness()
+    await app.patch().send({ action: 'edit', name: 'School SSO', client_id: 'next-client', issuer }).expect(200)
+    expect(app.calls).toEqual([{ method: 'PUT', data: { name: 'School SSO', client_id: 'next-client', issuer, discovery_url: discoveryUrl } }])
+  })
+
+  it('renames an enabled provider but requires disabling before connection changes', async () => {
+    const app = await harness({ provider: { enabled: true } })
+    await app.patch().send({ action: 'edit', name: 'Renamed' }).expect(200)
+    const blocked = await app.patch().send({ action: 'edit', client_id: 'next-client' }).expect(409)
+    expect(blocked.body.error.code).toBe('AUTH_PROVIDER_MUST_BE_DISABLED')
+    expect(app.calls).toEqual([{ method: 'PUT', data: { name: 'Renamed' } }])
+  })
+
+  it.each([
+    [{ action: 'edit' }, 422, 'AUTH_PROVIDER_NO_CHANGES'],
+    [{ action: 'edit', token_url: origin + '/token' }, 422, 'AUTH_PROVIDER_URL_INVALID'],
+    [{ action: 'edit', identifier: 'custom:other' }, 422, 'VALIDATION_FAILED'],
+    [{ action: 'edit', issuer: 'https://other.example.test/' }, 422, 'AUTH_PROVIDER_ORIGIN_BLOCKED'],
+  ] as const)('rejects an invalid edit %#', async (body, status, code) => {
+    const app = await harness()
+    const response = await app.patch().send(body).expect(status)
+    if (code !== 'VALIDATION_FAILED') expect(response.body.error.code).toBe(code)
+    expect(app.calls).toHaveLength(0)
+  })
+
+  it('reports how many accounts are linked to a provider', async () => {
+    const app = await harness()
+    const response = await app.detail('/usage').expect(200)
+    expect(response.body.data).toEqual({ linked: 3, sole_method: 1 })
+  })
+
+  it('deletes a disabled provider only after the identifier is typed', async () => {
+    const app = await harness()
+    const mismatch = await app.remove().send({ confirm_identifier: 'custom:other' }).expect(422)
+    expect(mismatch.body.error.code).toBe('AUTH_PROVIDER_CONFIRMATION_MISMATCH')
+    await app.remove().send({ confirm_identifier: key }).expect(204)
+    expect(app.calls).toEqual([{ method: 'DELETE', data: '/admin/custom-providers/' + key }])
+  })
+
+  it('refuses to delete an enabled provider', async () => {
+    const app = await harness({ provider: { enabled: true } })
+    const response = await app.remove().send({ confirm_identifier: key }).expect(409)
+    expect(response.body.error.code).toBe('AUTH_PROVIDER_MUST_BE_DISABLED')
+    expect(app.calls).toHaveLength(0)
   })
 
   it('rejects discovery advertising a token endpoint outside the approved origins', async () => {

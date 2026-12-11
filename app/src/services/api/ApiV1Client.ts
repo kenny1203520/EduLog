@@ -53,15 +53,34 @@ export async function csrfToken(baseUrl = '/api') {
   return servedCsrfToken || serveCsrfToken(baseUrl.replace(/\/$/, ''))
 }
 
+export type ApiSandboxRequest = { method: string; path: string; body: unknown }
+/**
+ * A stand-in backend (the tutorial sandbox). It answers a request, or returns
+ * null to let it reach the real API. It may throw an {@link ApiV1Error}.
+ */
+export type ApiSandbox = (request: ApiSandboxRequest) => Promise<ApiEnvelope<unknown> | null>
+let apiSandbox: ApiSandbox | null = null
+/** Routes every sandboxed client through `sandbox` (null restores the real API). */
+export function installApiSandbox(sandbox: ApiSandbox | null) { apiSandbox = sandbox }
+export function apiSandboxInstalled() { return apiSandbox !== null }
+
 export class ApiV1Client {
-  private readonly baseUrl: string; private readonly sameOrigin: boolean
-  constructor(baseUrl = '/api') { this.baseUrl = baseUrl.replace(/\/$/, ''); this.sameOrigin = baseUrl.startsWith('/') }
+  private readonly baseUrl: string; private readonly sameOrigin: boolean; private readonly sandboxed: boolean
+  /** `sandboxed: false` makes a client that always reaches the real API, even during a tutorial. */
+  constructor(baseUrl = '/api', options: { sandboxed?: boolean } = {}) { this.baseUrl = baseUrl.replace(/\/$/, ''); this.sameOrigin = baseUrl.startsWith('/'); this.sandboxed = options.sandboxed ?? true }
   async request<T>(path: string, options: ApiRequestOptions = {}): Promise<ApiEnvelope<T>> {
     return this.requestAttempt<T>(path, options, true)
   }
 
   private async requestAttempt<T>(path: string, options: ApiRequestOptions, allowAuthRecovery: boolean, preservedIdempotencyKey?: string, allowCsrfRetry = true): Promise<ApiEnvelope<T>> {
     const method = (options.method ?? 'GET').toUpperCase(); const requestId = createRequestId(); const headers = new Headers(options.headers)
+    if (this.sandboxed && apiSandbox) {
+      const answer = await apiSandbox({ method, path: path.startsWith('/') ? path : `/${path}`, body: options.body })
+      if (answer) {
+        if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && options.changesData !== false && typeof window !== 'undefined') window.dispatchEvent(new Event('edulog:api-mutation'))
+        return answer as ApiEnvelope<T>
+      }
+    }
     headers.set('Accept', 'application/json'); headers.set('X-Request-Id', requestId); headers.set('traceparent', createTraceparent())
     // Requests made while nobody is using the page must not keep an idle session alive.
     if (isBackgroundActivity()) headers.set('X-EduLog-Background', '1')

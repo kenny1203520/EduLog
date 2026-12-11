@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-alpha.12] - 2026-12-10
+
+### Added
+- Add guided tutorials with a practice sandbox: 12 lessons, shown by page permission, that run against in-browser demo data and save progress on the server.
+- Sync source-site reports into EduLog: previous admissions become classless source enrollments, and reports without a matching session appear as unscheduled reports in the student report list.
+- Add "take all from source" and "keep all EduLog" decisions to the extension diff review.
+- Redesign the landing page and add privacy, terms and accessibility pages, cookie consent, a real 404 page and SEO metadata.
+- Add a dedicated sign-in methods card with QR-code authenticator enrollment, passkey capability detection and a single auto-submitting MFA code field.
+
+### Changed
+- Simplify the extension popup to one URL field for pairing, with shorter pairing and settings copy. The browser connection name can be renamed in EduLog afterwards.
+
+### Fixed
+- Load the Homework Check comparison group from every readable student instead of a capped student list.
+- Stop student credential and contact updates from failing with `UNKNOWN_FIELD`.
+- Remove unfinished authenticator enrollments and accept empty GoTrue OAuth client lists.
+
+### Security
+- Update `ws` and `vue-i18n` past newly reported high-severity advisories.
+
+### Deployment
+- Apply migrations through 1000188 before deploying the matching API, frontend and extension.
+- Set `EDULOG_WEB_BASE_URL` and the operator and legal settings for the public pages, and review the legal templates before going live.
+
 ## [2.0.0-alpha.11] - 2026-11-19
 
 ### Added

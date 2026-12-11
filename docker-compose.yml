@@ -745,6 +745,13 @@ services:
       EDULOG_HTTPS_PORT: ${EDULOG_HTTPS_PORT:-4174}
       EDULOG_HSTS_HEADER: "${EDULOG_HSTS_HEADER:-}"
       EDULOG_CSP_HEADER: "${EDULOG_CSP_HEADER:-}"
+      # Public site URL and operator details for SEO tags, sitemap and the legal pages.
+      EDULOG_WEB_BASE_URL: ${EDULOG_WEB_BASE_URL}
+      EDULOG_OPERATOR_NAME: "${EDULOG_OPERATOR_NAME:-}"
+      EDULOG_CONTACT_EMAIL: "${EDULOG_CONTACT_EMAIL:-}"
+      EDULOG_PRIVACY_POLICY_URL: "${EDULOG_PRIVACY_POLICY_URL:-}"
+      EDULOG_TERMS_URL: "${EDULOG_TERMS_URL:-}"
+      EDULOG_LEGAL_EFFECTIVE_DATE: "${EDULOG_LEGAL_EFFECTIVE_DATE:-}"
       # Extension side panel: these exact extension origins may frame the web app (defaults to the API allowlist).
       EDULOG_FRAME_ANCESTORS: "${EDULOG_FRAME_ANCESTORS:-}"
       API_EXTENSION_ALLOWED_ORIGINS: ${API_EXTENSION_ALLOWED_ORIGINS:-}

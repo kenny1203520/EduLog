@@ -1,2 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /api/
+
+Sitemap: __EDULOG_SITE_URL__/sitemap.xml
