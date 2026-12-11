@@ -87,7 +87,7 @@ async function tabWalk(page, { stops = 80, must = [] } = {}) {
       while (e?.shadowRoot?.activeElement) e = e.shadowRoot.activeElement
       if (!e || e === document.body) return null
       const style = getComputedStyle(e), box = e.getBoundingClientRect()
-      const ring = (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0) || (style.boxShadow && style.boxShadow !== 'none')
+      const ring = (style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0) || (style.boxShadow && style.boxShadow !== 'none')
       const name = (e.getAttribute('aria-label') || e.textContent || e.value || e.id || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 40)
       return { key: name + '|' + e.tagName + '|' + Math.round(box.x) + ',' + Math.round(box.y), name, ring, visible: box.width > 0 && box.height > 0, inView: box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth }
     })
