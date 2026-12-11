@@ -35,6 +35,7 @@ import { DateUtils } from '@/utils/dateUtils'
 import { paginateTeacherAssignments, partitionTeacherAssignments } from '@/utils/teacherAssignmentHistory'
 import { buildSessionScheduleDisplayItems } from '@/utils/sessionScheduleDisplay'
 
+import AppDialog from '@/components/ui/AppDialog.vue'
 import ConfirmModal from '../components/ui/ConfirmModal.vue'
 
 import BaseDropdown from '@/components/ui/BaseDropdown.vue'
@@ -1343,325 +1344,320 @@ function clearTeacherSelection() {
             @policies-changed="refreshRolePolicies" />
 
         <!-- Create Session Modal -->
-        <div v-if="isCreateSessionModalOpen"
-            class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div
-                class="bg-white rounded-2xl p-6 w-full max-w-4xl shadow-2xl m-4 animate-in fade-in zoom-in duration-200 overflow-y-auto max-h-[90vh]">
-                <h3 class="text-xl font-bold mb-6 text-gray-800">{{ editingSession ? $t('classroom.edit_session') : $t('classroom.add_session') }}</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-406-32698">{{ $t('classroom.session_name')
-                            }}</label>
-                        <input v-model="newSession.name" :placeholder="$t('classroom.session_placeholder')"
-                            class="w-full border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" id="edulog-classroommanagementview-406-32698">
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <p class="block text-sm font-semibold text-gray-700 mb-2">{{ $t('classroom.session_type') }}</p>
-                        <div role="group" :aria-label="$t('classroom.session_type')" class="grid grid-cols-2 gap-2 rounded-xl bg-gray-100 p-1">
-                            <button type="button" @click="setSessionType('regular')"
-                                class="rounded-lg px-4 py-2 text-sm font-bold transition"
-                                :class="newSession.session_type !== 'camp' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500'">
-                                {{ $t('classroom.regular_session') }}
-                            </button>
-                            <button type="button" @click="setSessionType('camp')"
-                                class="rounded-lg px-4 py-2 text-sm font-bold transition"
-                                :class="newSession.session_type === 'camp' ? 'bg-white text-purple-700 shadow-sm' : 'text-gray-500'">
-                                {{ $t('classroom.camp') }}
-                            </button>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-429-34283">{{
-                            $t('student.internal_courses.classroom') }}</label>
-                        <SearchableSelect v-model="newSession.classroom_id" :options="roomOptions"
-                            :placeholder="$t('student.internal_courses.session_select_placeholder')"  id="edulog-classroommanagementview-429-34283"/>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-436-34711">{{ $t('classroom.capacity')
-                            }}</label>
-                        <input type="number" v-model="newSession.capacity"
-                            class="w-full border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" id="edulog-classroommanagementview-436-34711">
-                    </div>
-
-
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-451-35602">{{ $t('common.start_date') }}
-                            <span v-if="newSession.session_type !== 'camp'" class="text-red-500">*</span></label>
-                        <input type="date" v-model="newSession.start_date" :required="newSession.session_type !== 'camp'"
-                            class="w-full border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" id="edulog-classroommanagementview-451-35602">
-                    </div>
-
-                    <div>
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label for="classroom-session-end-date" class="block text-sm font-semibold text-gray-700">{{ $t('common.end_date') }}</label>
-                            <button v-if="newSession.end_date" @click="newSession.end_date = null"
-                                class="text-[10px] text-gray-400 hover:text-red-500 font-medium uppercase tracking-wider transition-colors">
-                                {{ $t('common.clear') }}
-                            </button>
-                        </div>
-                        <input id="classroom-session-end-date" type="date" v-model="newSession.end_date"
-                            class="w-full border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
-                        <p class="text-xs text-gray-500 mt-1">{{ newSession.session_type === 'camp' ? $t('classroom.camp_date_hint') : $t('classroom.long_term_hint') }}</p>
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-471-37136">{{ $t('classroom.external_link')
-                            }}</label>
-                        <input v-model="newSession.external_link"
-                            :placeholder="$t('classroom.external_link_placeholder')"
-                            class="w-full border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" id="edulog-classroommanagementview-471-37136">
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <p class="block text-sm font-semibold text-gray-700 mb-2">{{ $t('classroom.schedule')
-                            }}</p>
-                        <div v-if="newSession.session_type !== 'camp'" role="group" :aria-label="$t('classroom.schedule')" class="flex gap-2 mb-3">
-                            <button type="button" @click="setScheduleMode('weekly')"
-                                class="rounded-lg border px-3 py-1.5 text-sm font-bold"
-                                :class="newSession.schedule_mode === 'weekly' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-500'">
-                                {{ $t('classroom.weekly') }}
-                            </button>
-                            <button type="button" @click="setScheduleMode('monthly')"
-                                class="rounded-lg border px-3 py-1.5 text-sm font-bold"
-                                :class="newSession.schedule_mode === 'monthly' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-500'">
-                                {{ $t('classroom.monthly') }}
-                            </button>
-                        </div>
-                        <div class="space-y-2">
-                            <div v-for="(rule, index) in newSession.schedule_rules" :key="rule.id || index"
-                                class="grid grid-cols-1 sm:grid-cols-[minmax(120px,1fr)_auto_auto_auto] items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3">
-                                <BaseDropdown v-if="newSession.schedule_mode === 'weekly'"
-                                    v-model="rule.day_of_week" :options="dayOptions" theme="emerald" :aria-label="$t('classroom.day_of_week')" />
-                                <label v-else-if="newSession.schedule_mode === 'monthly'" class="flex items-center gap-2 text-sm text-gray-600">
-                                    {{ $t('classroom.monthly_day_prefix') }}
-                                    <input type="number" min="1" max="31" v-model.number="rule.day_of_month"
-                                        class="w-20 border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
-                                    {{ $t('classroom.monthly_day_suffix') }}
-                                </label>
-                                <input v-else type="date" v-model="rule.occurrence_date"
-                                    :aria-label="$t('classroom.copy_template_variable_labels.occurrence_date')"
-                                    class="border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500">
-                                <input type="time" v-model="rule.start_time"
-                                    :aria-label="$t('classroom.start_time')" class="border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
-                                <input type="time" v-model="rule.end_time"
-                                    :aria-label="$t('classroom.end_time')" class="border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
-                                <button type="button" @click="removeScheduleRule(index)"
-                                    class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"
-                                    :title="$t('common.delete')">×</button>
-                            </div>
-                        </div>
-                        <button type="button" @click="addScheduleRule"
-                            class="mt-3 w-full rounded-xl border-2 border-dashed border-gray-300 py-2 text-sm font-bold text-gray-500 hover:border-emerald-500 hover:text-emerald-600">
-                            + {{ $t('classroom.add_schedule_rule') }}
-                        </button>
-                        <p v-if="newSession.session_type === 'camp' && (!newSession.start_date || !newSession.end_date || !newSession.schedule_rules?.length)"
-                            class="mt-2 text-xs font-medium text-amber-600">
-                            {{ $t('classroom.camp_draft_hint') }}
-                        </p>
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-526-41612">{{ $t('common.time_zone')
-                            }}</label>
-                        <select v-model="newSession.time_zone"
-                            class="w-full border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" id="edulog-classroommanagementview-526-41612">
-                            <option v-for="option in preferences.timeZoneOptions" :key="option.value"
-                                :value="option.value">
-                                {{ option.label }}
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <p class="block text-sm font-medium text-gray-700 mb-2">{{
-                            $t('student.internal_courses.course') }}</p>
-                        <div role="group" :aria-label="$t('student.internal_courses.course')" class="h-40 overflow-y-auto border border-gray-200 rounded-lg p-3 bg-gray-50 space-y-1">
-                            <div v-for="c in courses" :key="c.id" role="checkbox" tabindex="0"
-                                :aria-checked="newSession.course_ids?.includes(c.id!) ?? false"
-                                @click="toggleCourseSelection(c.id!)"
-                                @keydown.enter.prevent="toggleCourseSelection(c.id!)"
-                                @keydown.space.prevent="toggleCourseSelection(c.id!)"
-                                class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-white select-none transition"
-                                :class="newSession.course_ids?.includes(c.id!) ? 'bg-white shadow-sm ring-1 ring-emerald-500' : ''">
-                                <div class="w-4 h-4 rounded border flex items-center justify-center transition-colors"
-                                    :class="newSession.course_ids?.includes(c.id!) ? 'bg-emerald-500 border-emerald-500' : 'border-gray-300 bg-white'">
-                                    <svg v-if="newSession.course_ids?.includes(c.id!)"
-                                        xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white"
-                                        viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd"
-                                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                            clip-rule="evenodd" />
-                                    </svg>
-                                </div>
-                                <span class="text-sm text-gray-700">{{ c.subject }} <span class="text-gray-400">- {{
-                                    c.stage }}{{ c.displayNameValue ? ` (${c.displayNameValue})` : ''
-                                        }}</span></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <p class="block text-sm font-semibold text-gray-700 mb-2">{{
-                            $t('classroom.copy.teaching_schedule') }}</p>
-                        <p v-if="teacherRolePermissionError" role="alert" class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
-                            <span>{{ $t('rbac.teacher_assignment_permission_check_failed') }}</span>
-                            <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" @click="retryTeacherRoleCatalog">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
-                        </p>
-                        <p v-if="teacherAssignmentsLoadError" role="alert" class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
-                            <span>{{ $t('rbac.teacher_assignment_list_load_failed') }}</span>
-                            <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" @click="retrySessionTeacherAssignments">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
-                        </p>
-                        <p v-else-if="teacherRoleManageAllowed === null" role="status" aria-live="polite" class="mb-3 text-xs text-slate-500">{{ $t('rbac.teacher_assignment_permission_loading') }}</p>
-                        <p v-else-if="teacherRoleManageAllowed === false" role="status" class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">{{ $t('rbac.teacher_assignment_manage_required') }}</p>
-                        <p v-if="teacherAssignmentSaveError" role="alert" class="mb-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{{ $t('rbac.teacher_assignment_manage_required') }}</p>
-                        <div class="mb-3 flex flex-wrap gap-2 rounded-xl bg-gray-100 p-1">
-                            <button type="button" @click="showPastAssignments = false; currentUpcomingAssignmentsPage = 1"
-                                class="rounded-lg px-3 py-2 text-xs font-bold transition-colors"
-                                :class="!showPastAssignments ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-800'">
-                                {{ $t('classroom.teacher_assignments_current_upcoming') }} ({{ currentUpcomingTeacherAssignments.length }})
-                            </button>
-                            <button v-if="pastTeacherAssignments.length" type="button"
-                                @click="showPastAssignments = true; pastAssignmentsPage = 1"
-                                class="rounded-lg px-3 py-2 text-xs font-bold transition-colors"
-                                :class="showPastAssignments ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-800'">
-                                {{ $t('classroom.teacher_assignments_history') }} ({{ pastTeacherAssignments.length }})
-                            </button>
-                        </div>
-                        <div class="space-y-3">
-                            <div v-for="entry in visibleTeacherAssignments.items" :key="`${entry.config.teacher_id}:${entry.config.effective_from}:${entry.index}`"
-                                class="p-3 border border-gray-200 rounded-xl bg-gray-50/50 space-y-3">
-                                <div class="flex items-start justify-between gap-3">
-                                    <div class="flex-1">
-                                        <label
-                                            class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1" :for="`teacher-assignment-teacher-${entry.index}`">{{
-                                                $t('classroom.teacher') }}</label>
-                                        <SearchableSelect v-model="entry.config.teacher_id" :options="teacherOptions"
-                                            :placeholder="$t('classroom.teacher_search_placeholder')" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" :id="`teacher-assignment-teacher-${entry.index}`"/>
-                                    </div>
-                                    <div class="flex-1">
-                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1" :for="`teacher-assignment-role-${entry.index}`">
-                                            {{ $t('classroom.teacher_role') }}</label>
-                                        <SearchableSelect v-model="entry.config.role_id" :options="teacherRoleOptions"
-                                            :placeholder="$t('classroom.teacher_role_placeholder')"
-                                            :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError || teacherRoleCatalogError || !teacherRoleCatalog.length" :id="`teacher-assignment-role-${entry.index}`"/>
-                                    </div>
-                                    <button @click="removeTeacherAssignment(entry.index)" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError"
-                                        class="mt-6 p-2 text-gray-400 hover:text-red-500 transition-colors">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                        </svg>
-                                    </button>
-                                </div>
-                                <div v-if="teacherRoleCatalogError" role="alert" class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-rose-700">
-                                    <span>{{ $t('rbac.teacher_assignment_role_catalog_failed') }}</span>
-                                    <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" @click="retryTeacherRoleCatalog">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
-                                </div>
-                                <p v-else-if="entry.config.teacher_id && !linkedTeacherUserId(entry.config.teacher_id)" role="status" class="text-xs leading-5 text-amber-700">{{ $t('rbac.teacher_assignment_unlinked') }}</p>
-                                <template v-else>
-                                    <p class="text-xs leading-5 text-slate-500">{{ $t('rbac.teacher_assignment_role_grant_notice') }}</p>
-                                    <EffectiveTeachingRoles v-if="editingSession?.id && linkedTeacherUserId(entry.config.teacher_id)" :user-id="linkedTeacherUserId(entry.config.teacher_id)" scope-type="class_session" :scope-id="editingSession.id" :effective-date="entry.config.effective_from" />
-                                </template>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label
-                                            class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1" :for="`teacher-assignment-start-${entry.index}`">{{
-                                                $t('common.start_date') }}</label>
-                                        <input type="date" v-model="entry.config.effective_from"
-                                            :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" class="w-full text-sm border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 disabled:bg-gray-100" :id="`teacher-assignment-start-${entry.index}`"/>
-                                    </div>
-                                    <div>
-                                        <div class="flex items-center justify-between mb-1">
-                                            <label :for="`teacher-assignment-end-${entry.index}`"
-                                                class="block text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                                                {{ $t('common.end_date') }}
-                                                <span v-if="!entry.config.effective_to"
-                                                    class="ml-1 text-[9px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">{{
-                                                        $t('classroom.default_teacher') }}</span>
-                                            </label>
-                                            <button v-if="entry.config.effective_to" @click="entry.config.effective_to = null"
-                                                class="text-[9px] text-gray-400 hover:text-red-500 font-bold uppercase transition-colors">
-                                                {{ $t('common.clear') }}
-                                            </button>
-                                        </div>
-                                        <input :id="`teacher-assignment-end-${entry.index}`" type="date" v-model="entry.config.effective_to"
-                                            :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" class="w-full text-sm border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 disabled:bg-gray-100" />
-                                    </div>
-                                </div>
-                            </div>
-                            <div v-if="visibleTeacherAssignments.items.length === 0"
-                                class="rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center text-xs font-bold text-gray-400">
-                                {{ $t('classroom.no_teachers_assigned') }}
-                            </div>
-                            <div v-if="visibleTeacherAssignments.pageCount > 1"
-                                class="flex items-center justify-between border-t border-gray-100 pt-3 text-xs font-bold text-gray-500">
-                                <button type="button" class="rounded-lg px-3 py-2 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                                    :disabled="visibleTeacherAssignments.page <= 1"
-                                    @click="showPastAssignments ? pastAssignmentsPage-- : currentUpcomingAssignmentsPage--">
-                                    {{ $t('classroom.teacher_assignments_previous_page') }}
-                                </button>
-                                <span>{{ $t('classroom.teacher_assignments_page', { page: visibleTeacherAssignments.page, pages: visibleTeacherAssignments.pageCount }) }}</span>
-                                <button type="button" class="rounded-lg px-3 py-2 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                                    :disabled="visibleTeacherAssignments.page >= visibleTeacherAssignments.pageCount"
-                                    @click="showPastAssignments ? pastAssignmentsPage++ : currentUpcomingAssignmentsPage++">
-                                    {{ $t('classroom.teacher_assignments_next_page') }}
-                                </button>
-                            </div>
-                            <button @click="addTeacherAssignment" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError || teacherRoleCatalogError || !teacherRoleCatalog.length"
-                                class="w-full py-2.5 border-2 border-dashed border-gray-300 rounded-xl text-sm font-bold text-gray-500 hover:border-emerald-500 hover:text-emerald-600 hover:bg-emerald-50/30 transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 4v16m8-8H4" />
-                                </svg>
-                                {{ $t('classroom.copy.add_teacher_assignment') }}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <section class="mt-6 space-y-4 rounded-2xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
-                    <div>
-                        <h4 class="font-black text-gray-900">{{ $t('settings.incomplete_notifications.title') }}</h4>
-                        <p class="mt-1 text-xs font-bold text-gray-400">{{ $t('classroom.session_notification_hint') }}</p>
-                    </div>
-                    <ScopedRolePolicyEditor v-model="sessionPolicySelections" :roles="roles" :policies="notificationPolicies"
-                        scope-type="class_session" :scope-id="editingSession?.id"
-                        :classroom-id="newSession.classroom_id || null" :class-session-id="editingSession?.id"
-                        compact :disabled="isSavingSession" />
-                </section>
-
-                <section class="mt-4 space-y-4 rounded-2xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
-                    <div>
-                        <h4 class="font-black text-gray-900">{{ $t('settings.dashboard_schedule.title') }}</h4>
-                        <p class="mt-1 text-xs font-bold text-gray-500">{{ $t('classroom.session_schedule_hint') }}</p>
-                    </div>
-                    <DashboardScheduleModeEditor v-model="sessionScheduleSelections" :roles="roles" :policies="schedulePolicies"
-                        scope-type="class_session" :scope-id="editingSession?.id"
-                        :classroom-id="newSession.classroom_id || null" :class-session-id="editingSession?.id"
-                        compact :disabled="isSavingSession" />
-                </section>
-
-                <div class="flex justify-end gap-3 mt-8 pt-4 border-t border-gray-50">
-                    <button @click="closeSessionModal" :disabled="isSavingSession"
-                        class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium transition-colors">{{
-                            $t('common.cancel') }}</button>
-                    <button @click="saveSession" :disabled="isSavingSession"
-                        class="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shadow-sm font-bold transition-all flex items-center gap-2">
-                        <svg v-if="isSavingSession" class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                            </circle>
-                            <path class="opacity-75" fill="currentColor"
-                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                            </path>
-                        </svg>
-                        {{ editingSession ? $t('common.save') : $t('common.add') }}
-                    </button>
-                </div>
+        <AppDialog :open="isCreateSessionModalOpen" :title="editingSession ? $t('classroom.edit_session') : $t('classroom.add_session')"
+            size="xl" :dismissible="!isSavingSession" @close="closeSessionModal">
+            <div class="py-1">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-406-32698">{{ $t('classroom.session_name')
+                        }}</label>
+                    <input v-model="newSession.name" :placeholder="$t('classroom.session_placeholder')"
+                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30" id="edulog-classroommanagementview-406-32698">
+                </div>
+
+                <div class="md:col-span-2">
+                    <p class="block text-sm font-semibold text-gray-700 mb-2">{{ $t('classroom.session_type') }}</p>
+                    <div role="group" :aria-label="$t('classroom.session_type')" class="grid grid-cols-2 gap-2 rounded-xl bg-gray-100 p-1">
+                        <button type="button" @click="setSessionType('regular')"
+                            class="rounded-lg px-4 py-2 text-sm font-bold transition"
+                            :class="newSession.session_type !== 'camp' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500'">
+                            {{ $t('classroom.regular_session') }}
+                        </button>
+                        <button type="button" @click="setSessionType('camp')"
+                            class="rounded-lg px-4 py-2 text-sm font-bold transition"
+                            :class="newSession.session_type === 'camp' ? 'bg-white text-purple-700 shadow-sm' : 'text-gray-500'">
+                            {{ $t('classroom.camp') }}
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-429-34283">{{
+                        $t('student.internal_courses.classroom') }}</label>
+                    <SearchableSelect v-model="newSession.classroom_id" :options="roomOptions"
+                        :placeholder="$t('student.internal_courses.session_select_placeholder')"  id="edulog-classroommanagementview-429-34283"/>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-436-34711">{{ $t('classroom.capacity')
+                        }}</label>
+                    <input type="number" v-model="newSession.capacity"
+                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30" id="edulog-classroommanagementview-436-34711">
+                </div>
+
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-451-35602">{{ $t('common.start_date') }}
+                        <span v-if="newSession.session_type !== 'camp'" class="text-red-500">*</span></label>
+                    <input type="date" v-model="newSession.start_date" :required="newSession.session_type !== 'camp'"
+                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30" id="edulog-classroommanagementview-451-35602">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="classroom-session-end-date" class="block text-sm font-semibold text-gray-700">{{ $t('common.end_date') }}</label>
+                        <button v-if="newSession.end_date" @click="newSession.end_date = null"
+                            class="text-[10px] text-gray-600 hover:text-red-500 font-medium uppercase tracking-wider transition-colors">
+                            {{ $t('common.clear') }}
+                        </button>
+                    </div>
+                    <input id="classroom-session-end-date" type="date" v-model="newSession.end_date"
+                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30">
+                    <p class="text-xs text-gray-500 mt-1">{{ newSession.session_type === 'camp' ? $t('classroom.camp_date_hint') : $t('classroom.long_term_hint') }}</p>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-471-37136">{{ $t('classroom.external_link')
+                        }}</label>
+                    <input v-model="newSession.external_link"
+                        :placeholder="$t('classroom.external_link_placeholder')"
+                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30" id="edulog-classroommanagementview-471-37136">
+                </div>
+
+                <div class="md:col-span-2">
+                    <p class="block text-sm font-semibold text-gray-700 mb-2">{{ $t('classroom.schedule')
+                        }}</p>
+                    <div v-if="newSession.session_type !== 'camp'" role="group" :aria-label="$t('classroom.schedule')" class="flex gap-2 mb-3">
+                        <button type="button" @click="setScheduleMode('weekly')"
+                            class="rounded-lg border px-3 py-1.5 text-sm font-bold"
+                            :class="newSession.schedule_mode === 'weekly' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-500'">
+                            {{ $t('classroom.weekly') }}
+                        </button>
+                        <button type="button" @click="setScheduleMode('monthly')"
+                            class="rounded-lg border px-3 py-1.5 text-sm font-bold"
+                            :class="newSession.schedule_mode === 'monthly' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-500'">
+                            {{ $t('classroom.monthly') }}
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <div v-for="(rule, index) in newSession.schedule_rules" :key="rule.id || index"
+                            class="grid grid-cols-1 sm:grid-cols-[minmax(120px,1fr)_auto_auto_auto] items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                            <BaseDropdown v-if="newSession.schedule_mode === 'weekly'"
+                                v-model="rule.day_of_week" :options="dayOptions" theme="emerald" :aria-label="$t('classroom.day_of_week')" />
+                            <label v-else-if="newSession.schedule_mode === 'monthly'" class="flex items-center gap-2 text-sm text-gray-600">
+                                {{ $t('classroom.monthly_day_prefix') }}
+                                <input type="number" min="1" max="31" v-model.number="rule.day_of_month"
+                                    class="w-20 border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                                {{ $t('classroom.monthly_day_suffix') }}
+                            </label>
+                            <input v-else type="date" v-model="rule.occurrence_date"
+                                :aria-label="$t('classroom.copy_template_variable_labels.occurrence_date')"
+                                class="border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500">
+                            <input type="time" v-model="rule.start_time"
+                                :aria-label="$t('classroom.start_time')" class="border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                            <input type="time" v-model="rule.end_time"
+                                :aria-label="$t('classroom.end_time')" class="border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                            <button type="button" @click="removeScheduleRule(index)"
+                                class="rounded-lg p-2 text-gray-600 hover:bg-red-50 hover:text-red-600"
+                                :title="$t('common.delete')">×</button>
+                        </div>
+                    </div>
+                    <button type="button" @click="addScheduleRule"
+                        class="mt-3 w-full rounded-xl border-2 border-dashed border-gray-300 py-2 text-sm font-bold text-gray-500 hover:border-emerald-500 hover:text-emerald-600">
+                        + {{ $t('classroom.add_schedule_rule') }}
+                    </button>
+                    <p v-if="newSession.session_type === 'camp' && (!newSession.start_date || !newSession.end_date || !newSession.schedule_rules?.length)"
+                        class="mt-2 text-xs font-medium text-amber-600">
+                        {{ $t('classroom.camp_draft_hint') }}
+                    </p>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="edulog-classroommanagementview-526-41612">{{ $t('common.time_zone')
+                        }}</label>
+                    <select v-model="newSession.time_zone"
+                        class="min-h-11 w-full rounded-lg border border-gray-300 px-3 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30" id="edulog-classroommanagementview-526-41612">
+                        <option v-for="option in preferences.timeZoneOptions" :key="option.value"
+                            :value="option.value">
+                            {{ option.label }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <p class="block text-sm font-medium text-gray-700 mb-2">{{
+                        $t('student.internal_courses.course') }}</p>
+                    <div role="group" :aria-label="$t('student.internal_courses.course')" class="h-40 overflow-y-auto border border-gray-200 rounded-lg p-3 bg-gray-50 space-y-1">
+                        <div v-for="c in courses" :key="c.id" role="checkbox" tabindex="0"
+                            :aria-checked="newSession.course_ids?.includes(c.id!) ?? false"
+                            @click="toggleCourseSelection(c.id!)"
+                            @keydown.enter.prevent="toggleCourseSelection(c.id!)"
+                            @keydown.space.prevent="toggleCourseSelection(c.id!)"
+                            class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-white select-none transition"
+                            :class="newSession.course_ids?.includes(c.id!) ? 'bg-white shadow-sm ring-1 ring-emerald-500' : ''">
+                            <div class="w-4 h-4 rounded border flex items-center justify-center transition-colors"
+                                :class="newSession.course_ids?.includes(c.id!) ? 'bg-emerald-500 border-emerald-500' : 'border-gray-300 bg-white'">
+                                <svg v-if="newSession.course_ids?.includes(c.id!)"
+                                    xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white"
+                                    viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd"
+                                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <span class="text-sm text-gray-700">{{ c.subject }} <span class="text-gray-600">- {{
+                                c.stage }}{{ c.displayNameValue ? ` (${c.displayNameValue})` : ''
+                                    }}</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:col-span-2">
+                    <p class="block text-sm font-semibold text-gray-700 mb-2">{{
+                        $t('classroom.copy.teaching_schedule') }}</p>
+                    <p v-if="teacherRolePermissionError" role="alert" class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                        <span>{{ $t('rbac.teacher_assignment_permission_check_failed') }}</span>
+                        <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" @click="retryTeacherRoleCatalog">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
+                    </p>
+                    <p v-if="teacherAssignmentsLoadError" role="alert" class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                        <span>{{ $t('rbac.teacher_assignment_list_load_failed') }}</span>
+                        <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" @click="retrySessionTeacherAssignments">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
+                    </p>
+                    <p v-else-if="teacherRoleManageAllowed === null" role="status" aria-live="polite" class="mb-3 text-xs text-slate-500">{{ $t('rbac.teacher_assignment_permission_loading') }}</p>
+                    <p v-else-if="teacherRoleManageAllowed === false" role="status" class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">{{ $t('rbac.teacher_assignment_manage_required') }}</p>
+                    <p v-if="teacherAssignmentSaveError" role="alert" class="mb-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{{ $t('rbac.teacher_assignment_manage_required') }}</p>
+                    <div class="mb-3 flex flex-wrap gap-2 rounded-xl bg-gray-100 p-1">
+                        <button type="button" @click="showPastAssignments = false; currentUpcomingAssignmentsPage = 1"
+                            class="rounded-lg px-3 py-2 text-xs font-bold transition-colors"
+                            :class="!showPastAssignments ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-800'">
+                            {{ $t('classroom.teacher_assignments_current_upcoming') }} ({{ currentUpcomingTeacherAssignments.length }})
+                        </button>
+                        <button v-if="pastTeacherAssignments.length" type="button"
+                            @click="showPastAssignments = true; pastAssignmentsPage = 1"
+                            class="rounded-lg px-3 py-2 text-xs font-bold transition-colors"
+                            :class="showPastAssignments ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-800'">
+                            {{ $t('classroom.teacher_assignments_history') }} ({{ pastTeacherAssignments.length }})
+                        </button>
+                    </div>
+                    <div class="space-y-3">
+                        <div v-for="entry in visibleTeacherAssignments.items" :key="`${entry.config.teacher_id}:${entry.config.effective_from}:${entry.index}`"
+                            class="p-3 border border-gray-200 rounded-xl bg-gray-50/50 space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex-1">
+                                    <label
+                                        class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1" :for="`teacher-assignment-teacher-${entry.index}`">{{
+                                            $t('classroom.teacher') }}</label>
+                                    <SearchableSelect v-model="entry.config.teacher_id" :options="teacherOptions"
+                                        :placeholder="$t('classroom.teacher_search_placeholder')" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" :id="`teacher-assignment-teacher-${entry.index}`"/>
+                                </div>
+                                <div class="flex-1">
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1" :for="`teacher-assignment-role-${entry.index}`">
+                                        {{ $t('classroom.teacher_role') }}</label>
+                                    <SearchableSelect v-model="entry.config.role_id" :options="teacherRoleOptions"
+                                        :placeholder="$t('classroom.teacher_role_placeholder')"
+                                        :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError || teacherRoleCatalogError || !teacherRoleCatalog.length" :id="`teacher-assignment-role-${entry.index}`"/>
+                                </div>
+                                <button @click="removeTeacherAssignment(entry.index)" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError"
+                                    class="mt-6 p-2 text-gray-600 hover:text-red-500 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div v-if="teacherRoleCatalogError" role="alert" class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-rose-700">
+                                <span>{{ $t('rbac.teacher_assignment_role_catalog_failed') }}</span>
+                                <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" @click="retryTeacherRoleCatalog">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
+                            </div>
+                            <p v-else-if="entry.config.teacher_id && !linkedTeacherUserId(entry.config.teacher_id)" role="status" class="text-xs leading-5 text-amber-700">{{ $t('rbac.teacher_assignment_unlinked') }}</p>
+                            <template v-else>
+                                <p class="text-xs leading-5 text-slate-500">{{ $t('rbac.teacher_assignment_role_grant_notice') }}</p>
+                                <EffectiveTeachingRoles v-if="editingSession?.id && linkedTeacherUserId(entry.config.teacher_id)" :user-id="linkedTeacherUserId(entry.config.teacher_id)" scope-type="class_session" :scope-id="editingSession.id" :effective-date="entry.config.effective_from" />
+                            </template>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label
+                                        class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1" :for="`teacher-assignment-start-${entry.index}`">{{
+                                            $t('common.start_date') }}</label>
+                                    <input type="date" v-model="entry.config.effective_from"
+                                        :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" class="w-full text-sm border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 disabled:bg-gray-100" :id="`teacher-assignment-start-${entry.index}`"/>
+                                </div>
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label :for="`teacher-assignment-end-${entry.index}`"
+                                            class="block text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                                            {{ $t('common.end_date') }}
+                                            <span v-if="!entry.config.effective_to"
+                                                class="ml-1 text-[9px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">{{
+                                                    $t('classroom.default_teacher') }}</span>
+                                        </label>
+                                        <button v-if="entry.config.effective_to" @click="entry.config.effective_to = null"
+                                            class="text-[9px] text-gray-600 hover:text-red-500 font-bold uppercase transition-colors">
+                                            {{ $t('common.clear') }}
+                                        </button>
+                                    </div>
+                                    <input :id="`teacher-assignment-end-${entry.index}`" type="date" v-model="entry.config.effective_to"
+                                        :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" class="w-full text-sm border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 disabled:bg-gray-100" />
+                                </div>
+                            </div>
+                        </div>
+                        <div v-if="visibleTeacherAssignments.items.length === 0"
+                            class="rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center text-xs font-bold text-gray-600">
+                            {{ $t('classroom.no_teachers_assigned') }}
+                        </div>
+                        <div v-if="visibleTeacherAssignments.pageCount > 1"
+                            class="flex items-center justify-between border-t border-gray-100 pt-3 text-xs font-bold text-gray-500">
+                            <button type="button" class="rounded-lg px-3 py-2 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                :disabled="visibleTeacherAssignments.page <= 1"
+                                @click="showPastAssignments ? pastAssignmentsPage-- : currentUpcomingAssignmentsPage--">
+                                {{ $t('classroom.teacher_assignments_previous_page') }}
+                            </button>
+                            <span>{{ $t('classroom.teacher_assignments_page', { page: visibleTeacherAssignments.page, pages: visibleTeacherAssignments.pageCount }) }}</span>
+                            <button type="button" class="rounded-lg px-3 py-2 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                :disabled="visibleTeacherAssignments.page >= visibleTeacherAssignments.pageCount"
+                                @click="showPastAssignments ? pastAssignmentsPage++ : currentUpcomingAssignmentsPage++">
+                                {{ $t('classroom.teacher_assignments_next_page') }}
+                            </button>
+                        </div>
+                        <button @click="addTeacherAssignment" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError || teacherRoleCatalogError || !teacherRoleCatalog.length"
+                            class="w-full py-2.5 border-2 border-dashed border-gray-300 rounded-xl text-sm font-bold text-gray-500 hover:border-emerald-500 hover:text-emerald-600 hover:bg-emerald-50/30 transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4v16m8-8H4" />
+                            </svg>
+                            {{ $t('classroom.copy.add_teacher_assignment') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <section class="mt-6 space-y-4 rounded-2xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
+                <div>
+                    <h4 class="font-black text-gray-900">{{ $t('settings.incomplete_notifications.title') }}</h4>
+                    <p class="mt-1 text-xs font-bold text-gray-600">{{ $t('classroom.session_notification_hint') }}</p>
+                </div>
+                <ScopedRolePolicyEditor v-model="sessionPolicySelections" :roles="roles" :policies="notificationPolicies"
+                    scope-type="class_session" :scope-id="editingSession?.id"
+                    :classroom-id="newSession.classroom_id || null" :class-session-id="editingSession?.id"
+                    compact :disabled="isSavingSession" />
+            </section>
+
+            <section class="mt-4 space-y-4 rounded-2xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
+                <div>
+                    <h4 class="font-black text-gray-900">{{ $t('settings.dashboard_schedule.title') }}</h4>
+                    <p class="mt-1 text-xs font-bold text-gray-500">{{ $t('classroom.session_schedule_hint') }}</p>
+                </div>
+                <DashboardScheduleModeEditor v-model="sessionScheduleSelections" :roles="roles" :policies="schedulePolicies"
+                    scope-type="class_session" :scope-id="editingSession?.id"
+                    :classroom-id="newSession.classroom_id || null" :class-session-id="editingSession?.id"
+                    compact :disabled="isSavingSession" />
+            </section>
             </div>
-        </div>
+
+            <template #footer>
+                <button type="button" @click="closeSessionModal" :disabled="isSavingSession"
+                    class="min-h-11 rounded-lg px-4 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:opacity-50">{{
+                        $t('common.cancel') }}</button>
+                <button type="button" @click="saveSession" :disabled="isSavingSession" :aria-busy="isSavingSession || undefined"
+                    class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-700 px-6 py-2 font-bold text-white shadow-sm transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:opacity-50">
+                    <svg v-if="isSavingSession" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    {{ editingSession ? $t('common.save') : $t('common.add') }}
+                </button>
+            </template>
+        </AppDialog>
         <ConfirmModal :is-open="genericConfirm.isOpen" :title="genericConfirm.title" :message="genericConfirm.message"
             :confirm-text="genericConfirm.confirmText" :is-dangerous="genericConfirm.isDangerous"
             :is-loading="genericConfirm.isLoading" @confirm="handleGenericConfirm"
