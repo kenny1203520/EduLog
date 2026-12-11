@@ -167,9 +167,9 @@ watch(isEditingMainDetails, (val) => {
 
 <template>
     <!-- Main Details Form -->
-    <section class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 transition-all hover:shadow-md">
-        <h2 class="text-2xl font-bold mb-8 flex items-center gap-3 text-gray-800">
-            <div class="p-2 bg-emerald-50 rounded-lg text-emerald-700">
+    <section class="bg-surface-raised p-6 rounded-2xl shadow-sm border border-line transition-all hover:shadow-md">
+        <h2 class="text-2xl font-bold mb-8 flex items-center gap-3 text-ink">
+            <div class="p-2 bg-brand-soft rounded-lg text-brand-ink">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="w-6 h-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -181,21 +181,21 @@ watch(isEditingMainDetails, (val) => {
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-1.5">
-                <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-17-931">{{ $t('student.name')
+                <label class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-17-931">{{ $t('student.name')
                 }}</label>
                 <input v-if="isEditingMainDetails" v-model="form.name" type="text"
-                    class="w-full border-gray-200 rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none bg-gray-50 focus:bg-white text-gray-800 placeholder-gray-400" id="edulog-studentmaindetails-17-931">
+                    class="w-full border-line-strong rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none bg-surface focus:bg-surface-raised text-ink placeholder:text-ink-muted" id="edulog-studentmaindetails-17-931">
                 <div v-else
-                    class="text-gray-800 px-4 py-3 text-base font-bold bg-gray-50/50 rounded-lg border border-transparent min-h-[46px]">
+                    class="text-ink px-4 py-3 text-base font-bold bg-surface/50 rounded-lg border border-transparent min-h-[46px]">
                     {{ form.name || '-' }}</div>
             </div>
 
             <div v-if="canReadPersonal" class="space-y-1.5">
                 <div class="flex items-center gap-2 mb-1.5">
-                    <label for="student-government-id" class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block">{{
+                    <label for="student-government-id" class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block">{{
                         $t('student.gov_id') }}</label>
                     <button @click.stop="showGovId = !showGovId"
-                        class="text-gray-500 hover:text-gray-600"
+                        class="text-ink-muted hover:text-ink-muted"
                         :title="showGovId ? $t('common.hide') : $t('common.show')" type="button">
                         <svg v-if="showGovId" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                             stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
@@ -212,33 +212,33 @@ watch(isEditingMainDetails, (val) => {
                     </button>
                 </div>
                 <input v-if="isEditingMainDetails && canUpdatePersonal" v-model="form.gov_id" :type="showGovId ? 'text' : 'password'"
-                    id="student-government-id" class="w-full border-gray-200 rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none bg-gray-50 focus:bg-white text-gray-800 placeholder-gray-400">
+                    id="student-government-id" class="w-full border-line-strong rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none bg-surface focus:bg-surface-raised text-ink placeholder:text-ink-muted">
                 <div v-else
-                    class="text-gray-800 px-4 py-3 text-base font-bold bg-gray-50/50 rounded-lg border border-transparent min-h-[46px] font-mono flex items-center">
+                    class="text-ink px-4 py-3 text-base font-bold bg-surface/50 rounded-lg border border-transparent min-h-[46px] font-mono flex items-center">
                     <span v-if="showGovId">{{ form.gov_id || '-' }}</span>
                     <span v-else>{{ form.gov_id ? '•'.repeat(Math.min(form.gov_id.length, 10)) : '-' }}</span>
                 </div>
             </div>
 
             <div v-if="canReadPersonal" class="space-y-1.5">
-                <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-57-4465">{{ $t('student.birthday')
+                <label class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-57-4465">{{ $t('student.birthday')
                 }}</label>
                 <input v-if="isEditingMainDetails && canUpdatePersonal" v-model="form.birthday" type="date"
-                    class="w-full border-gray-200 rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none bg-gray-50 focus:bg-white text-gray-800 placeholder-gray-400" id="edulog-studentmaindetails-57-4465">
+                    class="w-full border-line-strong rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none bg-surface focus:bg-surface-raised text-ink placeholder:text-ink-muted" id="edulog-studentmaindetails-57-4465">
                 <div v-else
-                    class="text-gray-800 px-4 py-3 text-base font-bold bg-gray-50/50 rounded-lg border border-transparent min-h-[46px]">
+                    class="text-ink px-4 py-3 text-base font-bold bg-surface/50 rounded-lg border border-transparent min-h-[46px]">
                     {{ form.birthday || '-' }}</div>
             </div>
 
             <div class="space-y-1.5">
-                <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-67-5252">{{
+                <label class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-67-5252">{{
                     $t('student.external_link') }}</label>
                 <input v-if="isEditingMainDetails" v-model="form.external_link" type="url" placeholder="https://"
-                    class="w-full border-gray-200 rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none bg-gray-50 focus:bg-white text-gray-800 placeholder-gray-400" id="edulog-studentmaindetails-67-5252">
+                    class="w-full border-line-strong rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none bg-surface focus:bg-surface-raised text-ink placeholder:text-ink-muted" id="edulog-studentmaindetails-67-5252">
                 <div v-else
-                    class="text-gray-800 px-4 py-3 text-base font-bold bg-gray-50/50 rounded-lg border border-transparent min-h-[46px] overflow-hidden text-ellipsis whitespace-nowrap">
+                    class="text-ink px-4 py-3 text-base font-bold bg-surface/50 rounded-lg border border-transparent min-h-[46px] overflow-hidden text-ellipsis whitespace-nowrap">
                     <a v-if="safeExternalHref(form.external_link)" :href="safeExternalHref(form.external_link) || undefined" target="_blank" rel="noopener noreferrer"
-                        class="text-emerald-700 hover:text-emerald-800 underline flex items-center gap-1">
+                        class="text-brand-ink hover:text-brand-ink underline flex items-center gap-1">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                             stroke="currentColor" class="w-4 h-4">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -251,55 +251,55 @@ watch(isEditingMainDetails, (val) => {
             </div>
 
             <div v-if="canReadPersonal" class="space-y-1.5">
-                <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-87-6956">{{ $t('auth.email')
+                <label class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-87-6956">{{ $t('auth.email')
                 }}</label>
                 <input v-if="isEditingMainDetails && canUpdatePersonal" v-model="form.email" type="email" @blur="emailTouched = true"
-                    class="w-full border-gray-200 rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none bg-gray-50 focus:bg-white text-gray-800 placeholder-gray-400"
+                    class="w-full border-line-strong rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none bg-surface focus:bg-surface-raised text-ink placeholder:text-ink-muted"
                     :class="{ 'border-red-500 focus:ring-red-500': emailError }" id="edulog-studentmaindetails-87-6956">
                 <div v-else
-                    class="text-gray-800 px-4 py-3 text-base font-bold bg-gray-50/50 rounded-lg border border-transparent min-h-[46px]">
+                    class="text-ink px-4 py-3 text-base font-bold bg-surface/50 rounded-lg border border-transparent min-h-[46px]">
                     {{ form.email || '-' }}</div>
                 <p v-if="emailError && isEditingMainDetails" class="text-xs text-red-500 mt-1">{{ emailError }}</p>
             </div>
             <div v-if="canReadPersonal" class="space-y-1.5">
-                <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-98-7980">{{
+                <label class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-98-7980">{{
                     $t('student.contacts.phone') }}</label>
                 <input v-if="isEditingMainDetails && canUpdatePersonal" v-model="form.phone" type="tel"
-                    class="w-full border-gray-200 rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none bg-gray-50 focus:bg-white text-gray-800 placeholder-gray-400" id="edulog-studentmaindetails-98-7980">
+                    class="w-full border-line-strong rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none bg-surface focus:bg-surface-raised text-ink placeholder:text-ink-muted" id="edulog-studentmaindetails-98-7980">
                 <div v-else
-                    class="text-gray-800 px-4 py-3 text-base font-bold bg-gray-50/50 rounded-lg border border-transparent min-h-[46px]">
+                    class="text-ink px-4 py-3 text-base font-bold bg-surface/50 rounded-lg border border-transparent min-h-[46px]">
                     {{ form.phone || '-' }}</div>
             </div>
 
             <div v-if="canReadPersonal" class="space-y-1.5 md:col-span-2">
-                <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-108-8808">{{
+                <label class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-108-8808">{{
                     $t('student.residence_address') }}</label>
                 <input v-if="isEditingMainDetails && canUpdatePersonal" v-model="form.residence_address" type="text"
-                    class="w-full border-gray-200 rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none bg-gray-50 focus:bg-white text-gray-800 placeholder-gray-400" id="edulog-studentmaindetails-108-8808">
+                    class="w-full border-line-strong rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none bg-surface focus:bg-surface-raised text-ink placeholder:text-ink-muted" id="edulog-studentmaindetails-108-8808">
                 <div v-else
-                    class="text-gray-800 px-4 py-3 text-base font-bold bg-gray-50/50 rounded-lg border border-transparent min-h-[46px]">
+                    class="text-ink px-4 py-3 text-base font-bold bg-surface/50 rounded-lg border border-transparent min-h-[46px]">
                     {{ form.residence_address || '-' }}</div>
             </div>
             <div v-if="canReadPersonal" class="space-y-1.5 md:col-span-2">
-                <label class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-117-9663">{{
+                <label class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-117-9663">{{
                     $t('student.mailing_address') }}</label>
                 <input v-if="isEditingMainDetails && canUpdatePersonal" v-model="form.mailing_address" type="text"
-                    class="w-full border-gray-200 rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all outline-none bg-gray-50 focus:bg-white text-gray-800 placeholder-gray-400" id="edulog-studentmaindetails-117-9663">
+                    class="w-full border-line-strong rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none bg-surface focus:bg-surface-raised text-ink placeholder:text-ink-muted" id="edulog-studentmaindetails-117-9663">
                 <div v-else
-                    class="text-gray-800 px-4 py-3 text-base font-bold bg-gray-50/50 rounded-lg border border-transparent min-h-[46px]">
+                    class="text-ink px-4 py-3 text-base font-bold bg-surface/50 rounded-lg border border-transparent min-h-[46px]">
                     {{ form.mailing_address || '-' }}</div>
             </div>
 
             <div class="space-y-1.5 md:col-span-2">
-                <p class="text-sm font-black text-gray-500 uppercase tracking-widest ml-1 mb-1 block">{{ $t('student.notes')
+                <p class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block">{{ $t('student.notes')
                 }}</p>
                 <TextEditor v-if="isEditingMainDetails" v-model="notesContent" :aria-label="$t('student.notes')" preset="form" :min-height="86" />
                 <RichTextViewer v-else-if="form.notes" :content="notesContent" :min-height="86" />
-                <div v-else class="text-gray-800 px-4 py-3">-</div>
+                <div v-else class="text-ink px-4 py-3">-</div>
             </div>
         </div>
 
-        <div class="mt-8 flex justify-between items-center pt-6 border-t border-gray-100">
+        <div class="mt-8 flex justify-between items-center pt-6 border-t border-line">
             <button @click="handleDeleteStudent"
                 class="text-red-500 hover:text-red-700 text-base font-bold hover:underline cursor-pointer flex items-center gap-2 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -312,12 +312,12 @@ watch(isEditingMainDetails, (val) => {
 
             <div class="flex items-center gap-2">
                 <button v-if="isEditingMainDetails" @click="toggleEditMainDetails"
-                    class="text-gray-500 hover:text-gray-700 font-medium px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                    class="text-ink-muted hover:text-ink-muted font-medium px-4 py-2 rounded-lg hover:bg-surface-muted transition-colors cursor-pointer">
                     {{ $t('student.cancel') }}
                 </button>
                 <button @click="isEditingMainDetails ? saveMainDetails() : toggleEditMainDetails()"
                     :disabled="isSaving"
-                    class="bg-emerald-700 text-white px-8 py-3 rounded-xl shadow-sm hover:bg-emerald-800 hover:shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed text-base font-black uppercase tracking-widest flex items-center gap-2 cursor-pointer">
+                    class="bg-brand-700 text-white px-8 py-3 rounded-xl shadow-sm hover:bg-brand-800 hover:shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed text-base font-black uppercase tracking-widest flex items-center gap-2 cursor-pointer">
                     <svg v-if="!isSaving && isEditingMainDetails" xmlns="http://www.w3.org/2000/svg" fill="none"
                         viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />

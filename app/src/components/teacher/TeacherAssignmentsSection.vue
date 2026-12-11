@@ -159,43 +159,43 @@ defineExpose({ reload: load, activeCount: computed(() => activeAssignments.value
 <template>
     <section class="space-y-3" aria-labelledby="teacher-assignments-title">
         <div>
-            <h3 id="teacher-assignments-title" class="text-sm font-black text-slate-900">{{ t('teacher.directory.assignments_title') }}</h3>
-            <p class="text-xs text-slate-500">{{ t('teacher.directory.assignments_hint') }}</p>
+            <h3 id="teacher-assignments-title" class="text-sm font-black text-ink">{{ t('teacher.directory.assignments_title') }}</h3>
+            <p class="text-xs text-ink-muted">{{ t('teacher.directory.assignments_hint') }}</p>
         </div>
 
         <div v-if="loading && assignments.length === 0" class="space-y-2" aria-hidden="true">
-            <div v-for="n in 2" :key="n" class="h-14 animate-pulse rounded-xl bg-slate-100 motion-reduce:animate-none"></div>
+            <div v-for="n in 2" :key="n" class="h-14 animate-pulse rounded-xl bg-surface-muted motion-reduce:animate-none"></div>
         </div>
         <div v-else-if="loadFailed" role="alert" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800">
             <span>{{ t('teacher.directory.assignments_load_failed') }}</span>
             <button type="button" class="min-h-11 rounded-lg px-3 font-bold underline" @click="load">{{ t('teacher.directory.retry') }}</button>
         </div>
-        <p v-else-if="activeAssignments.length === 0 && !showEnded" class="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-sm text-slate-500">
+        <p v-else-if="activeAssignments.length === 0 && !showEnded" class="rounded-xl border border-dashed border-line px-3 py-4 text-center text-sm text-ink-muted">
             {{ t('teacher.directory.assignments_empty') }}
         </p>
 
         <ul v-if="visibleAssignments.length" class="space-y-2">
             <li v-for="item in visibleAssignments" :key="`${item.class_session_id}:${item.effective_from}`"
-                class="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5"
+                class="flex items-start gap-3 rounded-xl border border-line bg-surface-raised px-3 py-2.5"
                 :class="statusOf(item) === 'ended' ? 'opacity-70' : ''">
                 <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" :style="{ backgroundColor: item.classroom_color || '#10b981' }" aria-hidden="true"></span>
                 <div class="min-w-0 flex-1">
                     <router-link :to="{ name: 'session-details', params: { id: item.class_session_id } }"
-                        class="block truncate font-bold text-slate-900 hover:text-emerald-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600">
+                        class="block truncate font-bold text-ink hover:text-brand-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600">
                         {{ item.class_session_name }}
                     </router-link>
-                    <p class="truncate text-xs text-slate-500">
+                    <p class="truncate text-xs text-ink-muted">
                         <span v-if="item.classroom_name">{{ item.classroom_name }} · </span>{{ roleText(item) }}
                     </p>
-                    <p class="text-xs text-slate-500">
-                        <span class="font-bold" :class="statusOf(item) === 'current' ? 'text-emerald-700' : statusOf(item) === 'upcoming' ? 'text-sky-700' : 'text-slate-500'">
+                    <p class="text-xs text-ink-muted">
+                        <span class="font-bold" :class="statusOf(item) === 'current' ? 'text-brand-ink' : statusOf(item) === 'upcoming' ? 'text-sky-700' : 'text-ink-muted'">
                             {{ t(`teacher.directory.assignment_${statusOf(item)}`) }}
                         </span>
                         · {{ rangeText(item) }}
                     </p>
                 </div>
                 <button v-if="item.can_manage && statusOf(item) !== 'ended'" type="button"
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600"
                     :aria-label="`${t('teacher.directory.assignment_remove')}：${item.class_session_name}`" :title="t('teacher.directory.assignment_remove')"
                     @click="removing = item">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -203,14 +203,14 @@ defineExpose({ reload: load, activeCount: computed(() => activeAssignments.value
             </li>
         </ul>
 
-        <button v-if="endedAssignments.length && !showEnded" type="button" class="min-h-11 text-xs font-bold text-slate-600 underline-offset-2 hover:underline"
+        <button v-if="endedAssignments.length && !showEnded" type="button" class="min-h-11 text-xs font-bold text-ink-muted underline-offset-2 hover:underline"
             @click="showEnded = true">
             {{ t('teacher.directory.assignment_show_ended', { n: endedAssignments.length }) }}
         </button>
 
-        <p v-if="canAssign && archived" class="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">{{ t('teacher.directory.archived_assign_blocked') }}</p>
-        <form v-else-if="canAssign" class="space-y-2 rounded-xl border border-dashed border-emerald-200 bg-emerald-50/40 p-3" @submit.prevent="addAssignment">
-            <p class="text-xs font-black uppercase tracking-wide text-emerald-800">{{ t('teacher.directory.assignment_add') }}</p>
+        <p v-if="canAssign && archived" class="rounded-xl bg-surface px-3 py-2 text-xs text-ink-muted">{{ t('teacher.directory.archived_assign_blocked') }}</p>
+        <form v-else-if="canAssign" class="space-y-2 rounded-xl border border-dashed border-brand-200 bg-brand-soft/40 p-3" @submit.prevent="addAssignment">
+            <p class="text-xs font-black uppercase tracking-wide text-brand-ink">{{ t('teacher.directory.assignment_add') }}</p>
             <SearchableSelect v-model="form.sessionId" :options="sessionOptions" :loading="!sessionsLoaded"
                 :placeholder="t('teacher.directory.assignment_select_session')" :aria-label="t('teacher.directory.assignment_session')"
                 :no-results-text="t('teacher.directory.assignment_no_sessions')" />
@@ -220,11 +220,11 @@ defineExpose({ reload: load, activeCount: computed(() => activeAssignments.value
                 <label class="block">
                     <span class="sr-only">{{ t('teacher.directory.assignment_start') }}</span>
                     <input v-model="form.effectiveFrom" type="date" required :aria-label="t('teacher.directory.assignment_start')"
-                        class="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" />
+                        class="min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 text-sm" />
                 </label>
             </div>
             <button type="submit" :disabled="saving || !form.sessionId || !form.roleId || !form.effectiveFrom"
-                class="min-h-11 w-full rounded-xl bg-emerald-700 px-4 text-sm font-black text-white transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">
+                class="min-h-11 w-full rounded-xl bg-brand-700 px-4 text-sm font-black text-white transition-colors hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50">
                 {{ saving ? t('common.saving') : t('teacher.directory.assignment_add') }}
             </button>
         </form>

@@ -118,11 +118,11 @@ function selectAll(source: TransferReportFieldSource) {
 }
 
 function toneClass(value: TransferConflictDisplayValue): string {
-    if (value.kind !== 'text') return 'text-gray-700'
-    if (value.tone === 'success') return 'text-emerald-700 bg-emerald-100'
+    if (value.kind !== 'text') return 'text-ink-muted'
+    if (value.tone === 'success') return 'text-brand-ink bg-brand-muted'
     if (value.tone === 'danger') return 'text-rose-700 bg-rose-100'
     if (value.tone === 'warning') return 'text-amber-700 bg-amber-100'
-    return 'text-gray-700'
+    return 'text-ink-muted'
 }
 
 async function copyId(value: string) {
@@ -144,15 +144,15 @@ async function copyId(value: string) {
                     <p class="text-xs font-black uppercase tracking-widest text-amber-700">
                         {{ t('student.transfer_conflict.source_report') }}
                     </p>
-                    <h3 class="mt-2 text-base font-black text-gray-900">{{ sourceHeading.title }}</h3>
-                    <p class="mt-1 text-sm font-bold text-gray-500">{{ sourceHeading.details }}</p>
+                    <h3 class="mt-2 text-base font-black text-ink">{{ sourceHeading.title }}</h3>
+                    <p class="mt-1 text-sm font-bold text-ink-muted">{{ sourceHeading.details }}</p>
                 </section>
-                <section class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
-                    <p class="text-xs font-black uppercase tracking-widest text-emerald-700">
+                <section class="rounded-2xl border border-brand-200 bg-brand-soft/60 p-4">
+                    <p class="text-xs font-black uppercase tracking-widest text-brand-ink">
                         {{ t('student.transfer_conflict.target_report') }}
                     </p>
-                    <h3 class="mt-2 text-base font-black text-gray-900">{{ targetHeading.title }}</h3>
-                    <p class="mt-1 text-sm font-bold text-gray-500">{{ targetHeading.details }}</p>
+                    <h3 class="mt-2 text-base font-black text-ink">{{ targetHeading.title }}</h3>
+                    <p class="mt-1 text-sm font-bold text-ink-muted">{{ targetHeading.details }}</p>
                 </section>
             </div>
 
@@ -167,7 +167,7 @@ async function copyId(value: string) {
                         @click="selectAll('source')">
                         {{ t('student.transfer_conflict.use_all_source') }}
                     </button>
-                    <button type="button" class="rounded-xl bg-gray-100 px-4 py-2 text-xs font-black text-gray-600"
+                    <button type="button" class="rounded-xl bg-surface-muted px-4 py-2 text-xs font-black text-ink-muted"
                         @click="selectAll('target')">
                         {{ t('student.transfer_conflict.keep_all_target') }}
                     </button>
@@ -175,12 +175,12 @@ async function copyId(value: string) {
 
                 <div class="space-y-4">
                     <section v-for="row in comparisonRows" :key="row.field"
-                        class="overflow-hidden rounded-2xl border border-gray-100">
-                        <h3 class="bg-gray-50 px-4 py-3 text-sm font-black text-gray-800">
+                        class="overflow-hidden rounded-2xl border border-line">
+                        <h3 class="bg-surface px-4 py-3 text-sm font-black text-ink">
                             {{ t(labels[row.field]) }}
                         </h3>
                         <div class="grid gap-0 sm:grid-cols-2">
-                            <label class="cursor-pointer border-b border-gray-100 p-4 sm:border-b-0 sm:border-r"
+                            <label class="cursor-pointer border-b border-line p-4 sm:border-b-0 sm:border-r"
                                 :class="selections[row.field] === 'source' ? 'bg-amber-50 ring-2 ring-inset ring-amber-400' : ''">
                                 <span class="flex items-center gap-2 text-xs font-black text-amber-700">
                                     <input v-model="selections[row.field]" type="radio" :name="row.field" value="source">
@@ -191,13 +191,13 @@ async function copyId(value: string) {
                                         :font-scale="preferences.editorFontScale" />
                                     <a v-else-if="row.source.kind === 'link'" :href="row.source.href" target="_blank" rel="noopener noreferrer"
                                         class="block break-words font-bold text-blue-700 underline decoration-blue-300 underline-offset-4">
-                                        {{ row.source.text }}<span v-if="row.source.detail" class="block text-xs font-medium text-gray-500">{{ row.source.detail }}</span>
+                                        {{ row.source.text }}<span v-if="row.source.detail" class="block text-xs font-medium text-ink-muted">{{ row.source.detail }}</span>
                                     </a>
                                     <div v-else-if="row.source.kind === 'rating'" class="flex items-center gap-2">
                                         <span class="text-amber-400" :aria-label="row.source.text">
-                                            <span v-for="star in 5" :key="star" :class="star <= row.source.rating ? '' : 'text-gray-200'">★</span>
+                                            <span v-for="star in 5" :key="star" :class="star <= row.source.rating ? '' : 'text-line-strong'">★</span>
                                         </span>
-                                        <span class="text-sm font-black text-gray-600">{{ row.source.text }}</span>
+                                        <span class="text-sm font-black text-ink-muted">{{ row.source.text }}</span>
                                     </div>
                                     <span v-else class="inline-flex rounded-lg px-2 py-1 text-sm font-bold" :class="toneClass(row.source)">
                                         {{ row.source.text }}
@@ -206,8 +206,8 @@ async function copyId(value: string) {
                             </label>
 
                             <label class="cursor-pointer p-4"
-                                :class="selections[row.field] === 'target' ? 'bg-emerald-50 ring-2 ring-inset ring-emerald-400' : ''">
-                                <span class="flex items-center gap-2 text-xs font-black text-emerald-700">
+                                :class="selections[row.field] === 'target' ? 'bg-brand-soft ring-2 ring-inset ring-brand-400' : ''">
+                                <span class="flex items-center gap-2 text-xs font-black text-brand-ink">
                                     <input v-model="selections[row.field]" type="radio" :name="row.field" value="target">
                                     {{ t('student.transfer_conflict.target_report') }}
                                 </span>
@@ -216,13 +216,13 @@ async function copyId(value: string) {
                                         :font-scale="preferences.editorFontScale" />
                                     <a v-else-if="row.target.kind === 'link'" :href="row.target.href" target="_blank" rel="noopener noreferrer"
                                         class="block break-words font-bold text-blue-700 underline decoration-blue-300 underline-offset-4">
-                                        {{ row.target.text }}<span v-if="row.target.detail" class="block text-xs font-medium text-gray-500">{{ row.target.detail }}</span>
+                                        {{ row.target.text }}<span v-if="row.target.detail" class="block text-xs font-medium text-ink-muted">{{ row.target.detail }}</span>
                                     </a>
                                     <div v-else-if="row.target.kind === 'rating'" class="flex items-center gap-2">
                                         <span class="text-amber-400" :aria-label="row.target.text">
-                                            <span v-for="star in 5" :key="star" :class="star <= row.target.rating ? '' : 'text-gray-200'">★</span>
+                                            <span v-for="star in 5" :key="star" :class="star <= row.target.rating ? '' : 'text-line-strong'">★</span>
                                         </span>
-                                        <span class="text-sm font-black text-gray-600">{{ row.target.text }}</span>
+                                        <span class="text-sm font-black text-ink-muted">{{ row.target.text }}</span>
                                     </div>
                                     <span v-else class="inline-flex rounded-lg px-2 py-1 text-sm font-bold" :class="toneClass(row.target)">
                                         {{ row.target.text }}
@@ -234,19 +234,19 @@ async function copyId(value: string) {
                 </div>
             </template>
 
-            <details data-testid="technical-details" class="rounded-2xl border border-gray-200 bg-gray-50">
-                <summary class="cursor-pointer select-none px-5 py-4 text-sm font-black text-gray-600">
+            <details data-testid="technical-details" class="rounded-2xl border border-line bg-surface">
+                <summary class="cursor-pointer select-none px-5 py-4 text-sm font-black text-ink-muted">
                     {{ t('student.transfer_conflict.technical_details') }}
                 </summary>
-                <div class="grid gap-5 border-t border-gray-200 p-5 sm:grid-cols-2">
+                <div class="grid gap-5 border-t border-line p-5 sm:grid-cols-2">
                     <section v-for="group in technicalGroups" :key="group.key">
-                        <h3 class="text-xs font-black uppercase tracking-widest text-gray-500">{{ group.label }}</h3>
+                        <h3 class="text-xs font-black uppercase tracking-widest text-ink-muted">{{ group.label }}</h3>
                         <dl class="mt-3 space-y-3">
-                            <div v-for="item in group.items" :key="item.label" class="rounded-xl bg-white p-3">
-                                <dt class="text-[10px] font-black uppercase tracking-widest text-gray-600">{{ item.label }}</dt>
+                            <div v-for="item in group.items" :key="item.label" class="rounded-xl bg-surface-raised p-3">
+                                <dt class="text-[10px] font-black uppercase tracking-widest text-ink-muted">{{ item.label }}</dt>
                                 <dd class="mt-1 flex items-center gap-2">
-                                    <code class="min-w-0 flex-1 break-all text-xs text-gray-600">{{ item.value }}</code>
-                                    <button type="button" class="shrink-0 rounded-lg bg-gray-100 px-2 py-1 text-[10px] font-black text-gray-600"
+                                    <code class="min-w-0 flex-1 break-all text-xs text-ink-muted">{{ item.value }}</code>
+                                    <button type="button" class="shrink-0 rounded-lg bg-surface-muted px-2 py-1 text-[10px] font-black text-ink-muted"
                                         @click="copyId(item.value)">
                                         {{ copiedId === item.value ? t('student.transfer_conflict.copied') : t('student.transfer_conflict.copy_id') }}
                                     </button>
@@ -260,7 +260,7 @@ async function copyId(value: string) {
 
         <template #footer>
             <button type="button" :disabled="isResolving" @click="emit('cancel')"
-                class="min-h-11 flex-1 cursor-pointer rounded-2xl px-5 py-4 font-black text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 disabled:cursor-not-allowed disabled:opacity-50">
+                class="min-h-11 flex-1 cursor-pointer rounded-2xl px-5 py-4 font-black text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 disabled:cursor-not-allowed disabled:opacity-50">
                 {{ t('student.transfer_conflict.cancel_transfer') }}
             </button>
             <button type="button" :disabled="isResolving" :aria-busy="isResolving || undefined" @click="emit('resolve', selections)"

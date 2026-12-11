@@ -258,7 +258,7 @@ function launchKodingCheck() {
         :description="[target?.studentName, targetTitle].filter(Boolean).join(' · ') || undefined" size="lg" @close="close">
         <div class="space-y-5 py-1">
             <div class="rounded-2xl border p-4"
-                :class="target?.kodingAdmissionId ? 'border-emerald-100 bg-emerald-50 text-emerald-900' : 'border-rose-100 bg-rose-50 text-rose-900'">
+                :class="target?.kodingAdmissionId ? 'border-brand-100 bg-brand-soft text-brand-ink' : 'border-rose-100 bg-rose-50 text-rose-900'">
                 <div class="text-xs font-black uppercase tracking-widest opacity-70">
                     {{ $t('student.internal_courses.koding_admission_id') }}
                 </div>
@@ -268,7 +268,7 @@ function launchKodingCheck() {
             </div>
 
             <div>
-                <label class="mb-2 block text-sm font-bold text-gray-700" for="edulog-kodingcodecheckmodal-38-2384">
+                <label class="mb-2 block text-sm font-bold text-ink-muted" for="edulog-kodingcodecheckmodal-38-2384">
                     {{ $t('classroom.koding_lesson') }}
                 </label>
                 <BaseDropdown v-model="form.lesson" :options="lessonOptions" theme="amber"
@@ -276,15 +276,15 @@ function launchKodingCheck() {
             </div>
 
             <section aria-labelledby="koding-comparison-heading">
-                <h3 id="koding-comparison-heading" class="mb-2 text-sm font-bold text-gray-700">
+                <h3 id="koding-comparison-heading" class="mb-2 text-sm font-bold text-ink-muted">
                     {{ $t('classroom.koding_comparison') }}
                 </h3>
                 <label class="sr-only" for="koding-comparison-search">{{ $t('classroom.koding_search_comparison') }}</label>
                 <input id="koding-comparison-search" v-model="searchQuery" type="search" autocomplete="off"
                     :placeholder="$t('classroom.koding_search_comparison')" aria-controls="koding-comparison-list"
-                    class="min-h-11 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-800 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                    class="min-h-11 w-full rounded-xl border border-line-strong px-3 py-2 text-sm font-semibold text-ink focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400" />
 
-                <p v-if="selectedCandidate" class="mt-2 text-sm font-semibold text-gray-700">
+                <p v-if="selectedCandidate" class="mt-2 text-sm font-semibold text-ink-muted">
                     {{ $t('classroom.koding_selected_comparison', { name: selectedCandidate.label }) }}
                 </p>
                 <p class="sr-only" role="status" aria-live="polite">
@@ -292,9 +292,9 @@ function launchKodingCheck() {
                 </p>
 
                 <div id="koding-comparison-list" role="radiogroup" aria-labelledby="koding-comparison-heading"
-                    class="mt-3 max-h-80 overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-gray-50/60 p-2">
+                    class="mt-3 max-h-80 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface/60 p-2">
                     <fieldset v-for="group in comparisonGroups" :key="group.key" class="mb-2 last:mb-0">
-                        <legend class="flex w-full items-center gap-2 px-2 pb-1 pt-2 text-xs font-black uppercase tracking-widest text-gray-500">
+                        <legend class="flex w-full items-center gap-2 px-2 pb-1 pt-2 text-xs font-black uppercase tracking-widest text-ink-muted">
                             <span>{{ group.kind === 'teachers' ? $t('classroom.koding_candidate_teacher')
                                 : group.kind === 'unassigned' ? $t('classroom.koding_group_unassigned')
                                 : group.label }}</span>
@@ -307,21 +307,21 @@ function launchKodingCheck() {
                             :for="radioId(group.key, candidate.key)"
                             class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold focus-within:ring-2 focus-within:ring-amber-400"
                             :class="hasAccount(candidate)
-                                ? 'cursor-pointer text-gray-800 hover:bg-amber-50'
-                                : 'cursor-not-allowed text-gray-500'">
+                                ? 'cursor-pointer text-ink hover:bg-amber-50'
+                                : 'cursor-not-allowed text-ink-muted'">
                             <input :id="radioId(group.key, candidate.key)" v-model="form.candidateKey" type="radio"
                                 name="koding-comparison" :value="candidate.key" :disabled="!hasAccount(candidate)"
-                                class="h-5 w-5 shrink-0 border-gray-300 text-amber-500 focus:ring-amber-500"
+                                class="h-5 w-5 shrink-0 border-line-strong text-amber-500 focus:ring-amber-500"
                                 @change="handleCandidateChange(candidate.key)" />
                             <span class="min-w-0 flex-1 break-words">{{ candidate.label }}</span>
                             <span v-if="!hasAccount(candidate)"
-                                class="shrink-0 rounded-full border border-gray-300 bg-white px-2 py-0.5 text-xs font-bold text-gray-600">
+                                class="shrink-0 rounded-full border border-line-strong bg-surface-raised px-2 py-0.5 text-xs font-bold text-ink-muted">
                                 {{ $t('classroom.koding_no_account_note') }}
                             </span>
                         </label>
                     </fieldset>
                     <p v-if="!isLoadingCandidates && comparisonGroups.length === 0"
-                        class="px-3 py-4 text-sm font-semibold text-gray-500">
+                        class="px-3 py-4 text-sm font-semibold text-ink-muted">
                         {{ loadCandidatesFailed ? $t('classroom.koding_load_candidates_failed') : $t('classroom.koding_no_comparison_matches') }}
                     </p>
                 </div>
@@ -348,7 +348,7 @@ function launchKodingCheck() {
             </div>
 
             <div v-if="selectedCandidateCredentials.length > 0">
-                <label class="mb-2 block text-sm font-bold text-gray-700" for="edulog-kodingcodecheckmodal-82-5046">
+                <label class="mb-2 block text-sm font-bold text-ink-muted" for="edulog-kodingcodecheckmodal-82-5046">
                     {{ $t('classroom.koding_account') }}
                 </label>
                 <BaseDropdown v-model="form.credentialId" :options="credentialOptions" theme="amber"  id="edulog-kodingcodecheckmodal-82-5046"/>
@@ -358,7 +358,7 @@ function launchKodingCheck() {
         <template #footer>
             <div class="flex w-full flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <button type="button" @click="close"
-                    class="min-h-11 cursor-pointer rounded-2xl border border-gray-200 bg-white px-5 py-3 text-sm font-bold text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">
+                    class="min-h-11 cursor-pointer rounded-2xl border border-line bg-surface-raised px-5 py-3 text-sm font-bold text-ink-muted transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">
                     {{ $t('common.cancel') }}
                 </button>
                 <button type="button" @click="launchKodingCheck"
