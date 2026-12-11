@@ -37,13 +37,13 @@ const choices: DashboardScheduleSelection[] = ['inherit', 'all', 'assigned', 'hi
 
 const selectedClass: Record<DashboardScheduleSelection, string> = {
     inherit: 'bg-gray-700 text-white',
-    all: 'bg-emerald-700 text-white',
+    all: 'bg-brand-700 text-white',
     assigned: 'bg-amber-700 text-white',
     hidden: 'bg-red-600 text-white'
 }
 
 const resultClass: Record<DashboardScheduleMode, string> = {
-    all: 'text-emerald-700',
+    all: 'text-brand-ink',
     assigned: 'text-amber-700',
     hidden: 'text-red-600'
 }
@@ -82,30 +82,30 @@ function update(roleId: string, selection: DashboardScheduleSelection) {
 <template>
     <div class="space-y-3" :class="{ 'space-y-2': compact }">
         <article v-for="role in roles" :key="role.id"
-            class="grid min-w-0 gap-3 rounded-2xl border border-gray-100 bg-gray-50"
+            class="grid min-w-0 gap-3 rounded-2xl border border-line bg-surface"
             :class="compact ? 'p-3 md:grid-cols-[minmax(8rem,1fr)_auto]' : 'p-4 lg:grid-cols-[minmax(10rem,1fr)_auto_minmax(12rem,1fr)] lg:items-center'">
             <div class="min-w-0">
-                <p class="truncate font-black text-gray-800" :title="roleDisplayName(role, t)">{{ roleDisplayName(role, t) }}</p>
+                <p class="truncate font-black text-ink" :title="roleDisplayName(role, t)">{{ roleDisplayName(role, t) }}</p>
                 <p v-if="role.is_protected" class="mt-1 text-xs font-bold text-amber-700">{{ $t('rbac.protected_read_only') }}</p>
-                <p class="mt-1 text-xs font-bold text-gray-500">
+                <p class="mt-1 text-xs font-bold text-ink-muted">
                     {{ $t('settings.dashboard_schedule.effective') }}:
-                    <span :class="effectiveFor(role.id).mode ? resultClass[effectiveFor(role.id).mode!] : 'text-gray-500'">
+                    <span :class="effectiveFor(role.id).mode ? resultClass[effectiveFor(role.id).mode!] : 'text-ink-muted'">
                         {{ resultLabel(effectiveFor(role.id)) }}
                     </span>
                     · {{ sourceLabel(effectiveFor(role.id)) }}
                 </p>
             </div>
-            <div class="grid w-full grid-cols-2 gap-1 rounded-xl bg-white p-1 shadow-sm sm:inline-flex sm:w-auto" role="group"
+            <div class="grid w-full grid-cols-2 gap-1 rounded-xl bg-surface-raised p-1 shadow-sm sm:inline-flex sm:w-auto" role="group"
                 :aria-label="roleDisplayName(role, t)">
                 <button v-for="choice in choices" :key="choice" type="button"
-                    class="min-h-9 min-w-0 cursor-pointer rounded-lg px-2.5 py-2 text-xs font-black transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
-                    :class="modelValue[role.id] === choice ? selectedClass[choice] : 'text-gray-600 hover:bg-gray-100'"
+                    class="min-h-9 min-w-0 cursor-pointer rounded-lg px-2.5 py-2 text-xs font-black transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
+                    :class="modelValue[role.id] === choice ? selectedClass[choice] : 'text-ink-muted hover:bg-surface-muted'"
                     :aria-pressed="modelValue[role.id] === choice" :disabled="disabled || role.is_protected"
                     @click="update(role.id, choice)">
                     {{ $t(`settings.dashboard_schedule.${choice}`) }}
                 </button>
             </div>
-            <p v-if="!compact" class="text-xs font-bold text-gray-500">
+            <p v-if="!compact" class="text-xs font-bold text-ink-muted">
                 {{ $t('settings.dashboard_schedule.inherited') }}:
                 {{ resultLabel(inheritedFor(role.id)) }} · {{ sourceLabel(inheritedFor(role.id)) }}
             </p>

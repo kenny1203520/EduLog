@@ -124,27 +124,27 @@ onMounted(load)
 
 <template>
     <div class="grid gap-6">
-        <section class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm" aria-labelledby="pending-accounts-title" :aria-busy="loading">
+        <section class="rounded-3xl border border-line bg-surface-raised p-6 shadow-sm" aria-labelledby="pending-accounts-title" :aria-busy="loading">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <h3 id="pending-accounts-title" class="font-black text-gray-900">{{ t('rbac.account_approval.pending_title') }}</h3>
+                <h3 id="pending-accounts-title" class="font-black text-ink">{{ t('rbac.account_approval.pending_title') }}</h3>
                 <span class="rounded-full bg-sky-50 px-3 py-1 text-sm font-black text-sky-800">{{ t('rbac.account_approval.pending_count', { n: accounts.length }) }}</span>
             </div>
-            <p class="mt-1 text-sm text-gray-500">{{ t('rbac.account_approval.pending_description') }}</p>
+            <p class="mt-1 text-sm text-ink-muted">{{ t('rbac.account_approval.pending_description') }}</p>
 
-            <p v-if="loading" role="status" class="mt-4 text-sm text-gray-500">{{ t('common.loading') }}</p>
+            <p v-if="loading" role="status" class="mt-4 text-sm text-ink-muted">{{ t('common.loading') }}</p>
             <div v-else-if="loadFailed" role="alert" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-800">
                 <span>{{ t('rbac.account_approval.load_failed') }}</span>
                 <button type="button" class="min-h-11 rounded-lg px-3 font-bold underline" @click="load">{{ t('rbac.system_ui.retry') }}</button>
             </div>
-            <p v-else-if="!accounts.length" class="mt-4 rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500">{{ t('rbac.account_approval.none_pending') }}</p>
+            <p v-else-if="!accounts.length" class="mt-4 rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-ink-muted">{{ t('rbac.account_approval.none_pending') }}</p>
 
             <ul v-else class="mt-4 grid gap-4">
-                <li v-for="account in accounts" :key="account.id" class="rounded-2xl border border-gray-100 bg-gray-50/60 p-4" data-testid="pending-account">
+                <li v-for="account in accounts" :key="account.id" class="rounded-2xl border border-line bg-surface/60 p-4" data-testid="pending-account">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="truncate font-black text-gray-900">{{ account.display_name?.trim() || account.email }}</p>
-                            <p class="truncate text-sm text-gray-600">{{ account.email }}</p>
-                            <p class="mt-1 text-xs text-gray-500">
+                            <p class="truncate font-black text-ink">{{ account.display_name?.trim() || account.email }}</p>
+                            <p class="truncate text-sm text-ink-muted">{{ account.email }}</p>
+                            <p class="mt-1 text-xs text-ink-muted">
                                 {{ t('rbac.account_approval.signed_up_with', { provider: account.provider === 'email' ? t('auth.email') : providerLabel(account.provider) }) }}
                                 · {{ DateUtils.displayDate(account.created_at, preferences.locale, preferences.timeZone) }}
                             </p>
@@ -152,12 +152,12 @@ onMounted(load)
                     </div>
 
                     <fieldset v-if="roleGroups.length" class="mt-3">
-                        <legend class="text-xs font-bold text-gray-600">{{ t('rbac.account_approval.roles_to_grant') }}</legend>
+                        <legend class="text-xs font-bold text-ink-muted">{{ t('rbac.account_approval.roles_to_grant') }}</legend>
                         <div v-for="group in roleGroups" :key="group.domain" role="group" :aria-label="t(`rbac.account_approval.domain_${group.domain}`)" class="mt-2">
-                            <p class="mb-2 text-xs font-bold text-gray-500" aria-hidden="true">{{ t(`rbac.account_approval.domain_${group.domain}`) }}</p>
+                            <p class="mb-2 text-xs font-bold text-ink-muted" aria-hidden="true">{{ t(`rbac.account_approval.domain_${group.domain}`) }}</p>
                             <div class="flex flex-wrap gap-2">
-                                <label v-for="role in group.roles" :key="role.id" class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700 has-[:checked]:border-emerald-300 has-[:checked]:bg-emerald-50 has-[:checked]:text-emerald-900">
-                                    <input v-model="chosen[account.id]" type="checkbox" :value="role.id" class="h-4 w-4 accent-emerald-600" />
+                                <label v-for="role in group.roles" :key="role.id" class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface-raised px-3 text-sm font-semibold text-ink-muted has-[:checked]:border-brand-300 has-[:checked]:bg-brand-soft has-[:checked]:text-brand-ink">
+                                    <input v-model="chosen[account.id]" type="checkbox" :value="role.id" class="h-4 w-4 accent-brand-600" />
                                     {{ roleName(role) }}
                                 </label>
                             </div>
@@ -166,18 +166,18 @@ onMounted(load)
                     </fieldset>
 
                     <div v-if="rejecting === account.id" class="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-                        <label class="space-y-1 text-xs font-bold text-gray-600">
+                        <label class="space-y-1 text-xs font-bold text-ink-muted">
                             <span>{{ t('rbac.account_approval.reject_reason') }}</span>
-                            <input :id="`reject-reason-${account.id}`" v-model="rejectReason" maxlength="500" class="min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm" />
+                            <input :id="`reject-reason-${account.id}`" v-model="rejectReason" maxlength="500" class="min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 text-sm" />
                         </label>
-                        <button type="button" class="min-h-11 rounded-xl px-4 font-bold text-gray-600 hover:bg-gray-100" @click="rejecting = null">{{ t('common.cancel') }}</button>
+                        <button type="button" class="min-h-11 rounded-xl px-4 font-bold text-ink-muted hover:bg-surface-muted" @click="rejecting = null">{{ t('common.cancel') }}</button>
                         <button type="button" :disabled="busy !== null || rejectReason.trim().length < 3" class="min-h-11 rounded-xl bg-rose-600 px-4 font-black text-white hover:bg-rose-700 disabled:opacity-40" @click="reject(account)">
                             {{ busy === `reject:${account.id}` ? t('common.processing') : t('rbac.account_approval.confirm_reject') }}
                         </button>
                     </div>
                     <div v-else class="mt-3 flex flex-wrap justify-end gap-2">
                         <button type="button" :disabled="busy !== null" class="min-h-11 rounded-xl border border-rose-200 px-4 font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-40" @click="startReject(account)">{{ t('rbac.account_approval.reject') }}</button>
-                        <button type="button" :disabled="busy !== null" class="min-h-11 rounded-xl bg-emerald-700 px-4 font-black text-white hover:bg-emerald-800 disabled:opacity-40" @click="approve(account)">
+                        <button type="button" :disabled="busy !== null" class="min-h-11 rounded-xl bg-brand-700 px-4 font-black text-white hover:bg-brand-800 disabled:opacity-40" @click="approve(account)">
                             {{ busy === `approve:${account.id}` ? t('common.processing') : t('rbac.account_approval.approve') }}
                         </button>
                     </div>
@@ -185,36 +185,36 @@ onMounted(load)
             </ul>
         </section>
 
-        <section class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm" aria-labelledby="invite-title">
-            <h3 id="invite-title" class="font-black text-gray-900">{{ t('rbac.account_approval.invite_title') }}</h3>
-            <p class="mt-1 text-sm text-gray-500">{{ t('rbac.account_approval.invite_description') }}</p>
+        <section class="rounded-3xl border border-line bg-surface-raised p-6 shadow-sm" aria-labelledby="invite-title">
+            <h3 id="invite-title" class="font-black text-ink">{{ t('rbac.account_approval.invite_title') }}</h3>
+            <p class="mt-1 text-sm text-ink-muted">{{ t('rbac.account_approval.invite_description') }}</p>
             <form class="mt-4 flex flex-wrap gap-2" @submit.prevent="invite">
                 <label class="sr-only" for="invite-email">{{ t('auth.email') }}</label>
-                <input id="invite-email" v-model="inviteEmail" type="email" required maxlength="320" autocomplete="off" :placeholder="t('auth.email_placeholder')" class="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-200 px-3 text-sm" />
-                <button type="submit" :disabled="busy !== null || !inviteEmail.trim()" class="min-h-11 rounded-xl bg-emerald-700 px-4 font-black text-white hover:bg-emerald-800 disabled:opacity-40">
+                <input id="invite-email" v-model="inviteEmail" type="email" required maxlength="320" autocomplete="off" :placeholder="t('auth.email_placeholder')" class="min-h-11 min-w-0 flex-1 rounded-xl border border-line-strong px-3 text-sm" />
+                <button type="submit" :disabled="busy !== null || !inviteEmail.trim()" class="min-h-11 rounded-xl bg-brand-700 px-4 font-black text-white hover:bg-brand-800 disabled:opacity-40">
                     {{ busy === 'invite' ? t('common.processing') : t('rbac.account_approval.send_invite') }}
                 </button>
             </form>
         </section>
 
-        <section class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm" aria-labelledby="default-roles-title">
-            <h3 id="default-roles-title" class="font-black text-gray-900">{{ t('rbac.account_approval.defaults_title') }}</h3>
-            <p class="mt-1 text-sm text-gray-500">{{ t('rbac.account_approval.defaults_description') }}</p>
+        <section class="rounded-3xl border border-line bg-surface-raised p-6 shadow-sm" aria-labelledby="default-roles-title">
+            <h3 id="default-roles-title" class="font-black text-ink">{{ t('rbac.account_approval.defaults_title') }}</h3>
+            <p class="mt-1 text-sm text-ink-muted">{{ t('rbac.account_approval.defaults_description') }}</p>
             <fieldset class="mt-4" :disabled="loading">
                 <legend class="sr-only">{{ t('rbac.account_approval.defaults_title') }}</legend>
                 <div v-for="group in roleGroups" :key="group.domain" class="mb-3">
-                    <p class="mb-2 text-xs font-bold text-gray-500">{{ t(`rbac.account_approval.domain_${group.domain}`) }}</p>
+                    <p class="mb-2 text-xs font-bold text-ink-muted">{{ t(`rbac.account_approval.domain_${group.domain}`) }}</p>
                     <div class="flex flex-wrap gap-2">
-                        <label v-for="role in group.roles" :key="role.id" class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700 has-[:checked]:border-emerald-300 has-[:checked]:bg-emerald-50 has-[:checked]:text-emerald-900">
-                            <input v-model="defaultRoleIds" type="checkbox" :value="role.id" class="h-4 w-4 accent-emerald-600" />
+                        <label v-for="role in group.roles" :key="role.id" class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface-raised px-3 text-sm font-semibold text-ink-muted has-[:checked]:border-brand-300 has-[:checked]:bg-brand-soft has-[:checked]:text-brand-ink">
+                            <input v-model="defaultRoleIds" type="checkbox" :value="role.id" class="h-4 w-4 accent-brand-600" />
                             {{ roleName(role) }}
                         </label>
                     </div>
                 </div>
-                <p v-if="!defaultRoleIds.length" class="text-xs text-gray-500">{{ t('rbac.account_approval.defaults_none') }}</p>
+                <p v-if="!defaultRoleIds.length" class="text-xs text-ink-muted">{{ t('rbac.account_approval.defaults_none') }}</p>
             </fieldset>
             <div class="mt-3 flex justify-end">
-                <button type="button" :disabled="busy !== null || !defaultsChanged" class="min-h-11 rounded-xl bg-emerald-700 px-4 font-black text-white hover:bg-emerald-800 disabled:opacity-40" @click="saveDefaults">
+                <button type="button" :disabled="busy !== null || !defaultsChanged" class="min-h-11 rounded-xl bg-brand-700 px-4 font-black text-white hover:bg-brand-800 disabled:opacity-40" @click="saveDefaults">
                     {{ busy === 'defaults' ? t('common.saving') : t('common.save') }}
                 </button>
             </div>
