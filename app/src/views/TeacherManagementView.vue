@@ -210,12 +210,12 @@ onMounted(async () => {
     <div class="space-y-5">
         <BasePageHeader :overline="t('nav.teachers')" :title="t('teacher.management_title')" :subtitle="t('teacher.management_subtitle')">
             <template #icon>
-                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700" aria-hidden="true">
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink" aria-hidden="true">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" /></svg>
                 </div>
             </template>
             <template #actions>
-                <button v-if="canCreate" type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-black text-white shadow-sm transition-colors hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                <button v-if="canCreate" type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-sm font-black text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                     @click="openCreate">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" /></svg>
                     {{ t('teacher.add_teacher') }}
@@ -224,68 +224,68 @@ onMounted(async () => {
         </BasePageHeader>
 
         <dl data-tour="teachers.stats" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div v-for="stat in stats" :key="stat.key" class="rounded-2xl border border-slate-200 bg-white px-4 py-3">
-                <dt class="text-xs font-bold text-slate-500">{{ stat.label }}</dt>
-                <dd class="mt-1 text-2xl font-black tabular-nums text-slate-900">{{ stat.value }}</dd>
+            <div v-for="stat in stats" :key="stat.key" class="rounded-2xl border border-line bg-surface-raised px-4 py-3">
+                <dt class="text-xs font-bold text-ink-muted">{{ stat.label }}</dt>
+                <dd class="mt-1 text-2xl font-black tabular-nums text-ink">{{ stat.value }}</dd>
             </div>
         </dl>
 
         <div class="grid gap-5" :class="selected ? 'lg:grid-cols-[minmax(0,1fr)_minmax(22rem,26rem)]' : ''">
             <!-- List column; hidden on small screens while a teacher is open. -->
             <section class="min-w-0 space-y-3" :class="selected ? 'hidden lg:block' : ''" :aria-label="t('teacher.management_title')">
-                <div class="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 sm:flex-row sm:items-center">
+                <div class="flex flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-3 sm:flex-row sm:items-center">
                     <label class="relative min-w-0 flex-1">
                         <span class="sr-only">{{ t('teacher.search_label') }}</span>
-                        <svg class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z" /></svg>
-                        <input v-model="search" type="search" autocomplete="off" class="min-h-11 w-full rounded-xl border border-slate-200 pl-10 pr-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100"
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z" /></svg>
+                        <input v-model="search" type="search" autocomplete="off" class="min-h-11 w-full rounded-xl border border-line-strong pl-10 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100"
                             :placeholder="canReadContact ? t('teacher.directory.search_placeholder_scoped') : t('teacher.name_placeholder')" />
                     </label>
                     <div class="flex gap-2">
                         <label class="min-w-0 flex-1 sm:flex-none">
                             <span class="sr-only">{{ t('teacher.directory.status_label') }}</span>
-                            <select v-model="status" class="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700">
+                            <select v-model="status" class="min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 text-sm font-bold text-ink-muted">
                                 <option v-for="option in statusOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
                             </select>
                         </label>
                         <label class="min-w-0 flex-1 sm:flex-none">
                             <span class="sr-only">{{ t('teacher.sort_label') }}</span>
-                            <select v-model="sortField" class="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700">
+                            <select v-model="sortField" class="min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 text-sm font-bold text-ink-muted">
                                 <option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
                             </select>
                         </label>
-                        <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
+                        <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line text-ink-muted hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                             :aria-label="t('teacher.directory.toggle_sort_direction')" :title="descending ? t('teacher.sort_desc') : t('teacher.sort_asc')" @click="descending = !descending">
                             <svg class="h-5 w-5 transition-transform motion-reduce:transition-none" :class="descending ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg>
                         </button>
                     </div>
                 </div>
 
-                <div v-if="checkedIds.size > 0 && canDelete" class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2" role="region" :aria-label="t('teacher.directory.select_all_page')">
-                    <span class="text-sm font-bold text-emerald-900">{{ t('teacher.selected_count', { count: checkedIds.size }) }}</span>
+                <div v-if="checkedIds.size > 0 && canDelete" class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-brand-200 bg-brand-soft px-4 py-2" role="region" :aria-label="t('teacher.directory.select_all_page')">
+                    <span class="text-sm font-bold text-brand-ink">{{ t('teacher.selected_count', { count: checkedIds.size }) }}</span>
                     <div class="flex gap-2">
-                        <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-slate-600 hover:bg-white" @click="checkedIds = new Set()">{{ t('teacher.clear_selection') }}</button>
+                        <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-ink-muted hover:bg-surface-raised" @click="checkedIds = new Set()">{{ t('teacher.clear_selection') }}</button>
                         <button type="button" class="min-h-11 rounded-xl bg-rose-600 px-4 text-sm font-bold text-white hover:bg-rose-700" @click="pending = { kind: 'bulk-delete' }">{{ t('teacher.bulk_delete') }}</button>
                     </div>
                 </div>
 
-                <div v-if="loading && items.length === 0" role="status" :aria-label="t('teacher.loading')" class="space-y-2 rounded-2xl border border-slate-200 bg-white p-3">
+                <div v-if="loading && items.length === 0" role="status" :aria-label="t('teacher.loading')" class="space-y-2 rounded-2xl border border-line bg-surface-raised p-3">
                     <div v-for="n in 6" :key="n" class="flex animate-pulse items-center gap-3 py-2 motion-reduce:animate-none" aria-hidden="true">
-                        <div class="h-9 w-9 rounded-full bg-slate-100"></div>
-                        <div class="h-4 flex-1 rounded bg-slate-100"></div>
-                        <div class="hidden h-4 w-24 rounded bg-slate-100 md:block"></div>
+                        <div class="h-9 w-9 rounded-full bg-surface-muted"></div>
+                        <div class="h-4 flex-1 rounded bg-surface-muted"></div>
+                        <div class="hidden h-4 w-24 rounded bg-surface-muted md:block"></div>
                     </div>
                 </div>
                 <div v-else-if="loadFailed" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-800">
                     <span class="font-bold">{{ t('teacher.directory.list_load_failed') }}</span>
-                    <button type="button" class="min-h-11 rounded-xl bg-white px-4 text-sm font-bold text-rose-700 hover:bg-rose-100" @click="load">{{ t('teacher.directory.retry') }}</button>
+                    <button type="button" class="min-h-11 rounded-xl bg-surface-raised px-4 text-sm font-bold text-rose-700 hover:bg-rose-100" @click="load">{{ t('teacher.directory.retry') }}</button>
                 </div>
-                <div v-else-if="items.length === 0" class="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center">
-                    <p class="font-bold text-slate-700">{{ emptyMessage }}</p>
-                    <p v-if="search.trim()" class="mt-1 text-sm text-slate-500">{{ t('teacher.directory.no_search_results_hint') }}</p>
-                    <p v-else-if="status === 'active'" class="mt-1 text-sm text-slate-500">{{ t('teacher.no_data_hint') }}</p>
+                <div v-else-if="items.length === 0" class="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
+                    <p class="font-bold text-ink-muted">{{ emptyMessage }}</p>
+                    <p v-if="search.trim()" class="mt-1 text-sm text-ink-muted">{{ t('teacher.directory.no_search_results_hint') }}</p>
+                    <p v-else-if="status === 'active'" class="mt-1 text-sm text-ink-muted">{{ t('teacher.no_data_hint') }}</p>
                     <div class="mt-4 flex justify-center gap-2">
-                        <button v-if="search.trim()" type="button" class="min-h-11 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 hover:bg-slate-50" @click="clearSearch">{{ t('teacher.directory.clear_search') }}</button>
-                        <button v-else-if="canCreate && status === 'active'" type="button" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white hover:bg-emerald-800" @click="openCreate">{{ t('teacher.add_teacher') }}</button>
+                        <button v-if="search.trim()" type="button" class="min-h-11 rounded-xl border border-line px-4 text-sm font-bold text-ink-muted hover:bg-surface" @click="clearSearch">{{ t('teacher.directory.clear_search') }}</button>
+                        <button v-else-if="canCreate && status === 'active'" type="button" class="min-h-11 rounded-xl bg-brand-700 px-4 text-sm font-bold text-white hover:bg-brand-800" @click="openCreate">{{ t('teacher.add_teacher') }}</button>
                     </div>
                 </div>
                 <template v-else>

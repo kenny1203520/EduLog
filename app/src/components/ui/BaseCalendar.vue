@@ -250,7 +250,7 @@ function getDayClasses(day: BaseCalendarDay) {
         return `${tone || 'bg-brand-soft border-brand-200'} ring-2 ring-brand-500 ring-offset-1`
     }
     if (!day.isCurrentMonth) {
-        return `${tone || 'bg-surface/50'} opacity-50`
+        return tone || 'bg-surface/50'
     }
     if (isDisabled(day)) {
         return 'bg-surface-raised border-transparent'

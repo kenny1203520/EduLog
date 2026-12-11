@@ -32,40 +32,40 @@ onMounted(() => {
   <div class="mx-auto max-w-5xl">
     <BasePageHeader :title="t('tour.center.title')" :subtitle="t('tour.center.subtitle')" compact />
 
-    <section class="mt-4 rounded-2xl border border-gray-200 bg-white p-5" aria-labelledby="tutorial-progress-title" data-tour="tutorials.progress">
+    <section class="mt-4 rounded-2xl border border-line bg-surface-raised p-5" aria-labelledby="tutorial-progress-title" data-tour="tutorials.progress">
       <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id="tutorial-progress-title" class="text-base font-bold text-gray-900">{{ t('tour.center.progress_title') }}</h2>
-          <p class="mt-1 text-sm text-gray-600">{{ t('tour.center.progress_body') }}</p>
+          <h2 id="tutorial-progress-title" class="text-base font-bold text-ink">{{ t('tour.center.progress_title') }}</h2>
+          <p class="mt-1 text-sm text-ink-muted">{{ t('tour.center.progress_body') }}</p>
         </div>
-        <p class="text-sm font-bold tabular-nums text-emerald-700">{{ t('tour.center.progress_count', { done, total }) }}</p>
+        <p class="text-sm font-bold tabular-nums text-brand-ink">{{ t('tour.center.progress_count', { done, total }) }}</p>
       </div>
-      <div class="mt-3 h-2 overflow-hidden rounded-full bg-gray-100" role="progressbar" :aria-valuenow="done" aria-valuemin="0" :aria-valuemax="total" :aria-label="t('tour.center.progress_title')">
-        <div class="h-full rounded-full bg-emerald-500 motion-safe:transition-[width]" :style="{ width: total ? `${(done / total) * 100}%` : '0%' }"></div>
+      <div class="mt-3 h-2 overflow-hidden rounded-full bg-surface-muted" role="progressbar" :aria-valuenow="done" aria-valuemin="0" :aria-valuemax="total" :aria-label="t('tour.center.progress_title')">
+        <div class="h-full rounded-full bg-brand-500 motion-safe:transition-[width]" :style="{ width: total ? `${(done / total) * 100}%` : '0%' }"></div>
       </div>
-      <p class="mt-3 text-xs text-gray-500">{{ t('tour.center.sandbox_note') }}</p>
+      <p class="mt-3 text-xs text-ink-muted">{{ t('tour.center.sandbox_note') }}</p>
     </section>
 
     <section v-for="entry in groups" :key="entry.group" class="mt-6" :aria-labelledby="`tutorial-group-${entry.group}`">
-      <h2 :id="`tutorial-group-${entry.group}`" class="px-1 text-sm font-bold text-gray-700">{{ t(`tour.groups.${entry.group}`) }}</h2>
-      <ul class="mt-2 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+      <h2 :id="`tutorial-group-${entry.group}`" class="px-1 text-sm font-bold text-ink-muted">{{ t(`tour.groups.${entry.group}`) }}</h2>
+      <ul class="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
         <li v-for="lesson in entry.lessons" :key="lesson.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center" :data-testid="`tutorial-lesson-${lesson.id}`">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-base font-bold text-gray-900">{{ t(lesson.titleKey) }}</h3>
-              <span v-if="tutorial.statusOf(lesson.id) === 'done'" class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800">
+              <h3 class="text-base font-bold text-ink">{{ t(lesson.titleKey) }}</h3>
+              <span v-if="tutorial.statusOf(lesson.id) === 'done'" class="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand-ink">
                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
                 {{ t('tour.center.status_done') }}
               </span>
               <span v-else-if="tutorial.statusOf(lesson.id) === 'started'" class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900">{{ t('tour.center.status_started') }}</span>
             </div>
-            <p class="mt-1 text-sm text-gray-600">{{ t(lesson.summaryKey) }}</p>
-            <p class="mt-1 text-xs tabular-nums text-gray-500">{{ t('tour.center.meta', { minutes: lesson.minutes, steps: lesson.steps.length }) }}</p>
+            <p class="mt-1 text-sm text-ink-muted">{{ t(lesson.summaryKey) }}</p>
+            <p class="mt-1 text-xs tabular-nums text-ink-muted">{{ t('tour.center.meta', { minutes: lesson.minutes, steps: lesson.steps.length }) }}</p>
           </div>
           <button
             type="button"
-            class="min-h-11 shrink-0 rounded-xl px-4 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 md:min-h-9"
-            :class="tutorial.statusOf(lesson.id) === 'done' ? 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50' : 'bg-emerald-700 text-white hover:bg-emerald-800'"
+            class="min-h-11 shrink-0 rounded-xl px-4 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 md:min-h-9"
+            :class="tutorial.statusOf(lesson.id) === 'done' ? 'border border-line-strong bg-surface-raised text-ink hover:bg-surface' : 'bg-brand-700 text-white hover:bg-brand-800'"
             :aria-label="t('tour.center.action_label', { action: startLabel(lesson), lesson: t(lesson.titleKey) })"
             @click="tutorial.start(lesson.id, '/dashboard/tutorials')"
           >{{ startLabel(lesson) }}</button>
