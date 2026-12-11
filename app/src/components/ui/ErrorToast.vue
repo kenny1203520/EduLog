@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 
 /**
- * Body of an error toast. Rendered inside vue-toastification's own container,
+ * Body of an error toast, rendered by ToastHost,
  * so every string arrives already translated (see useFeedback).
  */
 const props = defineProps<{

@@ -177,7 +177,7 @@ async function handleLogout() {
                         -A
                     </button>
                     <div class="flex-1 text-center">
-                        <span class="text-xs font-bold text-emerald-600">{{ preferences.globalFontScale }}%</span>
+                        <span class="text-xs font-bold text-emerald-700">{{ preferences.globalFontScale }}%</span>
                     </div>
                     <button @click="preferences.adjustGlobalScale(preferences.STEP)"
                         class="w-10 h-10 flex items-center justify-center rounded-lg bg-white shadow-sm text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 transition-all font-bold text-sm">

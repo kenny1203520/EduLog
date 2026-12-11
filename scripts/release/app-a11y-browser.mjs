@@ -54,7 +54,6 @@ import ConfirmModal from '/src/components/ui/ConfirmModal.vue'
 import SearchableSelect from '/src/components/ui/SearchableSelect.vue'
 import BaseDropdown from '/src/components/ui/BaseDropdown.vue'
 import BaseDatePicker from '/src/components/ui/BaseDatePicker.vue'
-import Toast from 'vue-toastification'
 import EnrollStudentModal from '/src/components/enrollment/EnrollStudentModal.vue'
 import ActivateTrialModal from '/src/components/enrollment/ActivateTrialModal.vue'
 import TransferModal from '/src/components/enrollment/TransferModal.vue'
@@ -69,6 +68,8 @@ import ClassroomManagementPanel from '/src/components/classroom/ClassroomManagem
 import TutorialOverlay from '/src/tutorial/components/TutorialOverlay.vue'
 import ReportReferencePanel from '/src/components/report/ReportReferencePanel.vue'
 import AiReportPanel from '/src/components/report/ai/AiReportPanel.vue'
+import ToastHost from '/src/components/ui/ToastHost.vue'
+import { showToast } from '/src/services/feedback/toasts.ts'
 const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:pathMatch(.*)*', name: 'classrooms', component: { render: () => null } }] })
 const selectValue = ref(''), dropdownValue = ref(''), dateValue = ref('2026-11-02')
 const menuFields = () => [
@@ -94,6 +95,10 @@ const dialogs = {
   ReportReferencePanel: (open, close) => h(ReportReferencePanel, { show: open, studentId: 'student-1', onClose: close }),
   AiReportPanel: (open, close) => h(AiReportPanel, { show: open, reportId: 'report-1', onClose: close }),
   TutorialInAiPanel: (open, close) => open ? [h(AiReportPanel, { show: open, reportId: 'report-1', onClose: close }), h(TutorialOverlay)] : null,
+  ToastInDialog: (open, close) => open ? h(AppDialog, { open, title: 'Dialog with a toast', onClose: close, onVnodeMounted: () => setTimeout(() => {
+    showToast('success', 'Saved the room', false)
+    showToast('error', { title: 'Could not save', message: 'The network is offline.', hint: 'Try again when you are back online.', code: 'NETWORK · req-1' }, false)
+  }) }, () => h('input', { 'aria-label': 'Field in the dialog' })) : null,
   MenusInDialog: (open, close) => h(AppDialog, { open, title: 'Menus in a dialog', onClose: close }, () => menuFields()),
   AppDialog: (open, close) => h(AppDialog, { open, title: 'App dialog', onClose: close }, () => [h('input', { 'aria-label': 'Field' }), h('button', { onClick: close }, 'Done')]),
   ConfirmModal: (open, close) => h(ConfirmModal, { isOpen: open, title: 'Confirm dialog', message: 'Are you sure?', onClose: close, onConfirm: close }),
@@ -106,9 +111,10 @@ createApp({
       h('a', { href: '#behind' }, 'Link behind the dialog'),
       ...Object.keys(dialogs).map(name => h('button', { 'data-opener': name, onClick: () => { openName.value = name } }, 'Open ' + name)),
       ...Object.entries(dialogs).map(([name, render]) => render(openName.value === name, () => { openName.value = null })),
+      h(ToastHost),
     ])
   },
-}).use(createPinia()).use(i18n).use(Toast).use(router).mount('#app')
+}).use(createPinia()).use(i18n).use(router).mount('#app')
 `
 const fixtureId = join(appRoot, 'a11y-dialog-fixture.js').replaceAll('\\', '/')
 const fixtureBundle = await build({
@@ -241,6 +247,7 @@ async function checkMenusInDialog(browser) {
   const page = await context.newPage()
   page.setDefaultTimeout(5000)
   try {
+    await mockApi(page, true)
     await page.goto(origin + '/__fixture/')
     await page.locator('[data-opener="MenusInDialog"]').click()
     const dialog = page.getByRole('dialog')
@@ -277,6 +284,35 @@ async function checkMenusInDialog(browser) {
       await dialog.getByRole('button', { name: 'Searchable field' }).click()
       await page.screenshot({ path: join(screenshotDir, 'MenusInDialog-open.png') })
     }
+  } finally {
+    await context.close()
+  }
+}
+
+/** A toast raised while a modal dialog is open must be inside that dialog: readable, announced and closable. */
+async function checkToastInDialog(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'zh-TW' })
+  const page = await context.newPage()
+  page.setDefaultTimeout(5000)
+  try {
+    await mockApi(page, true)
+    await page.goto(origin + '/__fixture/')
+    await page.locator('[data-opener="ToastInDialog"]').click()
+    const region = page.getByRole('region', { name: '通知' })
+    await region.getByText('Could not save').waitFor({ state: 'visible' })
+    assert.ok(await region.evaluate(el => !!el.closest('dialog[open]')), 'the toast region did not move into the open dialog')
+    const { violations } = await new AxeBuilder({ page }).include('[role="region"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    assert.deepEqual(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`), [], 'axe violations in the toast region')
+    if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'ToastInDialog.png') })
+    const close = region.getByRole('button', { name: '關閉通知' })
+    await close.first().click({ timeout: 2000 }).catch(() => assert.fail('a toast inside the dialog cannot be closed'))
+    await region.getByText('Could not save').waitFor({ state: 'detached', timeout: 2000 }).catch(() => assert.fail('closing a toast did not remove it'))
+    // Focus moves to the next toast's close button, not out of the dialog.
+    assert.ok(await close.first().evaluate(el => el === document.activeElement), 'focus did not move to the next toast')
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('dialog[open]').count(), 0, 'Escape did not close the dialog')
+    await region.waitFor({ state: 'attached' })
+    assert.ok(await region.evaluate(el => el.parentElement === document.body), 'the toast region did not return to the page when the dialog closed')
   } finally {
     await context.close()
   }
@@ -363,6 +399,8 @@ try {
   try {
     await checkTutorialInDialog(browser)
     await checkTutorialInAiPanel(browser)
+    await checkToastInDialog(browser)
+    console.log('toasts in a dialog: shown inside it, closable, focus moves to the next toast')
     console.log('tutorial in a dialog: card moves into the dialog and the target stays usable')
   } catch (error) { failures.push(`tutorial in a dialog: ${error.message}`) }
 

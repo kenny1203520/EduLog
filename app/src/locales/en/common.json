@@ -1,5 +1,7 @@
 {
     "add": "Add",
+    "notifications": "Notifications",
+    "dismiss_notification": "Dismiss notification",
     "leave": "Leave",
     "remove": "Remove",
     "no_results": "No results",

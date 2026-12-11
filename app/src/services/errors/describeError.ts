@@ -96,12 +96,7 @@ export const TOAST_TIMEOUTS = {
 export const MAX_TOASTS = 3
 
 /** A key that identifies a toast's visible text, so the same message is shown once. */
-export function toastSignature(type: string, content: unknown): string {
+export function toastSignature(type: string, content: string | { title?: string | null; message: string }): string {
     if (typeof content === 'string') return `${type}:${content}`
-    const props = field(content, 'props')
-    if (props && typeof props === 'object') {
-        const { title, message } = props as { title?: unknown; message?: unknown }
-        return `${type}:${String(title ?? '')}|${String(message ?? '')}`
-    }
-    return `${type}:${String(content)}`
+    return `${type}:${content.title ?? ''}|${content.message}`
 }
