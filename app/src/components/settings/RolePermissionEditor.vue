@@ -214,8 +214,8 @@ onMounted(loadRoles)
     <section class="space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h3 class="font-black text-gray-900">{{ title || t('rbac.permissions.title', 'Role permissions') }}</h3>
-                <p class="text-xs text-gray-500">{{ t('rbac.permissions.subtitle', 'Configure local policy and review inherited access.') }}</p>
+                <h3 class="font-black text-ink">{{ title || t('rbac.permissions.title', 'Role permissions') }}</h3>
+                <p class="text-xs text-ink-muted">{{ t('rbac.permissions.subtitle', 'Configure local policy and review inherited access.') }}</p>
             </div>
             <div class="flex items-center gap-3">
                 <span v-if="selectedRole?.is_protected" class="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">{{ t('rbac.protected_read_only', 'Protected role · read only') }}</span>
@@ -227,57 +227,57 @@ onMounted(loadRoles)
         </div>
 
         <div class="grid min-w-0 gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
-            <div class="max-h-64 overflow-y-auto rounded-2xl border border-gray-100 bg-white p-4 lg:sticky lg:top-20 lg:max-h-[70vh]">
+            <div class="max-h-64 overflow-y-auto rounded-2xl border border-line bg-surface-raised p-4 lg:sticky lg:top-20 lg:max-h-[70vh]">
                 <div v-if="canEdit && canManageRoleDefinitions" class="mb-3 flex gap-2">
                     <input v-model="newRoleName" class="min-w-0 flex-1 rounded-lg border px-2 py-2 text-sm" :placeholder="t('rbac.new_role', 'New role')"  :aria-label="t('rbac.new_role', 'New role')"/>
-                    <button class="min-h-11 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-40" :disabled="saving || !newRoleName.trim()" @click="createRole">{{ t('common.add', 'Add') }}</button>
+                    <button class="min-h-11 rounded-lg bg-brand-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-40" :disabled="saving || !newRoleName.trim()" @click="createRole">{{ t('common.add', 'Add') }}</button>
                 </div>
-                <p v-if="loading" class="py-4 text-sm text-gray-500">{{ t('common.loading', 'Loading…') }}</p>
-                <button v-for="role in roles" :key="role.id" type="button" :aria-pressed="selectedRoleId === role.id" class="mb-1 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :class="selectedRoleId === role.id ? 'bg-emerald-50 text-emerald-700' : 'hover:bg-gray-50'" @click="selectedRoleId = role.id">
-                    <span>{{ roleName(role) }}</span><span v-if="role.is_builtin" class="text-[10px] text-gray-500">{{ t('rbac.builtin', 'Built-in') }}</span>
+                <p v-if="loading" class="py-4 text-sm text-ink-muted">{{ t('common.loading', 'Loading…') }}</p>
+                <button v-for="role in roles" :key="role.id" type="button" :aria-pressed="selectedRoleId === role.id" class="mb-1 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" :class="selectedRoleId === role.id ? 'bg-brand-soft text-brand-ink' : 'hover:bg-surface'" @click="selectedRoleId = role.id">
+                    <span>{{ roleName(role) }}</span><span v-if="role.is_builtin" class="text-[10px] text-ink-muted">{{ t('rbac.builtin', 'Built-in') }}</span>
                 </button>
                 <button v-if="selectedRole && !selectedRole.is_builtin && !selectedRole.is_protected && canEdit && canManageRoleDefinitions" class="mt-3 min-h-11 rounded-lg px-3 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-40" :disabled="saving" @click="requestDeleteRole">{{ saving ? t('common.processing') : t('common.delete', 'Delete') }}</button>
             </div>
 
-            <div class="min-w-0 rounded-2xl border border-gray-100 bg-white p-4 sm:p-5">
+            <div class="min-w-0 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5">
                 <div v-if="selectedRole" class="mb-4 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
                     <input :value="selectedRole.is_builtin ? roleName(selectedRole) : draftName" :disabled="roleDetailsReadOnly" class="rounded-lg border px-3 py-2 text-sm" :aria-label="t('rbac.role_name', 'Role name')" @input="draftName = ($event.target as HTMLInputElement).value" />
                     <input :value="selectedRole.is_builtin ? roleDescription(selectedRole) : draftDescription" :disabled="roleDetailsReadOnly" class="rounded-lg border px-3 py-2 text-sm" :placeholder="roleDescription(selectedRole)" :aria-label="t('rbac.role_description', 'Role description')" @input="draftDescription = ($event.target as HTMLInputElement).value" />
-                    <button :disabled="roleDetailsReadOnly || !canManageRoleDefinitions || saving" class="rounded-lg border border-emerald-200 px-3 py-2 text-sm font-bold text-emerald-700 disabled:opacity-40" @click="saveRoleDetails">{{ t('common.save', 'Save') }}</button>
+                    <button :disabled="roleDetailsReadOnly || !canManageRoleDefinitions || saving" class="rounded-lg border border-brand-200 px-3 py-2 text-sm font-bold text-brand-ink disabled:opacity-40" @click="saveRoleDetails">{{ t('common.save', 'Save') }}</button>
                 </div>
-                <div class="sticky top-0 z-10 mb-4 grid gap-2 border-b border-gray-100 bg-white/95 py-3 backdrop-blur sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.6fr)]">
+                <div class="sticky top-0 z-10 mb-4 grid gap-2 border-b border-line bg-surface-raised/95 py-3 backdrop-blur sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.6fr)]">
                     <label class="sr-only" :for="`permission-search-${domain}`">{{ t('rbac.permission_search') }}</label>
-                    <input :id="`permission-search-${domain}`" v-model="permissionSearch" type="search" class="min-h-11 min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :placeholder="t('rbac.permission_search')" />
+                    <input :id="`permission-search-${domain}`" v-model="permissionSearch" type="search" class="min-h-11 min-w-0 rounded-xl border border-line-strong px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" :placeholder="t('rbac.permission_search')" />
                     <label class="sr-only" :for="`permission-resource-filter-${domain}`">{{ t('rbac.permission_resource_jump') }}</label>
-                    <select :id="`permission-resource-filter-${domain}`" :value="resourceJump" class="min-h-11 min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm" @change="jumpToResource(($event.target as HTMLSelectElement).value)">
+                    <select :id="`permission-resource-filter-${domain}`" :value="resourceJump" class="min-h-11 min-w-0 rounded-xl border border-line-strong bg-surface-raised px-3 py-2 text-sm" @change="jumpToResource(($event.target as HTMLSelectElement).value)">
                         <option value="">{{ t('rbac.permission_all_resources') }}</option>
                         <option v-for="resource in resourceOptions" :key="resource" :value="resource">{{ resourceName(resource) }}</option>
                     </select>
                 </div>
-                <p v-if="groupedRows.length === 0" class="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500">{{ t('rbac.permission_no_results') }}</p>
+                <p v-if="groupedRows.length === 0" class="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-ink-muted">{{ t('rbac.permission_no_results') }}</p>
                 <div v-for="[resource, resourceRows] in groupedRows" :id="`permission-resource-${resource}`" :key="resource" class="mb-5 scroll-mt-24">
-                    <h4 class="mb-2 border-b border-gray-100 pb-2 text-gray-700">
+                    <h4 class="mb-2 border-b border-line pb-2 text-ink-muted">
                         <span class="font-black">{{ resourceName(resource) }}</span>
-                        <code class="ml-2 text-[10px] font-normal uppercase tracking-widest text-gray-500">{{ resource }}</code>
-                        <span class="mt-1 block text-xs font-normal text-gray-500">{{ resourceDescription(resource) }}</span>
+                        <code class="ml-2 text-[10px] font-normal uppercase tracking-widest text-ink-muted">{{ resource }}</code>
+                        <span class="mt-1 block text-xs font-normal text-ink-muted">{{ resourceDescription(resource) }}</span>
                     </h4>
-                    <div v-for="row in resourceRows" :key="row.permission_id" class="grid min-w-0 grid-cols-1 items-start gap-2 border-b border-gray-50 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-3">
+                    <div v-for="row in resourceRows" :key="row.permission_id" class="grid min-w-0 grid-cols-1 items-start gap-2 border-b border-line py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-3">
                         <div>
-                            <p class="font-bold text-gray-800">{{ actionName(row.action) }} <code class="ml-1 text-[10px] font-normal text-gray-500">{{ row.action }}</code></p>
-                            <p class="text-[11px] text-gray-500">{{ actionDescription(row.action) }} · <code>{{ row.permission_key }}</code></p>
-                            <p class="text-xs text-gray-500">
+                            <p class="font-bold text-ink">{{ actionName(row.action) }} <code class="ml-1 text-[10px] font-normal text-ink-muted">{{ row.action }}</code></p>
+                            <p class="text-[11px] text-ink-muted">{{ actionDescription(row.action) }} · <code>{{ row.permission_key }}</code></p>
+                            <p class="text-xs text-ink-muted">
                                 {{ row.action }} · {{ t('rbac.inherited', 'inherited') }}: {{ effectLabel(row.inherited_effect) }} ·
                                 {{ t('rbac.effective', 'effective') }}: {{ effectLabel(row.effective_effect) }}
                             </p>
-                            <p v-if="row.inherited_effect" class="text-[11px] text-gray-500">{{ t('rbac.inherited_from', 'Inherited from') }}: {{ inheritedSource(row) }}</p>
+                            <p v-if="row.inherited_effect" class="text-[11px] text-ink-muted">{{ t('rbac.inherited_from', 'Inherited from') }}: {{ inheritedSource(row) }}</p>
                         </div>
                         <span v-if="row.denied" class="text-xs font-bold text-red-600">{{ t('rbac.denied', 'Denied') }}</span>
-                        <select :value="row.local_effect ?? 'inherit'" :disabled="readOnly" :aria-label="`${resourceName(resource)}: ${actionName(row.action)}`" class="rounded-lg border px-2 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :class="row.denied ? 'border-red-300 text-red-700' : ''" @change="setLocalEffect(row, ($event.target as HTMLSelectElement).value)">
+                        <select :value="row.local_effect ?? 'inherit'" :disabled="readOnly" :aria-label="`${resourceName(resource)}: ${actionName(row.action)}`" class="rounded-lg border px-2 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" :class="row.denied ? 'border-red-300 text-red-700' : ''" @change="setLocalEffect(row, ($event.target as HTMLSelectElement).value)">
                             <option value="inherit">{{ t('rbac.permission.inherit', 'Inherit') }}</option><option value="allow">{{ t('rbac.permission.allow', 'Allow') }}</option><option value="deny">{{ t('rbac.permission.deny', 'Deny') }}</option>
                         </select>
                     </div>
                 </div>
-                <button :disabled="readOnly || saving || !dirty" class="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-40" @click="save">{{ saving ? t('common.saving', 'Saving…') : t('rbac.save_permissions', 'Save permissions') }}</button>
+                <button :disabled="readOnly || saving || !dirty" class="min-h-11 rounded-lg bg-brand-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-40" @click="save">{{ saving ? t('common.saving', 'Saving…') : t('rbac.save_permissions', 'Save permissions') }}</button>
             </div>
         </div>
         <ConfirmModal :is-open="deleteConfirmOpen" :title="t('rbac.delete_role_title')"
