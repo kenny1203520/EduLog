@@ -75,14 +75,14 @@ const themeClasses = computed(() => {
             hoverText: 'hover:text-indigo-600'
         },
         emerald: {
-            text: 'text-emerald-600',
+            text: 'text-emerald-700',
             ring: 'focus:ring-emerald-500/10',
             bg: 'bg-emerald-50',
             border: 'border-emerald-50',
             hoverText: 'hover:text-emerald-600'
         },
         amber: {
-            text: 'text-amber-600',
+            text: 'text-amber-700',
             ring: 'focus:ring-amber-500/10',
             bg: 'bg-amber-50',
             border: 'border-amber-50',
