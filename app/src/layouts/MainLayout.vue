@@ -154,7 +154,7 @@ async function handleLogout() {
                             d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                 </button>
-                <img src="/pwa-192x192.png" alt="EduLog Logo" class="h-8 w-8 rounded-lg shadow-sm" />
+                <img src="/pwa-192x192.png" alt="" width="32" height="32" class="h-8 w-8 rounded-lg shadow-sm" />
                 <div class="font-bold text-emerald-600 text-lg">EduLog</div>
             </div>
 
@@ -183,7 +183,7 @@ async function handleLogout() {
             <div class="p-6 flex justify-between items-center" :class="{ 'lg:hidden': !isDesktopSidebarOpen }">
                 <div class="whitespace-nowrap overflow-hidden">
                     <div class="flex items-center gap-3">
-                        <img src="/pwa-192x192.png" alt="EduLog Logo" class="w-10 h-10 rounded-xl shadow-md" />
+                        <img src="/pwa-192x192.png" alt="" width="40" height="40" class="w-10 h-10 rounded-xl shadow-md" />
                         <div>
                             <h1 class="text-2xl font-bold text-emerald-600">EduLog</h1>
                             <p class="text-xs text-gray-500 mt-1">{{ $t('nav.subtitle') }}</p>

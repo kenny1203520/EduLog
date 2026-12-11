@@ -1,3 +1,4 @@
+import { createPinia, setActivePinia } from 'pinia'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent } from 'vue'
@@ -44,6 +45,7 @@ beforeAll(() => {
     HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open') }
 })
 beforeEach(() => {
+    setActivePinia(createPinia())
     vi.resetAllMocks()
     i18n.global.locale.value = 'en'
     service.capabilities.mockResolvedValue(capabilities())

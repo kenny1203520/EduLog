@@ -277,7 +277,7 @@ const labelClass = 'mb-1 block text-sm font-bold text-slate-700'
                         <p class="text-xs text-slate-500">{{ t('teacher.add_teacher_hint') }}</p>
                         <div v-if="linkedAccount" class="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2">
                             <span class="min-w-0 truncate text-sm font-bold">{{ linkedAccount.display_name || linkedAccount.email }} <span class="font-normal text-slate-500">{{ linkedAccount.email }}</span></span>
-                            <button type="button" class="min-h-11 shrink-0 rounded-lg px-3 text-sm font-bold text-slate-600 hover:bg-slate-100" @click="linkedAccount = null">{{ t('common.clear', '清除') }}</button>
+                            <button type="button" class="min-h-11 shrink-0 rounded-lg px-3 text-sm font-bold text-slate-600 hover:bg-slate-100" @click="linkedAccount = null">{{ t('common.clear') }}</button>
                         </div>
                         <template v-else>
                             <div class="flex flex-col gap-2 sm:flex-row">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useFeedback } from '@/composables/useFeedback'
+import { DATE, useDateFormat } from '@/composables/useDateFormat'
 import { ref, onMounted, watch } from 'vue'
 import { useStudentStore } from '@/stores/useStudentStore'
 import { useI18n } from 'vue-i18n'
@@ -8,7 +9,8 @@ import Pagination from '@/components/ui/Pagination.vue'
 import { copyToClipboard as copyToClipboardUtil } from '@/utils/clipboard'
 import BasePageHeader from '@/components/ui/BasePageHeader.vue'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { formatInstant } = useDateFormat()
 const feedback = useFeedback()
 const studentStore = useStudentStore()
 
@@ -219,7 +221,7 @@ async function copyToClipboard(text: string) {
                         </div>
                     </div>
 
-                    <span>{{ new Date(student.created_at).toLocaleDateString(locale) }}</span>
+                    <span>{{ formatInstant(student.created_at, DATE) }}</span>
                 </div>
             </div>
         </div>

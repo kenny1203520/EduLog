@@ -7,7 +7,7 @@ const version = __APP_VERSION__
         <!-- Header -->
         <div class="text-center space-y-4">
             <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-emerald-50 text-emerald-600 shadow-inner mb-2">
-                <img src="/pwa-192x192.png" alt="EduLog Logo" class="w-16 h-16 rounded-xl shadow-md" />
+                <img src="/pwa-192x192.png" alt="" width="64" height="64" class="w-16 h-16 rounded-xl shadow-md" />
             </div>
             <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight">
                 EduLog

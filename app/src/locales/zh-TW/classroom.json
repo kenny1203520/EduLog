@@ -220,6 +220,8 @@
     "present_list": "出席名單",
     "absent_list": "缺席名單",
     "pending_list": "待點名名單",
+    "preview_present_names": "王小明|陳小華",
+    "preview_absent_names": "林小美",
     "class_info_title": "課程資訊",
     "confirm_delete_room": "確定要刪除此教室嗎？",
     "room_save_success": "教室已成功儲存",

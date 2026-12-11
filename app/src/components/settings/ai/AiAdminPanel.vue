@@ -6,12 +6,14 @@ import AiDeidentificationPanel from '@/components/settings/ai/AiDeidentification
 import AiQuotaSettings from '@/components/settings/ai/AiQuotaSettings.vue'
 import AiUsagePanel from '@/components/settings/ai/AiUsagePanel.vue'
 import { useFeedback } from '@/composables/useFeedback'
+import { useDateFormat } from '@/composables/useDateFormat'
 import { ApiV1Error } from '@/services/api/ApiV1Client'
 import { AiSettingsService, SITE_PROVIDERS, type AiAdminOverview, type AiProvider } from '@/services/ai/AiSettingsService'
 
 /** Settings → System → AI: switch, providers and models, prompt, quota, usage and logs. */
 const { t } = useI18n()
 const { reportError, success } = useFeedback()
+const { formatInstant } = useDateFormat()
 
 type Section = 'general' | 'providers' | 'prompt' | 'quota' | 'deid' | 'usage'
 const section = ref<Section>('general')
@@ -171,7 +173,7 @@ onMounted(load)
                     <h3 class="text-sm font-black text-gray-800">{{ t('ai.settings.prompt_history') }}</h3>
                     <ul class="mt-2 space-y-2">
                         <li v-for="version in overview.prompt.versions" :key="version.id" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-50 px-3 py-2 text-sm">
-                            <span>v{{ version.version }} · {{ new Date(version.created_at).toLocaleString() }}
+                            <span>v{{ version.version }} · {{ formatInstant(version.created_at) }}
                                 <span v-if="version.is_active" class="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">{{ t('ai.settings.prompt_in_use') }}</span></span>
                             <span class="flex gap-2">
                                 <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-gray-700 hover:bg-gray-100" @click="promptDraft = version.body">{{ t('ai.settings.prompt_view') }}</button>

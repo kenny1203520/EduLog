@@ -2,10 +2,12 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useDateFormat } from '@/composables/useDateFormat'
 import { WebExtensionService, type ExtensionDevice as Device, type ExtensionPairApproval as PairApproval, type ExtensionToken } from '@/services/extension/WebExtensionService'
 
 const route = useRoute(), router = useRouter()
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { formatInstant } = useDateFormat()
 const pairRequestId = computed(() => typeof route.query.extension_pair === 'string' ? route.query.extension_pair : '')
 const pair = ref<PairApproval | null>(null), tokens = ref<ExtensionToken[]>([])
 const loading = ref(true), refreshing = ref(false), busy = ref(false), pairExpired = ref(false)
@@ -16,7 +18,7 @@ const refreshButton = ref<HTMLButtonElement | null>(null)
 const activeTokens = computed(() => tokens.value.filter(token => !token.revoked_at && new Date(token.expires_at).getTime() > now.value))
 const name = (token: Device & { id: string }) => token.device_name || `${t('settings.extension.legacy_name')} · ${token.id.slice(0, 8)}`
 const device = (token: Device) => [token.browser_name, token.platform_name].filter(Boolean).join(' · ')
-const date = (value: string) => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
+const date = (value: string) => formatInstant(value)
 let mounted = false, generation = 0, inFlight = false
 let controller: AbortController | undefined, timer: ReturnType<typeof setTimeout> | undefined
 function schedule() {

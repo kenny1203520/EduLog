@@ -472,8 +472,7 @@
                                     <span
                                         class="font-semibold block text-gray-400 text-[10px] uppercase tracking-wider">{{
                                             $t('report.last_updated') }}</span>
-                                    <span class="text-gray-800 font-medium">{{ (selectedReport.updatedAt ||
-                                        selectedReport.lastEditedAt)?.toLocaleString(preferences.locale) }}</span>
+                                    <span class="text-gray-800 font-medium">{{ formatInstant(selectedReport.updatedAt || selectedReport.lastEditedAt) }}</span>
                                 </div>
                                 <span v-if="selectedReport.lastEditedBy"
                                     class="text-[10px] text-gray-400 font-bold italic">{{ $t('common.edited_by') }}: {{
@@ -611,6 +610,7 @@ import { SuspensionService } from '@/services/suspension/SuspensionService'
 import { Suspension } from '@/models/Suspension'
 import type { OccurrenceReportDTO } from '@/models/OccurrenceReport'
 import { useFeedback } from '@/composables/useFeedback'
+import { useDateFormat } from '@/composables/useDateFormat'
 import { DateUtils } from '@/utils/dateUtils'
 import { isAttendanceReportStatus } from '@/utils/reportListFilter'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
@@ -641,6 +641,7 @@ const authStore = useAuthStore()
 const feedback = useFeedback()
 const { errorKey, reportError } = feedback
 const preferences = usePreferencesStore()
+const { formatInstant } = useDateFormat()
 
 const loading = ref(true)
 const loadError = ref<string | null>(null)

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { DATE, useDateFormat } from '@/composables/useDateFormat'
 import FactorChallenge from './FactorChallenge.vue'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
@@ -15,7 +16,8 @@ import {
 } from '@/services/auth/AdditionalAuthService'
 
 const props = defineProps<{ canManageProviders?: boolean }>()
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { formatInstant } = useDateFormat()
 const capabilities = ref<AuthCapabilities>()
 const factors = ref<Factor[]>([])
 const passkeys = ref<Passkey[]>([])
@@ -49,7 +51,7 @@ function label(factor: Factor) {
     return factor.friendly_name || t(`auth.factor_${factor.factor_type}`)
 }
 function formatDate(value?: string | null) {
-    return value ? new Date(value).toLocaleDateString(locale.value, { year: 'numeric', month: 'short', day: 'numeric' }) : ''
+    return formatInstant(value, DATE, '')
 }
 
 async function attempt(section: string, action: () => Promise<void>) {

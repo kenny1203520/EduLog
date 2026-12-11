@@ -290,6 +290,27 @@ async function checkMenusInDialog(browser) {
   }
 }
 
+/** Choosing English in the language picker updates the page language and title without a reload. */
+async function checkLanguageSwitch(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'zh-TW', serviceWorkers: 'block' })
+  const page = await context.newPage()
+  page.setDefaultTimeout(5000)
+  try {
+    await mockApi(page, true)
+    await page.goto(origin + '/dashboard/about', { waitUntil: 'networkidle' })
+    assert.equal(await page.evaluate(() => document.documentElement.lang), 'zh-TW', 'the page did not start in Chinese')
+    const before = await page.title()
+    await page.locator('#app-sidebar button[aria-haspopup="dialog"]').click()
+    await page.getByRole('dialog').getByRole('radio', { name: /English/ }).click()
+    await page.waitForFunction(() => document.documentElement.lang === 'en').catch(() => assert.fail('<html lang> did not change to en'))
+    const after = await page.title()
+    assert.notEqual(after, before, 'the page title did not follow the language')
+    assert.ok(/[A-Za-z]/.test(after) && !/[\u4e00-\u9fff]/.test(after), `the title is not in English: ${after}`)
+  } finally {
+    await context.close()
+  }
+}
+
 /**
  * On a phone the sidebar is a drawer: closed, its links are out of the Tab
  * order; open, focus moves into it, stays there, and Escape closes it and
@@ -443,9 +464,11 @@ try {
     await checkToastInDialog(browser)
     await checkMobileDrawer(browser)
     console.log('mobile drawer: hidden links skipped, focus kept inside while open, Escape returns focus')
+    await checkLanguageSwitch(browser)
+    console.log('language switch: <html lang> and the title follow the chosen language')
     console.log('toasts in a dialog: shown inside it, closable, focus moves to the next toast')
     console.log('tutorial in a dialog: card moves into the dialog and the target stays usable')
-  } catch (error) { failures.push(`tutorial in a dialog: ${error.message}`) }
+  } catch (error) { failures.push(`overlay checks: ${error.message}`) }
 
   for (const name of ['AppDialog', 'ConfirmModal', 'MenusInDialog', 'EnrollStudentModal', 'ActivateTrialModal', 'TransferModal', 'MakeupStudentModal', 'TeacherAssignmentModal', 'SingleLessonTransferHistoryModal', 'ReportVersionHistoryModal', 'StudentSuspensions', 'TeacherAccountLinkDialog', 'ClassroomManagementPanel', 'ReportReferencePanel', 'AiReportPanel', ...Object.keys(pageDialogs)]) {
     let error = null
