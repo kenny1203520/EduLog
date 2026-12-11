@@ -1,2 +1,4 @@
 *.sh text eol=lf
 *.envsh text eol=lf
+# The migration runner checksums these files and diffs the schema manifest.
+supabase/migrations/** text eol=lf
