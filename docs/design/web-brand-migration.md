@@ -10,12 +10,14 @@ All tokens live in `app/src/style.css` under `@theme`. Use the semantic tokens f
 | --- | --- | --- | --- |
 | `surface` | page background | #F7FAF9 | #0B1615 |
 | `surface-raised` | cards, dialogs | #FFFFFF | #13211F |
+| `surface-muted` | chips, table headers, hover fills | #F1F5F9 | #1C2C29 |
 | `ink` | body text | #0F172A | #E7F0EE |
 | `ink-muted` | secondary text | #475569 | #A7BAB7 |
 | `line` | decorative dividers only | #E2E8F0 | #24332F |
 | `line-strong` | form control borders (3:1) | #64748B | #6B807D |
 | `brand-ink` | brand-colored text and links | #0F766E | #5EEAD4 |
 | `brand-soft` | tinted backgrounds, chips | #F0FDFA | #123A36 |
+| `brand-muted` | stronger tint, selected or hovered brand chips | #CCFBF1 | #17504A |
 | `accent` / `accent-hover` | the one primary action per view, white text | #C2410C / #9A3412 | same |
 | `accent-ink` | orange text | #C2410C | #FDBA74 |
 | `danger-ink` | error text | #B91C1C | #FCA5A5 |
@@ -29,14 +31,14 @@ Contrast rules that the scale alone does not give you:
 
 ## How to migrate a file
 
-1. Run the codemod. It renames `emerald-*` and `teal-*` to `brand-*` (same shade), is idempotent, and prints the classes to check by hand:
+1. Run the token codemod. It renames `emerald-*` and `teal-*` to `brand-*` (same shade), then maps raw grays and brand tints to semantic tokens by role (`bg-white` → `bg-surface-raised`, `bg-gray-100` → `bg-surface-muted`, `text-gray-900` → `text-ink`, `text-gray-500` → `text-ink-muted`, `border-gray-100` → `border-line`, `bg-emerald-50` → `bg-brand-soft`, field borders → `border-line-strong`). It is idempotent and prints the classes to check by hand. The full mapping is at the top of the script.
 
    ```sh
-   node scripts/brand-codemod.mjs app/src/views/HomeView.vue app/src/layouts/MainLayout.vue
+   node scripts/token-codemod.mjs app/src/views/HomeView.vue app/src/layouts/MainLayout.vue
    ```
 
-2. Fix every line the codemod lists under "Check by hand".
-3. Replace raw grays with semantic tokens where the element is a surface or text (`bg-white` → `bg-surface-raised`, `text-gray-900` → `text-ink`, `text-gray-500` → `text-ink-muted`, `border-gray-100` → `border-line`). This is what makes dark mode possible later.
+2. Fix every line the codemod lists under "Check by hand": light text and dark fills are left alone because they usually sit on a dark element (a tooltip, a toast) that looks the same in both themes.
+3. Run the accessibility gate (`npm run build --prefix app && node scripts/release/app-a11y-browser.mjs`); `A11Y_DETAILS=color-contrast` prints the failing elements.
 4. Check the view in the browser at 375 px and 1280 px, and tick it off below.
 
 Migrate one directory per pull request so each review stays small.
@@ -152,22 +154,22 @@ Generated with `grep -rcE "(emerald|teal)-[0-9]" app/src --include=*.vue` on 202
 
 ### components/ui
 
-- [ ] `app/src/components/ui/AppDialog.vue` (1)
-- [ ] `app/src/components/ui/BaseCalendar.vue` (7)
-- [ ] `app/src/components/ui/BaseDatePicker.vue` (3)
-- [ ] `app/src/components/ui/BaseDropdown.vue` (5)
-- [ ] `app/src/components/ui/BasePageHeader.vue` (3)
-- [ ] `app/src/components/ui/CapacityProgressBar.vue` (5)
-- [ ] `app/src/components/ui/ConfirmModal.vue` (2)
-- [ ] `app/src/components/ui/Pagination.vue` (2)
-- [ ] `app/src/components/ui/RatingInput.vue` (3)
-- [ ] `app/src/components/ui/RealtimeStatusBadge.vue` (4)
-- [ ] `app/src/components/ui/SearchableSelect.vue` (5)
-- [ ] `app/src/components/ui/ToggleSwitch.vue` (2)
+- [x] `app/src/components/ui/AppDialog.vue` (1)
+- [x] `app/src/components/ui/BaseCalendar.vue` (7)
+- [x] `app/src/components/ui/BaseDatePicker.vue` (3)
+- [x] `app/src/components/ui/BaseDropdown.vue` (5)
+- [x] `app/src/components/ui/BasePageHeader.vue` (3)
+- [x] `app/src/components/ui/CapacityProgressBar.vue` (5)
+- [x] `app/src/components/ui/ConfirmModal.vue` (2)
+- [x] `app/src/components/ui/Pagination.vue` (2)
+- [x] `app/src/components/ui/RatingInput.vue` (3)
+- [x] `app/src/components/ui/RealtimeStatusBadge.vue` (4)
+- [x] `app/src/components/ui/SearchableSelect.vue` (5)
+- [x] `app/src/components/ui/ToggleSwitch.vue` (2)
 
 ### layouts
 
-- [ ] `app/src/layouts/MainLayout.vue` (32)
+- [x] `app/src/layouts/MainLayout.vue` (32)
 
 ### views
 

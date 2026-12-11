@@ -135,7 +135,7 @@ async function handleLogout() {
 </script>
 
 <template>
-    <div class="flex h-dvh min-h-dvh overflow-hidden bg-gray-50">
+    <div class="flex h-dvh min-h-dvh overflow-hidden bg-surface">
         <div v-if="idle.warning.value" class="fixed inset-x-3 top-3 z-50 mx-auto max-w-lg rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-xl" role="alertdialog" aria-live="assertive" aria-labelledby="idle-warning-title" aria-describedby="idle-warning-body" data-testid="idle-warning">
             <p id="idle-warning-title" class="font-bold">{{ $t('auth.idle_warning_title') }}</p>
             <p id="idle-warning-body" class="mt-1 text-sm">{{ $t('auth.idle_warning_body', { minutes: idleMinutes, seconds: idleSeconds }) }}</p>
@@ -143,11 +143,11 @@ async function handleLogout() {
         </div>
         <!-- Mobile Header -->
         <div v-if="!panel"
-            class="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 z-30 flex items-center px-4 justify-between shadow-sm">
+            class="lg:hidden fixed top-0 left-0 right-0 h-16 bg-surface-raised border-b border-line z-30 flex items-center px-4 justify-between shadow-sm">
             <div class="flex items-center gap-3">
                 <button type="button" @click="isSidebarOpen = !isSidebarOpen" :aria-label="$t('nav.open_menu')"
                     :aria-expanded="isSidebarOpen" aria-controls="app-sidebar"
-                    class="-ml-2 flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600">
+                    class="-ml-2 flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -155,14 +155,14 @@ async function handleLogout() {
                     </svg>
                 </button>
                 <img src="/pwa-192x192.png" alt="" width="32" height="32" class="h-8 w-8 rounded-lg shadow-sm" />
-                <div class="font-bold text-emerald-700 text-lg">EduLog</div>
+                <div class="font-bold text-brand-ink text-lg">EduLog</div>
             </div>
 
             <div class="flex items-center gap-1">
-            <button v-if="pageLesson" type="button" class="flex min-h-11 min-w-11 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :aria-label="$t('tour.page_help')" :title="$t('tour.page_help')" @click="startPageLesson">
+            <button v-if="pageLesson" type="button" class="flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" :aria-label="$t('tour.page_help')" :title="$t('tour.page_help')" @click="startPageLesson">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
             </button>
-            <button type="button" class="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-700" :aria-label="$t('nav.account_menu')" :aria-expanded="isSidebarOpen" @click="isSidebarOpen = true; accountMenuOpen = true">
+            <button type="button" class="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-brand-muted text-sm font-bold text-brand-ink" :aria-label="$t('nav.account_menu')" :aria-expanded="isSidebarOpen" @click="isSidebarOpen = true; accountMenuOpen = true">
                 {{ accountInitial }}
             </button>
             </div>
@@ -175,7 +175,7 @@ async function handleLogout() {
         <!-- Sidebar -->
         <aside v-if="!panel" id="app-sidebar" ref="sidebar" :inert="navHidden || undefined"
             :role="drawerModal ? 'dialog' : undefined" :aria-modal="drawerModal || undefined" :aria-label="drawerModal ? $t('nav.menu') : undefined"
-            class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col transform border-r border-gray-100 bg-white transition-all duration-300 lg:static lg:max-w-none lg:transform-none"
+            class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col transform border-r border-line bg-surface-raised transition-all duration-300 lg:static lg:max-w-none lg:transform-none"
             :class="[
                 isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
                     isDesktopSidebarOpen ? 'lg:w-64' : 'lg:w-0 lg:overflow-hidden'
@@ -185,14 +185,14 @@ async function handleLogout() {
                     <div class="flex items-center gap-3">
                         <img src="/pwa-192x192.png" alt="" width="40" height="40" class="w-10 h-10 rounded-xl shadow-md" />
                         <div>
-                            <h1 class="text-2xl font-bold text-emerald-700">EduLog</h1>
-                            <p class="text-xs text-gray-500 mt-1">{{ $t('nav.subtitle') }}</p>
+                            <h1 class="text-2xl font-bold text-brand-ink">EduLog</h1>
+                            <p class="text-xs text-ink-muted mt-1">{{ $t('nav.subtitle') }}</p>
                         </div>
                     </div>
                 </div>
                 <!-- Close Button (Mobile Only) -->
                 <button ref="drawerCloseButton" type="button" @click="isSidebarOpen = false" :aria-label="$t('nav.close_menu')"
-                    class="lg:hidden flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600">
+                    class="lg:hidden flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -202,7 +202,7 @@ async function handleLogout() {
             </div>
 
             <!-- Subtle Divider -->
-            <div class="mx-6 h-px bg-gray-100/60"></div>
+            <div class="mx-6 h-px bg-surface-muted/60"></div>
             <!-- Language Switcher in Sidebar -->
             <div class="px-6 py-2">
                 <LanguageSwitcher full-width label-on-mobile align="left" />
@@ -210,28 +210,28 @@ async function handleLogout() {
 
             <!-- Font Size Switcher in Sidebar -->
             <div class="px-6 py-2">
-                <div class="flex items-center justify-between bg-gray-100 rounded-xl p-1 gap-1 select-none touch-manipulation" data-tour="nav.font-size">
+                <div class="flex items-center justify-between bg-surface-muted rounded-xl p-1 gap-1 select-none touch-manipulation" data-tour="nav.font-size">
                     <button @click="preferences.adjustGlobalScale(-preferences.STEP)"
-                        class="w-10 h-10 flex items-center justify-center rounded-lg bg-white shadow-sm text-gray-600 hover:text-emerald-700 hover:bg-emerald-50 transition-all font-bold text-sm">
+                        class="w-10 h-10 flex items-center justify-center rounded-lg bg-surface-raised shadow-sm text-ink-muted hover:text-brand-ink hover:bg-brand-soft transition-all font-bold text-sm">
                         -A
                     </button>
                     <div class="flex-1 text-center">
-                        <span class="text-xs font-bold text-emerald-700">{{ preferences.globalFontScale }}%</span>
+                        <span class="text-xs font-bold text-brand-ink">{{ preferences.globalFontScale }}%</span>
                     </div>
                     <button @click="preferences.adjustGlobalScale(preferences.STEP)"
-                        class="w-10 h-10 flex items-center justify-center rounded-lg bg-white shadow-sm text-gray-600 hover:text-emerald-700 hover:bg-emerald-50 transition-all font-bold text-sm">
+                        class="w-10 h-10 flex items-center justify-center rounded-lg bg-surface-raised shadow-sm text-ink-muted hover:text-brand-ink hover:bg-brand-soft transition-all font-bold text-sm">
                         +A
                     </button>
                 </div>
             </div>
 
             <!-- Subtle Divider -->
-            <div class="mx-6 mt-2 h-px bg-gray-100/60"></div>
+            <div class="mx-6 mt-2 h-px bg-surface-muted/60"></div>
 
             <nav class="flex-1 p-4 space-y-2 overflow-y-auto" data-tour="nav.menu">
                 <router-link v-if="capabilities.can('teaching.dashboard.access')" to="/dashboard" @click="isSidebarOpen = false"
-                    class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    exact-active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    class="block px-4 py-3 rounded-xl text-ink-muted hover:bg-brand-soft hover:text-brand-ink transition font-medium"
+                    exact-active-class="bg-brand-soft/60 text-brand-ink font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-brand-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -243,8 +243,8 @@ async function handleLogout() {
                 </router-link>
 
                 <router-link v-if="capabilities.can('teaching.students.access')" to="/dashboard/students" @click="isSidebarOpen = false"
-                    class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    class="block px-4 py-3 rounded-xl text-ink-muted hover:bg-brand-soft hover:text-brand-ink transition font-medium"
+                    active-class="bg-brand-soft/60 text-brand-ink font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-brand-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -256,8 +256,8 @@ async function handleLogout() {
                 </router-link>
 
                 <router-link v-if="capabilities.can('teaching.courses.access')" to="/dashboard/courses" @click="isSidebarOpen = false"
-                    class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    class="block px-4 py-3 rounded-xl text-ink-muted hover:bg-brand-soft hover:text-brand-ink transition font-medium"
+                    active-class="bg-brand-soft/60 text-brand-ink font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-brand-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -269,8 +269,8 @@ async function handleLogout() {
                 </router-link>
 
                 <router-link v-if="capabilities.can('teaching.classrooms.access')" to="/dashboard/classrooms" @click="isSidebarOpen = false"
-                    class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    class="block px-4 py-3 rounded-xl text-ink-muted hover:bg-brand-soft hover:text-brand-ink transition font-medium"
+                    active-class="bg-brand-soft/60 text-brand-ink font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-brand-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -282,8 +282,8 @@ async function handleLogout() {
                 </router-link>
 
                 <router-link v-if="capabilities.can('teaching.holidays.access')" to="/dashboard/holidays" @click="isSidebarOpen = false"
-                    class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    class="block px-4 py-3 rounded-xl text-ink-muted hover:bg-brand-soft hover:text-brand-ink transition font-medium"
+                    active-class="bg-brand-soft/60 text-brand-ink font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-brand-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -295,8 +295,8 @@ async function handleLogout() {
                 </router-link>
 
                 <router-link v-if="capabilities.can('teaching.teachers.list')" to="/dashboard/teachers" @click="isSidebarOpen = false"
-                    class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    class="block px-4 py-3 rounded-xl text-ink-muted hover:bg-brand-soft hover:text-brand-ink transition font-medium"
+                    active-class="bg-brand-soft/60 text-brand-ink font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-brand-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -311,8 +311,8 @@ async function handleLogout() {
                 </router-link>
 
                 <router-link v-if="capabilities.can('teaching.reports.access')" to="/dashboard/reports/incomplete" @click="isSidebarOpen = false"
-                    class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    class="block px-4 py-3 rounded-xl text-ink-muted hover:bg-brand-soft hover:text-brand-ink transition font-medium"
+                    active-class="bg-brand-soft/60 text-brand-ink font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-brand-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -324,8 +324,8 @@ async function handleLogout() {
                 </router-link>
 
                 <router-link to="/dashboard/settings" @click="isSidebarOpen = false"
-                    class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    class="block px-4 py-3 rounded-xl text-ink-muted hover:bg-brand-soft hover:text-brand-ink transition font-medium"
+                    active-class="bg-brand-soft/60 text-brand-ink font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-brand-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -342,8 +342,8 @@ async function handleLogout() {
                 </router-link>
 
                 <router-link to="/dashboard/tutorials" @click="isSidebarOpen = false" data-tour="nav.tutorials"
-                    class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    class="block px-4 py-3 rounded-xl text-ink-muted hover:bg-brand-soft hover:text-brand-ink transition font-medium"
+                    active-class="bg-brand-soft/60 text-brand-ink font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-brand-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>
                         {{ $t('tour.center.title') }}
@@ -351,8 +351,8 @@ async function handleLogout() {
                 </router-link>
 
                 <router-link to="/dashboard/about" @click="isSidebarOpen = false"
-                    class="block px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition font-medium"
-                    active-class="bg-emerald-50/60 text-emerald-700 font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-emerald-500 before:rounded-r-full">
+                    class="block px-4 py-3 rounded-xl text-ink-muted hover:bg-brand-soft hover:text-brand-ink transition font-medium"
+                    active-class="bg-brand-soft/60 text-brand-ink font-bold relative before:absolute before:left-[-1rem] before:top-3 before:bottom-3 before:w-1 before:bg-brand-500 before:rounded-r-full">
                     <div class="flex items-center gap-3">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -365,17 +365,17 @@ async function handleLogout() {
             </nav>
 
             <!-- Subtle Divider -->
-            <div class="mx-6 h-px bg-gray-100/60"></div>
+            <div class="mx-6 h-px bg-surface-muted/60"></div>
 
             <div class="relative p-3" data-tour="nav.account">
-                <button type="button" class="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-xl px-2 text-left hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :aria-expanded="accountMenuOpen" aria-haspopup="menu" @click="accountMenuOpen = !accountMenuOpen">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-700">{{ accountInitial }}</span>
-                    <span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold text-gray-800">{{ accountDisplayName }}</span><span class="block truncate text-xs text-gray-500">{{ auth.user?.email }}</span></span>
-                    <svg class="h-4 w-4 shrink-0 text-gray-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 011.06 0L10 11.19l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.53a.75.75 0 010-1.06z" clip-rule="evenodd" /></svg>
+                <button type="button" class="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-xl px-2 text-left hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" :aria-expanded="accountMenuOpen" aria-haspopup="menu" @click="accountMenuOpen = !accountMenuOpen">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-muted font-bold text-brand-ink">{{ accountInitial }}</span>
+                    <span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold text-ink">{{ accountDisplayName }}</span><span class="block truncate text-xs text-ink-muted">{{ auth.user?.email }}</span></span>
+                    <svg class="h-4 w-4 shrink-0 text-ink-muted" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 011.06 0L10 11.19l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.53a.75.75 0 010-1.06z" clip-rule="evenodd" /></svg>
                 </button>
-                <div v-if="accountMenuOpen" class="absolute bottom-full left-3 right-3 z-50 mb-2 rounded-2xl border border-gray-200 bg-white p-2 shadow-xl" role="group" :aria-label="$t('nav.account_menu')">
-                    <router-link to="/dashboard/settings?tab=personal" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-gray-700 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" @click="accountMenuOpen = false; isSidebarOpen = false">{{ $t('nav.account_settings') }}</router-link>
-                    <router-link to="/dashboard/tutorials" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-gray-700 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" @click="accountMenuOpen = false; isSidebarOpen = false">{{ $t('tour.center.title') }}</router-link>
+                <div v-if="accountMenuOpen" class="absolute bottom-full left-3 right-3 z-50 mb-2 rounded-2xl border border-line bg-surface-raised p-2 shadow-xl" role="group" :aria-label="$t('nav.account_menu')">
+                    <router-link to="/dashboard/settings?tab=personal" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-ink-muted hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" @click="accountMenuOpen = false; isSidebarOpen = false">{{ $t('nav.account_settings') }}</router-link>
+                    <router-link to="/dashboard/tutorials" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-ink-muted hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" @click="accountMenuOpen = false; isSidebarOpen = false">{{ $t('tour.center.title') }}</router-link>
                     <button type="button" @click="handleLogout" :disabled="logoutBusy" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-red-600 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600 disabled:opacity-50">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
@@ -389,22 +389,22 @@ async function handleLogout() {
         </aside>
 
         <!-- Main Content -->
-        <main class="relative min-w-0 flex-1 overflow-auto bg-gray-50 transition-all duration-300 lg:pt-0" :class="panel ? 'pt-0' : 'pt-16'">
+        <main class="relative min-w-0 flex-1 overflow-auto bg-surface transition-all duration-300 lg:pt-0" :class="panel ? 'pt-0' : 'pt-16'">
             <TutorialBanner v-if="tutorial.active" />
             <div v-if="!isOnline" class="sticky top-0 z-40 border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm font-bold text-amber-900" role="status" aria-live="polite">{{ $t('common.offline_notice') }}</div>
-            <div v-else-if="pendingRequests > 0" class="fixed left-0 right-0 top-0 z-[70] h-1 bg-emerald-100 lg:left-64" role="status" aria-live="polite">
-                <div class="h-full w-1/3 motion-safe:animate-pulse rounded-full bg-emerald-700" aria-hidden="true"></div>
+            <div v-else-if="pendingRequests > 0" class="fixed left-0 right-0 top-0 z-[70] h-1 bg-brand-muted lg:left-64" role="status" aria-live="polite">
+                <div class="h-full w-1/3 motion-safe:animate-pulse rounded-full bg-brand-700" aria-hidden="true"></div>
                 <span class="sr-only">{{ $t('common.processing') }}</span>
             </div>
             <!-- Desktop Toggle Bar (Sticky) -->
-            <div v-if="!panel" class="hidden lg:flex sticky top-0 z-20 px-8 py-4 bg-gray-50/90 backdrop-blur-sm items-center gap-2">
+            <div v-if="!panel" class="hidden lg:flex sticky top-0 z-20 px-8 py-4 bg-surface/90 backdrop-blur-sm items-center gap-2">
                 <button type="button" @click="isDesktopSidebarOpen = !isDesktopSidebarOpen"
                     :aria-expanded="isDesktopSidebarOpen" aria-controls="app-sidebar"
                     :aria-label="isDesktopSidebarOpen ? $t('nav.collapse') : $t('nav.expand')"
-                    class="min-h-11 min-w-11 p-2 -ml-2 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all flex items-center gap-2 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
+                    class="min-h-11 min-w-11 p-2 -ml-2 text-ink-muted hover:text-brand-ink hover:bg-brand-soft rounded-lg transition-all flex items-center gap-2 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                     :title="isDesktopSidebarOpen ? $t('nav.collapse') : $t('nav.expand')">
                     <div
-                        class="p-1 rounded-md border border-gray-200 bg-white group-hover:border-emerald-200 transition-colors shadow-sm">
+                        class="p-1 rounded-md border border-line bg-surface-raised group-hover:border-brand-200 transition-colors shadow-sm">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path v-if="isDesktopSidebarOpen" stroke-linecap="round" stroke-linejoin="round"
@@ -414,11 +414,11 @@ async function handleLogout() {
                         </svg>
                     </div>
                     <span v-if="!isDesktopSidebarOpen"
-                        class="text-sm font-bold text-gray-500 group-hover:text-emerald-700">
+                        class="text-sm font-bold text-ink-muted group-hover:text-brand-ink">
                         {{ $t('nav.expand') || 'Expand Menu' }}
                     </span>
                 </button>
-                <button v-if="pageLesson" type="button" class="ml-auto flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-bold text-gray-500 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" data-testid="page-help" @click="startPageLesson">
+                <button v-if="pageLesson" type="button" class="ml-auto flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-bold text-ink-muted hover:bg-brand-soft hover:text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" data-testid="page-help" @click="startPageLesson">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
                     {{ $t('tour.page_help') }}
                 </button>

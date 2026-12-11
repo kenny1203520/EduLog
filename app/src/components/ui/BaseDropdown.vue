@@ -75,11 +75,11 @@ const themeClasses = computed(() => {
             hoverText: 'hover:text-indigo-600'
         },
         emerald: {
-            text: 'text-emerald-700',
-            ring: 'focus:ring-emerald-500/10',
-            bg: 'bg-emerald-50',
-            border: 'border-emerald-50',
-            hoverText: 'hover:text-emerald-700'
+            text: 'text-brand-ink',
+            ring: 'focus:ring-brand-500/10',
+            bg: 'bg-brand-soft',
+            border: 'border-brand-50',
+            hoverText: 'hover:text-brand-ink'
         },
         amber: {
             text: 'text-amber-700',
@@ -89,11 +89,11 @@ const themeClasses = computed(() => {
             hoverText: 'hover:text-amber-600'
         },
         gray: {
-            text: 'text-gray-900',
+            text: 'text-ink',
             ring: 'focus:ring-gray-500/10',
-            bg: 'bg-gray-100',
-            border: 'border-gray-100',
-            hoverText: 'hover:text-gray-900'
+            bg: 'bg-surface-muted',
+            border: 'border-line',
+            hoverText: 'hover:text-ink'
         },
         red: {
             text: 'text-red-600',
@@ -118,13 +118,13 @@ function select(value: any) {
 <template>
     <div class="relative" :class="widthClass" ref="containerRef" @keydown.esc="onEscape">
         <button :id="id" :aria-label="ariaLabel ? `${ariaLabel}: ${triggerText || $t('common.select_placeholder')}` : undefined" @click="toggle" type="button" :disabled="disabled"
-            class="w-full flex items-center justify-between gap-2 font-bold border border-gray-100 rounded-xl px-3 py-2.5 bg-white hover:bg-gray-50 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50"
+            class="w-full flex items-center justify-between gap-2 font-bold border border-line rounded-xl px-3 py-2.5 bg-surface-raised hover:bg-surface transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-surface"
             :class="[themeClasses.ring, isOpen ? 'ring-4' : '', fontSizeClass]">
-            <span class="truncate" :class="modelValue !== '' && modelValue !== null && !disabled ? themeClasses.text : 'text-gray-500'">
+            <span class="truncate" :class="modelValue !== '' && modelValue !== null && !disabled ? themeClasses.text : 'text-ink-muted'">
                 {{ triggerText || $t('common.select_placeholder') }}
             </span>
             <svg xmlns="http://www.w3.org/2000/svg" 
-                class="h-3.5 w-3.5 transition-transform duration-300 text-gray-500" 
+                class="h-3.5 w-3.5 transition-transform duration-300 text-ink-muted" 
                 :class="[isOpen ? 'rotate-180' : '', modelValue !== '' && modelValue !== null ? themeClasses.text : '']" 
                 fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
@@ -140,7 +140,7 @@ function select(value: any) {
                 :leave-to-class="placement === 'bottom' ? 'transform scale-95 -translate-y-2 opacity-0' : 'transform scale-95 translate-y-2 opacity-0'"
             >
                 <div v-if="isOpen" ref="menuRef" v-top-layer popover="manual"
-                    class="top-layer-menu p-1.5 bg-white text-gray-900 border rounded-2xl shadow-2xl overflow-y-auto no-scrollbar"
+                    class="top-layer-menu p-1.5 bg-surface-raised text-ink border rounded-2xl shadow-2xl overflow-y-auto no-scrollbar"
                     :style="menuStyle"
                     :class="[
                         themeClasses.border,
@@ -150,7 +150,7 @@ function select(value: any) {
                         @click="select(opt.value)"
                         class="px-3 py-2.5 rounded-xl font-bold cursor-pointer transition-colors flex items-center justify-between group"
                         :class="[
-                            modelValue === opt.value ? [themeClasses.bg, themeClasses.text] : ['text-gray-600', 'hover:bg-gray-50', themeClasses.hoverText],
+                            modelValue === opt.value ? [themeClasses.bg, themeClasses.text] : ['text-ink-muted', 'hover:bg-surface', themeClasses.hoverText],
                             fontSizeClass
                         ]">
                         <span class="truncate">{{ opt.label }}</span>

@@ -21,19 +21,19 @@ const isFull = computed(() => props.capacity > 0 && props.current >= props.capac
 const statusColor = computed(() => {
     if (isFull.value) return 'bg-rose-500'
     if (percentage.value > 80) return 'bg-amber-500'
-    return 'bg-emerald-500'
+    return 'bg-brand-500'
 })
 
 const statusBg = computed(() => {
     if (isFull.value) return 'bg-rose-50'
     if (percentage.value > 80) return 'bg-amber-50'
-    return 'bg-emerald-50'
+    return 'bg-brand-soft'
 })
 
 const statusText = computed(() => {
     if (isFull.value) return 'text-rose-700'
     if (percentage.value > 80) return 'text-amber-700'
-    return 'text-emerald-700'
+    return 'text-brand-ink'
 })
 
 // Animation logic
@@ -82,21 +82,21 @@ watch(() => props.isLoading, (loading) => {
 <template>
     <div class="space-y-3">
         <div class="flex items-center justify-between px-1">
-            <span class="text-[10px] font-black text-gray-500 uppercase tracking-widest">{{ label || $t('student.enroll_modal.capacity') }}</span>
+            <span class="text-[10px] font-black text-ink-muted uppercase tracking-widest">{{ label || $t('student.enroll_modal.capacity') }}</span>
             <div v-if="!isLoading" class="flex items-center gap-1.5">
-                <span class="text-sm font-black text-gray-900">{{ displayCount }}</span>
-                <span class="text-[10px] font-bold text-gray-300">/</span>
-                <span class="text-[10px] font-black text-gray-500">{{ capacity }}</span>
+                <span class="text-sm font-black text-ink">{{ displayCount }}</span>
+                <span class="text-[10px] font-bold text-ink-muted">/</span>
+                <span class="text-[10px] font-black text-ink-muted">{{ capacity }}</span>
             </div>
             <div v-else class="flex items-center gap-2">
-                <div class="w-3 h-3 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin"></div>
-                <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-widest animate-pulse">{{ $t('common.checking') || 'Checking...' }}</span>
+                <div class="w-3 h-3 border-2 border-brand-500/30 border-t-brand-500 rounded-full animate-spin"></div>
+                <span class="text-[10px] font-bold text-brand-ink uppercase tracking-widest animate-pulse">{{ $t('common.checking') || 'Checking...' }}</span>
             </div>
         </div>
 
-        <div class="relative h-4 bg-gray-100 rounded-full overflow-hidden shadow-inner border border-gray-200/50">
+        <div class="relative h-4 bg-surface-muted rounded-full overflow-hidden shadow-inner border border-line/50">
             <!-- Background Pulse if Loading -->
-            <div v-if="isLoading" class="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-shimmer"></div>
+            <div v-if="isLoading" class="absolute inset-0 bg-gradient-to-r from-transparent via-surface-raised/50 to-transparent animate-shimmer"></div>
             
             <!-- Progress Bar -->
             <div 
@@ -105,7 +105,7 @@ watch(() => props.isLoading, (loading) => {
                 :style="{ width: `${progressWidth}%` }"
             >
                 <!-- Glossy effect -->
-                <div class="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-b from-surface-raised/20 to-transparent"></div>
             </div>
         </div>
 

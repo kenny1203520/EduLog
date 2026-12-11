@@ -16,10 +16,10 @@
   "/no-such-page [light]": {},
   "/no-such-page [dark]": {},
   "/dashboard [light]": {
-    "color-contrast (serious)": 3
+    "color-contrast (serious)": 2
   },
   "/dashboard [dark]": {
-    "color-contrast (serious)": 3
+    "color-contrast (serious)": 2
   },
   "/dashboard/courses [light]": {
     "color-contrast (serious)": 1

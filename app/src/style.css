@@ -11,8 +11,10 @@
  * Measured contrast (WCAG 2.x relative luminance):
  *   light  ink/surface 17.00  ink-muted/surface 7.22  brand-ink/surface 5.21
  *          brand-ink/surface-raised 5.47  line-strong/surface-raised 4.76
+ *          ink-muted/surface-muted 6.92  brand-ink/brand-muted 4.86
  *   dark   ink/surface 15.88  ink-muted/surface 9.08  brand-ink/surface 12.45
  *          ink-muted/surface-raised 8.18  line-strong/surface-raised 3.96
+ *          ink-muted/surface-muted 7.18  brand-ink/brand-muted 6.22
  *   white on accent 5.18, on accent-hover 7.31, on brand-700 5.47
  *   white on brand-600 is only 3.74: never put small white text on it.
  */
@@ -38,6 +40,7 @@
     /* Semantic, light values. */
     --color-surface: #f7faf9;
     --color-surface-raised: #ffffff;
+    --color-surface-muted: #f1f5f9;
     --color-ink: #0f172a;
     --color-ink-muted: #475569;
     /* Decorative separators only. Use line-strong for control boundaries (3:1). */
@@ -45,6 +48,7 @@
     --color-line-strong: #64748b;
     --color-brand-ink: #0f766e;
     --color-brand-soft: #f0fdfa;
+    --color-brand-muted: #ccfbf1;
     --color-accent-ink: #c2410c;
     --color-danger-ink: #b91c1c;
 }
@@ -80,12 +84,14 @@
         [data-theme="auto"] {
             --color-surface: #0b1615;
             --color-surface-raised: #13211f;
+            --color-surface-muted: #1c2c29;
             --color-ink: #e7f0ee;
             --color-ink-muted: #a7bab7;
             --color-line: #24332f;
             --color-line-strong: #6b807d;
             --color-brand-ink: #5eead4;
             --color-brand-soft: #123a36;
+            --color-brand-muted: #17504a;
             --color-accent-ink: #fdba74;
             --color-danger-ink: #fca5a5;
         }
@@ -97,12 +103,14 @@
         color-scheme: light;
         --color-surface: #f7faf9;
         --color-surface-raised: #ffffff;
+        --color-surface-muted: #f1f5f9;
         --color-ink: #0f172a;
         --color-ink-muted: #475569;
         --color-line: #e2e8f0;
         --color-line-strong: #64748b;
         --color-brand-ink: #0f766e;
         --color-brand-soft: #f0fdfa;
+        --color-brand-muted: #ccfbf1;
         --color-accent-ink: #c2410c;
         --color-danger-ink: #b91c1c;
     }
@@ -114,6 +122,8 @@
             --color-surface: Canvas;
             --color-surface-raised: Canvas;
             --color-brand-soft: Canvas;
+            --color-surface-muted: Canvas;
+            --color-brand-muted: Canvas;
             --color-ink: CanvasText;
             --color-ink-muted: CanvasText;
             --color-line: CanvasText;
