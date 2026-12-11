@@ -90,22 +90,22 @@ Generated with `grep -rcE "(emerald|teal)-[0-9]" app/src --include=*.vue` on 202
 
 ### components/report
 
-- [ ] `app/src/components/report/ConflictModal.vue` (32)
-- [ ] `app/src/components/report/PanelOccurrenceBar.vue` (1)
-- [ ] `app/src/components/report/ReportAttendanceSection.vue` (1)
-- [ ] `app/src/components/report/ReportEditor.vue` (15)
-- [ ] `app/src/components/report/ReportLessonEntriesEditor.vue` (1)
-- [ ] `app/src/components/report/ReportReferencePanel.vue` (1)
-- [ ] `app/src/components/report/ReportTemplateManagerModal.vue` (2)
-- [ ] `app/src/components/report/ReportVersionHistoryModal.vue` (11)
-- [ ] `app/src/components/report/UnscheduledReportDialog.vue` (8)
-- [ ] `app/src/components/report/ai/AiGenerateSettings.vue` (11)
-- [ ] `app/src/components/report/ai/AiHistoryList.vue` (3)
-- [ ] `app/src/components/report/ai/AiNotice.vue` (2)
-- [ ] `app/src/components/report/ai/AiReportPanel.vue` (9)
-- [ ] `app/src/components/report/ai/AiResultView.vue` (8)
-- [ ] `app/src/components/report/ai/AiSectionCard.vue` (3)
-- [ ] `app/src/components/report/ai/AiSourcePicker.vue` (6)
+- [x] `app/src/components/report/ConflictModal.vue` (32)
+- [x] `app/src/components/report/PanelOccurrenceBar.vue` (1)
+- [x] `app/src/components/report/ReportAttendanceSection.vue` (1)
+- [x] `app/src/components/report/ReportEditor.vue` (15)
+- [x] `app/src/components/report/ReportLessonEntriesEditor.vue` (1)
+- [x] `app/src/components/report/ReportReferencePanel.vue` (1)
+- [x] `app/src/components/report/ReportTemplateManagerModal.vue` (2)
+- [x] `app/src/components/report/ReportVersionHistoryModal.vue` (11)
+- [x] `app/src/components/report/UnscheduledReportDialog.vue` (8)
+- [x] `app/src/components/report/ai/AiGenerateSettings.vue` (11)
+- [x] `app/src/components/report/ai/AiHistoryList.vue` (3)
+- [x] `app/src/components/report/ai/AiNotice.vue` (2)
+- [x] `app/src/components/report/ai/AiReportPanel.vue` (9)
+- [x] `app/src/components/report/ai/AiResultView.vue` (8)
+- [x] `app/src/components/report/ai/AiSectionCard.vue` (3)
+- [x] `app/src/components/report/ai/AiSourcePicker.vue` (6)
 
 ### components/settings
 

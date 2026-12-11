@@ -1,24 +1,24 @@
 <template>
-    <section class="mb-3 rounded-xl border border-gray-200 bg-white shadow-sm" data-testid="panel-occurrence-bar">
+    <section class="mb-3 rounded-xl border border-line bg-surface-raised shadow-sm" data-testid="panel-occurrence-bar">
         <div class="flex items-center gap-1 p-1">
             <button type="button" :disabled="!previous" :aria-label="$t('report.panel.previous')" :title="$t('report.panel.previous')"
-                class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-600 transition-colors duration-200 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30"
+                class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors duration-200 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-30"
                 data-testid="panel-previous" @click="previous && emit('select-occurrence', previous)">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
             </button>
             <!-- The side panel can be narrow: wrap date and time/status onto two lines instead of clipping them. -->
-            <p class="min-w-0 flex-1 break-words text-center text-sm font-semibold leading-tight text-gray-900" data-testid="panel-occurrence-label" aria-live="polite">
+            <p class="min-w-0 flex-1 break-words text-center text-sm font-semibold leading-tight text-ink" data-testid="panel-occurrence-label" aria-live="polite">
                 <span class="block">{{ labelParts[0] }}</span>
-                <span v-if="labelParts[1]" class="block text-xs font-medium text-gray-600">{{ labelParts[1] }}</span>
+                <span v-if="labelParts[1]" class="block text-xs font-medium text-ink-muted">{{ labelParts[1] }}</span>
             </p>
             <button type="button" :disabled="!next" :aria-label="$t('report.panel.next')" :title="$t('report.panel.next')"
-                class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-600 transition-colors duration-200 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30"
+                class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors duration-200 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-30"
                 data-testid="panel-next" @click="next && emit('select-occurrence', next)">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
             </button>
             <button type="button" :aria-label="$t('report.panel.calendar')" :title="$t('report.panel.calendar')" :aria-expanded="calendarOpen"
                 class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors duration-200"
-                :class="calendarOpen ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-100'"
+                :class="calendarOpen ? 'bg-brand-soft text-brand-ink' : 'text-ink-muted hover:bg-surface-muted'"
                 data-testid="panel-calendar-toggle" @click="emit('update:calendarOpen', !calendarOpen)">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
             </button>
@@ -28,7 +28,7 @@
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L8.25 12l1.5-5M14.25 7l1.5 5-1.5 5M4.5 12h15" /></svg>
             </button>
         </div>
-        <div v-if="calendarOpen" class="border-t border-gray-100 p-2" data-testid="panel-calendar">
+        <div v-if="calendarOpen" class="border-t border-line p-2" data-testid="panel-calendar">
             <OccurrenceCalendar compact :occurrences="occurrences" :existing-report-ids="existingReportIds"
                 :occurrence-statuses="occurrenceStatuses" :model-value="selected?.occurrenceDate || null"
                 @select-occurrence="pick" />

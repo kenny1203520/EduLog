@@ -105,7 +105,7 @@ watch(() => props.isLoading, (loading) => {
                 :style="{ width: `${progressWidth}%` }"
             >
                 <!-- Glossy effect -->
-                <div class="absolute inset-0 bg-gradient-to-b from-surface-raised/20 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent"></div>
             </div>
         </div>
 

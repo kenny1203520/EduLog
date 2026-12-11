@@ -63,7 +63,7 @@ const reportTemplateModal = ref<InstanceType<typeof CopyTemplateEditorModal> | n
                             @change="emit('selection-change')"  id="edulog-reporteditor-663-46675"/>
                     </div>
                     <button @click="emit('new-draft')"
-                        class="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-bold text-gray-700 transition hover:bg-gray-100">
+                        class="rounded-xl border border-line-strong bg-surface-raised px-4 py-2 text-sm font-bold text-ink-muted transition hover:bg-surface-muted">
                         {{ $t('report.editor.template_new_action') }}
                     </button>
                     <button @click="emit('delete')" :disabled="!selectedTemplateId"
@@ -79,10 +79,10 @@ const reportTemplateModal = ref<InstanceType<typeof CopyTemplateEditorModal> | n
                         </label>
                         <input v-model="draftName" type="text"
                             :placeholder="$t('report.editor.template_name_placeholder')"
-                            class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500"  id="edulog-reporteditor-681-47986"/>
+                            class="w-full rounded-xl border border-amber-300 bg-surface-raised px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-500"  id="edulog-reporteditor-681-47986"/>
                     </div>
                     <button @click="emit('apply')"
-                        class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-800">
+                        class="rounded-xl bg-brand-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-800">
                         {{ $t('report.editor.template_apply_to_report') }}
                     </button>
                 </div>
