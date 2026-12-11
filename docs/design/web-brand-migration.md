@@ -77,12 +77,12 @@ Generated with `grep -rcE "(emerald|teal)-[0-9]" app/src --include=*.vue` on 202
 
 ### components/enrollment
 
-- [ ] `app/src/components/enrollment/ClassTimeline.vue` (2)
-- [ ] `app/src/components/enrollment/EnrollStudentModal.vue` (7)
-- [ ] `app/src/components/enrollment/KodingCodeCheckModal.vue` (1)
-- [ ] `app/src/components/enrollment/PlacementBadge.vue` (1)
-- [ ] `app/src/components/enrollment/SingleLessonTransferHistoryModal.vue` (8)
-- [ ] `app/src/components/enrollment/TransferReportConflictModal.vue` (5)
+- [x] `app/src/components/enrollment/ClassTimeline.vue` (2)
+- [x] `app/src/components/enrollment/EnrollStudentModal.vue` (7)
+- [x] `app/src/components/enrollment/KodingCodeCheckModal.vue` (1)
+- [x] `app/src/components/enrollment/PlacementBadge.vue` (1)
+- [x] `app/src/components/enrollment/SingleLessonTransferHistoryModal.vue` (8)
+- [x] `app/src/components/enrollment/TransferReportConflictModal.vue` (5)
 
 ### components/occurrence
 
@@ -137,20 +137,20 @@ Generated with `grep -rcE "(emerald|teal)-[0-9]" app/src --include=*.vue` on 202
 
 ### components/student
 
-- [ ] `app/src/components/student/StudentContacts.vue` (21)
-- [ ] `app/src/components/student/StudentCredentials.vue` (17)
-- [ ] `app/src/components/student/StudentEnrollments.vue` (14)
-- [ ] `app/src/components/student/StudentMainDetails.vue` (11)
-- [ ] `app/src/components/student/StudentSchools.vue` (22)
-- [ ] `app/src/components/student/StudentSuspensions.vue` (18)
+- [x] `app/src/components/student/StudentContacts.vue` (21)
+- [x] `app/src/components/student/StudentCredentials.vue` (17)
+- [x] `app/src/components/student/StudentEnrollments.vue` (14)
+- [x] `app/src/components/student/StudentMainDetails.vue` (11)
+- [x] `app/src/components/student/StudentSchools.vue` (22)
+- [x] `app/src/components/student/StudentSuspensions.vue` (18)
 
 ### components/teacher
 
-- [ ] `app/src/components/teacher/TeacherAccountLinkDialog.vue` (2)
-- [ ] `app/src/components/teacher/TeacherAssignmentsSection.vue` (5)
-- [ ] `app/src/components/teacher/TeacherDetailPane.vue` (10)
-- [ ] `app/src/components/teacher/TeacherFormDialog.vue` (13)
-- [ ] `app/src/components/teacher/TeacherListTable.vue` (12)
+- [x] `app/src/components/teacher/TeacherAccountLinkDialog.vue` (2)
+- [x] `app/src/components/teacher/TeacherAssignmentsSection.vue` (5)
+- [x] `app/src/components/teacher/TeacherDetailPane.vue` (10)
+- [x] `app/src/components/teacher/TeacherFormDialog.vue` (13)
+- [x] `app/src/components/teacher/TeacherListTable.vue` (12)
 
 ### components/ui
 
