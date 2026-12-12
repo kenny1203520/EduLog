@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Make the Realtime container healthy: its health check passed the `Authorization` header with literal backslash-quotes, so curl received a broken header and Realtime answered 403 forever, which stopped the whole stack from starting.
+- Let `db-migrate` upgrade existing databases: it now connects as `supabase_admin` (setting `EDULOG_MIGRATE_USER`), the role that owns their objects. As `postgres` it failed with "must be owner of function".
+- Name the owner and the role to use when migrations cannot alter the objects, and explain what to do when a database is behind the v2.0.0-alpha.12 schema, instead of a bare psql error.
+
 ## [2.0.0-alpha.13] - 2026-12-12
 
 ### Added
