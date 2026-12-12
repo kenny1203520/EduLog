@@ -1,6 +1,5 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import type { Lesson } from '@/models/Course'
 import {
@@ -78,8 +77,8 @@ interface CourseCopyTemplateSource {
 /** The "copy course info" button and its template editor. */
 export function useCourseCopyTemplate(source: CourseCopyTemplateSource) {
     const { t } = useI18n()
-    const toast = useToast()
-    const { errorKey, reportError } = useFeedback()
+    const feedback = useFeedback()
+    const { errorKey, reportError } = feedback
 
     const justCopiedCourse = ref(false)
     let copiedTimer: ReturnType<typeof setTimeout> | undefined
@@ -254,7 +253,7 @@ export function useCourseCopyTemplate(source: CourseCopyTemplateSource) {
             isSavingCourseCopyTemplate.value = true
             await CopyTemplateCommandService.saveCourseTemplateAsUserDefault({ plainText: templateText, richText: courseCopyTemplateDocument.value })
             void clipboard.reload()
-            toast.success(t('report.editor.copy_course_template_saved'))
+            feedback.success('report.editor.copy_course_template_saved')
             showCourseCopyTemplateModal.value = false
         } catch (error) {
             console.error('Failed to save course copy template', error)

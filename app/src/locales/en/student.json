@@ -63,7 +63,8 @@
         "add_btn": "Add Contact",
         "delete": "Delete Contact",
         "confirm_delete": "Are you sure you want to delete this contact?",
-        "delete_confirm": "Are you sure you want to delete this contact?"
+        "delete_confirm": "Are you sure you want to delete this contact?",
+        "added": "Contact added"
     },
     "schools": {
         "title": "Schools",
@@ -99,7 +100,8 @@
         "other": "Other",
         "status_required": "Choose a status.",
         "start_date_required": "A start date is required for the Enrolled status.",
-        "dates_required": "Enter both the start date and the end date."
+        "dates_required": "Enter both the start date and the end date.",
+        "added": "School added"
     },
     "management": {
         "title": "Student Management",
@@ -328,7 +330,8 @@
             "Quiz Platform": "Quiz Platform",
             "Discord": "Discord",
             "Other": "Other"
-        }
+        },
+        "added": "Login details added"
     },
     "actions": "Actions",
     "edit": "Edit",

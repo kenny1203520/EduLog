@@ -64,6 +64,7 @@ These root `.env` keys configure Compose itself (images, ports, mounts, build ar
 |---|---|
 | `EDULOG_PORT` (`4173`) | host port published for the frontend; nginx always listens on 4173 inside the container |
 | `EDULOG_IMAGE_TAG` (`alpha`) | tag of the `edulog`, `edulog-api` and `edulog-presidio` images: an exact version, a channel (`alpha`, `beta`, `rc`) or `latest`. Replaces `EDULOG_API_IMAGE`; `docker-compose.build.yml` builds all three from source instead |
+| `EDULOG_MIGRATE_ALLOW_DRIFT` (`false`) | `db-migrate` service: when `true`, schema differences from `supabase/migrations/schema-manifest.txt` are reported but do not stop the API from starting. Use only while investigating a hand-made change |
 | `EDULOG_SSL_DIR` (`./ssl`) | host directory mounted at `/app/ssl` for TLS certificates |
 | `EDULOG_PROXY_DOMAIN`, `EDULOG_PROXY_UPSTREAM_URL` | passed to the proxy container of the optional Caddy/nginx overlays under `supabase/` |
 | `SUPABASE_PUBLIC_URL` | public Supabase Dashboard/Storage integrations; not passed to the EduLog API |

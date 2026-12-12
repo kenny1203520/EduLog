@@ -1,4 +1,5 @@
 {
+    "unsaved_switch_confirm": "目前有尚未儲存的修改，確定要切換分頁嗎？",
     "login_providers": {
         "title": "登入供應商",
         "description": "管理使用者可用來登入 EduLog 的第三方帳號供應商。",

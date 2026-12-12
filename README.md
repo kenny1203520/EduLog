@@ -75,7 +75,7 @@ cd ../server && npm run build
 
 ## 資料庫 Migration
 
-EduLog 自定義 migration 位於 `supabase/migrations/`，依檔名順序全部套用；各版本的前置檢查與注意事項見 [supabase/migrations/README.md](supabase/migrations/README.md)。
+EduLog 的資料庫 schema 位於 `supabase/migrations/`（v2.0.0-alpha.12 的 migration chain 已合併為 `2000001`–`2000005` baseline）。`docker compose` 啟動時，`db-migrate` 服務會自動套用尚未執行的 migration 並比對 schema，成功後 API 才會啟動。升級方式與新增 migration 的規則見 [supabase/migrations/README.md](supabase/migrations/README.md)。
 
 ## 常用指令
 

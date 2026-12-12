@@ -61,7 +61,7 @@ const CHECK = 'M4.5 12.8l6 6 9-13.5'
                             {{ $t('landing.hero.eyebrow') }}
                         </p>
                         <i18n-t keypath="landing.hero.title" tag="h1" scope="global" id="main-title" tabindex="-1"
-                            class="hero-title mt-6 font-extrabold tracking-tight outline-none">
+                            class="hero-title mt-6 font-extrabold tracking-tight">
                             <template #highlight><span class="marker">{{ $t('landing.hero.title_highlight') }}</span></template>
                         </i18n-t>
                         <p class="mt-6 max-w-[38rem] text-lg leading-8 text-ink-muted text-pretty">{{ $t('landing.hero.subtitle') }}</p>

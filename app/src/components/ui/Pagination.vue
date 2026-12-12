@@ -62,9 +62,9 @@ const visiblePages = computed(() => {
 </script>
 
 <template>
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 py-3 border-t border-gray-100">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 py-3 border-t border-line">
         <!-- Info & Per Page -->
-        <div class="flex items-center gap-4 text-sm text-gray-600">
+        <div class="flex items-center gap-4 text-sm text-ink-muted">
             <span v-if="totalItems > 0">
                 {{ $t('common.pagination.showing') }} <span class="font-medium">{{ startItem }}</span> {{
                     $t('common.pagination.to') }} <span class="font-medium">{{ endItem }}</span> {{
@@ -88,7 +88,7 @@ const visiblePages = computed(() => {
         <!-- Pagination Controls -->
         <div v-if="totalPages > 1" class="flex items-center gap-1">
             <button @click="changePage(modelValue - 1)" :disabled="modelValue === 1"
-                class="px-2 py-1 rounded border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                class="px-2 py-1 rounded border border-line text-ink-muted hover:bg-surface disabled:opacity-50 disabled:cursor-not-allowed transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -96,17 +96,17 @@ const visiblePages = computed(() => {
             </button>
 
             <template v-for="(p, index) in visiblePages" :key="index">
-                <span v-if="p === '...'" class="px-2 text-gray-400">...</span>
+                <span v-if="p === '...'" class="px-2 text-ink-muted">...</span>
                 <button v-else @click="changePage(p as number)" class="px-3 py-1 text-sm rounded border transition"
                     :class="p === modelValue
-                        ? 'bg-emerald-600 border-emerald-600 text-white font-medium'
-                        : 'border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-emerald-700'">
+                        ? 'bg-brand-700 border-brand-600 text-white font-medium'
+                        : 'border-line text-ink-muted hover:bg-surface hover:text-brand-ink'">
                     {{ p }}
                 </button>
             </template>
 
             <button @click="changePage(modelValue + 1)" :disabled="modelValue === totalPages"
-                class="px-2 py-1 rounded border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                class="px-2 py-1 rounded border border-line text-ink-muted hover:bg-surface disabled:opacity-50 disabled:cursor-not-allowed transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />

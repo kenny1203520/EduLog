@@ -74,14 +74,40 @@ docker run -d --name "$presidio" --network "$network" -e PRESIDIO_LANGUAGES=zh,e
 presidio_get() {
   docker exec "$presidio" python -c "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:3000$1', timeout=2).status == 200 else 1)" >/dev/null 2>&1
 }
-for attempt in {1..60}; do
-  if presidio_get /health; then break; fi
-  if [[ "$attempt" == 60 ]]; then
-    docker logs "$presidio"
+presidio_diagnostics() {
+  echo "::group::Presidio container logs"
+  docker logs "$presidio" 2>&1 || true
+  echo '::endgroup::'
+  echo "::group::Presidio container state, health and processes"
+  docker inspect --format '{{json .State}}' "$presidio" || true
+  docker top "$presidio" -eo pid,ppid,etime,stat,args || true
+  echo '::endgroup::'
+}
+# A healthy start loads the zh and en spaCy pipelines and answers /health in
+# about 5 seconds on a GitHub runner. 120 seconds leaves wide margin for a slow
+# runner while still failing well before a stuck container costs 5 minutes. A
+# container that exits stops the wait at once.
+presidio_started=$SECONDS
+until presidio_get /health; do
+  if [[ "$(docker inspect --format '{{.State.Running}}' "$presidio" 2>/dev/null)" != true ]]; then
+    echo 'Presidio container stopped before it became healthy.'
+    presidio_diagnostics
     exit 1
   fi
-  sleep 3
+  if (( SECONDS - presidio_started >= 120 )); then
+    echo 'Presidio did not answer /health within 120 seconds.'
+    presidio_diagnostics
+    exit 1
+  fi
+  sleep 2
 done
+echo "Presidio answered /health after $((SECONDS - presidio_started)) seconds."
+# The gunicorn control socket must stay off: its thread can deadlock the first
+# worker fork (see docker/presidio/start.sh).
+if docker exec "$presidio" test -e /app/gunicorn.ctl; then
+  echo 'Presidio started the gunicorn control socket.'
+  exit 1
+fi
 presidio_get '/supportedentities?language=zh'
 presidio_get '/supportedentities?language=en'
 if presidio_get '/supportedentities?language=ja'; then

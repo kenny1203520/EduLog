@@ -45,3 +45,7 @@
 - Chrome and Edge IndexedDB checks passed for a >4 MB, 600-report Chinese sample with source evidence, internal notes, half-star/zero/false values, legacy conversion, owner isolation, quota failure rollback, missing-chunk detection, repair, and deletion cleanup.
 - A draft-save failure now pauses extraction without classifying it as a source-read failure or advancing its saved checkpoint. The workbench keeps the current unsaved state and exposes an explicit retry-and-continue action; both browser engines passed this recovery flow without uncaught page errors.
 - Extension automated tests: 221 passed. Chrome and Edge synthetic responsive flows passed at 360, 390, 768, 1024, 1200, 1440, and 1920 CSS pixels. Real extension side-load remains pending; no source teaching report was submitted.
+
+## Automated since 2026-12-11
+
+Pending items above that concern side-loading, native 200% zoom, keyboard-only use, short viewports, service-worker restarts or the ~600-report load now run in the CI `acceptance` job against de-identified fixtures. See `ACCEPTANCE-browser-automation.md`. Real-site read and write, Edge desktop windows, cross-device resume and the first Chrome Web Store submission remain manual.

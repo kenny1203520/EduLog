@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { DATE, useDateFormat } from '@/composables/useDateFormat'
 import FactorChallenge from './FactorChallenge.vue'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
@@ -15,7 +16,8 @@ import {
 } from '@/services/auth/AdditionalAuthService'
 
 const props = defineProps<{ canManageProviders?: boolean }>()
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { formatInstant } = useDateFormat()
 const capabilities = ref<AuthCapabilities>()
 const factors = ref<Factor[]>([])
 const passkeys = ref<Passkey[]>([])
@@ -49,7 +51,7 @@ function label(factor: Factor) {
     return factor.friendly_name || t(`auth.factor_${factor.factor_type}`)
 }
 function formatDate(value?: string | null) {
-    return value ? new Date(value).toLocaleDateString(locale.value, { year: 'numeric', month: 'short', day: 'numeric' }) : ''
+    return formatInstant(value, DATE, '')
 }
 
 async function attempt(section: string, action: () => Promise<void>) {
@@ -157,7 +159,7 @@ async function saveRename() {
     <section class="space-y-4" aria-labelledby="authenticator-heading" :aria-busy="busy">
         <div>
             <h3 id="authenticator-heading" class="text-lg font-black">{{ $t('auth.mfa_title') }}</h3>
-            <p class="mt-1 text-sm text-gray-600">{{ $t('auth.mfa_description') }}</p>
+            <p class="mt-1 text-sm text-ink-muted">{{ $t('auth.mfa_description') }}</p>
         </div>
 
         <div v-if="errors.length" role="status" :class="ui.alert">
@@ -166,18 +168,18 @@ async function saveRename() {
         </div>
 
         <div v-if="!loaded" class="space-y-3" aria-hidden="true">
-            <div v-for="index in 2" :key="index" class="h-20 animate-pulse rounded-2xl bg-gray-100 motion-reduce:animate-none" />
+            <div v-for="index in 2" :key="index" class="h-20 animate-pulse rounded-2xl bg-surface-muted motion-reduce:animate-none" />
         </div>
 
         <template v-else>
-            <p v-if="!rows.length && !passkeysEnabled" class="rounded-2xl border border-dashed border-gray-200 px-4 py-6 text-center text-sm text-gray-600">{{ $t('auth.no_available_factor') }}</p>
+            <p v-if="!rows.length && !passkeysEnabled" class="rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm text-ink-muted">{{ $t('auth.no_available_factor') }}</p>
 
             <AuthMethodRow v-for="row in rows" :key="row.type" :title="$t(`auth.factor_${row.type}`)" :description="$t(`auth.factor_${row.type}_description`)"
                 :status="row.items.some(item => item.status === 'verified') ? 'enabled' : 'not_set'">
                 <template #icon><MethodIcon :name="row.type" /></template>
                 <ul v-if="row.items.length" class="mt-3 space-y-2">
-                    <li v-for="factor in row.items" :key="factor.id" class="flex flex-wrap items-center gap-2 rounded-xl bg-gray-50 px-3 py-2 text-sm">
-                        <span class="min-w-0 flex-1 truncate font-bold text-gray-800">{{ label(factor) }}</span>
+                    <li v-for="factor in row.items" :key="factor.id" class="flex flex-wrap items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm">
+                        <span class="min-w-0 flex-1 truncate font-bold text-ink">{{ label(factor) }}</span>
                         <span v-if="factor.status === 'unverified'" class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-800">{{ $t('auth.status_pending') }}</span>
                         <button v-if="factor.status === 'unverified'" type="button" :disabled="busy" :class="ui.ghost" @click="resuming = factor">{{ $t('auth.continue_verification') }}</button>
                         <button v-if="factor.status === 'verified'" type="button" :disabled="busy" :class="ui.ghost" :aria-label="$t('auth.rename_named', { name: label(factor) })"
@@ -195,10 +197,10 @@ async function saveRename() {
             <AuthMethodRow v-if="passkeysEnabled" :title="$t('auth.passkeys')" :description="$t('auth.passkeys_description')" :status="passkeys.length ? 'enabled' : 'not_set'">
                 <template #icon><MethodIcon name="passkey" /></template>
                 <ul v-if="passkeys.length" class="mt-3 space-y-2">
-                    <li v-for="key in passkeys" :key="key.id" class="flex flex-wrap items-center gap-2 rounded-xl bg-gray-50 px-3 py-2 text-sm">
+                    <li v-for="key in passkeys" :key="key.id" class="flex flex-wrap items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm">
                         <div class="min-w-0 flex-1">
-                            <p class="truncate font-bold text-gray-800">{{ key.friendly_name || $t('auth.passkey') }}</p>
-                            <p class="text-xs text-gray-500">
+                            <p class="truncate font-bold text-ink">{{ key.friendly_name || $t('auth.passkey') }}</p>
+                            <p class="text-xs text-ink-muted">
                                 <time :datetime="key.created_at">{{ $t('auth.created_on', { date: formatDate(key.created_at) }) }}</time>
                                 <template v-if="key.last_used_at"> · <time :datetime="key.last_used_at">{{ $t('auth.last_used_on', { date: formatDate(key.last_used_at) }) }}</time></template>
                             </p>
@@ -208,7 +210,7 @@ async function saveRename() {
                         <button type="button" :disabled="busy" :class="ui.danger" :aria-label="$t('auth.remove_named', { name: key.friendly_name || $t('auth.passkey') })" @click="removePasskey(key)">{{ $t('auth.remove_authenticator') }}</button>
                     </li>
                 </ul>
-                <p v-if="!canCreatePasskey" class="mt-2 text-sm text-gray-600">{{ $t('auth.webauthn_unavailable') }}</p>
+                <p v-if="!canCreatePasskey" class="mt-2 text-sm text-ink-muted">{{ $t('auth.webauthn_unavailable') }}</p>
                 <p v-if="passkeyProblem" role="alert" class="mt-2 text-sm font-bold text-rose-700">{{ $t(`auth.passkey_${passkeyProblem}`) }}</p>
                 <template v-if="canCreatePasskey" #actions>
                     <button type="button" :disabled="busy" :class="passkeys.length ? ui.secondary : ui.primary" @click="addPasskey">{{ $t('auth.add_passkey') }}</button>
@@ -216,13 +218,13 @@ async function saveRename() {
             </AuthMethodRow>
             <AuthMethodRow v-else-if="props.canManageProviders && capabilities" muted :title="$t('auth.passkeys')" :description="$t('auth.passkey_disabled_admin_hint')" status="disabled">
                 <template #icon><MethodIcon name="passkey" /></template>
-                <p class="mt-2 text-xs text-gray-500"><code translate="no" class="rounded bg-white px-1.5 py-0.5">PASSKEY_ENABLED=true</code> · <code translate="no" class="rounded bg-white px-1.5 py-0.5">WEBAUTHN_RP_ID</code></p>
+                <p class="mt-2 text-xs text-ink-muted"><code translate="no" class="rounded bg-surface-raised px-1.5 py-0.5">PASSKEY_ENABLED=true</code> · <code translate="no" class="rounded bg-surface-raised px-1.5 py-0.5">WEBAUTHN_RP_ID</code></p>
             </AuthMethodRow>
 
             <AuthMethodRow v-if="showRecovery" :title="$t('auth.factor_recovery_code')" :status="recovery ? 'enabled' : 'not_set'"
                 :description="recovery?.remaining !== undefined ? $t('auth.recovery_remaining', { count: recovery.remaining }) : $t('auth.recovery_description')">
                 <template #icon><MethodIcon name="recovery_code" /></template>
-                <p v-if="recovery" class="mt-2 text-xs text-gray-500">{{ $t('auth.recovery_auto_removed') }}</p>
+                <p v-if="recovery" class="mt-2 text-xs text-ink-muted">{{ $t('auth.recovery_auto_removed') }}</p>
                 <template #actions>
                     <button v-if="!recovery" type="button" :disabled="busy" :class="ui.primary" @click="generateCodes">{{ $t('auth.generate_recovery_codes') }}</button>
                     <!-- Codes are only replaced here; they are removed with the last authenticator. -->

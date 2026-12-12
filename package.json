@@ -2,7 +2,7 @@
   "name": "edulog",
   "version": "1.0.0",
   "private": true,
-  "description": "Root tooling for EduLog: provides Playwright for the extension browser tests (scripts/extension/browser-tests.mjs).",
+  "description": "Root tooling for EduLog: provides Playwright for the extension browser tests (scripts/extension/browser-tests.mjs) and Playwright with axe for the web app accessibility gate (scripts/release/app-a11y-browser.mjs).",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kenny1203520/EduLog.git"
@@ -12,8 +12,9 @@
   },
   "homepage": "https://github.com/kenny1203520/EduLog#readme",
   "devDependencies": {
-    "@playwright/test": "^1.64.1",
-    "@types/node": "^26.6.5",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
     "es-module-lexer": "3.0.4"
   }
 }

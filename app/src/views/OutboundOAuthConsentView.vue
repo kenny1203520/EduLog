@@ -12,6 +12,10 @@ const details = ref<OAuthConsentDetails>()
 const loading = ref(true)
 const submitting = ref(false)
 const problem = ref<'invalid' | 'unavailable' | null>(null)
+/** Where the answer is sent: the client chooses its own name, so the host is what tells the user who is asking. */
+const redirectHost = computed(() => {
+  try { return details.value ? new URL(details.value.redirect_uri).host : '' } catch { return '' }
+})
 let request = 0
 
 function returnToApp(url: string) {
@@ -64,26 +68,27 @@ async function decide(action: 'approve' | 'deny') {
 </script>
 
 <template>
-  <main class="min-h-dvh bg-gray-50 px-4 py-12">
-    <section class="mx-auto max-w-lg rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h1 class="text-xl font-semibold text-gray-900">{{ t('oauthServer.consent_title') }}</h1>
-      <p v-if="loading" role="status" class="mt-3 text-gray-600">{{ t('oauthServer.loading') }}</p>
+  <main class="min-h-dvh bg-surface px-4 py-12">
+    <section class="mx-auto max-w-lg rounded-2xl border border-line bg-surface-raised p-6 shadow-sm">
+      <h1 class="text-xl font-semibold text-ink">{{ t('oauthServer.consent_title') }}</h1>
+      <p v-if="loading" role="status" class="mt-3 text-ink-muted">{{ t('oauthServer.loading') }}</p>
       <p v-if="problem" role="alert" class="mt-3 text-red-700">{{ t(`oauthServer.${problem}`) }}</p>
       <button v-if="problem === 'unavailable' && !details" type="button" class="btn-base mt-3" @click="load">
         {{ t('oauthServer.retry') }}
       </button>
       <div v-if="details" class="mt-4 space-y-4">
         <p>{{ t('oauthServer.request', { app: details.client.name || details.client.id }) }}</p>
-        <p v-if="details.user.email" class="break-all text-sm text-gray-600">{{ details.user.email }}</p>
-        <ul class="list-disc space-y-1 pl-5 text-gray-700">
+        <p v-if="redirectHost" class="break-all text-sm text-ink-muted">{{ t('oauthServer.redirect_host') }} <strong class="font-bold text-ink">{{ redirectHost }}</strong></p>
+        <p v-if="details.user.email" class="break-all text-sm text-ink-muted">{{ details.user.email }}</p>
+        <ul class="list-disc space-y-1 pl-5 text-ink-muted">
           <li v-for="scope in details.scope.split(/\s+/)" :key="scope">{{ oauthScopeLabel(scope, t) }}</li>
         </ul>
         <div class="flex flex-wrap justify-end gap-3">
           <button type="button" class="btn-base" :disabled="submitting" @click="decide('deny')">{{ t('oauthServer.deny') }}</button>
-          <button type="button" class="btn-base bg-emerald-700 text-white" :disabled="submitting" @click="decide('approve')">{{ t('oauthServer.approve') }}</button>
+          <button type="button" class="btn-base border-brand-700 bg-brand-700 text-white hover:bg-brand-800" :disabled="submitting" @click="decide('approve')">{{ t('oauthServer.approve') }}</button>
         </div>
       </div>
-      <RouterLink v-else-if="problem === 'invalid'" class="mt-4 inline-block text-emerald-800 underline" to="/dashboard">
+      <RouterLink v-else-if="problem === 'invalid'" class="mt-4 inline-block text-brand-ink underline" to="/dashboard">
         {{ t('oauthServer.back') }}
       </RouterLink>
     </section>

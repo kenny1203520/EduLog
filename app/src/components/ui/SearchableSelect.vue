@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import { vTopLayer } from '@/components/ui/vTopLayer'
 
 interface Option {
     label: string
@@ -75,6 +76,9 @@ const selectedTitle = computed(() => {
         ?? (selectedOptionCache.value?.value === props.modelValue ? selectedOptionCache.value : null)
     return optionText(option ?? undefined)
 })
+
+/** What the closed trigger shows. An aria-label must contain it, or speech users cannot say what they see. */
+const triggerText = computed(() => [selectedLabel.value || props.placeholder, props.showSelectedDescription ? selectedDescription.value : ''].filter(Boolean).join(' '))
 
 const selectedDescription = computed(() => {
     if (props.multiple) return ''
@@ -244,48 +248,46 @@ onUnmounted(() => {
     <div ref="containerRef" class="relative">
         <!-- Trigger/Input -->
         <button :id="id" ref="triggerRef" type="button" role="button" :disabled="disabled" @click="openDropdown" @keydown="onTriggerKeydown"
-            :aria-disabled="disabled" :aria-haspopup="'listbox'" :aria-expanded="isOpen" :aria-label="ariaLabel || undefined"
+            :aria-disabled="disabled" :aria-haspopup="'listbox'" :aria-expanded="isOpen" :aria-label="ariaLabel ? `${ariaLabel}: ${triggerText || $t('common.select_placeholder')}` : undefined"
             :title="selectedTitle || placeholder || $t('common.select_placeholder')"
-            class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus-within:ring-2 focus-within:ring-emerald-500 cursor-pointer flex items-center justify-between gap-2 text-left"
-            :class="[fontSizeClass, disabled ? 'cursor-not-allowed bg-gray-100 opacity-60' : '']">
+            class="w-full border border-line-strong rounded-lg px-3 py-2 bg-surface-raised focus-within:ring-2 focus-within:ring-brand-500 cursor-pointer flex items-center justify-between gap-2 text-left"
+            :class="[fontSizeClass, disabled ? 'cursor-not-allowed bg-surface-muted opacity-60' : '']">
             <span v-if="showSelectedDescription && selectedDescription" class="min-w-0 flex-1">
-                <span class="block break-words text-gray-700">{{ selectedLabel }}</span>
-                <span class="mt-0.5 block whitespace-normal break-words text-xs leading-4 text-gray-500">{{ selectedDescription }}</span>
+                <span class="block break-words text-ink-muted">{{ selectedLabel }}</span>
+                <span class="mt-0.5 block whitespace-normal break-words text-xs leading-4 text-ink-muted">{{ selectedDescription }}</span>
             </span>
-            <span v-else class="min-w-0 flex-1 truncate" :class="!selectedLabel ? 'text-gray-400' : 'text-gray-700'">{{ selectedLabel || (placeholder || $t('common.select_placeholder')) }}</span>
+            <span v-else class="min-w-0 flex-1 truncate" :class="!selectedLabel ? 'text-ink-muted' : 'text-ink-muted'">{{ selectedLabel || (placeholder || $t('common.select_placeholder')) }}</span>
 
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400 shrink-0 transition-transform"
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-ink-muted shrink-0 transition-transform"
                 :class="isOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
         </button>
 
-        <!-- Teleport avoids clipping by responsive cards and scroll containers. -->
-        <Teleport to="body">
-        <div v-if="isOpen" ref="menuRef" :style="menuStyle"
-            class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl">
+        <!-- The top layer avoids clipping by cards and scroll containers; staying in place keeps the menu usable inside a modal dialog. -->
+        <div v-if="isOpen" ref="menuRef" v-top-layer popover="manual" :style="menuStyle"
+            class="top-layer-menu overflow-hidden rounded-lg border border-line bg-surface-raised p-0 text-ink shadow-xl">
             <input v-model="searchQuery" ref="searchInput" role="combobox" aria-autocomplete="list" :aria-expanded="true" :aria-controls="listId" :aria-activedescendant="activeOptionId"
-                class="w-full border-b border-gray-100 px-3 py-2 outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500"
+                class="w-full border-b border-line-strong px-3 py-2 outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500"
                 :placeholder="placeholder || $t('common.select_placeholder')" :aria-label="ariaLabel || placeholder || $t('common.select_placeholder')" @keydown="onSearchKeydown" />
             <ul :id="listId" role="listbox" :aria-multiselectable="multiple" :style="{ maxHeight: listMaxHeight }" class="overflow-y-auto py-1">
                 <li v-for="(opt, index) in filteredOptions" :id="`${listId}-option-${index}`" :key="opt.value" role="option" :aria-selected="isSelected(opt)" :title="[opt.label, opt.description].filter(Boolean).join(' — ')" @mouseenter="activeIndex = index" @click.stop="selectOption(opt)"
-                    class="flex cursor-pointer justify-between gap-2 px-3 py-2 text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
-                    :class="[isSelected(opt) || activeIndex === index ? 'bg-emerald-50 text-emerald-700' : '', descriptionPlacement === 'below' ? 'items-start' : 'items-center', fontSizeClass]">
+                    class="flex cursor-pointer justify-between gap-2 px-3 py-2 text-ink-muted hover:bg-brand-soft hover:text-brand-ink"
+                    :class="[isSelected(opt) || activeIndex === index ? 'bg-brand-soft text-brand-ink' : '', descriptionPlacement === 'below' ? 'items-start' : 'items-center', fontSizeClass]">
                     <span v-if="descriptionPlacement === 'below' && opt.description" class="min-w-0 flex-1 text-left">
                         <span class="block whitespace-normal break-words">{{ opt.label }}</span>
-                        <span class="mt-0.5 block whitespace-normal break-words text-xs leading-4 text-gray-500">{{ opt.description }}</span>
+                        <span class="mt-0.5 block whitespace-normal break-words text-xs leading-4 text-ink-muted">{{ opt.description }}</span>
                     </span>
-                    <span v-else class="min-w-0 flex-1 truncate text-left">{{ opt.label }}<span v-if="opt.description" class="ml-2 text-xs text-gray-400">{{ opt.description }}</span></span>
-                    <svg v-if="isSelected(opt) && multiple" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600 shrink-0 ml-2" viewBox="0 0 20 20" fill="currentColor">
+                    <span v-else class="min-w-0 flex-1 truncate text-left">{{ opt.label }}<span v-if="opt.description" class="ml-2 text-xs text-ink-muted">{{ opt.description }}</span></span>
+                    <svg v-if="isSelected(opt) && multiple" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-brand-ink shrink-0 ml-2" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                     </svg>
                 </li>
-                <li v-if="!filteredOptions.length" role="presentation" class="px-3 py-2 text-sm text-gray-500">
+                <li v-if="!filteredOptions.length" role="presentation" class="px-3 py-2 text-sm text-ink-muted">
                     <span role="status" aria-live="polite">{{ loading ? (loadingText || $t('common.loading')) : (noResultsText || $t('common.no_results')) }}</span>
                 </li>
             </ul>
         </div>
-        </Teleport>
     </div>
 </template>
 

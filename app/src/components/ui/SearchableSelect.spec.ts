@@ -117,7 +117,7 @@ describe('SearchableSelect', () => {
         wrapper.unmount()
     })
 
-    it('portals the menu outside clipping containers and fits narrow viewports', async () => {
+    it('opens the menu in the top layer in place (usable inside a modal dialog) and fits narrow viewports', async () => {
         const wrapper = mount(SearchableSelect, {
             attachTo: document.body,
             props: { modelValue: '', options },
@@ -136,7 +136,9 @@ describe('SearchableSelect', () => {
             await flushPromises()
 
             const menu = document.body.querySelector<HTMLElement>('[role="combobox"]')?.parentElement
-            expect(menu?.parentElement).toBe(document.body)
+            // In place, not teleported: a modal dialog makes everything outside it inert.
+            expect(wrapper.element.contains(menu ?? null)).toBe(true)
+            expect(menu?.getAttribute('popover')).toBe('manual')
             expect(menu?.style.position).toBe('fixed')
             expect(menu?.style.left).toBe('212px')
             expect(menu?.style.width).toBe('100px')

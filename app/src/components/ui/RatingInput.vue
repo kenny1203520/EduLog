@@ -9,7 +9,7 @@
           <!-- Base Star (Gray) -->
           <svg 
             xmlns="http://www.w3.org/2000/svg" 
-            class="absolute inset-0 w-full h-full text-gray-200" 
+            class="absolute inset-0 w-full h-full text-line-strong" 
             viewBox="0 0 24 24" 
             fill="currentColor"
           >
@@ -45,7 +45,7 @@
           <!-- Click Targets (Invisible) -->
           <button 
             type="button" 
-            class="absolute top-0 left-0 z-20 h-full w-1/2 rounded-l focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+            class="absolute top-0 left-0 z-20 h-full w-1/2 rounded-l focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
             @mouseenter="hoverValue = i - 0.5"
             @click="updateRating(i - 0.5)"
             :aria-label="t('report.editor.rate_half_star', { value: i - 0.5 })"
@@ -54,7 +54,7 @@
           
           <button 
             type="button" 
-            class="absolute top-0 right-0 z-20 h-full w-1/2 rounded-r focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+            class="absolute top-0 right-0 z-20 h-full w-1/2 rounded-r focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
             @mouseenter="hoverValue = i"
             @click="updateRating(i)"
             :aria-label="t('report.editor.rate_full_star', { value: i })"
@@ -63,10 +63,10 @@
         </div>
       </template>
     </div>
-    <span class="text-sm font-black text-gray-600 min-w-[3rem] text-center bg-gray-100 rounded-md px-1.5 py-1" v-if="showValue" aria-live="polite">
+    <span class="text-sm font-black text-ink-muted min-w-[3rem] text-center bg-surface-muted rounded-md px-1.5 py-1" v-if="showValue" aria-live="polite">
       {{ modelValue === null ? t('report.editor.unrated') : modelValue }}
     </span>
-    <button v-if="clearable && modelValue !== null" type="button" class="min-h-8 rounded-md px-2 text-xs font-bold text-gray-600 underline decoration-gray-300 underline-offset-2 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" @click="updateRating(null)">
+    <button v-if="clearable && modelValue !== null" type="button" class="min-h-8 rounded-md px-2 text-xs font-bold text-ink-muted underline decoration-gray-300 underline-offset-2 hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700" @click="updateRating(null)">
       {{ t('report.editor.clear_rating') }}
     </button>
   </div>
@@ -102,7 +102,7 @@ function getStarClass(value: number) {
   if (current !== null && current >= value) {
     return 'text-amber-400'
   }
-  return 'text-gray-200'
+  return 'text-line-strong'
 }
 
 function updateRating(value: number | null) {

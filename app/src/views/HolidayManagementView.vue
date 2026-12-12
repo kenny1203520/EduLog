@@ -7,10 +7,10 @@ import { SessionService } from '@/services/session/SessionService'
 import { TeacherService, type TeacherDTO } from '@/services/teacher/TeacherService'
 import { Holiday, type HolidayDTO } from '@/models/Holiday'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import type { ClassroomDTO, ClassSessionDTO } from '@/models/Classroom'
 
+import AppDialog from '@/components/ui/AppDialog.vue'
 import ConfirmModal from '../components/ui/ConfirmModal.vue'
 import SearchableSelect from '@/components/ui/SearchableSelect.vue'
 import BasePageHeader from '@/components/ui/BasePageHeader.vue'
@@ -32,9 +32,9 @@ interface TeacherLeaveGroup {
 }
 
 const { t } = useI18n()
-const toast = useToast()
+const feedback = useFeedback()
 const capabilities = useCapabilityStore()
-const { reportError, errorKey } = useFeedback()
+const { reportError, errorKey } = feedback
 const preferences = usePreferencesStore()
 const holidays = ref<Holiday[]>([])
 const classrooms = ref<ClassroomDTO[]>([])
@@ -343,9 +343,9 @@ function getStatusLabel(holiday: Holiday) {
 
 function getStatusClass(holiday: Holiday) {
     const status = getHolidayStatus(holiday)
-    if (status === 'active') return 'bg-emerald-50 text-emerald-700 border-emerald-100'
+    if (status === 'active') return 'bg-brand-soft text-brand-ink border-brand-100'
     if (status === 'upcoming') return 'bg-blue-50 text-blue-700 border-blue-100'
-    return 'bg-gray-50 text-gray-500 border-gray-100'
+    return 'bg-surface text-ink-muted border-line'
 }
 
 function getScopeBadgeLabel(holiday: Holiday) {
@@ -393,7 +393,7 @@ async function handleSaveHoliday() {
         activeTab.value = payload.kind === 'teacher_leave' ? 'teacherLeaves' : 'closures'
         await loadHolidays()
         closeModal()
-        toast.success(t('holiday.save_success') || 'Holiday saved successfully')
+        feedback.success('holiday.save_success')
     } catch (e: any) {
         console.error(e)
         reportError(e)
@@ -413,7 +413,7 @@ async function confirmDelete() {
         isDeleting.value = true
         await HolidayCommandService.deleteHoliday(deleteId.value)
         await loadHolidays()
-        toast.success(t('holiday.success_delete'))
+        feedback.success('holiday.success_delete')
     } catch (e: any) {
         console.error(e)
         reportError(e)
@@ -476,7 +476,7 @@ function closeModal() {
             :subtitle="t('nav.description.holidays')">
             <template #icon>
                 <div
-                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 shadow-inner">
+                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-brand-soft flex items-center justify-center text-brand-ink shadow-inner">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -487,8 +487,8 @@ function closeModal() {
             <template #actions>
                 <div class="flex flex-col lg:flex-row flex-1 items-stretch lg:items-center gap-4 w-full max-w-4xl">
                     <div
-                        class="w-full flex-1 flex items-center gap-3 bg-white/70 p-1.5 rounded-2xl border border-gray-100 shadow-sm focus-within:border-emerald-200 focus-within:ring-4 focus-within:ring-emerald-500/5 transition-all">
-                        <div class="pl-3 text-gray-400">
+                        class="w-full flex-1 flex items-center gap-3 bg-surface-raised/70 p-1.5 rounded-2xl border border-line shadow-sm focus-within:border-brand-200 focus-within:ring-4 focus-within:ring-brand-500/5 transition-all">
+                        <div class="pl-3 text-ink-muted">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -496,9 +496,9 @@ function closeModal() {
                             </svg>
                         </div>
                         <input v-model="searchQuery" type="text" :placeholder="t('holiday.search_placeholder')"
-                            class="flex-1 bg-transparent border-none outline-none text-sm font-bold text-gray-700 placeholder:text-gray-300 py-2 min-w-0"  :aria-label="t('holiday.search_placeholder')"/>
+                            class="flex-1 bg-transparent border-none text-sm font-bold text-ink-muted placeholder:text-ink-muted py-2 min-w-0"  :aria-label="t('holiday.search_placeholder')"/>
                         <button v-if="searchQuery" @click="searchQuery = ''"
-                            class="p-2 text-gray-300 hover:text-gray-500 transition-colors">
+                            class="p-2 text-ink-muted hover:text-ink transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -508,22 +508,22 @@ function closeModal() {
                     </div>
 
                     <div data-tour="holidays.tabs"
-                        class="flex bg-gray-100/80 p-1 rounded-2xl border border-gray-100 shadow-inner w-full lg:w-auto overflow-x-auto shrink-0">
+                        class="flex bg-surface-muted/80 p-1 rounded-2xl border border-line shadow-inner w-full lg:w-auto overflow-x-auto shrink-0">
                         <button @click="activeTab = 'closures'"
                             class="flex-1 lg:flex-none px-4 sm:px-5 py-2 rounded-xl text-[10px] sm:text-xs font-black transition-all uppercase tracking-widest whitespace-nowrap"
-                            :class="activeTab === 'closures' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'">
+                            :class="activeTab === 'closures' ? 'bg-surface-raised text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink-muted'">
                             {{ t('holiday.tab_closures') }}
                         </button>
                         <button @click="activeTab = 'teacherLeaves'"
                             class="flex-1 lg:flex-none px-4 sm:px-5 py-2 rounded-xl text-[10px] sm:text-xs font-black transition-all uppercase tracking-widest whitespace-nowrap"
-                            :class="activeTab === 'teacherLeaves' ? 'bg-white text-amber-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'">
+                            :class="activeTab === 'teacherLeaves' ? 'bg-surface-raised text-amber-600 shadow-sm' : 'text-ink-muted hover:text-ink-muted'">
                             {{ t('holiday.tab_teacher_leaves') }}
                         </button>
                     </div>
                 </div>
 
                 <button v-if="capabilities.can('teaching.holidays.create')" data-tour="holidays.add" @click="openAddModal()"
-                    class="bg-emerald-600 text-white px-6 py-3 rounded-2xl hover:bg-emerald-700 transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-200 font-bold active:scale-95 w-full lg:w-auto shrink-0">
+                    class="bg-brand-700 text-white px-6 py-3 rounded-2xl hover:bg-brand-800 transition flex items-center justify-center gap-2 shadow-lg shadow-brand-200 font-bold active:scale-95 w-full lg:w-auto shrink-0">
                     <span class="text-xl leading-none">+</span>
                     {{ activeTab === 'teacherLeaves' ? t('holiday.add_teacher_leave') : t('holiday.add_closure') }}
                 </button>
@@ -553,22 +553,22 @@ function closeModal() {
         </div>
 
         <div v-if="loading"
-            class="flex flex-col items-center justify-center py-20 bg-white rounded-[2.5rem] border border-gray-100 shadow-sm">
-            <svg class="animate-spin h-10 w-10 mb-4 text-emerald-500" fill="none" viewBox="0 0 24 24">
+            class="flex flex-col items-center justify-center py-20 bg-surface-raised rounded-[2.5rem] border border-line shadow-sm">
+            <svg class="animate-spin h-10 w-10 mb-4 text-brand-ink" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor"
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
                 </path>
             </svg>
-            <p class="text-gray-400 font-bold italic tracking-widest">{{ $t('common.loading') }}</p>
+            <p class="text-ink-muted font-bold italic tracking-widest">{{ $t('common.loading') }}</p>
         </div>
 
         <!-- CLOSURES TAB -->
         <template v-else-if="activeTab === 'closures'">
             <div v-if="closureHolidays.length > 0" data-tour="holidays.list"
-                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 duration-700">
                 <div v-for="holiday in closureHolidays" :key="holiday.id"
-                    class="bg-white rounded-[2rem] border border-gray-100 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group relative overflow-hidden">
+                    class="bg-surface-raised rounded-[2rem] border border-line p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group relative overflow-hidden">
                     <div class="flex justify-between items-start mb-4">
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2 mb-1">
@@ -581,18 +581,18 @@ function closeModal() {
                                     {{ $t('holiday.scope_classroom') }}
                                 </span>
                                 <span v-else
-                                    class="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-[12px] font-black uppercase tracking-widest border border-emerald-100">
+                                    class="px-3 py-1 bg-brand-soft text-brand-ink rounded-full text-[12px] font-black uppercase tracking-widest border border-brand-100">
                                     {{ $t('holiday.scope_global') }}
                                 </span>
                             </div>
-                            <h3 class="text-xl font-black text-gray-900 truncate leading-tight">
+                            <h3 class="text-xl font-black text-ink truncate leading-tight">
                                 {{ holiday.name || $t('holiday.untitled_holiday') }}
                             </h3>
                         </div>
 
                         <div class="flex gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all">
                             <button v-if="capabilities.can('teaching.holidays.update')" @click="openEditModal(holiday)"
-                                class="p-2 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all"
+                                class="p-2 text-ink-muted hover:text-brand-ink hover:bg-brand-soft rounded-xl transition-all"
                                 :title="$t('common.edit')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20"
                                     fill="currentColor">
@@ -601,7 +601,7 @@ function closeModal() {
                                 </svg>
                             </button>
                             <button v-if="capabilities.can('teaching.holidays.delete')" @click="handleDeleteHoliday(holiday.id!)"
-                                class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
+                                class="p-2 text-ink-muted hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
                                 :title="$t('common.delete')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20"
                                     fill="currentColor">
@@ -616,7 +616,7 @@ function closeModal() {
                     <div class="space-y-4">
                         <div class="flex items-center gap-3">
                             <div
-                                class="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center text-emerald-600 border border-gray-100 shrink-0">
+                                class="w-10 h-10 bg-surface rounded-xl flex items-center justify-center text-brand-ink border border-line shrink-0">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -624,27 +624,27 @@ function closeModal() {
                                 </svg>
                             </div>
                             <div>
-                                <p class="text-[12px] font-black text-gray-400 uppercase tracking-widest">
+                                <p class="text-[12px] font-black text-ink-muted uppercase tracking-widest">
                                     {{ $t('holiday.date_label') }}</p>
-                                <p class="text-sm font-bold text-gray-700">{{ holiday.formattedRange }}</p>
-                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                                <p class="text-sm font-bold text-ink-muted">{{ holiday.formattedRange }}</p>
+                                <p class="text-[10px] font-bold text-ink-muted uppercase tracking-widest">
                                     {{ holiday.timeZone }}</p>
                             </div>
                         </div>
 
                         <div v-if="holiday.classroomIds.length > 0 || holiday.classSessionIds.length > 0"
-                            class="pt-3 border-t border-gray-50">
-                            <p class="text-[12px] font-black text-gray-400 uppercase tracking-widest mb-2">
+                            class="pt-3 border-t border-line">
+                            <p class="text-[12px] font-black text-ink-muted uppercase tracking-widest mb-2">
                                 {{ $t('holiday.scope_detail') }}</p>
                             <div v-if="holiday.classSessionIds.length > 0" class="space-y-2">
                                 <div v-for="session in getSessionsForIds(holiday.classSessionIds)" :key="session.id"
-                                    class="rounded-xl bg-gray-50 border border-gray-100 px-3 py-2">
+                                    class="rounded-xl bg-surface border border-line px-3 py-2">
                                     <div class="flex items-start justify-between gap-2">
                                         <div class="min-w-0">
-                                            <p class="text-xs font-black text-gray-800 break-words">{{ session.name }}
+                                            <p class="text-xs font-black text-ink break-words">{{ session.name }}
                                             </p>
                                             <p
-                                                class="text-[10px] font-bold text-gray-400 uppercase tracking-wider break-words mt-1">
+                                                class="text-[10px] font-bold text-ink-muted uppercase tracking-wider break-words mt-1">
                                                 {{ getRoomName(session.classroom_id) }}
                                             </p>
                                         </div>
@@ -655,11 +655,11 @@ function closeModal() {
                                     </div>
                                 </div>
                                 <p v-if="getSessionsForIds(holiday.classSessionIds).length === 0"
-                                    class="text-xs font-medium text-gray-600 line-clamp-2 italic">
+                                    class="text-xs font-medium text-ink-muted line-clamp-2 italic">
                                     {{ getNamesForIds('session', holiday.classSessionIds) }}
                                 </p>
                             </div>
-                            <p v-else class="text-xs font-medium text-gray-600 line-clamp-2 italic">
+                            <p v-else class="text-xs font-medium text-ink-muted line-clamp-2 italic">
                                 {{ getNamesForIds('classroom', holiday.classroomIds) }}
                             </p>
                         </div>
@@ -667,64 +667,64 @@ function closeModal() {
 
                     <div class="absolute bottom-0 left-0 right-0 h-1.5" :class="[
                         holiday.classSessionIds.length > 0 ? 'bg-purple-500/20' :
-                            holiday.classroomIds.length > 0 ? 'bg-blue-500/20' : 'bg-emerald-500/20'
+                            holiday.classroomIds.length > 0 ? 'bg-blue-500/20' : 'bg-brand-500/20'
                     ]"></div>
                 </div>
             </div>
 
             <div v-else
-                class="text-center py-32 bg-white rounded-[3rem] border border-dashed border-gray-200 shadow-sm flex flex-col items-center animate-in fade-in duration-1000">
+                class="text-center py-32 bg-surface-raised rounded-[3rem] border border-dashed border-line shadow-sm flex flex-col items-center duration-1000">
                 <div
-                    class="w-24 h-24 bg-emerald-50 rounded-[2rem] flex items-center justify-center mb-8 shadow-inner transform -rotate-12">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-emerald-400" fill="none"
+                    class="w-24 h-24 bg-brand-soft rounded-[2rem] flex items-center justify-center mb-8 shadow-inner transform -rotate-12">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-brand-400" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                 </div>
-                <h3 class="text-2xl font-black text-gray-900 mb-2">{{ $t('holiday.no_closures') }}</h3>
+                <h3 class="text-2xl font-black text-ink mb-2">{{ $t('holiday.no_closures') }}</h3>
             </div>
         </template>
 
         <!-- TEACHER LEAVE TAB -->
         <template v-else>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                <div class="bg-surface-raised rounded-2xl border border-line p-4 shadow-sm">
+                    <p class="text-[10px] font-black text-ink-muted uppercase tracking-widest">
                         {{ $t('holiday.leave_teacher_count') }}</p>
-                    <p class="mt-2 text-2xl font-black text-gray-900">{{ holidayStats.teacherCount }}</p>
+                    <p class="mt-2 text-2xl font-black text-ink">{{ holidayStats.teacherCount }}</p>
                 </div>
-                <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                <div class="bg-surface-raised rounded-2xl border border-line p-4 shadow-sm">
+                    <p class="text-[10px] font-black text-ink-muted uppercase tracking-widest">
                         {{ $t('holiday.leave_record_count') }}</p>
-                    <p class="mt-2 text-2xl font-black text-gray-900">{{ holidayStats.recordCount }}</p>
+                    <p class="mt-2 text-2xl font-black text-ink">{{ holidayStats.recordCount }}</p>
                 </div>
-                <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                <div class="bg-surface-raised rounded-2xl border border-line p-4 shadow-sm">
+                    <p class="text-[10px] font-black text-ink-muted uppercase tracking-widest">
                         {{ $t('holiday.leave_active_upcoming_count') }}</p>
                     <p class="mt-2 text-2xl font-black text-amber-700">{{ holidayStats.activeOrUpcomingCount }}</p>
                 </div>
-                <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                <div class="bg-surface-raised rounded-2xl border border-line p-4 shadow-sm">
+                    <p class="text-[10px] font-black text-ink-muted uppercase tracking-widest">
                         {{ $t('holiday.leave_this_month_count') }}</p>
-                    <p class="mt-2 text-2xl font-black text-emerald-700">{{ holidayStats.thisMonthCount }}</p>
+                    <p class="mt-2 text-2xl font-black text-brand-ink">{{ holidayStats.thisMonthCount }}</p>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 xl:grid-cols-[320px_minmax(0,1fr)] gap-6">
-                <aside class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-3 h-fit xl:sticky xl:top-4">
+                <aside class="bg-surface-raised rounded-[2rem] border border-line shadow-sm p-3 h-fit xl:sticky xl:top-4">
                     <button @click="selectedTeacherId = 'all'"
                         class="w-full text-left rounded-2xl p-4 transition-all border mb-2"
-                        :class="selectedTeacherId === 'all' ? 'bg-amber-50 border-amber-100 text-amber-800' : 'border-transparent hover:bg-gray-50 text-gray-700'">
+                        :class="selectedTeacherId === 'all' ? 'bg-amber-50 border-amber-100 text-amber-800' : 'border-transparent hover:bg-surface text-ink-muted'">
                         <div class="flex items-center justify-between gap-3">
                             <div>
                                 <p class="text-sm font-black">{{ $t('holiday.all_teachers') }}</p>
-                                <p class="text-[11px] font-bold text-gray-400 mt-1">
+                                <p class="text-[11px] font-bold text-ink-muted mt-1">
                                     {{ $t('holiday.leave_record_count') }}
                                 </p>
                             </div>
                             <span
-                                class="shrink-0 px-2.5 py-1 rounded-full text-xs font-black bg-white border border-amber-100 text-amber-700">
+                                class="shrink-0 px-2.5 py-1 rounded-full text-xs font-black bg-surface-raised border border-amber-100 text-amber-700">
                                 {{ teacherLeaveHolidays.length }}
                             </span>
                         </div>
@@ -734,22 +734,22 @@ function closeModal() {
                         <button v-for="group in teacherLeaveGroups" :key="group.teacherId"
                             @click="selectedTeacherId = group.teacherId"
                             class="w-full text-left rounded-2xl p-4 transition-all border"
-                            :class="selectedTeacherId === group.teacherId ? 'bg-amber-50 border-amber-100 text-amber-800' : 'border-transparent hover:bg-gray-50 text-gray-700'">
+                            :class="selectedTeacherId === group.teacherId ? 'bg-amber-50 border-amber-100 text-amber-800' : 'border-transparent hover:bg-surface text-ink-muted'">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <p class="text-sm font-black truncate">
                                         {{ getTeacherDisplayName(group.teacher, group.teacherId) }}
                                     </p>
-                                    <p class="text-[11px] font-bold text-gray-400 truncate mt-1">
+                                    <p class="text-[11px] font-bold text-ink-muted truncate mt-1">
                                         {{ group.teacher?.email || '-' }}
                                     </p>
-                                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-3">
+                                    <p class="text-[10px] font-black text-ink-muted uppercase tracking-widest mt-3">
                                         {{ group.nearestDate }}
                                     </p>
                                 </div>
                                 <span
-                                    class="shrink-0 px-2.5 py-1 rounded-full text-xs font-black bg-white border border-gray-100"
-                                    :class="selectedTeacherId === group.teacherId ? 'text-amber-700' : 'text-gray-500'">
+                                    class="shrink-0 px-2.5 py-1 rounded-full text-xs font-black bg-surface-raised border border-line"
+                                    :class="selectedTeacherId === group.teacherId ? 'text-amber-700' : 'text-ink-muted'">
                                     {{ group.count }}
                                 </span>
                             </div>
@@ -758,19 +758,19 @@ function closeModal() {
                 </aside>
 
                 <section class="min-w-0">
-                    <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-5 mb-4">
+                    <div class="bg-surface-raised rounded-[2rem] border border-line shadow-sm p-5 mb-4">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
                                 <p class="text-[10px] font-black text-amber-600 uppercase tracking-widest">
                                     {{ $t('holiday.teacher_leave_records') }}</p>
-                                <h3 class="text-xl font-black text-gray-900 mt-1">
+                                <h3 class="text-xl font-black text-ink mt-1">
                                     {{ selectedTeacherLeaveGroup
                                         ? getTeacherDisplayName(selectedTeacherLeaveGroup.teacher, selectedTeacherLeaveGroup.teacherId)
                                         : $t('holiday.all_teachers') }}
                                 </h3>
                             </div>
                             <span
-                                class="self-start sm:self-auto px-3 py-1.5 rounded-full bg-gray-50 border border-gray-100 text-xs font-black text-gray-500">
+                                class="self-start sm:self-auto px-3 py-1.5 rounded-full bg-surface border border-line text-xs font-black text-ink-muted">
                                 {{ filteredTeacherLeaveRecords.length }} {{ $t('holiday.records_unit') }}
                             </span>
                         </div>
@@ -778,7 +778,7 @@ function closeModal() {
 
                     <div v-if="filteredTeacherLeaveRecords.length > 0" class="space-y-4">
                         <article v-for="holiday in filteredTeacherLeaveRecords" :key="holiday.id"
-                            class="bg-white rounded-[2rem] border border-gray-100 p-5 shadow-sm hover:shadow-lg transition-all group">
+                            class="bg-surface-raised rounded-[2rem] border border-line p-5 shadow-sm hover:shadow-lg transition-all group">
                             <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2 mb-2">
@@ -795,17 +795,17 @@ function closeModal() {
                                             {{ $t('holiday.shared_leave') }}
                                         </span>
                                     </div>
-                                    <h4 class="text-lg font-black text-gray-900 break-words">
+                                    <h4 class="text-lg font-black text-ink break-words">
                                         {{ holiday.name || $t('holiday.untitled_teacher_leave') }}
                                     </h4>
-                                    <p class="mt-1 text-sm font-bold text-gray-500">{{ holiday.formattedRange }}</p>
-                                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                                    <p class="mt-1 text-sm font-bold text-ink-muted">{{ holiday.formattedRange }}</p>
+                                    <p class="text-[10px] font-bold text-ink-muted uppercase tracking-widest">
                                         {{ holiday.timeZone }}</p>
                                 </div>
 
                                 <div class="flex gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all">
                                     <button v-if="capabilities.can('teaching.holidays.update')" @click="openEditModal(holiday)"
-                                        class="p-2 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all"
+                                        class="p-2 text-ink-muted hover:text-brand-ink hover:bg-brand-soft rounded-xl transition-all"
                                         :title="$t('common.edit')">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20"
                                             fill="currentColor">
@@ -814,7 +814,7 @@ function closeModal() {
                                         </svg>
                                     </button>
                                     <button v-if="capabilities.can('teaching.holidays.delete')" @click="handleDeleteHoliday(holiday.id!)"
-                                        class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
+                                        class="p-2 text-ink-muted hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
                                         :title="$t('common.delete')">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20"
                                             fill="currentColor">
@@ -826,11 +826,11 @@ function closeModal() {
                                 </div>
                             </div>
 
-                            <div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4 pt-4 border-t border-gray-50">
+                            <div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4 pt-4 border-t border-line">
                                 <div>
-                                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">
+                                    <p class="text-[10px] font-black text-ink-muted uppercase tracking-widest mb-2">
                                         {{ $t('holiday.teacher_leave_teachers') }}</p>
-                                    <p class="text-sm font-bold text-gray-700">
+                                    <p class="text-sm font-bold text-ink-muted">
                                         {{ getTeacherNames(holiday.teacherIds) || '-' }}
                                     </p>
                                     <p v-if="selectedTeacherId !== 'all' && holiday.teacherIds.length > 1"
@@ -840,18 +840,18 @@ function closeModal() {
                                 </div>
 
                                 <div>
-                                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">
+                                    <p class="text-[10px] font-black text-ink-muted uppercase tracking-widest mb-2">
                                         {{ $t('holiday.scope_detail') }}</p>
                                     <div v-if="holiday.classSessionIds.length > 0" class="space-y-2">
                                         <div v-for="session in getSessionsForIds(holiday.classSessionIds)"
                                             :key="session.id"
-                                            class="rounded-xl bg-gray-50 border border-gray-100 px-3 py-2">
+                                            class="rounded-xl bg-surface border border-line px-3 py-2">
                                             <div class="flex items-start justify-between gap-2">
                                                 <div class="min-w-0">
-                                                    <p class="text-xs font-black text-gray-800 break-words">
+                                                    <p class="text-xs font-black text-ink break-words">
                                                         {{ session.name }}</p>
                                                     <p
-                                                        class="text-[10px] font-bold text-gray-400 uppercase tracking-wider break-words mt-1">
+                                                        class="text-[10px] font-bold text-ink-muted uppercase tracking-wider break-words mt-1">
                                                         {{ getRoomName(session.classroom_id) }}
                                                     </p>
                                                 </div>
@@ -862,15 +862,15 @@ function closeModal() {
                                             </div>
                                         </div>
                                         <p v-if="getSessionsForIds(holiday.classSessionIds).length === 0"
-                                            class="text-xs font-medium text-gray-600 line-clamp-2 italic">
+                                            class="text-xs font-medium text-ink-muted line-clamp-2 italic">
                                             {{ getNamesForIds('session', holiday.classSessionIds) }}
                                         </p>
                                     </div>
                                     <p v-else-if="holiday.classroomIds.length > 0"
-                                        class="text-sm font-bold text-gray-700">
+                                        class="text-sm font-bold text-ink-muted">
                                         {{ getNamesForIds('classroom', holiday.classroomIds) }}
                                     </p>
-                                    <p v-else class="text-sm font-bold text-gray-700">
+                                    <p v-else class="text-sm font-bold text-ink-muted">
                                         {{ $t('holiday.scope_global') }}
                                     </p>
                                 </div>
@@ -879,7 +879,7 @@ function closeModal() {
                     </div>
 
                     <div v-else
-                        class="text-center py-24 bg-white rounded-[3rem] border border-dashed border-gray-200 shadow-sm flex flex-col items-center animate-in fade-in duration-1000">
+                        class="text-center py-24 bg-surface-raised rounded-[3rem] border border-dashed border-line shadow-sm flex flex-col items-center duration-1000">
                         <div
                             class="w-20 h-20 bg-amber-50 rounded-[2rem] flex items-center justify-center mb-6 shadow-inner">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-amber-400" fill="none"
@@ -888,7 +888,7 @@ function closeModal() {
                                     d="M8 7V3m8 4V3m-9 8h10M7 21h10a2 2 0 002-2V7H5v12a2 2 0 002 2z" />
                             </svg>
                         </div>
-                        <h3 class="text-2xl font-black text-gray-900 mb-2">
+                        <h3 class="text-2xl font-black text-ink mb-2">
                             {{ selectedTeacherId === 'all' ? $t('holiday.no_teacher_leaves') :
                                 $t('holiday.no_teacher_leave_for_teacher') }}
                         </h3>
@@ -898,168 +898,157 @@ function closeModal() {
         </template>
 
         <!-- Add/Edit Modal -->
-        <div v-if="isAddModalOpen"
-            class="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4">
-            <div data-tour="holidays.form"
-                class="bg-white p-10 rounded-[2.5rem] w-full max-w-lg shadow-2xl animate-in zoom-in fade-in duration-300 overflow-y-auto max-h-[90vh]">
-                <h3 class="text-3xl font-black text-gray-900 mb-8 tracking-tight">
-                    {{ editingId ? $t('common.edit') :
-                        (holidayForm.kind === 'teacher_leave' ? $t('holiday.add_teacher_leave') : $t('holiday.add_closure')) }}
-                </h3>
-
-                <div class="space-y-8">
-                    <div class="space-y-3">
-                        <p class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1">
-                            {{ $t('holiday.kind_label') }}</p>
-                        <div role="group" :aria-label="$t('holiday.kind_label')" class="grid grid-cols-2 gap-1 bg-gray-50 p-1.5 rounded-2xl border border-gray-100">
-                            <button @click="holidayForm.kind = 'closure'"
-                                class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-                                :class="holidayForm.kind === 'closure' ? 'bg-white text-emerald-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'">
-                                {{ $t('holiday.kind_closure') }}
-                            </button>
-                            <button @click="holidayForm.kind = 'teacher_leave'"
-                                class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-                                :class="holidayForm.kind === 'teacher_leave' ? 'bg-white text-amber-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'">
-                                {{ $t('holiday.kind_teacher_leave') }}
-                            </button>
-                        </div>
-                    </div>
-
-                    <div v-if="holidayForm.kind === 'teacher_leave'"
-                        class="space-y-3 animate-in fade-in slide-in-from-top-2">
-                        <label class="block text-[10px] font-black text-amber-600 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-458-32597">
-                            {{ $t('holiday.teacher_leave_teachers') }}</label>
-
-                        <SearchableSelect v-model="holidayForm.teacherIds" :options="teacherOptions" :multiple="true"
-                            :placeholder="$t('holiday.teacher_leave_teachers')"
-                            font-size-class="text-sm font-bold text-gray-700"  id="edulog-holidaymanagementview-458-32597"/>
-
-                        <p
-                            class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-2">
-                            {{ $t('holiday.teacher_leave_hint') }}
-                        </p>
-                    </div>
-
-                    <div class="space-y-3">
-                        <p class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1">
-                            {{ $t('holiday.scope_label') }}</p>
-                        <div role="group" :aria-label="$t('holiday.scope_label')" class="flex bg-gray-50 p-1.5 rounded-2xl border border-gray-100 gap-1">
-                            <button @click="scopeType = 'global'"
-                                class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-                                :class="scopeType === 'global' ? 'bg-white text-emerald-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'">
-                                {{ $t('holiday.scope_global') }}
-                            </button>
-                            <button @click="scopeType = 'classroom'"
-                                class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-                                :class="scopeType === 'classroom' ? 'bg-white text-emerald-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'">
-                                {{ $t('holiday.scope_classroom') }}
-                            </button>
-                            <button @click="scopeType = 'session'"
-                                class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-                                :class="scopeType === 'session' ? 'bg-white text-emerald-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'">
-                                {{ $t('holiday.scope_session') }}
-                            </button>
-                        </div>
-                    </div>
-
-                    <div v-if="scopeType === 'classroom'" class="space-y-3 animate-in fade-in slide-in-from-top-2">
-                        <label class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-494-35190">
-                            {{ $t('holiday.scope_classroom') }}</label>
-                        <SearchableSelect v-model="holidayForm.classroomIds" :options="classroomOptions" :multiple="true"
-                            :placeholder="$t('holiday.scope_classroom')"
-                            font-size-class="text-sm font-bold text-gray-700"  id="edulog-holidaymanagementview-494-35190"/>
-                    </div>
-
-                    <div v-if="scopeType === 'session'" class="space-y-3 animate-in fade-in slide-in-from-top-2">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                            <div>
-                                <p class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1">
-                                    {{ $t('holiday.scope_session') }}</p>
-                                <p class="mt-1 text-[11px] font-bold text-gray-400">
-                                    {{ $t('holiday.session_schedule_hint') }}</p>
-                            </div>
-                            <div class="w-full sm:w-56">
-                                <label
-                                    class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 ml-1" for="edulog-holidaymanagementview-510-36403">
-                                    {{ $t('holiday.filter_by_classroom') }}
-                                </label>
-                                <SearchableSelect v-model="selectedSessionClassroomFilter"
-                                    :options="classroomFilterOptions" :placeholder="$t('classroom.all_rooms')"
-                                    font-size-class="text-sm font-bold text-gray-700"  id="edulog-holidaymanagementview-510-36403"/>
-                            </div>
-                        </div>
-                        <div
-                            class="grid grid-cols-1 gap-1 max-h-60 overflow-y-auto p-3 border border-gray-100 rounded-2xl bg-gray-50 custom-scrollbar">
-                            <label v-for="s in filteredSessions" :key="s.id"
-                                class="flex items-start gap-4 p-3 hover:bg-white rounded-xl cursor-pointer transition-all border border-transparent hover:border-emerald-100 select-none"
-                                :class="holidayForm.classSessionIds.includes(s.id!) ? 'bg-white border-emerald-100 ring-1 ring-emerald-50' : ''">
-                                <input type="checkbox" :value="s.id" v-model="holidayForm.classSessionIds"
-                                    class="mt-1 w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 border-gray-300">
-                                <div class="flex flex-col min-w-0 flex-1">
-                                    <div class="flex items-start justify-between gap-2">
-                                        <span class="text-sm font-black text-gray-900 break-words">{{ s.name }}</span>
-                                        <span
-                                            class="shrink-0 text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-2 py-1 whitespace-nowrap mt-0.5">
-                                            {{ formatSessionSchedule(s) }}
-                                        </span>
-                                    </div>
-                                    <span
-                                        class="text-[10px] font-bold text-gray-400 uppercase tracking-wider break-words mt-1">
-                                        {{ getRoomName(s.classroom_id) }} · {{ DateUtils.formatTimeZoneLabel(s.time_zone || preferences.timeZone, preferences.locale) }}
-                                    </span>
-                                </div>
-                            </label>
-                            <div v-if="filteredSessions.length === 0"
-                                class="py-8 text-center text-xs font-bold text-gray-400">
-                                {{ $t('holiday.no_sessions_for_classroom') }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-6">
-                        <div class="space-y-2">
-                            <label
-                                class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-549-39433">
-                                {{ $t('holiday.date_label') }} ({{ $t('common.start') }})</label>
-                            <input type="date" v-model="holidayForm.startDate"
-                                class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700" id="edulog-holidaymanagementview-549-39433">
-                        </div>
-                        <div class="space-y-2">
-                            <label
-                                class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-556-40055">
-                                {{ $t('common.end') }}</label>
-                            <input type="date" v-model="holidayForm.endDate"
-                                class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700" id="edulog-holidaymanagementview-556-40055">
-                        </div>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-565-40660">
-                            {{ $t('holiday.name_label') }}</label>
-                        <input v-model="holidayForm.name" :placeholder="$t('holiday.holiday_placeholder')"
-                            class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-gray-700 placeholder:text-gray-300" id="edulog-holidaymanagementview-565-40660">
-                    </div>
-                </div>
-
-                <div class="flex gap-4 pt-8 mt-4 border-t border-gray-50">
-                    <button @click="closeModal" :disabled="isSaving"
-                        class="flex-1 px-8 py-4 text-gray-400 hover:text-gray-600 font-black transition-colors disabled:opacity-50">
-                        {{ $t('common.cancel') }}
-                    </button>
-                    <button @click="handleSaveHoliday" :disabled="isSaving"
-                        class="flex-1 px-8 py-4 bg-emerald-600 text-white rounded-2xl hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-100 disabled:opacity-50 font-black flex items-center justify-center gap-3 active:scale-95">
-                        <svg v-if="isSaving" class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                            </circle>
-                            <path class="opacity-75" fill="currentColor"
-                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                            </path>
-                        </svg>
-                        {{ editingId ? $t('common.save') : $t('common.add') }}
-                    </button>
+        <AppDialog :open="isAddModalOpen" size="lg" :dismissible="!isSaving" @close="closeModal"
+            :title="editingId ? $t('common.edit') : (holidayForm.kind === 'teacher_leave' ? $t('holiday.add_teacher_leave') : $t('holiday.add_closure'))">
+            <div data-tour="holidays.form" class="space-y-8 py-1">
+                <div class="space-y-3">
+                    <p class="block text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1">
+                        {{ $t('holiday.kind_label') }}</p>
+                    <div role="group" :aria-label="$t('holiday.kind_label')" class="grid grid-cols-2 gap-1 bg-surface p-1.5 rounded-2xl border border-line">
+                        <button type="button" @click="holidayForm.kind = 'closure'"
+                            class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
+                            :class="holidayForm.kind === 'closure' ? 'bg-surface-raised text-brand-ink shadow-sm border border-line' : 'text-ink-muted hover:text-ink-muted'">
+                            {{ $t('holiday.kind_closure') }}
+                        </button>
+                        <button type="button" @click="holidayForm.kind = 'teacher_leave'"
+                            class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
+                            :class="holidayForm.kind === 'teacher_leave' ? 'bg-surface-raised text-amber-700 shadow-sm border border-line' : 'text-ink-muted hover:text-ink-muted'">
+                            {{ $t('holiday.kind_teacher_leave') }}
+                        </button>
+                    </div>
+                </div>
+
+                <div v-if="holidayForm.kind === 'teacher_leave'"
+                    class="space-y-3">
+                    <label class="block text-[10px] font-black text-amber-700 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-458-32597">
+                        {{ $t('holiday.teacher_leave_teachers') }}</label>
+
+                    <SearchableSelect v-model="holidayForm.teacherIds" :options="teacherOptions" :multiple="true"
+                        :placeholder="$t('holiday.teacher_leave_teachers')"
+                        font-size-class="text-sm font-bold text-ink-muted"  id="edulog-holidaymanagementview-458-32597"/>
+
+                    <p
+                        class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-2">
+                        {{ $t('holiday.teacher_leave_hint') }}
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <p class="block text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1">
+                        {{ $t('holiday.scope_label') }}</p>
+                    <div role="group" :aria-label="$t('holiday.scope_label')" class="flex bg-surface p-1.5 rounded-2xl border border-line gap-1">
+                        <button type="button" @click="scopeType = 'global'"
+                            class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
+                            :class="scopeType === 'global' ? 'bg-surface-raised text-brand-ink shadow-sm border border-line' : 'text-ink-muted hover:text-ink-muted'">
+                            {{ $t('holiday.scope_global') }}
+                        </button>
+                        <button type="button" @click="scopeType = 'classroom'"
+                            class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
+                            :class="scopeType === 'classroom' ? 'bg-surface-raised text-brand-ink shadow-sm border border-line' : 'text-ink-muted hover:text-ink-muted'">
+                            {{ $t('holiday.scope_classroom') }}
+                        </button>
+                        <button type="button" @click="scopeType = 'session'"
+                            class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
+                            :class="scopeType === 'session' ? 'bg-surface-raised text-brand-ink shadow-sm border border-line' : 'text-ink-muted hover:text-ink-muted'">
+                            {{ $t('holiday.scope_session') }}
+                        </button>
+                    </div>
+                </div>
+
+                <div v-if="scopeType === 'classroom'" class="space-y-3">
+                    <label class="block text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-494-35190">
+                        {{ $t('holiday.scope_classroom') }}</label>
+                    <SearchableSelect v-model="holidayForm.classroomIds" :options="classroomOptions" :multiple="true"
+                        :placeholder="$t('holiday.scope_classroom')"
+                        font-size-class="text-sm font-bold text-ink-muted"  id="edulog-holidaymanagementview-494-35190"/>
+                </div>
+
+                <div v-if="scopeType === 'session'" class="space-y-3">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p class="block text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1">
+                                {{ $t('holiday.scope_session') }}</p>
+                            <p class="mt-1 text-[11px] font-bold text-ink-muted">
+                                {{ $t('holiday.session_schedule_hint') }}</p>
+                        </div>
+                        <div class="w-full sm:w-56">
+                            <label
+                                class="block text-[10px] font-black text-ink-muted uppercase tracking-widest mb-1 ml-1" for="edulog-holidaymanagementview-510-36403">
+                                {{ $t('holiday.filter_by_classroom') }}
+                            </label>
+                            <SearchableSelect v-model="selectedSessionClassroomFilter"
+                                :options="classroomFilterOptions" :placeholder="$t('classroom.all_rooms')"
+                                font-size-class="text-sm font-bold text-ink-muted"  id="edulog-holidaymanagementview-510-36403"/>
+                        </div>
+                    </div>
+                    <div
+                        class="grid grid-cols-1 gap-1 max-h-60 overflow-y-auto p-3 border border-line rounded-2xl bg-surface custom-scrollbar">
+                        <label v-for="s in filteredSessions" :key="s.id"
+                            class="flex items-start gap-4 p-3 hover:bg-surface-raised rounded-xl cursor-pointer transition-all border border-transparent hover:border-brand-100 select-none"
+                            :class="holidayForm.classSessionIds.includes(s.id!) ? 'bg-surface-raised border-brand-100 ring-1 ring-brand-50' : ''">
+                            <input type="checkbox" :value="s.id" v-model="holidayForm.classSessionIds"
+                                class="mt-1 w-5 h-5 rounded text-brand-ink focus:ring-brand-500 border-line-strong">
+                            <div class="flex flex-col min-w-0 flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="text-sm font-black text-ink break-words">{{ s.name }}</span>
+                                    <span
+                                        class="shrink-0 text-[10px] font-black text-brand-ink bg-brand-soft border border-brand-100 rounded-lg px-2 py-1 whitespace-nowrap mt-0.5">
+                                        {{ formatSessionSchedule(s) }}
+                                    </span>
+                                </div>
+                                <span
+                                    class="text-[10px] font-bold text-ink-muted uppercase tracking-wider break-words mt-1">
+                                    {{ getRoomName(s.classroom_id) }} · {{ DateUtils.formatTimeZoneLabel(s.time_zone || preferences.timeZone, preferences.locale) }}
+                                </span>
+                            </div>
+                        </label>
+                        <div v-if="filteredSessions.length === 0"
+                            class="py-8 text-center text-xs font-bold text-ink-muted">
+                            {{ $t('holiday.no_sessions_for_classroom') }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label
+                            class="block text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-549-39433">
+                            {{ $t('holiday.date_label') }} ({{ $t('common.start') }})</label>
+                        <input type="date" v-model="holidayForm.startDate"
+                            class="w-full bg-surface border border-line-strong rounded-2xl px-5 py-4 focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-bold text-ink-muted" id="edulog-holidaymanagementview-549-39433">
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-556-40055">
+                            {{ $t('common.end') }}</label>
+                        <input type="date" v-model="holidayForm.endDate"
+                            class="w-full bg-surface border border-line-strong rounded-2xl px-5 py-4 focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-bold text-ink-muted" id="edulog-holidaymanagementview-556-40055">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-565-40660">
+                        {{ $t('holiday.name_label') }}</label>
+                    <input v-model="holidayForm.name" :placeholder="$t('holiday.holiday_placeholder')"
+                        class="w-full bg-surface border border-line-strong rounded-2xl px-5 py-4 focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-bold text-ink-muted placeholder:text-ink-muted" id="edulog-holidaymanagementview-565-40660">
                 </div>
             </div>
-        </div>
+
+            <template #footer>
+                <button type="button" @click="closeModal" :disabled="isSaving"
+                    class="min-h-11 flex-1 rounded-2xl px-8 py-4 font-black text-ink-muted transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 disabled:opacity-50">
+                    {{ $t('common.cancel') }}
+                </button>
+                <button type="button" @click="handleSaveHoliday" :disabled="isSaving" :aria-busy="isSaving || undefined"
+                    class="inline-flex min-h-11 flex-1 items-center justify-center gap-3 rounded-2xl bg-brand-700 px-8 py-4 font-black text-white shadow-xl shadow-brand-100 transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-50">
+                    <svg v-if="isSaving" class="h-5 w-5 animate-spin text-white" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    {{ editingId ? $t('common.save') : $t('common.add') }}
+                </button>
+            </template>
+        </AppDialog>
         <ConfirmModal :is-open="showDeleteConfirm" :title="$t('common.delete')" :message="$t('holiday.delete_confirm')"
             :confirm-text="$t('common.delete')" :is-dangerous="true" :is-loading="isDeleting" @confirm="confirmDelete"
             @close="showDeleteConfirm = false" />
