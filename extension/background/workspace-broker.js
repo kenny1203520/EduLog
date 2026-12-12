@@ -224,7 +224,7 @@ export function installWorkspaceBroker(getStatus) {
           if(bound.status.capabilities?.field_mapping_memory!==true)fail('目前連線未提供跨裝置欄位映射記憶；本次核對仍可繼續。','CAPABILITY_UNAVAILABLE')
           const target=await inlineTarget(form,bound)
           if(!target)fail('請先確認有效報名，才能保存課程範圍的映射。')
-          const items=operation==='field-resolve'?form.fields.filter(f=>f.type!=='text').map(f=>({field_key:f.key,options_signature:JSON.stringify(f.options.map(o=>[String(o.value),o.label,Boolean(o.disabled)]))})):message.items
+          const items=operation==='field-resolve'?form.fields.filter(f=>f.type!=='text'&&!f.internal&&['attendance_status','absence_reason','is_completed','class_participation','classroom_behavior','lesson_id','progress_start','progress_end'].includes(f.key)).map(f=>({field_key:f.key,options_signature:JSON.stringify(f.options.map(o=>[String(o.value),o.label,Boolean(o.disabled)]))})):message.items
           if(!Array.isArray(items)||!items.length||items.length>50)fail('欄位映射格式不正確。')
           const safe=items.map(item=>{
             const field=form.fields.find(f=>f.key===item.field_key&&f.type!=='text')

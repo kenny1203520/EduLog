@@ -141,3 +141,9 @@ test('class comes from the listing class page first, then the report page lesson
  assert.equal(reread.sourceClassId,'11','the listing class page outranks the report page');assert.equal(reread.sourceReportClassId,'77')
  dom.window.close()
 })
+test('a stored list record without sourceFields still reads from the native editor',async()=>{
+ const {api,pages,dom}=fixture();pages.set('/dt_admissions/301/reports/401/edit',editor('401','2026-10-04'))
+ const full=await api.readReport({kind:'report',source_id:'401',enrollment_source_id:'301',data:{}},'https://corp.orangeapple.co/dt_admissions/301/reports/401/edit')
+ assert.equal(full.sourceReadStatus,'complete');assert.equal(full.date,'2026-10-04');assert.ok(Array.isArray(full.sourceFields))
+ dom.window.close()
+})
