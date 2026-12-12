@@ -1,12 +1,10 @@
-import { markRaw } from 'vue'
-import { useToast } from 'vue-toastification'
 import { useI18n } from 'vue-i18n'
-import ErrorToast from '@/components/ui/ErrorToast.vue'
 import { describeError, PERSISTENT_ERROR_KEYS, TOAST_TIMEOUTS } from '@/services/errors/describeError'
+import { showToast, type ErrorToastContent } from '@/services/feedback/toasts'
 
 type I18nParams = Record<string, unknown>
-
-const errorToastComponent = markRaw(ErrorToast)
+export type FeedbackLevel = 'success' | 'info' | 'warning' | 'error'
+export type Feedback = ReturnType<typeof useFeedback>
 
 export interface ErrorKeyOptions {
     /** Keep the toast until the user closes it (failures the user has to act on). */
@@ -15,7 +13,7 @@ export interface ErrorKeyOptions {
 
 /**
  * Single entry point for user-facing success/failure feedback. Views and
- * components never call useToast directly, so every message is translated and
+ * components never show toasts any other way, so every message is translated and
  * no raw English, SCREAMING_SNAKE_CASE code or `[object Object]` reaches the
  * user.
  *
@@ -25,19 +23,18 @@ export interface ErrorKeyOptions {
  * closed.
  */
 export function useFeedback() {
-    const toast = useToast()
     const { t, te } = useI18n()
 
     function success(key: string, params?: I18nParams) {
-        toast.success(t(key, params || {}), { timeout: TOAST_TIMEOUTS.success })
+        showToast('success', t(key, params || {}), TOAST_TIMEOUTS.success)
     }
 
     function info(key: string, params?: I18nParams) {
-        toast.info(t(key, params || {}), { timeout: TOAST_TIMEOUTS.info })
+        showToast('info', t(key, params || {}), TOAST_TIMEOUTS.info)
     }
 
     function warning(key: string, params?: I18nParams) {
-        toast.warning(t(key, params || {}), { timeout: TOAST_TIMEOUTS.warning })
+        showToast('warning', t(key, params || {}), TOAST_TIMEOUTS.warning)
     }
 
     function hintFor(key: string): string | null {
@@ -45,14 +42,8 @@ export function useFeedback() {
         return hintKey !== key && te(hintKey) ? t(hintKey) : null
     }
 
-    function showError(content: { title: string | null; message: string; hint: string | null; code: string | null }, persistent: boolean) {
-        toast.error({
-            component: errorToastComponent,
-            props: {
-                ...content,
-                labels: { details: t('errors.toast.details'), copy: t('errors.toast.copy'), copied: t('errors.toast.copied') },
-            },
-        }, { timeout: persistent ? false : TOAST_TIMEOUTS.error, closeOnClick: false })
+    function showError(content: ErrorToastContent, persistent: boolean) {
+        showToast('error', content, persistent ? false : TOAST_TIMEOUTS.error)
     }
 
     /** Shows a translated error toast for a known i18n key. */
@@ -80,5 +71,14 @@ export function useFeedback() {
         }, options.persistent ?? PERSISTENT_ERROR_KEYS.has(description.i18nKey))
     }
 
-    return { success, info, warning, errorKey, reportError }
+    /**
+     * Shows text that is already translated, such as an editor status message
+     * built by the caller. Errors stay until closed.
+     */
+    function notify(level: FeedbackLevel, text: string) {
+        if (level === 'error') showError({ title: null, message: text, hint: null, code: null }, true)
+        else showToast(level, text, TOAST_TIMEOUTS[level])
+    }
+
+    return { success, info, warning, errorKey, reportError, notify }
 }

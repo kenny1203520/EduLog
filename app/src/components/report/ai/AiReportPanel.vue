@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, toRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AppDialog from '@/components/ui/AppDialog.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import AiGenerateSettings from '@/components/report/ai/AiGenerateSettings.vue'
 import AiHistoryList from '@/components/report/ai/AiHistoryList.vue'
@@ -130,56 +131,50 @@ function openFromHistory(entry: GenerationHistoryEntry) {
 }
 
 /**
- * Escape closes the panel, except:
+ * Escape closes the panel (the dialog's own cancel), except:
  * - while an input method is composing (注音 / 倉頡 use Esc to drop the
  *   candidate list; keyCode 229 covers browsers that do not set isComposing);
  * - when something already handled it (the 「更多」 menu);
  * - inside a text field or select, where the first Esc only leaves the field.
+ * Cancelling the key's default action keeps the dialog open.
  */
 function handleKeydown(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || !props.show || confirmReplace.value) return
-    if (event.isComposing || event.keyCode === 229 || event.defaultPrevented) return
-    const target = event.target as HTMLElement | null
-    if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
-        target.blur()
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    if (event.isComposing || event.keyCode === 229) {
+        event.preventDefault()
         return
     }
-    emit('close')
+    const target = event.target as HTMLElement | null
+    if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
+        event.preventDefault()
+        target.blur()
+    }
 }
-onMounted(() => window.addEventListener('keydown', handleKeydown))
 onBeforeUnmount(() => {
-    window.removeEventListener('keydown', handleKeydown)
     // Leaving does not stop a generation; it is saved and shows up when the panel reopens.
     assist.dispose()
 })
 </script>
 
 <template>
-    <Teleport to="body">
-        <!-- overflow-clip, not overflow-hidden: a hidden overlay is still a scroll
-             container, and focusing a field could scroll the whole drawer out of view. -->
-        <div v-if="show" class="fixed inset-0 z-[120] overflow-clip pointer-events-none">
-            <div class="absolute inset-0 bg-black/40 backdrop-blur-sm pointer-events-auto cursor-pointer"
-                @click="emit('close')"></div>
-
-            <section role="dialog" aria-modal="true" aria-labelledby="ai-panel-title"
-                class="absolute inset-y-0 right-0 z-[130] flex w-full flex-col bg-gray-50 shadow-[-20px_0_60px_rgba(0,0,0,0.15)] ring-1 ring-black/5 pointer-events-auto sm:w-[600px]">
+    <AppDialog :open="show" variant="drawer" bare labelledby="ai-panel-title" :title="$t('ai.panel.title')" @close="emit('close')">
+            <section class="flex h-full min-h-0 w-full flex-col bg-surface" @keydown="handleKeydown">
                 <!-- Header -->
-                <header class="flex shrink-0 items-center justify-between gap-4 border-b border-gray-200 bg-white px-4 py-3 sm:px-6 sm:py-4">
+                <header class="flex shrink-0 items-center justify-between gap-4 border-b border-line bg-surface-raised px-4 py-3 sm:px-6 sm:py-4">
                     <div class="flex items-center gap-3">
-                        <div class="rounded-xl bg-emerald-50 p-2 ring-1 ring-emerald-100">
-                            <svg class="h-5 w-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <div class="rounded-xl bg-brand-soft p-2 ring-1 ring-brand-100">
+                            <svg class="h-5 w-5 text-brand-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
                             </svg>
                         </div>
                         <div>
-                            <h2 id="ai-panel-title" class="text-lg font-bold leading-tight text-gray-900">{{ $t('ai.panel.title') }}</h2>
-                            <p class="text-sm text-gray-600">{{ $t('ai.panel.subtitle') }}</p>
+                            <h2 id="ai-panel-title" class="text-lg font-bold leading-tight text-ink">{{ $t('ai.panel.title') }}</h2>
+                            <p class="text-sm text-ink-muted">{{ $t('ai.panel.subtitle') }}</p>
                         </div>
                     </div>
                     <button type="button"
-                        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
+                        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors duration-200 hover:bg-surface-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                         :aria-label="$t('common.close')" data-tour="ai.close" @click="emit('close')">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
@@ -187,17 +182,17 @@ onBeforeUnmount(() => {
                     </button>
                 </header>
 
-                <div class="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+                <div class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
                     <!-- Loading -->
                     <div v-if="status === 'loading' || status === 'idle'" class="space-y-3" aria-busy="true">
-                        <div v-for="n in 3" :key="n" class="h-20 animate-pulse rounded-xl bg-gray-200 motion-reduce:animate-none"></div>
+                        <div v-for="n in 3" :key="n" class="h-20 animate-pulse rounded-xl bg-line motion-reduce:animate-none"></div>
                     </div>
 
                     <AiNotice v-else-if="!reportId" tone="info" :message="$t('ai.panel.save_first')" />
 
                     <AiNotice v-else-if="status === 'error' && !bootstrap" tone="error" live="alert" :message="errorMessage" :detail="errorReason">
                         <template #actions>
-                            <button type="button" class="min-h-[44px] cursor-pointer rounded-lg bg-white px-3 font-semibold text-red-800 ring-1 ring-red-200 hover:bg-red-100"
+                            <button type="button" class="min-h-[44px] cursor-pointer rounded-lg bg-surface-raised px-3 font-semibold text-red-800 ring-1 ring-red-200 hover:bg-red-100"
                                 @click="assist.load()">{{ $t('ai.panel.retry') }}</button>
                         </template>
                     </AiNotice>
@@ -205,9 +200,9 @@ onBeforeUnmount(() => {
                     <AiNotice v-else-if="bootstrap && !bootstrap.enabled" tone="info" :message="$t('ai.panel.disabled')" />
 
                     <!-- First-use notice -->
-                    <section v-else-if="needsNotice" class="space-y-4 rounded-xl border border-emerald-200 bg-white p-5" aria-labelledby="ai-notice-title">
-                        <h3 id="ai-notice-title" class="text-base font-bold text-gray-900">{{ $t('ai.notice.title') }}</h3>
-                        <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-700">
+                    <section v-else-if="needsNotice" class="space-y-4 rounded-xl border border-brand-200 bg-surface-raised p-5" aria-labelledby="ai-notice-title">
+                        <h3 id="ai-notice-title" class="text-base font-bold text-ink">{{ $t('ai.notice.title') }}</h3>
+                        <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-muted">
                             <li>{{ $t('ai.notice.what_is_sent') }}</li>
                             <li>{{ $t('ai.notice.deidentified') }}</li>
                             <li>{{ $t('ai.notice.providers') }}</li>
@@ -215,16 +210,16 @@ onBeforeUnmount(() => {
                             <li>{{ $t('ai.notice.responsibility') }}</li>
                         </ul>
                         <button type="button" :disabled="acknowledging" data-tour="ai.acknowledge"
-                            class="min-h-[44px] w-full cursor-pointer rounded-lg bg-emerald-600 px-4 font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:opacity-50"
+                            class="min-h-[44px] w-full cursor-pointer rounded-lg bg-brand-700 px-4 font-semibold text-white transition-colors duration-200 hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-50"
                             @click="acknowledge">{{ $t('ai.notice.acknowledge') }}</button>
                     </section>
 
                     <template v-else-if="bootstrap">
-                        <div role="tablist" :aria-label="$t('ai.history.tabs_label')" class="grid grid-cols-2 gap-1 rounded-xl bg-gray-200 p-1">
+                        <div role="tablist" :aria-label="$t('ai.history.tabs_label')" class="grid grid-cols-2 gap-1 rounded-xl bg-line p-1">
                             <button v-for="name in (['generate', 'history'] as const)" :key="name" type="button" role="tab"
                                 :id="`ai-tab-${name}`" :aria-selected="tab === name" aria-controls="ai-tab-panel"
-                                class="min-h-[44px] cursor-pointer rounded-lg text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
-                                :class="tab === name ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-700 hover:text-gray-900'"
+                                class="min-h-[44px] cursor-pointer rounded-lg text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
+                                :class="tab === name ? 'bg-surface-raised text-ink shadow-sm' : 'text-ink-muted hover:text-ink'"
                                 @click="showTab(name)">{{ $t(`ai.history.tab_${name}`) }}</button>
                         </div>
 
@@ -258,11 +253,11 @@ onBeforeUnmount(() => {
 
                 <!-- Bottom bar: the one primary action, always in reach -->
                 <footer v-if="ready && bootstrap && tab === 'generate'"
-                    class="shrink-0 space-y-2 border-t border-gray-200 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+                    class="shrink-0 space-y-2 border-t border-line bg-surface-raised px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
                     <AiNotice v-if="footerError" tone="error" live="alert" :message="footerError" :detail="errorReason" />
                     <div class="flex items-center gap-3">
                         <button v-if="!generating" type="button" :disabled="!canGenerate" data-testid="ai-generate" data-tour="ai.generate"
-                            class="inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-base font-bold text-white shadow-sm transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            class="inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 text-base font-bold text-white shadow-sm transition-colors duration-200 hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
                             @click="assist.generate(beforeGenerate)">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -271,19 +266,19 @@ onBeforeUnmount(() => {
                             <span v-if="selectedSource?.credential_scope === 'site'" class="text-sm font-normal">（{{ $t('ai.panel.costs', { n: selectedSource.quota_weight }) }}）</span>
                         </button>
                         <button v-else type="button" data-testid="ai-stop"
-                            class="inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 text-base font-semibold text-gray-800 transition-colors duration-200 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
+                            class="inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface-raised px-4 text-base font-semibold text-ink transition-colors duration-200 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                             @click="assist.cancel()">
-                            <span class="h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent motion-reduce:animate-none" aria-hidden="true"></span>
+                            <span class="h-4 w-4 animate-spin rounded-full border-2 border-brand-600 border-t-transparent motion-reduce:animate-none" aria-hidden="true"></span>
                             {{ $t('ai.panel.cancel') }}
                         </button>
-                        <span v-if="costLabel" class="shrink-0 text-sm text-gray-700" data-testid="ai-quota-left">{{ costLabel }}</span>
+                        <span v-if="costLabel" class="shrink-0 text-sm text-ink-muted" data-testid="ai-quota-left">{{ costLabel }}</span>
                     </div>
                 </footer>
             </section>
-        </div>
+    </AppDialog>
 
-        <ConfirmModal :is-open="confirmReplace" stacked :title="$t('ai.panel.replace_confirm_title')"
-            :message="$t('ai.panel.replace_confirm_message')" :confirm-text="$t('ai.panel.replace_all')"
-            is-dangerous @confirm="applyReplace" @close="confirmReplace = false" />
-    </Teleport>
+    <!-- Opens above the drawer in the top layer. -->
+    <ConfirmModal :is-open="confirmReplace" :title="$t('ai.panel.replace_confirm_title')"
+        :message="$t('ai.panel.replace_confirm_message')" :confirm-text="$t('ai.panel.replace_all')"
+        is-dangerous @confirm="applyReplace" @close="confirmReplace = false" />
 </template>

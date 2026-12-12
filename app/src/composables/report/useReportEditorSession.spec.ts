@@ -32,7 +32,6 @@ vi.mock('@/stores/usePreferencesStore', () => ({
 vi.mock('@/stores/useAuthStore', () => ({ useAuthStore: () => ({ user: { id: 'teacher', display_name: 'T' } }) }))
 vi.mock('vue-router', () => ({ onBeforeRouteLeave: vi.fn(), routerViewLocationKey: Symbol('routerViewLocation') }))
 vi.mock('vue-i18n', async importOriginal => ({ ...(await importOriginal<typeof import('vue-i18n')>()), useI18n: () => ({ t: (key: string) => key }) }))
-vi.mock('vue-toastification', () => ({ useToast: () => ({ success: vi.fn(), info: vi.fn(), warning: vi.fn(), error: vi.fn() }) }))
 
 import { useReportEditorSession } from './useReportEditorSession'
 import type { ResolvedReportEditorProps } from '@/components/report/reportEditorContract'

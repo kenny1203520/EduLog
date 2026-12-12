@@ -4,6 +4,8 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
+import ConfirmHost from '@/components/ui/ConfirmHost.vue'
+import ToastHost from '@/components/ui/ToastHost.vue'
 import { useAppUpdatePrompt } from '@/composables/useAppUpdatePrompt'
 import ConsentBanner from '@/components/consent/ConsentBanner.vue'
 import ConsentDialog from '@/components/consent/ConsentDialog.vue'
@@ -47,8 +49,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="auth.loading" class="flex items-center justify-center min-h-screen bg-gray-100">
-    <p class="text-gray-500">{{ t('common.loading') }}</p>
+  <div v-if="auth.loading" class="flex items-center justify-center min-h-screen bg-surface-muted">
+    <p class="text-ink-muted">{{ t('common.loading') }}</p>
   </div>
   <router-view v-else />
   <ConfirmModal
@@ -60,6 +62,8 @@ onBeforeUnmount(() => {
     @confirm="updatePrompt.confirm()"
     @close="updatePrompt.dismiss()"
   />
+  <ConfirmHost />
+  <ToastHost />
   <ConsentBanner />
   <ConsentDialog />
 </template>

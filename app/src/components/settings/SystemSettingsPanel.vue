@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmAction } from '@/composables/useConfirm'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RoleAssignmentService } from '@/services/rbac/RoleAssignmentService'
@@ -249,7 +250,7 @@ async function updateStatus() {
 }
 
 async function removeAssignment(assignment: Assignment) {
-    if (!window.confirm(t('rbac.system_ui.remove_assignment_confirm'))) return
+    if (!(await confirmAction({ message: t('rbac.system_ui.remove_assignment_confirm'), confirmText: t('common.remove'), isDangerous: true }))) return
     saving.value = true
     try {
         await RoleAssignmentService.deleteSystemAssignment(assignment.id, epoch.value)
@@ -273,11 +274,11 @@ watch(assignmentPageSize, () => { assignmentPage.value = 1; void loadAssignments
 
 <template>
     <section class="space-y-6">
-        <div class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
-            <h2 class="text-xl font-black text-gray-900">{{ t('rbac.system_title') }}</h2>
-            <p class="mt-1 text-sm font-bold text-gray-400">{{ t('rbac.system_subtitle') }}</p>
+        <div class="rounded-3xl border border-line bg-surface-raised p-6 shadow-sm">
+            <h2 class="text-xl font-black text-ink">{{ t('rbac.system_title') }}</h2>
+            <p class="mt-1 text-sm font-bold text-ink-muted">{{ t('rbac.system_subtitle') }}</p>
             <nav class="mt-5 flex flex-wrap gap-2" role="group" :aria-label="t('rbac.system_sections.label')">
-                <button v-for="section in visibleSections" :key="section" type="button" :aria-pressed="activeSection === section" class="min-h-11 rounded-xl px-4 py-2 text-sm font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" :class="activeSection === section ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-600'" @click="selectSection(section)">
+                <button v-for="section in visibleSections" :key="section" type="button" :aria-pressed="activeSection === section" class="min-h-11 rounded-xl px-4 py-2 text-sm font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" :class="activeSection === section ? 'bg-brand-700 text-white' : 'bg-surface-muted text-ink-muted'" @click="selectSection(section)">
                     {{ t(`rbac.system_sections.${section}`) }}
                     <span v-if="section === 'account_approval' && pendingAccounts.count.value > 0" class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-xs font-black text-white" :aria-label="t('rbac.account_approval.pending_count', { n: pendingAccounts.count.value })">{{ pendingAccounts.count.value }}</span>
                 </button>
@@ -285,55 +286,55 @@ watch(assignmentPageSize, () => { assignmentPage.value = 1; void loadAssignments
         </div>
 
         <div v-if="activeSection === 'assignments' || activeSection === 'users'" class="grid gap-6">
-            <div v-if="activeSection === 'assignments'" class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div v-if="activeSection === 'assignments'" class="rounded-3xl border border-line bg-surface-raised p-6 shadow-sm">
                 <h3 class="mb-4 font-black">{{ t('rbac.system_ui.role_assignments') }}</h3>
                 <div class="grid gap-3">
                     <SearchableSelect :model-value="selectedUserId" :options="userOptions" remote-search :loading="userLoading" :placeholder="t('rbac.system_ui.select_user')" :aria-label="t('rbac.system_ui.user_search')" :no-results-text="!userQuery ? t('rbac.system_ui.user_search_hint') : t('rbac.system_ui.no_users_found')" :loading-text="t('common.loading')" @search="searchUsers" @update:model-value="onUserSelected" />
                     <SearchableSelect v-model="selectedRoleId" :options="roleOptions" :placeholder="t('rbac.system_ui.select_system_role')" :aria-label="t('rbac.system_ui.system_role_search')" :disabled="assignmentLoading || loading" />
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <label class="space-y-1 text-xs font-bold text-gray-500"><span>{{ t('rbac.system_ui.effective_from') }}</span><input v-model="effectiveFrom" type="date" required class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-800" /></label>
-                        <label class="space-y-1 text-xs font-bold text-gray-500"><span>{{ t('rbac.system_ui.effective_to') }}</span><input v-model="effectiveTo" type="date" :min="effectiveFrom" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-800" /></label>
+                        <label class="space-y-1 text-xs font-bold text-ink-muted"><span>{{ t('rbac.system_ui.effective_from') }}</span><input v-model="effectiveFrom" type="date" required class="w-full rounded-xl border border-line-strong px-3 py-2 text-sm text-ink" /></label>
+                        <label class="space-y-1 text-xs font-bold text-ink-muted"><span>{{ t('rbac.system_ui.effective_to') }}</span><input v-model="effectiveTo" type="date" :min="effectiveFrom" class="w-full rounded-xl border border-line-strong px-3 py-2 text-sm text-ink" /></label>
                     </div>
                     <p v-if="assignmentConflict" role="alert" class="rounded-xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-700">{{ t('rbac.system_ui.assignment_overlap') }}</p>
-                    <button :disabled="saving || assignmentLoading || !selectedUserId || !selectedRoleId || !effectiveFrom || assignmentConflict || Boolean(effectiveTo && effectiveTo < effectiveFrom)" class="min-h-11 rounded-xl bg-emerald-600 px-4 py-2 font-black text-white disabled:opacity-40" @click="assignRole">{{ saving ? t('common.saving') : t('rbac.system_ui.assign_role') }}</button>
+                    <button :disabled="saving || assignmentLoading || !selectedUserId || !selectedRoleId || !effectiveFrom || assignmentConflict || Boolean(effectiveTo && effectiveTo < effectiveFrom)" class="min-h-11 rounded-xl bg-brand-700 px-4 py-2 font-black text-white disabled:opacity-40" @click="assignRole">{{ saving ? t('common.saving') : t('rbac.system_ui.assign_role') }}</button>
                 </div>
-                <div v-if="selectedUser" class="mt-5 rounded-xl bg-gray-50 px-4 py-3"><p class="font-bold text-gray-900">{{ selectedUser.display_name?.trim() || selectedUser.email }}</p><p class="text-sm text-gray-500">{{ selectedUser.email }}</p></div>
-                <p v-if="loading || assignmentLoading" role="status" aria-live="polite" class="mt-4 text-sm text-gray-500" :aria-busy="assignmentLoading">{{ t('rbac.system_ui.assignments_loading', { user: selectedUser?.display_name?.trim() || selectedUser?.email || selectedUserId }) }}</p>
+                <div v-if="selectedUser" class="mt-5 rounded-xl bg-surface px-4 py-3"><p class="font-bold text-ink">{{ selectedUser.display_name?.trim() || selectedUser.email }}</p><p class="text-sm text-ink-muted">{{ selectedUser.email }}</p></div>
+                <p v-if="loading || assignmentLoading" role="status" aria-live="polite" class="mt-4 text-sm text-ink-muted" :aria-busy="assignmentLoading">{{ t('rbac.system_ui.assignments_loading', { user: selectedUser?.display_name?.trim() || selectedUser?.email || selectedUserId }) }}</p>
                 <div v-else-if="assignmentLoadError" role="alert" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-800"><span>{{ t('rbac.system_ui.assignment_load_failed') }}</span><button type="button" class="min-h-11 rounded-lg px-3 font-bold underline" @click="loadAssignments">{{ t('rbac.system_ui.retry') }}</button></div>
-                <p v-else-if="!selectedUserId" class="mt-4 rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500">{{ t('rbac.system_ui.search_user_to_view') }}</p>
-                <div v-for="assignment in assignments" :key="assignment.id" class="mt-4 flex items-center justify-between gap-3 border-t border-gray-50 pt-3">
-                    <div class="min-w-0"><p class="truncate font-bold">{{ userName(assignment.user_id) }}</p><p v-if="userEmail(assignment.user_id)" class="truncate text-xs text-gray-500">{{ userEmail(assignment.user_id) }}</p><p class="mt-1 text-xs font-semibold text-gray-700">{{ roleLabel(assignment.roles) || t('rbac.system_ui.system_role') }} · {{ assignmentStatus(assignment) }}</p><p class="text-xs text-gray-400">{{ assignment.effective_from }} - {{ assignment.effective_to || t('rbac.system_ui.no_end_date') }}</p></div>
+                <p v-else-if="!selectedUserId" class="mt-4 rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-ink-muted">{{ t('rbac.system_ui.search_user_to_view') }}</p>
+                <div v-for="assignment in assignments" :key="assignment.id" class="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
+                    <div class="min-w-0"><p class="truncate font-bold">{{ userName(assignment.user_id) }}</p><p v-if="userEmail(assignment.user_id)" class="truncate text-xs text-ink-muted">{{ userEmail(assignment.user_id) }}</p><p class="mt-1 text-xs font-semibold text-ink-muted">{{ roleLabel(assignment.roles) || t('rbac.system_ui.system_role') }} · {{ assignmentStatus(assignment) }}</p><p class="text-xs text-ink-muted">{{ assignment.effective_from }} - {{ assignment.effective_to || t('rbac.system_ui.no_end_date') }}</p></div>
                     <button class="min-h-11 rounded-lg px-3 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-40" :disabled="saving" @click="removeAssignment(assignment)">{{ saving ? t('common.processing') : t('common.delete') }}</button>
                 </div>
-                <p v-if="selectedUserId && !assignmentLoading && !assignmentLoadError && assignments.length === 0" class="mt-4 rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500">{{ t('rbac.system_ui.no_assignments_for_user') }}</p>
+                <p v-if="selectedUserId && !assignmentLoading && !assignmentLoadError && assignments.length === 0" class="mt-4 rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-ink-muted">{{ t('rbac.system_ui.no_assignments_for_user') }}</p>
                 <Pagination v-if="assignmentTotal > 0" v-model="assignmentPage" v-model:per-page="assignmentPageSize" :total-items="assignmentTotal" />
             </div>
 
-            <div v-if="activeSection === 'users'" class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div v-if="activeSection === 'users'" class="rounded-3xl border border-line bg-surface-raised p-6 shadow-sm">
                 <h3 class="mb-4 font-black">{{ t('rbac.system_ui.account_status') }}</h3>
                 <SearchableSelect :model-value="selectedUserId" :options="userOptions" remote-search :loading="userLoading" :placeholder="t('rbac.system_ui.select_user')" :aria-label="t('rbac.system_ui.status_user')" :no-results-text="!userQuery ? t('rbac.system_ui.user_search_hint') : t('rbac.system_ui.no_users_found')" :loading-text="t('common.loading')" @search="searchUsers" @update:model-value="onUserSelected" />
-                <section v-if="selectedUser" class="mt-4 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4" :aria-busy="saving">
+                <section v-if="selectedUser" class="mt-4 rounded-2xl border border-brand-100 bg-brand-soft/50 p-4" :aria-busy="saving">
                     <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div class="min-w-0"><h4 class="font-black text-gray-900">{{ selectedUser.display_name?.trim() || selectedUser.email }}</h4><p class="text-sm text-gray-600">{{ selectedUser.email }}</p></div>
-                        <span class="rounded-full px-3 py-1 text-sm font-black" :class="currentStatus === 'disabled' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'">{{ t('rbac.system_ui.current_status') }}: {{ t(`rbac.system_ui.${currentStatus}`) }}</span>
+                        <div class="min-w-0"><h4 class="font-black text-ink">{{ selectedUser.display_name?.trim() || selectedUser.email }}</h4><p class="text-sm text-ink-muted">{{ selectedUser.email }}</p></div>
+                        <span class="rounded-full px-3 py-1 text-sm font-black" :class="currentStatus === 'disabled' ? 'bg-rose-100 text-rose-800' : 'bg-brand-muted text-brand-ink'">{{ t('rbac.system_ui.current_status') }}: {{ t(`rbac.system_ui.${currentStatus}`) }}</span>
                     </div>
-                    <div v-if="currentStatus === 'disabled'" class="mt-3 grid gap-2 rounded-xl bg-white/80 p-3 text-sm sm:grid-cols-2">
-                        <p><span class="font-bold text-gray-700">{{ t('rbac.system_ui.disabled_at') }}: </span>{{ DateUtils.displayDate(selectedUser.disabled_at ?? undefined, preferences.locale, preferences.timeZone) }}</p>
-                        <p><span class="font-bold text-gray-700">{{ t('rbac.system_ui.disabled_reason_recorded') }}: </span>{{ selectedUser.disabled_reason?.trim() || t('rbac.system_ui.no_disable_reason') }}</p>
+                    <div v-if="currentStatus === 'disabled'" class="mt-3 grid gap-2 rounded-xl bg-surface-raised/80 p-3 text-sm sm:grid-cols-2">
+                        <p><span class="font-bold text-ink-muted">{{ t('rbac.system_ui.disabled_at') }}: </span>{{ DateUtils.displayDate(selectedUser.disabled_at ?? undefined, preferences.locale, preferences.timeZone) }}</p>
+                        <p><span class="font-bold text-ink-muted">{{ t('rbac.system_ui.disabled_reason_recorded') }}: </span>{{ selectedUser.disabled_reason?.trim() || t('rbac.system_ui.no_disable_reason') }}</p>
                     </div>
                     <div class="mt-4 grid gap-3 sm:grid-cols-[minmax(10rem,1fr)_minmax(12rem,2fr)_auto] sm:items-end">
-                        <label class="space-y-1 text-xs font-bold text-gray-600"><span>{{ t('rbac.system_ui.change_to') }}</span><select v-model="selectedStatus" class="min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 py-2" :aria-label="t('rbac.system_ui.change_to')"><option value="active">{{ t('rbac.system_ui.active') }}</option><option value="disabled">{{ t('rbac.system_ui.disabled') }}</option></select></label>
-                        <label v-if="selectedStatus === 'disabled' && currentStatus !== 'disabled'" class="space-y-1 text-xs font-bold text-gray-600"><span>{{ t('rbac.system_ui.disable_reason') }}</span><input v-model="statusReason" class="min-h-11 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm" :placeholder="t('rbac.system_ui.disable_reason')"  :aria-label="t('rbac.system_ui.disable_reason')"/></label>
+                        <label class="space-y-1 text-xs font-bold text-ink-muted"><span>{{ t('rbac.system_ui.change_to') }}</span><select v-model="selectedStatus" class="min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 py-2" :aria-label="t('rbac.system_ui.change_to')"><option value="active">{{ t('rbac.system_ui.active') }}</option><option value="disabled">{{ t('rbac.system_ui.disabled') }}</option></select></label>
+                        <label v-if="selectedStatus === 'disabled' && currentStatus !== 'disabled'" class="space-y-1 text-xs font-bold text-ink-muted"><span>{{ t('rbac.system_ui.disable_reason') }}</span><input v-model="statusReason" class="min-h-11 w-full rounded-xl border border-line-strong px-3 py-2 text-sm" :placeholder="t('rbac.system_ui.disable_reason')"  :aria-label="t('rbac.system_ui.disable_reason')"/></label>
                         <div v-else></div>
-                        <button :disabled="saving || !statusChanged || (selectedStatus === 'disabled' && statusReason.trim().length < 3)" class="min-h-11 rounded-xl bg-emerald-600 px-4 py-2 font-black text-white disabled:opacity-40" @click="updateStatus">{{ saving ? t('common.saving') : t('common.save') }}</button>
+                        <button :disabled="saving || !statusChanged || (selectedStatus === 'disabled' && statusReason.trim().length < 3)" class="min-h-11 rounded-xl bg-brand-700 px-4 py-2 font-black text-white disabled:opacity-40" @click="updateStatus">{{ saving ? t('common.saving') : t('common.save') }}</button>
                     </div>
                 </section>
-                <p v-else class="mt-4 rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center text-sm text-gray-500">{{ t('rbac.system_ui.search_user_to_view') }}</p>
-                <p class="mt-4 text-xs text-gray-400">{{ t('rbac.system_ui.last_owner_guard') }}</p>
+                <p v-else class="mt-4 rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-ink-muted">{{ t('rbac.system_ui.search_user_to_view') }}</p>
+                <p class="mt-4 text-xs text-ink-muted">{{ t('rbac.system_ui.last_owner_guard') }}</p>
             </div>
         </div>
 
-        <div v-if="activeSection === 'permissions'" class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
+        <div v-if="activeSection === 'permissions'" class="rounded-3xl border border-line bg-surface-raised p-6 shadow-sm">
             <RolePermissionEditor domain="system" :title="$t('rbac.system_permissions')" />
         </div>
 

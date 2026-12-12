@@ -39,12 +39,12 @@ async function refreshData() {
 </script>
 
 <template>
-    <div class="min-h-screen bg-white">
+    <div class="min-h-screen bg-surface-raised">
         <!-- Minimal Navigation Bar -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between border-b border-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between border-b border-line">
             <router-link to="/dashboard"
-                class="inline-flex items-center gap-2 text-gray-500 hover:text-gray-900 font-bold transition-colors cursor-pointer group">
-                <div class="p-1.5 bg-gray-50 rounded-lg group-hover:bg-gray-100 transition-colors">
+                class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold transition-colors cursor-pointer group">
+                <div class="p-1.5 bg-surface rounded-lg group-hover:bg-surface-muted transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
                         stroke="currentColor" class="w-4 h-4">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -53,9 +53,9 @@ async function refreshData() {
                 <span class="text-sm tracking-tight uppercase">{{ $t('common.back_to_dashboard') }}</span>
             </router-link>
 
-            <button @click="refreshData" :disabled="studentStore.loading"
-                class="p-2 text-gray-400 hover:text-emerald-600 rounded-lg hover:bg-emerald-50 transition-all cursor-pointer">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+            <button type="button" @click="refreshData" :disabled="studentStore.loading" :aria-label="$t('common.refresh')" :title="$t('common.refresh')"
+                class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted hover:text-brand-ink hover:bg-brand-soft transition-all cursor-pointer">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                     stroke="currentColor" class="w-5 h-5" :class="{ 'animate-spin': studentStore.loading }">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -65,14 +65,14 @@ async function refreshData() {
 
         <!-- Centered Profile Hero Section -->
         <div v-if="studentStore.currentStudent && !studentStore.loading"
-            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 text-center animate-in fade-in slide-in-from-top-4 duration-1000">
-            <h1 class="break-words text-3xl font-black tracking-tight text-gray-900 sm:text-5xl mb-4">
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 text-center duration-1000">
+            <h1 class="break-words text-3xl font-black tracking-tight text-ink sm:text-5xl mb-4">
                 {{ studentStore.currentStudent.name }}
             </h1>
-            <div class="flex min-w-0 flex-wrap items-center justify-center gap-3 text-sm font-bold uppercase tracking-widest text-gray-500">
+            <div class="flex min-w-0 flex-wrap items-center justify-center gap-3 text-sm font-bold uppercase tracking-widest text-ink-muted">
                 <span>{{ studentStore.currentStudent.displayGrade || $t('student.management.no_grade') }}</span>
-                <span class="text-gray-300">•</span>
-                <span class="min-w-0 break-all font-mono tracking-tight text-gray-400">{{ studentStore.currentStudent.id }}</span>
+                <span class="text-line-strong">•</span>
+                <span class="min-w-0 break-all font-mono tracking-tight text-ink-muted">{{ studentStore.currentStudent.id }}</span>
             </div>
             <hr class="mt-12 border-gray-900 border-[0.5px]">
         </div>
@@ -81,17 +81,17 @@ async function refreshData() {
             <Transition name="fade" mode="out-in">
                 <div v-if="studentStore.loading" class="flex flex-col items-center justify-center py-32 space-y-4">
                     <div class="relative w-16 h-16">
-                        <div class="absolute inset-0 border-4 border-emerald-100 rounded-full"></div>
+                        <div class="absolute inset-0 border-4 border-brand-100 rounded-full"></div>
                         <div
-                            class="absolute inset-0 border-4 border-emerald-600 rounded-full border-t-transparent animate-spin">
+                            class="absolute inset-0 border-4 border-brand-600 rounded-full border-t-transparent animate-spin">
                         </div>
                     </div>
-                    <p class="text-sm font-bold text-gray-400 uppercase tracking-widest animate-pulse">{{
+                    <p class="text-sm font-bold text-ink-muted uppercase tracking-widest animate-pulse">{{
                         $t('common.loading') }}</p>
                 </div>
 
                 <div v-else-if="studentStore.currentStudent"
-                    class="animate-in fade-in slide-in-from-bottom-4 duration-700">
+                    class="duration-700">
                     <div class="grid min-w-0 grid-cols-1 gap-8 xl:grid-cols-12">
                         <!-- Left Column: Main Details & Enrollments -->
                         <div class="min-w-0 space-y-8 xl:col-span-8">
@@ -128,16 +128,16 @@ async function refreshData() {
                     </div>
                 </div>
 
-                <div v-else class="text-center py-32 bg-white rounded-[2.5rem] border border-dashed border-gray-200">
-                    <div class="inline-flex p-6 bg-gray-50 rounded-full text-gray-400 mb-6">
+                <div v-else class="text-center py-32 bg-surface-raised rounded-[2.5rem] border border-dashed border-line">
+                    <div class="inline-flex p-6 bg-surface rounded-full text-ink-muted mb-6">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                             stroke="currentColor" class="w-12 h-12">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-2">{{ $t('student.not_found') }}</h3>
-                    <p class="text-gray-500 mb-8">{{ $t('student.not_found_subtitle') }}</p>
+                    <h3 class="text-xl font-bold text-ink mb-2">{{ $t('student.not_found') }}</h3>
+                    <p class="text-ink-muted mb-8">{{ $t('student.not_found_subtitle') }}</p>
                     <router-link to="/dashboard"
                         class="px-8 py-3 bg-gray-900 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-gray-800 transition-all active:scale-95 shadow-xl shadow-gray-200">
                         {{ $t('common.back_to_dashboard') }}

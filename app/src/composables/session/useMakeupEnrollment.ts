@@ -1,6 +1,5 @@
 import { computed, nextTick, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { useFeedback } from '@/composables/useFeedback'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
 import type { Enrollment } from '@/models/Enrollment'
@@ -85,8 +84,8 @@ interface MakeupEnrollmentOptions {
 /** The "add a make-up student to this class" modal. */
 export function useMakeupEnrollment(options: MakeupEnrollmentOptions) {
     const { t } = useI18n()
-    const toast = useToast()
-    const { errorKey, reportError } = useFeedback()
+    const feedback = useFeedback()
+    const { errorKey, reportError } = feedback
     const preferences = usePreferencesStore()
 
     const showAddStudentModal = ref(false)
@@ -190,7 +189,7 @@ export function useMakeupEnrollment(options: MakeupEnrollmentOptions) {
                 }
             }
 
-            toast.success(t('classroom.add_student_success'))
+            feedback.success('classroom.add_student_success')
             closeAddStudentModal()
         } catch (error: any) {
             const errorMessage = t(makeupSubmitErrorKey(error))

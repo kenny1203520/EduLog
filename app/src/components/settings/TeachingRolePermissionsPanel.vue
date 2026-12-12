@@ -59,37 +59,37 @@ onMounted(load)
 </script>
 
 <template>
-    <section class="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
-        <header class="border-b border-gray-100 p-6 sm:p-8">
-            <h3 class="text-xl font-black text-gray-900">{{ t('settings.teaching_role_permissions.title') }}</h3>
-            <p class="mt-1 max-w-3xl text-sm text-gray-500">{{ t('settings.teaching_role_permissions.description') }}</p>
+    <section class="overflow-hidden rounded-3xl border border-line bg-surface-raised shadow-sm">
+        <header class="border-b border-line p-6 sm:p-8">
+            <h3 class="text-xl font-black text-ink">{{ t('settings.teaching_role_permissions.title') }}</h3>
+            <p class="mt-1 max-w-3xl text-sm text-ink-muted">{{ t('settings.teaching_role_permissions.description') }}</p>
             <p class="mt-3 rounded-xl bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">{{ t('rbac.sensitive_student_data_hint') }}</p>
-            <p class="mt-2 text-xs leading-5 text-gray-500">{{ t('rbac.custom_teaching_roles_hint') }}</p>
+            <p class="mt-2 text-xs leading-5 text-ink-muted">{{ t('rbac.custom_teaching_roles_hint') }}</p>
         </header>
         <div class="space-y-5 p-6 sm:p-8">
             <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <label class="space-y-2">
-                    <span class="text-xs font-black uppercase tracking-wider text-gray-500">{{ t('rbac.scope.label') }}</span>
-                    <select v-model="scopeMode" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm font-bold" :aria-label="t('rbac.scope.label')">
+                    <span class="text-xs font-black uppercase tracking-wider text-ink-muted">{{ t('rbac.scope.label') }}</span>
+                    <select v-model="scopeMode" class="w-full rounded-xl border border-line-strong bg-surface-raised px-3 py-3 text-sm font-bold" :aria-label="t('rbac.scope.label')">
                         <option value="global">{{ t('rbac.scope.global_teaching') }}</option>
                         <option value="classroom">{{ t('rbac.scope.classroom') }}</option>
                         <option value="class_session">{{ t('rbac.scope.class_session') }}</option>
                     </select>
                 </label>
                 <div v-if="scopeMode === 'classroom' || scopeMode === 'class_session'" class="space-y-2">
-                    <span class="text-xs font-black uppercase tracking-wider text-gray-500">{{ t('rbac.scope.classroom') }}</span>
+                    <span class="text-xs font-black uppercase tracking-wider text-ink-muted">{{ t('rbac.scope.classroom') }}</span>
                     <SearchableSelect v-model="classroomId" :options="classroomOptions" :placeholder="t('common.select_placeholder')" :aria-label="t('rbac.scope.classroom')" />
                 </div>
                 <div v-if="scopeMode === 'class_session'" class="space-y-2">
-                    <span class="text-xs font-black uppercase tracking-wider text-gray-500">{{ t('rbac.scope.class_session') }}</span>
+                    <span class="text-xs font-black uppercase tracking-wider text-ink-muted">{{ t('rbac.scope.class_session') }}</span>
                     <SearchableSelect v-model="sessionId" :options="sessionOptions" :placeholder="t('common.select_placeholder')" :aria-label="t('rbac.scope.class_session')" />
                 </div>
             </div>
-            <p v-if="loading" class="py-8 text-center text-sm font-bold text-gray-400">{{ t('common.loading') }}</p>
+            <p v-if="loading" class="py-8 text-center text-sm font-bold text-ink-muted">{{ t('common.loading') }}</p>
             <RolePermissionEditor v-else-if="contextReady" domain="teaching"
                 :policy-scope-type="policyScopeType" :policy-scope-id="policyScopeId"
                 :can-manage-role-definitions="scopeMode === 'global'" />
-            <p v-else class="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500">{{ t('rbac.scope.select_context') }}</p>
+            <p v-else class="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-ink-muted">{{ t('rbac.scope.select_context') }}</p>
         </div>
     </section>
 </template>
