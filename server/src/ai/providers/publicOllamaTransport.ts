@@ -109,7 +109,7 @@ export function createPublicOllamaFetch(baseUrl: string, dependencies: {
           finally { await agent.close() }
         },
       })
-      return new Response(body, { status: upstream.status, statusText: upstream.statusText, headers: upstream.headers })
+      return new Response(body, { status: upstream.status, statusText: upstream.statusText, headers: [...upstream.headers] })
     } catch (error) {
       await agent.close().catch(() => undefined)
       throw error

@@ -16,12 +16,11 @@ const gitOptions = { cwd: repoRoot, maxBuffer: 20 * 1024 * 1024, shell: false }
 const requireToolDependency = createRequire(import.meta.url)
 
 function moduleReferences(source, name) {
-  const { initSync, parse } = requireToolDependency('es-module-lexer')
-  initSync()
+  const { parse } = requireToolDependency('es-module-lexer')
   const [imports] = parse(source, name)
-  return imports.filter(entry => entry.d !== -2).map(entry => {
-    if (entry.n === undefined) throw new Error(`Runtime imports must be statically verifiable: ${name}`)
-    return entry.n
+  return imports.filter(entry => entry.type !== 'import-meta').map(entry => {
+    if (entry.specifier === undefined) throw new Error(`Runtime imports must be statically verifiable: ${name}`)
+    return entry.specifier
   })
 }
 
