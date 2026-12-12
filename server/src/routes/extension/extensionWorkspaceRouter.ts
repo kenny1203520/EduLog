@@ -81,6 +81,7 @@ export const fieldMappingResolve = z.object({ source_origin: source, adapter_ver
 export const fieldMappingConfirm = z.object({ source_origin: source, adapter_version: z.literal('orange-apple-v1'), items: z.array(fieldReference.extend({ source_value: z.string().min(1).max(256), action: z.enum(['confirm','clear']), expected_revision: uuid.nullable(), canonical_value: z.union([z.string().min(1).max(64),z.boolean(),z.number().min(0).max(5)]).optional() }).strict().refine(item => item.action === 'clear' || item.canonical_value !== undefined)).min(1).max(50) }).strict()
 const syncField = z.enum(['lesson_id','is_completed','progress_letter','attendance_status','absence_reason','class_participation','classroom_behavior','content','contact_notes','class_notes','external_link'])
 const syncPreferencesPatch = z.object({ source_origin: source, adapter_version: z.literal('orange-apple-v1'), expected_revision: uuid.nullable(), fields: z.array(z.object({ field_key: syncField, enabled: z.boolean() }).strict()).min(1).max(11).refine(fields => new Set(fields.map(field => field.field_key)).size === fields.length) }).strict()
+export const classSyncStatusQuery = z.object({ source_origin: source, source_class_ids: z.array(z.string().regex(/^[0-9]{1,18}$/)).min(1).max(100) }).strict()
 const workRecordsQuery = z.object({ limit: z.coerce.number().int().min(1).max(50).default(50), cursor: z.string().max(100).regex(/^\d{4}-\d\d-\d\dT[^|]{1,40}\|[a-f0-9-]{36}$/i).optional() }).strict()
 const workRecordPatch = z.object({ work_id: uuid, expected_revision: uuid.nullable(), changes: z.object({
   server_job_id: uuid.nullable().optional(), source_origin: source.optional(), source_path: workPath.optional(),
@@ -205,6 +206,7 @@ export function createExtensionWorkspaceRouter(admin: SupabaseClient) {
   router.post('/field-mappings/confirm', wrap(async (req, res) => reply(req, res, await run(req, 'confirm', fieldMappingConfirm.parse(req.body), 'web_extension_field_mappings'))))
   router.get('/sync-preferences', wrap(async (req, res) => reply(req, res, await run(req, 'get', z.object({ source_origin: source, adapter_version: z.literal('orange-apple-v1') }).strict().parse(req.query), 'web_extension_sync_preferences'))))
   router.patch('/sync-preferences', wrap(async (req, res) => reply(req, res, await run(req, 'patch', syncPreferencesPatch.parse(req.body), 'web_extension_sync_preferences'))))
+  router.post('/class-sync-status', wrap(async (req, res) => reply(req, res, await run(req, 'list', classSyncStatusQuery.parse(req.body), 'web_extension_class_sync_status'))))
   router.get('/work-records', wrap(async (req, res) => reply(req, res, await run(req, 'list', workRecordsQuery.parse(req.query), 'web_extension_work_records'))))
   router.patch('/work-records/:id', wrap(async (req, res) => {
     const input = workRecordPatch.parse({ ...req.body, work_id: req.params.id })

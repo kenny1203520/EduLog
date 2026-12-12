@@ -172,7 +172,7 @@ function importSteps(state){
   return {available:[state.available[0],state.available[1],state.available[3]],complete:[state.complete[0],state.complete[1]&&state.complete[2],state.complete[3]],attention:[state.attention[0],state.attention[1]||state.attention[2],state.attention[3]]}
 }
 // 讀取: "my classes" are open class tabs plus classes synced in this browser.
-let classList=[]
+let syncedWorkId='',classList=[],localWorks=[],serverSync=[],serverSyncReady=false,classSyncRun=0,tabsRun=0,tabsRetry,syncPoll
 function selectedClass(){const id=sourceContext?.classId?String(sourceContext.classId):'';return classList.find(item=>item.classId===id)||classList.find(item=>item.tabId===Number($('source-tab').value))||null}
 function renderClasses(){
   const current=selectedClass(),here=Boolean(current?.current&&sourceContext?.classId)
@@ -181,10 +181,41 @@ function renderClasses(){
   const summary=$('read-summary');summary.replaceChildren()
   if(current){summary.append(icon('users'),h('span',{'data-source-raw':''},current.title||tr('ws.classId',{id:current.classId})));if(current.students)summary.append(say(h('span'),'ws.classStudents',{count:current.students}))}
 }
-async function loadClassList(){
-  let works=[];try{works=await send({type:'workspace-store',action:'list'})||[]}catch{}
-  classList=classEntries({tabs,works,currentTabId:Number(params.get('source'))||null});renderClasses()
+function rebuildClassList(){
+  classList=classEntries({tabs,works:localWorks,serverSync,serverReady:serverSyncReady,currentTabId:Number(params.get('source'))||null});renderClasses()
 }
+// Last completed sync of each listed class according to EduLog (any teacher); this browser's own records are the fallback.
+async function refreshClassSync(){
+  const run=++classSyncRun,ids=[...new Set(classList.map(item=>item.classId))].slice(0,100)
+  if(!ids.length||!integrationCapabilities.class_sync_status){serverSync=[];serverSyncReady=false;$('class-sync-note').hidden=true;rebuildClassList();return}
+  let result=null;try{result=await api('class-sync-status',{source_origin:'https://corp.orangeapple.co',source_class_ids:ids})}catch{}
+  if(run!==classSyncRun)return
+  serverSyncReady=Array.isArray(result?.items);serverSync=serverSyncReady?result.items:serverSync
+  $('class-sync-note').hidden=serverSyncReady;rebuildClassList()
+}
+async function loadClassList(){
+  try{localWorks=await send({type:'workspace-store',action:'list'})||[]}catch{localWorks=[]}
+  rebuildClassList();await refreshClassSync()
+}
+// The class and source-tab choices follow the browser's tabs; a read in progress keeps its source, so changes wait for it.
+function renderSourceTabs(){
+  const select=$('source-tab'),kept=select.value
+  options(select,tabs,t=>`${t.title||'支援網站'} · ${t.path}`,tr('ws.sourceChoose'))
+  if(tabs.some(t=>String(t.id)===kept))select.value=kept
+  return kept&&select.value!==kept
+}
+async function refreshTabs(){
+  clearTimeout(tabsRetry)
+  if(!binding)return
+  if(busy){tabsRetry=setTimeout(()=>void refreshTabs(),1500);return}
+  const run=++tabsRun;let next;try{next=(await send({type:'workspace-tabs'}))?.tabs}catch{return}
+  if(run!==tabsRun||!Array.isArray(next))return
+  tabs=next;const lost=renderSourceTabs()
+  rebuildClassList();void refreshClassSync()
+  if(lost&&!work)await runLatest(changeSource,{label:'正在讀取來源班級'})
+  else if(lost){$('source-label').textContent='來源分頁已關閉；已完成的資料仍保留，需要重新讀取時請開啟班級頁。'}
+}
+function refreshClassPanels(){if(!document.hidden)void refreshTabs()}
 async function pickClass(item){
   let tab=item.tabId?tabs.find(candidate=>candidate.id===item.tabId):null
   if(!tab){tab=await send({type:'workspace-open-source',sourcePath:item.path});tabs.push(tab);item.tabId=tab.id}
@@ -400,6 +431,7 @@ async function initialize() {
 function renderDoneHeader() {
   const done=['complete','partial_complete'].includes(work?.status),time=work?.updatedAt?new Intl.DateTimeFormat(globalThis.edulogUi?.locale||'zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(work.updatedAt)):''
   $('done-icon').hidden=!done
+  if(done&&work?.id&&work.id!==syncedWorkId){syncedWorkId=work.id;void loadClassList()}
   say($('progress-heading'),work?.status==='complete'?'ws.doneTitle':work?.status==='partial_complete'?'ws.donePartial':['stale','failed','outcome_unknown','cancelled','paused'].includes(work?.status)?'ws.blockedTitle':'ws.progressTitle')
   $('done-sub').textContent=[work?.sourceTitle||work?.title,time].filter(Boolean).join(' · ')
   let href=''
@@ -1726,6 +1758,12 @@ $('import-other').addEventListener('click',()=>{if(busy)return;work=null;activeW
 $('open-advanced').addEventListener('click',()=>openAdvanced('students'))
 $('advanced-apply').addEventListener('click',()=>closeDrawer($('advanced-drawer')))
 $('detail-done').addEventListener('click',()=>closeDrawer($('detail-drawer')))
+// Tabs opening, closing or changing update the class and source-tab choices at once; EduLog's sync times
+// are fetched again when this page regains focus and every minute while it is visible.
+chrome.runtime.onMessage.addListener(message=>{if(message?.type==='workspace-tabs-changed')void refreshTabs()})
+document.addEventListener('visibilitychange',refreshClassPanels)
+window.addEventListener('focus',refreshClassPanels)
+syncPoll=setInterval(()=>{if(!document.hidden&&binding)void refreshClassSync()},60000)
 chrome.runtime.onMessage.addListener((message,_sender,respond)=>{
   if(message?.type!=='workspace-focus')return
   void(async()=>{

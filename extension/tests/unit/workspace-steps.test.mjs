@@ -29,6 +29,21 @@ test('my classes merge open class tabs with classes synced before, current tab f
   assert.equal(list[3].lastSync, 0)
 })
 
+test('class sync time comes from EduLog for every teacher, with this browser as the fallback', () => {
+  const tabs = [{ id: 1, title: 'A', path: '/courses/dt/11' }, { id: 2, title: 'B', path: '/courses/dt/12' }, { id: 3, title: 'C', path: '/courses/dt/13' }, { id: 4, title: 'D', path: '/courses/dt/14' }]
+  const works = [{ type: 'import', status: 'complete', sourceClassId: '12', updatedAt: Date.parse('2026-12-01T00:00:00Z') }, { type: 'import', status: 'complete', sourceClassId: '14', updatedAt: Date.parse('2026-12-10T00:00:00Z') }]
+  const serverSync = [{ source_class_id: '11', last_synced_at: '2026-12-12T06:03:00Z', synced_by_me: false }, { source_class_id: '12', last_synced_at: '2026-12-05T00:00:00Z', synced_by_me: true }, { source_class_id: '14', last_synced_at: '2026-12-02T00:00:00Z', synced_by_me: false }, { source_class_id: 'x', last_synced_at: 'bad', synced_by_me: true }]
+  const by = list => Object.fromEntries(list.map(item => [item.classId, item]))
+  const merged = by(classEntries({ tabs, works, serverSync, serverReady: true }))
+  assert.deepEqual([merged[11].syncedBy, merged[11].lastSync], ['other', Date.parse('2026-12-12T06:03:00Z')])
+  assert.deepEqual([merged[12].syncedBy, merged[12].lastSync], ['me', Date.parse('2026-12-05T00:00:00Z')])
+  assert.deepEqual([merged[13].syncedBy, merged[13].lastSync], ['', 0])
+  // This browser synced the class after EduLog's last record: EduLog does not know about it yet.
+  assert.deepEqual([merged[14].syncedBy, merged[14].lastSync], ['local', Date.parse('2026-12-10T00:00:00Z')])
+  const offline = by(classEntries({ tabs, works, serverSync: [], serverReady: false }))
+  assert.deepEqual([offline[12].syncedBy, offline[11].syncedBy], ['me', ''])
+})
+
 test('confirm lists only exceptions in the fixed group order and counts automatic matches', () => {
   const needs = (key, code, extra = {}) => ({ key, category: 'needs', reason: code, issues: [{ code }], record: { sourceStudentName: key, date: '2026-10-04', enrollment_source_id: '301', ...extra } })
   const enrollment = (id, extra = {}) => ({ row: { kind: 'enrollment', source_id: id, sourceStudentName: `學生 ${id}` }, valid: false, skipped: false, missing: [], ...extra })
@@ -85,6 +100,12 @@ test('class list renders, picks and switches language', async () => {
     const rows = [...host.querySelectorAll('li')]
     assert.equal(rows[0].querySelector('input').checked, true); assert.match(rows[0].textContent, /目前分頁/); assert.match(rows[0].textContent, /8 位學生/)
     assert.match(rows[1].textContent, /原站班級 #12/); assert.match(rows[1].textContent, /上次同步 10\/11/)
+    renderClassList(host, [{ classId: '11', title: 'A', tabId: 10, current: true, lastSync: new Date(2026, 11, 12, 14, 3).getTime(), syncedBy: 'other', students: 0 }, { classId: '12', title: 'B', tabId: null, current: false, lastSync: new Date(2026, 11, 1, 9, 5).getTime(), syncedBy: 'local', students: 0 }], { selected: '11', onPick() {} })
+    const synced = [...host.querySelectorAll('li')]
+    assert.match(synced[0].textContent, /其他老師於 12\/12 14:03 同步/); assert.match(synced[1].textContent, /僅此瀏覽器有紀錄 12\/01 09:05/)
+    p.w.edulogUi.setLocale('en'); assert.match(synced[0].textContent, /Synced by another teacher 12\/12 14:03/); p.w.edulogUi.setLocale('zh-TW')
+    renderClassList(host, [{ classId: '11', title: '初階程式 A 班', tabId: 10, current: true, lastSync: 0, students: 8 }, { classId: '12', title: '', tabId: null, current: false, lastSync: new Date(2026, 9, 11).getTime(), students: 0 }], { selected: '11', onPick: item => picked.push(item.classId) })
+    rows.splice(0, rows.length, ...host.querySelectorAll('li'))
     rows[1].querySelector('input').checked = true; rows[1].querySelector('input').dispatchEvent(new p.w.Event('change')); assert.deepEqual(picked, ['12'])
     p.w.edulogUi.setLocale('en'); assert.match(rows[0].textContent, /Current tab/); assert.match(rows[0].textContent, /8 students/)
     renderClassList(host, [], { selected: '', onPick() {} }); assert.match(host.textContent, /No classes found/)
