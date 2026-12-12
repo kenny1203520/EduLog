@@ -7,8 +7,8 @@ function testRouter() {
   return createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', component: Empty, meta: { requiresAuth: false, themeAuto: true, title: 'nav.home' } },
-      { path: '/privacy', component: Empty, meta: { themeAuto: true } },
+      { path: '/', component: Empty, meta: { requiresAuth: false, sitePage: true, title: 'nav.home' } },
+      { path: '/privacy', component: Empty, meta: { sitePage: true } },
       {
         path: '/dashboard',
         component: Empty,
@@ -32,7 +32,6 @@ async function headAt(path: string, config?: unknown) {
     ogUrl: document.querySelector('meta[property="og:url"]')?.getAttribute('content'),
     ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute('content'),
     robots: document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null,
-    theme: document.documentElement.dataset.theme,
   }
 }
 
@@ -74,11 +73,5 @@ describe('documentHead', () => {
     const head = await headAt('/privacy')
 
     expect(head.robots).toBeNull()
-  })
-
-  it('follows the color scheme on <html> only on public site routes', async () => {
-    expect((await headAt('/privacy')).theme).toBe('auto')
-    expect((await headAt('/dashboard/students')).theme).toBeUndefined()
-    expect((await headAt('/')).theme).toBe('auto')
   })
 })

@@ -63,24 +63,24 @@ watch(() => [props.userId, props.scopeType, props.scopeId, props.effectiveDate],
 </script>
 
 <template>
-  <section class="rounded-xl border border-slate-200 bg-slate-50/70 p-3" :aria-busy="loading">
+  <section class="rounded-xl border border-line bg-surface/70 p-3" :aria-busy="loading">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h5 class="text-sm font-black text-slate-800">{{ t('rbac.effective_roles.title') }}</h5>
-      <span class="text-xs text-slate-500">{{ t('rbac.effective_roles.date', { date: effectiveDate || t('rbac.effective_roles.today') }) }}</span>
+      <h5 class="text-sm font-black text-ink">{{ t('rbac.effective_roles.title') }}</h5>
+      <span class="text-xs text-ink-muted">{{ t('rbac.effective_roles.date', { date: effectiveDate || t('rbac.effective_roles.today') }) }}</span>
     </div>
-    <p v-if="loading" role="status" aria-live="polite" class="mt-2 text-sm text-slate-500">{{ t('common.loading') }}</p>
+    <p v-if="loading" role="status" aria-live="polite" class="mt-2 text-sm text-ink-muted">{{ t('common.loading') }}</p>
     <div v-else-if="failed" role="alert" class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-rose-700">
       <span>{{ t('rbac.effective_roles.load_failed') }}</span>
       <button type="button" class="min-h-10 rounded-lg px-3 font-bold underline" @click="load">{{ t('rbac.platform_teaching_assignments.retry') }}</button>
     </div>
     <template v-else>
       <ul v-if="includedRoles.length" class="mt-2 grid gap-2 sm:grid-cols-2">
-        <li v-for="(row, index) in includedRoles" :key="`${row.role_id}:${row.source_type}:${row.source_scope_id}:${index}`" class="min-w-0 rounded-lg border border-white bg-white px-3 py-2 shadow-sm">
-          <p class="break-words text-sm font-bold text-slate-900">{{ roleName(row) }}</p>
-          <p class="mt-0.5 break-words text-xs text-slate-600">{{ sourceName(row) }} · {{ validity(row) }}</p>
+        <li v-for="(row, index) in includedRoles" :key="`${row.role_id}:${row.source_type}:${row.source_scope_id}:${index}`" class="min-w-0 rounded-lg border border-white bg-surface-raised px-3 py-2 shadow-sm">
+          <p class="break-words text-sm font-bold text-ink">{{ roleName(row) }}</p>
+          <p class="mt-0.5 break-words text-xs text-ink-muted">{{ sourceName(row) }} · {{ validity(row) }}</p>
         </li>
       </ul>
-      <p v-else class="mt-2 text-sm text-slate-500">{{ t('rbac.effective_roles.empty') }}</p>
+      <p v-else class="mt-2 text-sm text-ink-muted">{{ t('rbac.effective_roles.empty') }}</p>
       <div v-if="excludedRoles.length" class="mt-3 border-l-2 border-amber-400 pl-3">
         <p class="text-xs font-bold text-amber-800">{{ t('rbac.effective_roles.exclusions') }}</p>
         <p v-for="(row, index) in excludedRoles" :key="`${row.role_id}:${row.source_scope_id}:${index}`" class="mt-1 break-words text-xs text-amber-800">{{ roleName(row) }} · {{ sourceName(row) }} · {{ validity(row) }}</p>

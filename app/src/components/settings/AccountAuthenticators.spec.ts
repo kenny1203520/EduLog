@@ -1,3 +1,4 @@
+import { createPinia, setActivePinia } from 'pinia'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent } from 'vue'
@@ -5,7 +6,7 @@ import i18n from '@/i18n'
 
 const service = vi.hoisted(() => ({
     capabilities: vi.fn(), factors: vi.fn(), passkeys: vi.fn(), recoveryCodes: vi.fn(), generateRecoveryCodes: vi.fn(),
-    enrollFactor: vi.fn(), removeFactor: vi.fn(), removePasskey: vi.fn(), addPasskey: vi.fn(), removeRecoveryCodes: vi.fn(),
+    enrollFactor: vi.fn(), removeFactor: vi.fn(), removePasskey: vi.fn(), addPasskey: vi.fn(), renameFactor: vi.fn(), renamePasskey: vi.fn(),
     passkeySupport: vi.fn(),
 }))
 vi.mock('@/services/auth/AdditionalAuthService', () => ({
@@ -44,6 +45,7 @@ beforeAll(() => {
     HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open') }
 })
 beforeEach(() => {
+    setActivePinia(createPinia())
     vi.resetAllMocks()
     i18n.global.locale.value = 'en'
     service.capabilities.mockResolvedValue(capabilities())
@@ -147,7 +149,7 @@ describe('AccountAuthenticators management', () => {
         service.removeFactor.mockRejectedValue(new Error('Denied'))
         const wrapper = render()
         await flushPromises()
-        await wrapper.get('li button').trigger('click')
+        await button(wrapper, t('auth.remove_authenticator')).trigger('click')
         expect(service.removeFactor).not.toHaveBeenCalled()
         const confirm = wrapper.findAll('button').filter(item => item.text() === t('auth.remove_authenticator')).at(-1)!
         await confirm.trigger('click')
@@ -156,6 +158,38 @@ describe('AccountAuthenticators management', () => {
         expect(service.removeFactor).toHaveBeenCalledWith('totp')
         expect(wrapper.get('li').text()).toContain('My authenticator')
         expect(wrapper.text()).toContain(t('auth.method_failed'))
+        wrapper.unmount()
+    })
+
+    it('renames an authenticator and a passkey', async () => {
+        service.factors.mockResolvedValue([{ id: 'totp', factor_type: 'totp', status: 'verified', friendly_name: 'Old app', can_verify: true }])
+        service.passkeys.mockResolvedValue([{ id: 'key', friendly_name: 'Laptop', created_at: '2026-12-01T00:00:00Z' }])
+        const wrapper = render()
+        await flushPromises()
+        await wrapper.get(`[aria-label="${t('auth.rename_named', { name: 'Old app' })}"]`).trigger('click')
+        await wrapper.get('dialog input').setValue('  Work phone ')
+        await wrapper.get('dialog form').trigger('submit')
+        await flushPromises()
+        expect(service.renameFactor).toHaveBeenCalledWith('totp', '  Work phone ')
+        expect(wrapper.find('dialog').exists()).toBe(false)
+
+        await wrapper.get(`[aria-label="${t('auth.rename_named', { name: 'Laptop' })}"]`).trigger('click')
+        await wrapper.get('dialog input').setValue('Desk key')
+        await wrapper.get('dialog form').trigger('submit')
+        await flushPromises()
+        expect(service.renamePasskey).toHaveBeenCalledWith('key', 'Desk key')
+        wrapper.unmount()
+    })
+
+    it('lets recovery codes be replaced but not removed', async () => {
+        service.capabilities.mockResolvedValue(capabilities({ recoveryCodes: true }))
+        service.factors.mockResolvedValue([{ id: 'totp', factor_type: 'totp', status: 'verified', friendly_name: null, can_verify: true }])
+        service.recoveryCodes.mockResolvedValue({ remaining: 8 })
+        const wrapper = render()
+        await flushPromises()
+        expect(wrapper.text()).toContain(t('auth.replace_recovery_codes'))
+        expect(wrapper.text()).toContain(t('auth.recovery_auto_removed'))
+        expect(wrapper.findAll('button').filter(item => item.text() === t('auth.remove_authenticator'))).toHaveLength(1)
         wrapper.unmount()
     })
 

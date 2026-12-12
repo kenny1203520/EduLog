@@ -3,14 +3,12 @@ import { effectScope, ref } from 'vue'
 import type { Enrollment } from '@/models/Enrollment'
 
 const api = vi.hoisted(() => ({ candidates: vi.fn(), add: vi.fn() }))
-const feedback = vi.hoisted(() => ({ errorKey: vi.fn(), reportError: vi.fn() }))
-const toast = vi.hoisted(() => ({ success: vi.fn() }))
+const feedback = vi.hoisted(() => ({ errorKey: vi.fn(), reportError: vi.fn(), success: vi.fn() }))
 const enrollmentServiceMock = vi.hoisted(() => ({ getActiveEnrollmentCandidates: api.candidates, addEnrollmentToSessionOccurrence: api.add }))
 vi.mock('@/services/enrollment/EnrollmentQueryService', () => ({ EnrollmentQueryService: enrollmentServiceMock }))
 vi.mock('@/services/enrollment/EnrollmentCommandService', () => ({ EnrollmentCommandService: enrollmentServiceMock }))
 vi.mock('@/services/enrollment/EnrollmentTransferQueryService', () => ({ EnrollmentTransferQueryService: enrollmentServiceMock }))
 vi.mock('vue-i18n', async importOriginal => ({ ...(await importOriginal<typeof import('vue-i18n')>()), useI18n: () => ({ t: (key: string) => key }) }))
-vi.mock('vue-toastification', () => ({ useToast: () => toast }))
 vi.mock('@/composables/useFeedback', () => ({ useFeedback: () => feedback }))
 vi.mock('@/stores/usePreferencesStore', () => ({ usePreferencesStore: () => ({ timeZone: 'UTC' }) }))
 
@@ -91,7 +89,7 @@ describe('make-up enrollment modal', () => {
 
         expect(api.add).toHaveBeenCalledWith('e1', 'session', '2026-11-07')
         expect(refreshRosterForDate).toHaveBeenCalledWith('2026-11-07')
-        expect(toast.success).toHaveBeenCalledWith('classroom.add_student_success')
+        expect(feedback.success).toHaveBeenCalledWith('classroom.add_student_success')
         expect(modal.showAddStudentModal.value).toBe(false)
     })
 

@@ -5,6 +5,7 @@
   "unavailable": "OAuth 暫時無法使用，請稍後重試。",
   "retry": "重試",
   "request": "{app} 要求取得以下帳號資料。",
+  "redirect_host": "回應後會傳送到：",
   "approve": "同意",
   "deny": "拒絕",
   "back": "返回 EduLog",

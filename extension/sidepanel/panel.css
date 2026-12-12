@@ -13,7 +13,8 @@ button { font:inherit; color:inherit; }
 .logo { display:grid; place-items:center; flex:none; width:24px; height:24px; border-radius:var(--edulog-radius-sm); background:var(--edulog-primary-bright); color:var(--edulog-text-on-primary); font-weight:700; font-size:var(--edulog-font-caption); }
 .heading { flex:1; min-width:0; }
 h1 { font-size:var(--edulog-font-name); font-weight:600; color:var(--edulog-text-strong); line-height:var(--edulog-leading-tight); }
-.label { font-size:var(--edulog-font-caption); color:var(--edulog-text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Student · class · date wraps in a narrow panel instead of being cut off. */
+.label { font-size:var(--edulog-font-caption); color:var(--edulog-text-muted); line-height:var(--edulog-leading-tight); overflow-wrap:anywhere; }
 .icon { display:grid; place-items:center; flex:none; width:44px; height:44px; border:0; border-radius:var(--edulog-radius-sm); background:transparent; color:var(--edulog-text-secondary); cursor:pointer; text-decoration:none; }
 .icon:hover { background:var(--edulog-surface-muted); color:var(--edulog-text-strong); }
 

@@ -1,14 +1,17 @@
 <script setup lang="ts">
+import { useFeedback } from '@/composables/useFeedback'
+import { DATE, useDateFormat } from '@/composables/useDateFormat'
 import { ref, onMounted, watch } from 'vue'
 import { useStudentStore } from '@/stores/useStudentStore'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
+import AppDialog from '@/components/ui/AppDialog.vue'
 import Pagination from '@/components/ui/Pagination.vue'
 import { copyToClipboard as copyToClipboardUtil } from '@/utils/clipboard'
 import BasePageHeader from '@/components/ui/BasePageHeader.vue'
 
-const { t, locale } = useI18n()
-const toast = useToast()
+const { t } = useI18n()
+const { formatInstant } = useDateFormat()
+const feedback = useFeedback()
 const studentStore = useStudentStore()
 
 const showCreateModal = ref(false)
@@ -46,7 +49,7 @@ async function copyToClipboard(text: string) {
     if (!text) return
     const success = await copyToClipboardUtil(text)
     if (success) {
-        toast.success(t('common.copy_success'))
+        feedback.success('common.copy_success')
     }
 }
 </script>
@@ -60,7 +63,7 @@ async function copyToClipboard(text: string) {
         >
             <template #icon>
                 <div
-                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 shadow-inner">
+                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-brand-soft flex items-center justify-center text-brand-ink shadow-inner">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -70,8 +73,8 @@ async function copyToClipboard(text: string) {
             </template>
             <template #actions>
                 <div data-tour="students.search"
-                    class="flex flex-1 items-center gap-4 bg-white/50 p-1.5 rounded-2xl border border-gray-100 shadow-sm max-w-xl group focus-within:border-emerald-200 focus-within:ring-4 focus-within:ring-emerald-500/5 transition-all">
-                    <div class="pl-3 text-gray-400">
+                    class="flex flex-1 items-center gap-4 bg-surface-raised/50 p-1.5 rounded-2xl border border-line shadow-sm max-w-xl group focus-within:border-brand-200 focus-within:ring-4 focus-within:ring-brand-500/5 transition-all">
+                    <div class="pl-3 text-ink-muted">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -80,9 +83,9 @@ async function copyToClipboard(text: string) {
                     </div>
                     <input v-model="studentStore.searchQuery" type="text"
                         :placeholder="t('common.search', 'Search students...')"
-                        class="flex-1 bg-transparent border-none outline-none text-sm font-bold text-gray-700 placeholder:text-gray-300 py-2"  :aria-label="t('common.search', 'Search students...')"/>
+                        class="flex-1 bg-transparent border-none text-sm font-bold text-ink-muted placeholder:text-ink-muted py-2"  :aria-label="t('common.search', 'Search students...')"/>
                     <button v-if="studentStore.searchQuery" @click="studentStore.searchQuery = ''"
-                        class="p-2 text-gray-300 hover:text-gray-500 transition-colors">
+                        class="p-2 text-ink-muted hover:text-ink transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -92,7 +95,7 @@ async function copyToClipboard(text: string) {
                 </div>
 
                 <button data-tour="students.create" @click="showCreateModal = true"
-                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-2xl transition-all shadow-lg shadow-emerald-200 font-black flex items-center gap-2 active:scale-95 shrink-0 text-sm uppercase tracking-widest">
+                    class="bg-brand-700 hover:bg-brand-800 text-white px-6 py-3 rounded-2xl transition-all shadow-lg shadow-brand-200 font-black flex items-center gap-2 active:scale-95 shrink-0 text-sm uppercase tracking-widest">
                     <span class="text-xl leading-none">+</span> {{ t('student.add_title') }}
                 </button>
             </template>
@@ -100,20 +103,20 @@ async function copyToClipboard(text: string) {
 
         <!-- Loading State -->
         <div v-if="studentStore.loading"
-            class="text-center py-20 bg-white rounded-3xl border border-gray-100 shadow-sm">
-            <svg class="animate-spin h-10 w-10 mx-auto mb-4 text-emerald-500" xmlns="http://www.w3.org/2000/svg"
+            class="text-center py-20 bg-surface-raised rounded-3xl border border-line shadow-sm">
+            <svg class="animate-spin h-10 w-10 mx-auto mb-4 text-brand-ink" xmlns="http://www.w3.org/2000/svg"
                 fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor"
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
                 </path>
             </svg>
-            <p class="text-gray-500 font-medium">{{ $t('student.loading') }}</p>
+            <p class="text-ink-muted font-medium">{{ $t('student.loading') }}</p>
         </div>
 
         <!-- Error State -->
         <div v-if="studentStore.error"
-            class="bg-red-50 text-red-700 p-6 rounded-2xl border border-red-100 animate-in fade-in slide-in-from-top-4">
+            class="bg-red-50 text-red-700 p-6 rounded-2xl border border-red-100">
             <div class="flex items-center gap-3">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -128,22 +131,22 @@ async function copyToClipboard(text: string) {
         <div v-if="!studentStore.loading && studentStore.students.length > 0"
             class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div v-for="student in studentStore.students" :key="student.id"
-                class="bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 group overflow-hidden flex flex-col h-full">
+                class="bg-surface-raised rounded-2xl shadow-sm border border-line hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 group overflow-hidden flex flex-col h-full">
                 <!-- Card Header -->
                 <div class="p-5 pb-3 flex items-start justify-between">
                     <div class="flex items-center gap-4">
                         <!-- Avatar -->
                         <div
-                            class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-black uppercase shrink-0 group-hover:scale-110 transition-transform">
+                            class="w-12 h-12 rounded-xl bg-brand-soft text-brand-ink flex items-center justify-center text-xl font-black uppercase shrink-0 group-hover:scale-110 transition-transform">
                             {{ student.name.charAt(0) }}
                         </div>
                         <!-- Name & Info -->
                         <div class="min-w-0 flex-1">
                             <h3
-                                class="font-black text-xl text-gray-900 break-words group-hover:text-emerald-700 transition leading-tight">
+                                class="font-black text-xl text-ink break-words group-hover:text-brand-ink transition leading-tight">
                                 {{ student.name }}</h3>
                             <!-- Without school read access only the grade is known; it shows in the badge below. -->
-                            <p v-if="!student.hasRestrictedSchool" class="text-sm text-gray-400 truncate font-medium" :title="student.displaySchoolName">
+                            <p v-if="!student.hasRestrictedSchool" class="text-sm text-ink-muted truncate font-medium" :title="student.displaySchoolName">
                                 {{ student.displaySchoolName || $t('student.management.no_school', 'No School Info') }}
                             </p>
                         </div>
@@ -154,11 +157,11 @@ async function copyToClipboard(text: string) {
                 <div class="px-5 py-1.5 flex-1 space-y-2.5">
                     <div class="flex flex-wrap items-center gap-2">
                         <span
-                            class="inline-flex items-center px-3 py-1 rounded-xl text-xs font-black bg-emerald-50 text-emerald-700 border border-emerald-100">
+                            class="inline-flex items-center px-3 py-1 rounded-xl text-xs font-black bg-brand-soft text-brand-ink border border-brand-100">
                             {{ student.displayGrade || $t('student.management.no_grade', 'N/A') }}
                         </span>
                         <span v-if="student.displaySchoolId"
-                            class="inline-flex items-center gap-1.5 text-[10px] font-bold text-gray-400 bg-gray-50 px-2.5 py-1 rounded-xl border border-gray-100 cursor-copy hover:bg-gray-100 hover:text-emerald-600 transition-colors"
+                            class="inline-flex items-center gap-1.5 text-[10px] font-bold text-ink-muted bg-surface px-2.5 py-1 rounded-xl border border-line cursor-copy hover:bg-surface-muted hover:text-brand-ink transition-colors"
                             @click.stop.prevent="copyToClipboard(student.displaySchoolId)">
                             {{ $t('common.id') }}: {{ student.displaySchoolId }}
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
@@ -176,7 +179,7 @@ async function copyToClipboard(text: string) {
                 <div class="space-y-2 pt-2 px-5 pb-4">
                     <div class="grid grid-cols-2 gap-3">
                         <router-link data-tour="students.profile" :to="{ name: 'student-profile', params: { id: student.id } }"
-                            class="w-full min-w-0 flex items-center justify-center gap-2 bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 py-2.5 rounded-xl text-sm font-bold transition-all border border-gray-100 hover:border-emerald-200">
+                            class="w-full min-w-0 flex items-center justify-center gap-2 bg-surface hover:bg-brand-soft text-ink-muted hover:text-brand-ink py-2.5 rounded-xl text-sm font-bold transition-all border border-line hover:border-brand-200">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
                                 viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -187,7 +190,7 @@ async function copyToClipboard(text: string) {
                             </span>
                         </router-link>
                         <router-link :to="{ name: 'student-all-reports', params: { id: student.id } }"
-                            class="w-full min-w-0 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-bold transition-all shadow-md shadow-emerald-100 active:scale-95">
+                            class="w-full min-w-0 flex items-center justify-center gap-2 bg-brand-700 hover:bg-brand-800 text-white py-2.5 rounded-xl text-sm font-bold transition-all shadow-md shadow-brand-100 active:scale-95">
                             <span class="text-xs font-black tracking-wide">
                                 {{ $t('report.list_title') }}
                             </span>
@@ -197,7 +200,7 @@ async function copyToClipboard(text: string) {
 
                 <!-- Card Footer -->
                 <div
-                    class="bg-gray-50/50 px-5 py-3 border-t border-gray-50 flex items-center justify-between text-[10px] font-bold text-gray-400 tracking-wider uppercase">
+                    class="bg-surface/50 px-5 py-3 border-t border-line flex items-center justify-between text-[10px] font-bold text-ink-muted tracking-wider uppercase">
                     <div class="flex items-center gap-4">
                         <div class="flex items-center gap-1.5" :title="$t('student.credentials.title')">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
@@ -218,23 +221,23 @@ async function copyToClipboard(text: string) {
                         </div>
                     </div>
 
-                    <span>{{ new Date(student.created_at).toLocaleDateString(locale) }}</span>
+                    <span>{{ formatInstant(student.created_at, DATE) }}</span>
                 </div>
             </div>
         </div>
 
         <!-- Empty State -->
         <div v-else-if="!studentStore.loading"
-            class="text-center py-32 bg-white rounded-[3rem] border border-dashed border-gray-200 shadow-sm flex flex-col items-center">
-            <div class="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mb-8 shadow-inner">
+            class="text-center py-32 bg-surface-raised rounded-[3rem] border border-dashed border-line shadow-sm flex flex-col items-center">
+            <div class="w-24 h-24 bg-brand-soft rounded-full flex items-center justify-center mb-8 shadow-inner">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                    stroke="currentColor" class="w-12 h-12 text-emerald-400">
+                    stroke="currentColor" class="w-12 h-12 text-brand-400">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                 </svg>
             </div>
-            <h3 class="text-2xl font-black text-gray-900 mb-2">{{ $t('dashboard.empty') }}</h3>
-            <p class="text-gray-400 font-medium max-w-xs">{{ $t('dashboard.empty_sub') }}</p>
+            <h3 class="text-2xl font-black text-ink mb-2">{{ $t('dashboard.empty') }}</h3>
+            <p class="text-ink-muted font-medium max-w-xs">{{ $t('dashboard.empty_sub') }}</p>
         </div>
 
         <!-- Pagination -->
@@ -244,34 +247,26 @@ async function copyToClipboard(text: string) {
         </div>
 
         <!-- Create Student Modal -->
-        <div v-if="showCreateModal"
-            class="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4">
-            <div
-                class="bg-white p-10 rounded-[2.5rem] w-full max-w-md shadow-2xl animate-in zoom-in fade-in duration-300">
-                <h3 class="text-3xl font-black text-gray-900 mb-8 tracking-tight">{{ $t('student.add_title') }}</h3>
+        <AppDialog :open="showCreateModal" :title="$t('student.add_title')" :dismissible="!studentStore.loading" @close="showCreateModal = false">
+            <form id="create-student-form" data-tour="students.create-form" @submit.prevent="handleCreateStudent" class="space-y-2 py-1">
+                <label class="ml-1 block text-xs font-black uppercase tracking-widest text-brand-ink" for="edulog-studentmanagementview-201-13677">{{
+                    $t('student.name') }}</label>
+                <input v-model="newStudentName" type="text" data-autofocus
+                    class="min-h-11 w-full rounded-2xl border border-line-strong bg-surface px-5 py-4 font-bold transition-all placeholder:text-ink-muted focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30"
+                    required :placeholder="$t('student.name')" id="edulog-studentmanagementview-201-13677" />
+            </form>
 
-                <form data-tour="students.create-form" @submit.prevent="handleCreateStudent" class="space-y-6">
-                    <div class="space-y-2">
-                        <label class="block text-[10px] font-black text-emerald-600 uppercase tracking-widest ml-1" for="edulog-studentmanagementview-201-13677">{{
-                            $t('student.name') }}</label>
-                        <input v-model="newStudentName" type="text"
-                            class="w-full bg-gray-50 border-gray-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold placeholder-gray-300"
-                            required :placeholder="$t('student.name')"  id="edulog-studentmanagementview-201-13677"/>
-                    </div>
-
-                    <div class="flex gap-4 pt-4">
-                        <button type="button" @click="showCreateModal = false"
-                            class="flex-1 px-8 py-4 text-gray-400 hover:text-gray-600 font-black transition-colors">
-                            {{ $t('common.cancel') }}
-                        </button>
-                        <button type="submit" :disabled="studentStore.loading"
-                            class="flex-1 px-8 py-4 bg-emerald-600 text-white rounded-2xl hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-100 disabled:opacity-50 font-black active:scale-95">
-                            {{ $t('common.add') }}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+            <template #footer>
+                <button type="button" :disabled="studentStore.loading" @click="showCreateModal = false"
+                    class="min-h-11 flex-1 rounded-2xl px-8 py-4 font-black text-ink-muted transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 disabled:opacity-50">
+                    {{ $t('common.cancel') }}
+                </button>
+                <button type="submit" form="create-student-form" :disabled="studentStore.loading"
+                    class="min-h-11 flex-1 rounded-2xl bg-brand-700 px-8 py-4 font-black text-white shadow-xl shadow-brand-100 transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-50">
+                    {{ $t('common.add') }}
+                </button>
+            </template>
+        </AppDialog>
 
     </div>
 </template>

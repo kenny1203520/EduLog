@@ -28,3 +28,7 @@
 - Chrome／Edge 合成樣本共 16 種配置，涵蓋 360、390、768、1024、1200、1440、1920px 及 1440×480 短視窗；桌面實測滾輪、PageDown／End、末筆可達與重查後位置，手機驗證頁面滾輪及 PageDown 未被側欄攔截，全部確認無水平溢位。原生瀏覽器 200% 縮放、真實側載與實站檢查仍待驗收。
 
 側載包：`extension/dist/EduLog-Teaching-Tools-0.1.0-history-scroll-recovery.zip`
+
+## 2026-12-11 自動化更新
+
+本文件待驗收項目中，屬於側載、原生 200% 縮放、純鍵盤操作、短視窗、背景服務重啟或約 600 份報告載入者，已改由 CI `acceptance` 工作以去識別化樣本自動檢查，見 `ACCEPTANCE-browser-automation.md`。實站讀寫、Edge 桌面視窗、跨裝置續傳與 Chrome 線上應用程式商店首次提交仍須人工驗收。

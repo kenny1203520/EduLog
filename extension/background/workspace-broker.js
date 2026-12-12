@@ -47,7 +47,7 @@ export function installWorkspaceBroker(getStatus) {
       'history-candidates':['GET',`/history-reports/${message.historyId}/candidates`],
       'history-bind-preview':['POST',`/history-reports/${message.historyId}/bind/preview`], 'history-bind-apply':['POST',`/history-reports/${message.historyId}/bind/apply`],
       reconcile: ['GET', `/enrollments/${message.enrollmentId}/reconciliation`],
-      'import-info': ['GET', `/imports/${message.jobId}`], complete: ['POST', `/imports/${message.jobId}/complete`],
+      'import-info': ['GET', `/imports/${message.jobId}`], 'attendance-sync-preview': ['POST', `/imports/${message.jobId}/attendance-sync/preview`], 'attendance-sync-apply': ['POST', `/imports/${message.jobId}/attendance-sync/apply`], 'makeup-report': ['POST', `/imports/${message.jobId}/makeup-reports`], complete: ['POST', `/imports/${message.jobId}/complete`],
       'enrollment-info': ['GET', `/enrollments/${message.enrollmentId}`],
       'field-resolve':['POST','/field-mappings/resolve'], 'field-confirm':['POST','/field-mappings/confirm'], 'sync-preferences-get':['GET','/sync-preferences'], 'sync-preferences-save':['PATCH','/sync-preferences'], context: ['GET', '/context'], catalog: ['GET', '/catalog'], resolve: ['POST', '/catalog/resolve'], confirm: ['POST', '/catalog/confirm'], reports: ['GET', '/reports'], work: ['GET', '/work'], map: ['POST', '/source-links'],
       job: ['POST', '/imports'], preview: ['POST', `/imports/${message.jobId}/preview`], apply: ['POST', `/imports/${message.jobId}/apply`],
@@ -58,13 +58,13 @@ export function installWorkspaceBroker(getStatus) {
     }
     if (message.operation === 'reconcile' && !/^[a-f0-9-]{36}$/i.test(message.enrollmentId || '')) fail('報名識別碼不正確。')
     if (['history-detail','history-candidates','history-bind-preview','history-bind-apply'].includes(message.operation) && !/^[a-f0-9-]{36}$/i.test(message.historyId||'')) fail('歷史報告識別碼不正確。')
-    if (!operations[message.operation] || (['preview', 'apply', 'job-status', 'import-info', 'complete'].includes(message.operation) && !/^[a-f0-9-]{36}$/.test(message.jobId)) || (message.operation === 'work-record-save' && !/^[a-f0-9-]{36}$/i.test(message.workId||'')) || (message.operation === 'enrollment-info' && !/^[a-f0-9-]{36}$/i.test(message.enrollmentId || ''))) fail('工作操作不正確。')
+    if (!operations[message.operation] || (['preview', 'apply', 'job-status', 'import-info', 'complete', 'attendance-sync-preview', 'attendance-sync-apply', 'makeup-report'].includes(message.operation) && !/^[a-f0-9-]{36}$/.test(message.jobId)) || (message.operation === 'work-record-save' && !/^[a-f0-9-]{36}$/i.test(message.workId||'')) || (message.operation === 'enrollment-info' && !/^[a-f0-9-]{36}$/i.test(message.enrollmentId || ''))) fail('工作操作不正確。')
     const [method, path] = operations[message.operation], url = new URL(`${bound.instance}/api/extension/v1${path}`)
     if (method === 'GET' && message.query && message.operation !== 'work-records') for (const [key, value] of Object.entries(message.query)) { if (value == null || value === '') continue; if (!['offset','id','resource','classroom_id','course_id','class_session_id','student_id','enrollment_id','class_occurrence_id','date_from','date_to','search','cursor','limit','summary','roster_date','sort','anchor_date','exclude_course_id','source_admission_id','unlinked_only','source_origin','adapter_version'].includes(key) || String(value).length > (key==='cursor'?160:100)) fail('查詢格式不正確。'); url.searchParams.set(key, String(value)) }
     if (message.operation === 'work-records' && message.query) for (const [key,value] of Object.entries(message.query)) { if(value==null||value==='')continue;if(!['limit','cursor'].includes(key)||String(value).length>100)fail('工作紀錄查詢格式不正確。');url.searchParams.set(key,String(value)) }
     const payload = method === 'GET' ? undefined : JSON.stringify(message.body)
     if (payload && new TextEncoder().encode(payload).byteLength > 200000) fail('批次過大，請拆分後再試。')
-    const readOnly = ['history-list','history-route','history-detail','history-candidates','context','catalog','resolve','field-resolve','sync-preferences-get','reports','work','work-records','report-decisions-resolve','reconcile','import-info'].includes(message.operation)
+    const readOnly = ['history-list','history-route','history-detail','history-candidates','context','catalog','resolve','field-resolve','sync-preferences-get','reports','work','work-records','report-decisions-resolve','reconcile','import-info','attendance-sync-preview'].includes(message.operation)
     if (readOnly && message.requestId && !/^[a-f0-9-]{36}$/i.test(message.requestId)) fail('查詢識別碼不正確。')
     const remaining = 30000 - (Date.now() - startedAt)
     if (remaining <= 0) { const error = new Error('連線驗證與 API 查詢超過 30 秒。'); error.code = 'API_TIMEOUT'; throw error }

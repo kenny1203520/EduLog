@@ -1,15 +1,9 @@
 <template>
-    <Teleport to="body">
-        <div v-if="show" class="fixed inset-0 z-[120] overflow-hidden pointer-events-none">
-            <!-- Backdrop Overlay -->
-            <div class="absolute inset-0 bg-black/40 backdrop-blur-sm pointer-events-auto cursor-pointer transition-opacity duration-300"
-                @click="$emit('close')"></div>
-
-            <div ref="drawer" role="dialog" aria-modal="true" :aria-labelledby="headingId"
-                class="absolute inset-y-0 right-0 z-[130] w-full sm:w-[600px] bg-gray-50/98 backdrop-blur-xl shadow-[-20px_0_60px_rgba(0,0,0,0.15)] flex flex-col pointer-events-auto transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1) animate-in slide-in-from-right ring-1 ring-black/5">
+    <AppDialog :open="show" variant="drawer" bare :labelledby="headingId" :title="$t('report.reference_panel.title')" @close="$emit('close')">
+            <div class="flex h-full min-h-0 w-full flex-col bg-surface">
 
                 <!-- Header Section (Fixed at top) -->
-                <div class="shrink-0 bg-white/80 backdrop-blur-md border-b border-indigo-100/30 sticky top-0 z-50">
+                <div class="shrink-0 bg-surface-raised/80 backdrop-blur-md border-b border-indigo-100/30 sticky top-0 z-50">
                     <!-- Title Bar -->
                     <div class="px-4 py-3 sm:px-6 sm:py-5 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
@@ -23,19 +17,19 @@
                             </div>
                             <div>
                                 <h2 :id="headingId"
-                                    class="font-black text-gray-900 text-lg sm:text-xl tracking-tight leading-none mb-1 sm:mb-1.5">
+                                    class="font-black text-ink text-lg sm:text-xl tracking-tight leading-none mb-1 sm:mb-1.5">
                                     {{ $t('report.reference_panel.title') }}
                                 </h2>
                                 <div class="flex items-center gap-1.5">
                                     <span class="w-1 h-1 rounded-full bg-indigo-500 animate-pulse"></span>
-                                    <p class="text-[9px] font-black text-indigo-400 uppercase tracking-[0.2em]">{{
+                                    <p class="text-[9px] font-black text-indigo-700 uppercase tracking-[0.2em]">{{
                                         activeTab === 'peer' ? $t('report.reference_panel.peer_reports') :
                                             $t('report.reference_panel.student_history') }}</p>
                                 </div>
                             </div>
                         </div>
-                        <button ref="closeButton" type="button" @click="$emit('close')"
-                            class="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-all shrink-0 active:scale-90 group"
+                        <button type="button" data-autofocus @click="$emit('close')"
+                            class="p-2 text-ink-muted hover:text-ink hover:bg-surface-muted rounded-full transition-all shrink-0 active:scale-90 group"
                             :aria-label="$t('common.close')">
                             <svg xmlns="http://www.w3.org/2000/svg"
                                 class="h-5 w-5 sm:h-6 sm:w-6 group-hover:rotate-90 transition-transform duration-300"
@@ -50,7 +44,7 @@
                     <div class="flex px-4 sm:px-6 gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
                         <button type="button" :aria-pressed="activeTab === 'peer'" @click="switchTab('peer')"
                             class="relative py-3 sm:py-4 text-xs sm:text-sm font-black transition-all whitespace-nowrap group"
-                            :class="activeTab === 'peer' ? 'text-indigo-600' : 'text-gray-400 hover:text-gray-600'">
+                            :class="activeTab === 'peer' ? 'text-indigo-600' : 'text-ink-muted hover:text-ink'">
                             {{ $t('report.reference_panel.peer_reports') }}
                             <div v-if="activeTab === 'peer'"
                                 class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-indigo-600 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
@@ -58,7 +52,7 @@
                         </button>
                         <button type="button" :aria-pressed="activeTab === 'history'" @click="switchTab('history')"
                             class="relative py-3 sm:py-4 text-xs sm:text-sm font-black transition-all whitespace-nowrap group"
-                            :class="activeTab === 'history' ? 'text-indigo-600' : 'text-gray-400 hover:text-gray-600'">
+                            :class="activeTab === 'history' ? 'text-indigo-600' : 'text-ink-muted hover:text-ink'">
                             {{ $t('report.reference_panel.student_history') }}
                             <div v-if="activeTab === 'history'"
                                 class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-indigo-600 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
@@ -69,7 +63,7 @@
 
                 <!-- Filters Bar -->
                 <div
-                    class="px-4 py-3 sm:px-6 sm:py-4 bg-white/40 border-b border-indigo-50/50 space-y-3 sm:space-y-4 backdrop-blur-sm relative z-40">
+                    class="px-4 py-3 sm:px-6 sm:py-4 bg-surface-raised/40 border-b border-indigo-50/50 space-y-3 sm:space-y-4 backdrop-blur-sm relative z-40">
                     <!-- Search -->
                     <button v-if="activeTab === 'history' && focusedHistoryId" type="button"
                         class="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-2"
@@ -77,10 +71,10 @@
                     <div v-else class="relative group">
                         <input ref="searchInput" v-model="searchQuery" type="text" maxlength="200"
                             :placeholder="$t('report.reference_panel.search_placeholder')"
-                            class="w-full pl-10 pr-4 py-2.5 sm:pl-12 sm:py-3.5 bg-white border border-gray-100 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-medium focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 shadow-sm transition-all placeholder:text-gray-300"
+                            class="w-full pl-10 pr-4 py-2.5 sm:pl-12 sm:py-3.5 bg-surface-raised border border-line-strong rounded-xl sm:rounded-2xl text-xs sm:text-sm font-medium focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 shadow-sm transition-all placeholder:text-ink-muted"
                             @keyup.enter="applyFilters"  :aria-label="$t('report.reference_panel.search_placeholder')"/>
                         <svg xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4 sm:h-5 sm:w-5 text-gray-300 absolute left-3.5 sm:left-4.5 top-3 sm:top-4 transition-colors group-focus-within:text-indigo-600"
+                            class="h-4 w-4 sm:h-5 sm:w-5 text-ink-muted absolute left-3.5 sm:left-4.5 top-3 sm:top-4 transition-colors group-focus-within:text-indigo-600"
                             fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -88,16 +82,16 @@
                     </div>
 
                     <div v-if="activeTab === 'peer' && lessonChoices?.length">
-                        <label v-if="lessonChoices.length > 1" :for="selectorId" class="mb-1 block text-sm font-medium text-gray-700">
+                        <label v-if="lessonChoices.length > 1" :for="selectorId" class="mb-1 block text-sm font-medium text-ink-muted">
                             {{ $t('report.reference_panel.lesson_selector') }}
                         </label>
                         <select v-if="lessonChoices.length > 1" :id="selectorId" v-model="selectedEntryId"
-                            class="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">
+                            class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">
                             <option v-for="choice in lessonChoices" :key="choice.entryId" :value="choice.entryId">
                                 {{ formatChoice(choice) }}
                             </option>
                         </select>
-                        <p v-else class="text-sm font-medium text-gray-700">{{ formatChoice(lessonChoices[0]!) }}</p>
+                        <p v-else class="text-sm font-medium text-ink-muted">{{ formatChoice(lessonChoices[0]!) }}</p>
                     </div>
 
                     <!-- Contextual Filters & Sort -->
@@ -149,7 +143,7 @@
                     </div>
 
                     <div v-else-if="reports.length === 0"
-                        class="flex flex-col items-center justify-center py-20 sm:py-32 text-gray-400 bg-white/40 rounded-[2rem] sm:rounded-[2.5rem] border-2 border-dashed border-gray-200/60 shadow-inner">
+                        class="flex flex-col items-center justify-center py-20 sm:py-32 text-ink-muted bg-surface-raised/40 rounded-[2rem] sm:rounded-[2.5rem] border-2 border-dashed border-line/60 shadow-inner">
                         <svg class="w-12 h-12 sm:w-16 sm:h-16 mb-4 sm:mb-6 opacity-20" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -160,33 +154,33 @@
                     </div>
 
                     <div v-else v-for="report in reports" :key="report.id"
-                        class="group bg-white rounded-[1.5rem] sm:rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 hover:border-indigo-100 transition-all duration-500 overflow-hidden">
+                        class="group bg-surface-raised rounded-[1.5rem] sm:rounded-[2rem] border border-line shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 hover:border-indigo-100 transition-all duration-500 overflow-hidden">
                         <!-- Card Header Section -->
                         <div
-                            class="px-5 py-4 sm:px-7 sm:py-6 border-b border-gray-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-5 bg-gradient-to-br from-white to-indigo-50/20">
+                            class="px-5 py-4 sm:px-7 sm:py-6 border-b border-line flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-5 bg-gradient-to-br from-surface-raised to-indigo-50/20">
                             <div class="flex-1 min-w-0">
                                 <h4
-                                    class="text-base sm:text-lg font-black text-gray-900 truncate tracking-tight group-hover:text-indigo-600 transition-colors duration-300">
+                                    class="text-base sm:text-lg font-black text-ink truncate tracking-tight group-hover:text-indigo-600 transition-colors duration-300">
                                     {{ formatHeader(report) }}
                                 </h4>
                                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2 sm:mt-2.5">
                                     <div
-                                        class="flex items-center gap-1 sm:gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white rounded-full border border-gray-100 shadow-sm">
+                                        class="flex items-center gap-1 sm:gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 bg-surface-raised rounded-full border border-line shadow-sm">
                                         <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-indigo-500" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                                 d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v12a2 2 0 002 2z" />
                                         </svg>
                                         <span
-                                            class="text-[9px] sm:text-[10px] font-black text-gray-600 uppercase tracking-widest">
+                                            class="text-[9px] sm:text-[10px] font-black text-ink-muted uppercase tracking-widest">
                                             {{ formatDate(report) }}
                                         </span>
                                     </div>
-                                    <span v-if="activeTab === 'history'" class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
+                                    <span v-if="activeTab === 'history'" class="rounded-full bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">
                                         {{ $t(report.attendance_status === 'present' ? 'report.editor.present' : report.attendance_status === 'absent' ? 'report.editor.absent' : 'report.editor.pending_attendance') }}
                                     </span>
                                     <span v-else-if="referenceCompleted(report)"
-                                        class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-600 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full ring-1 ring-emerald-100/50">
+                                        class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest bg-brand-soft text-brand-ink px-2 sm:px-3 py-0.5 sm:py-1 rounded-full ring-1 ring-brand-100/50">
                                         {{ $t('report.completed') }}
                                     </span>
                                     <span v-else
@@ -212,9 +206,9 @@
                         </div>
 
                         <ul v-if="activeTab === 'history' && report.lesson_entries?.length"
-                            class="divide-y divide-gray-100 px-5 sm:px-7">
+                            class="divide-y divide-line px-5 sm:px-7">
                             <li v-for="entry in report.lesson_entries" :key="entry.id || entry.lesson_id"
-                                class="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-2 text-sm text-gray-700">
+                                class="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-2 text-sm text-ink-muted">
                                 <span class="font-medium break-words">{{ entry.course_name }} · {{ $t('report.editor.progress_check.lesson', { sequence: entry.lesson_sequence, title: entry.lesson_title }) }}</span>
                                 <span v-if="entry.id && entry.id === report.primary_lesson_entry_id">{{ $t('report.editor.lesson_entries.primary_label') }}</span>
                                 <span v-if="entry.progress_letter">{{ formatProgress(entry.progress_letter) }}</span>
@@ -222,14 +216,14 @@
                             </li>
                         </ul>
                         <p v-else-if="activeTab === 'history' && (report.progress_letter || report.is_completed)"
-                            class="flex flex-wrap gap-2 px-5 py-2 text-sm text-gray-700 sm:px-7">
+                            class="flex flex-wrap gap-2 px-5 py-2 text-sm text-ink-muted sm:px-7">
                             <span v-if="report.progress_letter">{{ formatProgress(report.progress_letter) }}</span>
                             <span>{{ $t(report.is_completed ? 'report.completed' : 'report.incomplete') }}</span>
                         </p>
 
                         <!-- Notes Sections (Conditional) -->
                         <div v-if="!report.is_linked_lesson_entry"
-                            class="px-5 py-3 sm:px-7 sm:py-5 bg-gray-50/40 border-b border-gray-100/60 space-y-3 sm:space-y-4">
+                            class="px-5 py-3 sm:px-7 sm:py-5 bg-surface/40 border-b border-line/60 space-y-3 sm:space-y-4">
                             <!-- Contact Notes -->
                             <div v-if="report.contact_notes || report.contact_notes_document"
                                 class="flex flex-col gap-1.5 sm:gap-2 relative group/note transition-all duration-300"
@@ -244,7 +238,7 @@
                                             class="text-[12px] sm:text-[13px] font-black text-amber-600 uppercase tracking-widest block mb-0.5 sm:mb-1">
                                             {{ $t('report.reference_panel.contact') }}
                                         </span>
-                                        <RichTextViewer class="text-[13px] sm:text-[14px] text-gray-600 font-medium leading-relaxed"
+                                        <RichTextViewer class="text-[13px] sm:text-[14px] text-ink-muted font-medium leading-relaxed"
                                             :content="report.contact_notes_document || report.contact_notes"
                                             preset="notes"
                                             :class="(shouldShowToggle(report.contact_notes, 'notes') && !isExpanded(report.id, 'contact')) ? 'line-clamp-2' : ''">
@@ -255,7 +249,7 @@
                                 <div v-if="shouldShowToggle(report.contact_notes, 'notes')"
                                     class="absolute bottom-0 right-0">
                                     <button @click="toggleExpanded(report.id, 'contact')"
-                                        class="text-[8px] sm:text-[9px] font-black text-amber-600 hover:bg-amber-50 flex items-center gap-1 sm:gap-1.5 bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl border border-amber-100 shadow-sm transition-all active:scale-95">
+                                        class="text-[8px] sm:text-[9px] font-black text-amber-600 hover:bg-amber-50 flex items-center gap-1 sm:gap-1.5 bg-surface-raised px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl border border-amber-100 shadow-sm transition-all active:scale-95">
                                         {{ isExpanded(report.id, 'contact') ? $t('common.show_less') :
                                             $t('common.show_more') }}
                                         <svg class="w-2 sm:w-2.5 h-2 sm:h-2.5 transition-transform duration-300"
@@ -282,7 +276,7 @@
                                             class="text-[12px] sm:text-[13px] font-black text-blue-600 uppercase tracking-widest block mb-0.5 sm:mb-1">
                                             {{ $t('report.reference_panel.class_notes') }}
                                         </span>
-                                        <RichTextViewer class="text-[13px] sm:text-[14px] text-gray-600 font-medium leading-relaxed"
+                                        <RichTextViewer class="text-[13px] sm:text-[14px] text-ink-muted font-medium leading-relaxed"
                                             :content="report.class_notes_document || report.class_notes"
                                             preset="notes"
                                             :class="(shouldShowToggle(report.class_notes, 'notes') && !isExpanded(report.id, 'class')) ? 'line-clamp-2' : ''">
@@ -293,7 +287,7 @@
                                 <div v-if="shouldShowToggle(report.class_notes, 'notes')"
                                     class="absolute bottom-0 right-0">
                                     <button @click="toggleExpanded(report.id, 'class')"
-                                        class="text-[10px] sm:text-[11px] font-black text-blue-600 hover:bg-blue-50 flex items-center gap-1 sm:gap-1.5 bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl border border-blue-100 shadow-sm transition-all active:scale-95">
+                                        class="text-[10px] sm:text-[11px] font-black text-blue-600 hover:bg-blue-50 flex items-center gap-1 sm:gap-1.5 bg-surface-raised px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl border border-blue-100 shadow-sm transition-all active:scale-95">
                                         {{ isExpanded(report.id, 'class') ? $t('common.show_less') :
                                             $t('common.show_more') }}
                                         <svg class="w-2 sm:w-2.5 h-2 sm:h-2.5 transition-transform duration-300"
@@ -308,17 +302,17 @@
                         </div>
 
                         <!-- Main Content Section -->
-                        <div class="p-5 sm:p-7 bg-white relative">
-                            <RichTextViewer class="text-[14px] sm:text-[15px] text-gray-700 font-medium leading-relaxed transition-all duration-500"
+                        <div class="p-5 sm:p-7 bg-surface-raised relative">
+                            <RichTextViewer class="text-[14px] sm:text-[15px] text-ink-muted font-medium leading-relaxed transition-all duration-500"
                                 :content="report.content_document || report.content" preset="report"
                                 :class="shouldShowToggle(report.content, 'content') ? (isExpanded(report.id, 'content') ? 'pb-14 sm:pb-16' : 'line-clamp-[10] sm:line-clamp-[12] max-h-[350px] sm:max-h-[420px] overflow-hidden pb-20 sm:pb-24') : ''">
                             </RichTextViewer>
 
                             <!-- Toggle for Content -->
                             <div v-if="shouldShowToggle(report.content, 'content')"
-                                :class="isExpanded(report.id, 'content') ? 'mt-6 sm:mt-8 flex justify-center' : 'absolute bottom-0 left-0 right-0 p-6 sm:p-8 flex justify-center bg-gradient-to-t from-white via-white/98 to-transparent pt-16 sm:pt-24'">
+                                :class="isExpanded(report.id, 'content') ? 'mt-6 sm:mt-8 flex justify-center' : 'absolute bottom-0 left-0 right-0 p-6 sm:p-8 flex justify-center bg-gradient-to-t from-surface-raised via-surface-raised/98 to-transparent pt-16 sm:pt-24'">
                                 <button @click="toggleExpanded(report.id, 'content')"
-                                    class="px-6 py-2.5 sm:px-7 sm:py-3 bg-gray-50 border border-gray-200 rounded-[1rem] sm:rounded-[1.25rem] shadow-sm text-[10px] sm:text-[11px] font-black text-gray-600 hover:bg-gray-900 hover:text-white hover:border-gray-900 transition-all duration-300 active:scale-95 flex items-center gap-2 sm:gap-2.5">
+                                    class="px-6 py-2.5 sm:px-7 sm:py-3 bg-surface border border-line rounded-[1rem] sm:rounded-[1.25rem] shadow-sm text-[10px] sm:text-[11px] font-black text-ink-muted hover:bg-gray-900 hover:text-white hover:border-gray-900 transition-all duration-300 active:scale-95 flex items-center gap-2 sm:gap-2.5">
                                     {{ isExpanded(report.id, 'content') ? $t('common.show_less') :
                                         $t('common.show_more') }}
                                     <svg class="w-3.5 h-3.5 sm:w-4 h-4 transition-transform duration-300"
@@ -341,12 +335,12 @@
 
                 <!-- Footer / Pagination Section -->
                 <div
-                    class="shrink-0 px-4 py-3 sm:px-6 sm:py-5 border-t border-indigo-50/50 bg-white/90 backdrop-blur-md flex flex-col gap-3 sm:gap-4 shadow-[0_-20px_50px_rgba(0,0,0,0.04)] relative z-40">
+                    class="shrink-0 px-4 py-3 sm:px-6 sm:py-5 border-t border-indigo-50/50 bg-surface-raised/90 backdrop-blur-md flex flex-col gap-3 sm:gap-4 shadow-[0_-20px_50px_rgba(0,0,0,0.04)] relative z-40">
                     <div class="flex items-center justify-between gap-3">
                         <div
-                            class="bg-gray-50 p-1 rounded-lg sm:rounded-xl border border-gray-100 flex-1 min-w-0 flex items-center gap-2">
+                            class="bg-surface p-1 rounded-lg sm:rounded-xl border border-line flex-1 min-w-0 flex items-center gap-2">
                             <span
-                                class="text-[10px] sm:text-[12px] font-black text-gray-400 uppercase tracking-widest pl-2 truncate">
+                                class="text-[10px] sm:text-[12px] font-black text-ink-muted uppercase tracking-widest pl-2 truncate">
                                 {{ $t('report.reference_panel.items_per_page') }}
                             </span>
                             <BaseDropdown v-model="pageSize" :options="pageSizeOptions" theme="indigo"
@@ -356,29 +350,29 @@
                         <div
                             class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 bg-indigo-50/50 rounded-lg sm:rounded-xl border border-indigo-100/50 shrink-0">
                             <span
-                                class="text-[10px] sm:text-[12px] font-black text-indigo-400 uppercase tracking-widest">{{
+                                class="text-[10px] sm:text-[12px] font-black text-indigo-700 uppercase tracking-widest">{{
                                     $t('report.reference_panel.total') }}</span>
                             <span class="text-indigo-600 font-black text-[10px] sm:text-xs">{{ totalCount }}</span>
                         </div>
                     </div>
 
                     <div v-if="totalCount > pageSize"
-                        class="flex items-center justify-between bg-white rounded-xl sm:rounded-[1.5rem] p-1 sm:p-1.5 border border-indigo-50 shadow-sm">
+                        class="flex items-center justify-between bg-surface-raised rounded-xl sm:rounded-[1.5rem] p-1 sm:p-1.5 border border-indigo-50 shadow-sm">
                         <button type="button" :aria-label="$t('common.previous')" @click="prevPage" :disabled="currentPage === 1 || loading"
-                            class="p-2 sm:p-3 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
+                            class="p-2 sm:p-3 text-ink-muted hover:text-indigo-600 hover:bg-indigo-50 rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
                                     d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
-                        <div class="text-[10px] sm:text-[12px] font-black text-gray-900 tracking-tighter uppercase">
+                        <div class="text-[10px] sm:text-[12px] font-black text-ink tracking-tighter uppercase">
                             {{ $t('report.reference_panel.page') }} <span
                                 class="text-indigo-600 text-base sm:text-lg mx-0.5 sm:mx-1">{{
-                                    currentPage }}</span> <span class="text-gray-300 mx-0.5 sm:mx-1">/</span> {{ totalPages
+                                    currentPage }}</span> <span class="text-ink-muted mx-0.5 sm:mx-1">/</span> {{ totalPages
                                 }}
                         </div>
                         <button type="button" :aria-label="$t('common.next')" @click="nextPage" :disabled="currentPage === totalPages || loading"
-                            class="p-2 sm:p-3 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
+                            class="p-2 sm:p-3 text-ink-muted hover:text-indigo-600 hover:bg-indigo-50 rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
                                     d="M9 5l7 7-7 7" />
@@ -387,7 +381,7 @@
                     </div>
 
                     <!-- Secondary Close Button (Mobile Only) -->
-                    <button @click="$emit('close')"
+                    <button type="button" @click="$emit('close')"
                         class="sm:hidden w-full py-3.5 bg-gray-900 text-white rounded-xl font-black text-xs hover:bg-indigo-600 shadow-xl shadow-gray-300 transition-all active:scale-95 flex items-center justify-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -398,12 +392,12 @@
                     </button>
                 </div>
             </div>
-        </div>
-    </Teleport>
+    </AppDialog>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted, nextTick, useId } from 'vue'
+import { ref, computed, watch, onMounted, nextTick, useId } from 'vue'
+import AppDialog from '@/components/ui/AppDialog.vue'
 import { CourseCatalogService } from '@/services/course/CourseCatalogService'
 import { ClassroomService } from '@/services/classroom/ClassroomService'
 import { AggregateService } from '@/services/api/AggregateService'
@@ -459,12 +453,9 @@ const emit = defineEmits(['close', 'copy'])
 
 const activeTab = ref<'peer' | 'history'>('peer')
 const focusedHistoryId = ref<string>()
-const drawer = ref<HTMLElement | null>(null)
-const closeButton = ref<HTMLButtonElement | null>(null)
 const searchInput = ref<HTMLInputElement | null>(null)
 const headingId = useId()
 const selectorId = useId()
-let opener: HTMLElement | null = null
 const selectedEntryId = ref('')
 const activeLessonId = computed(() => props.lessonChoices?.find(choice => choice.entryId === selectedEntryId.value)?.lessonId)
 function defaultEntryId() {
@@ -531,49 +522,18 @@ const filteredSessions = computed(() => {
 // Lifecycle
 onMounted(async () => {
     await loadFilterOptions()
-    window.addEventListener('keydown', handleKeyDown)
 })
-
-onUnmounted(() => {
-    window.removeEventListener('keydown', handleKeyDown)
-})
-
-function handleKeyDown(event: KeyboardEvent) {
-    if (!props.show) return
-    if (event.key === 'Escape') {
-        emit('close')
-        return
-    }
-    if (event.key !== 'Tab' || !drawer.value) return
-    const controls = Array.from(drawer.value.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]',
-    )).filter(control => control.getClientRects().length)
-    const first = controls[0]
-    const last = controls.at(-1)
-    if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last?.focus()
-    } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first?.focus()
-    }
-}
 
 let refreshRequestId = 0
-watch(() => [props.show, props.focusedReportId] as const, async ([isOpen, reportId], previous) => {
+watch(() => [props.show, props.focusedReportId] as const, ([isOpen, reportId]) => {
     if (!isOpen) {
         refreshRequestId++
-        opener?.focus()
-        opener = null
         return
     }
-    if (!previous?.[0]) opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     focusedHistoryId.value = reportId
     activeTab.value = reportId ? 'history' : 'peer'
     selectedEntryId.value = defaultEntryId()
     currentPage.value = 1
-    await nextTick()
-    if (props.show) closeButton.value?.focus()
 }, { immediate: true })
 
 watch(() => props.lessonChoices, () => {

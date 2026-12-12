@@ -1,3 +1,4 @@
+import { createPinia, setActivePinia } from 'pinia'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { reactive } from 'vue'
@@ -18,6 +19,7 @@ async function start(query: Record<string, string> = {}) {
   return wrapper
 }
 beforeEach(() => {
+    setActivePinia(createPinia())
   vi.useFakeTimers(); vi.clearAllMocks(); rows = [token]; status = 'pending'
   Object.defineProperty(document, 'hidden', { configurable: true, value: false })
   mocks.get.mockImplementation(async (path: string) => ({ data: path === '/extension/tokens' ? rows : { id: 'pair', status, confirmation_code: status === 'pending' ? '048213' : null, device_name: 'Office browser', expires_at: '2099-01-01T00:00:00Z', extension_origin: token.extension_origin, token_id: 'new-token' } }))

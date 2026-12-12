@@ -31,6 +31,9 @@ export default defineConfig(({ mode }) => {
         workbox: {
           // Rendered per deployment by the nginx entrypoint; a precached copy would go stale.
           globIgnores: ['**/runtime-config.js', '**/robots.txt', '**/sitemap.xml'],
+          // Server routes reached by top-level navigation (OAuth/identity callbacks,
+          // email confirmation, Supabase gateway) must hit the network, not the SPA shell.
+          navigateFallbackDenylist: [/^\/api\//, /^\/auth\/v1\//, /^\/healthz$/],
         },
         manifest: {
           name: 'EduLog',

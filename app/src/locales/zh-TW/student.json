@@ -63,7 +63,8 @@
         "add_btn": "新增聯絡人",
         "delete": "刪除聯絡人",
         "confirm_delete": "確定要刪除此聯絡人嗎？",
-        "delete_confirm": "確定要刪除這位聯絡人嗎？"
+        "delete_confirm": "確定要刪除這位聯絡人嗎？",
+        "added": "已新增聯絡人"
     },
     "schools": {
         "title": "就讀學校",
@@ -99,7 +100,8 @@
         "other": "其他",
         "status_required": "請選擇狀態。",
         "start_date_required": "狀態為在學時，必須填寫開始日期。",
-        "dates_required": "請填寫開始日期與結束日期。"
+        "dates_required": "請填寫開始日期與結束日期。",
+        "added": "已新增學校"
     },
     "management": {
         "title": "學員管理中心",
@@ -328,7 +330,8 @@
             "Quiz Platform": "測驗平台",
             "Discord": "Discord",
             "Other": "其他"
-        }
+        },
+        "added": "已新增帳號資料"
     },
     "actions": "操作",
     "edit": "編輯",

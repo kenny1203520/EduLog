@@ -73,7 +73,7 @@ describe('AiDeidentificationPanel', () => {
         const marks = wrapper.find('[data-test="deid-original"]').findAll('mark')
         expect(marks.map((mark) => mark.attributes('data-kind'))).toEqual(['student', 'organization', 'person'])
         expect(marks.map((mark) => mark.text())).toEqual(['王小明學生', '火箭社機構', 'Kevin Chen人名'])
-        expect(marks[0].classes()).toContain('bg-emerald-100')
+        expect(marks[0].classes()).toContain('bg-brand-muted')
         expect(wrapper.find('[data-test="deid-original"]').text()).toContain('遇到')
         expect(wrapper.find('[data-test="deid-sanitized"]').text()).toBe('[學生A]在[機構A]遇到 [人名A]。')
         const hits = wrapper.find('[data-test="deid-hits"]').findAll('li').map((item) => item.text())

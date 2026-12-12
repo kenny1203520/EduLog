@@ -108,6 +108,13 @@
 | 全部可見班級匯入 | 未啟用 | 跨班級唯讀來源、分頁與可見帳號範圍樣本 |
 | 送出成功確認 | 未啟用，僅待確認 | 成功訊號、目標識別及報告網址一致的可靠樣本 |
 
+### 停用能力的樣本證據
+
+`extension/tests/browser/capability-probe-browser-check.mjs` 以真實擴充功能讀取去識別化樣本，並在 CI `acceptance` 工作執行。結論（2026-12-11）：兩項都不能啟用。
+
+- **全部可見班級匯入**：逐班讀取可以組合。側欄「我的班級梯次」列出的每個班級，都能用現有讀取路徑各自擷取，證據只來自該班頁面。不過「雙師班總覽」列出整個分校的班級並標示各班教師，所以總覽看得到的班級不等於帳號範圍；範圍只能取自側欄選單。實站的班級分頁、選單是否完整列出帳號可見班級、以及跨班同一學生的辨識，都沒有樣本。在取得這些實站唯讀樣本前維持停用。
+- **送出成功確認**：報告表單的 action 帶有報名與報告 ID，目標可以識別。但沒有任何樣本記錄按下「更新課堂紀錄」後原站的回應，例如轉址目標、提示訊息或重新顯示的表單。以猜測製作的回應樣本無法證明成功訊號，因此維持「待確認」。取得實站送出後的回應樣本後，加入 fixtures 並更新上述檢查，再評估是否啟用。
+
 自動測試使用去識別化樣本、隔離資料庫和 mock API，不會向實站提交任何報告、個人資料或簽到。資料庫測試執行新增 migration 與原生報告生命週期，但未取代完整 migration chain／正式 RBAC／真實部署驗收。不要只改 capability flag 就宣稱未驗證能力可用。
 
 測試指令：
@@ -123,7 +130,7 @@ node extension/tests/mapping-memory-browser-check.mjs <playwright/index.mjs>
 
 PGlite 已加入 server 的開發依賴與 lockfile。`web_extension_workspace.mjs` 實際執行 1000118–1000122，涵蓋 SQL 編譯、授權、版本、冪等、有效名單、完成核驗、原生報告生命週期及交易回滾；測試不會修改正式資料庫。此次已通過隔離執行。正式啟用前須在目標資料庫依序套用 migration，確認 `catalog_v1`、`multi_course_import`、`mapping_memory`、`student_enrollment_catalog` 與 `enrollment_reconciliation` 為 true。
 
-瀏覽器測試涵蓋 Chrome／Edge 的 360、390、768、1024、1440px、人工對應／恢復、差異、預填保留、待確認紀錄、整頁溢出與原生 IndexedDB。桌面實際 200% 縮放、完整鍵盤焦點流程及真實側載讀寫仍須另行驗收。
+瀏覽器測試涵蓋 Chrome／Edge 的 360、390、768、1024、1440px、人工對應／恢復、差異、預填保留、待確認紀錄、整頁溢出與原生 IndexedDB。未封裝擴充功能的側載、原生 200% 縮放、純鍵盤焦點流程、短視窗、背景服務重啟及約 600 份報告載入由 `acceptance-browser-check.mjs` 自動檢查（見 `extension/tests/acceptance/ACCEPTANCE-browser-automation.md`）。真實側載後的實站讀寫仍須另行驗收。
 
 ## 1000120 API 相容性
 

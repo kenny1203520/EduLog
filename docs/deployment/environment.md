@@ -41,6 +41,9 @@ The root `.env` key on the left becomes the container variable on the right.
 | `JWT_SECRET` (Supabase) | `SUPABASE_JWT_SECRET` | |
 | `EDULOG_SUPABASE_INTERNAL_URL` (`http://kong:8000`) | `SUPABASE_URL` | |
 | `EDULOG_GOTRUE_INTERNAL_URL` (`http://auth:9999`) | `GOTRUE_INTERNAL_URL` | |
+| `EDULOG_AUTH_PROVIDER_ADMIN_ENABLED` (`false`) | `AUTH_PROVIDER_ADMIN_ENABLED` | |
+| `EDULOG_AUTH_PROVIDER_ALLOWED_ORIGINS` | `AUTH_PROVIDER_ALLOWED_ORIGINS` | |
+| `EDULOG_AUTH_OUTBOUND_OAUTH_ENABLED` (`false`) | `AUTH_OUTBOUND_OAUTH_ENABLED` | also `GOTRUE_OAUTH_SERVER_ENABLED` in `auth` |
 | `EDULOG_SUPABASE_REALTIME_URL` | `SUPABASE_REALTIME_URL` | |
 | `EDULOG_COOKIE_SECURE` (`true`) | `COOKIE_SECURE` | |
 | `NODE_ENV` (`production`) | `NODE_ENV` | |
@@ -61,6 +64,7 @@ These root `.env` keys configure Compose itself (images, ports, mounts, build ar
 |---|---|
 | `EDULOG_PORT` (`4173`) | host port published for the frontend; nginx always listens on 4173 inside the container |
 | `EDULOG_IMAGE_TAG` (`alpha`) | tag of the `edulog`, `edulog-api` and `edulog-presidio` images: an exact version, a channel (`alpha`, `beta`, `rc`) or `latest`. Replaces `EDULOG_API_IMAGE`; `docker-compose.build.yml` builds all three from source instead |
+| `EDULOG_MIGRATE_ALLOW_DRIFT` (`false`) | `db-migrate` service: when `true`, schema differences from `supabase/migrations/schema-manifest.txt` are reported but do not stop the API from starting. Use only while investigating a hand-made change |
 | `EDULOG_SSL_DIR` (`./ssl`) | host directory mounted at `/app/ssl` for TLS certificates |
 | `EDULOG_PROXY_DOMAIN`, `EDULOG_PROXY_UPSTREAM_URL` | passed to the proxy container of the optional Caddy/nginx overlays under `supabase/` |
 | `SUPABASE_PUBLIC_URL` | public Supabase Dashboard/Storage integrations; not passed to the EduLog API |
@@ -104,6 +108,7 @@ Supabase uses more aliases for its own services. For example, `SERVICE_ROLE_KEY`
 | `PRESIDIO_ANALYZER_URL` | | | de-identification is off without it |
 | `OPENAI_SIWC_CLIENT_ID`, `OPENAI_SIWC_CLIENT_SECRET` | | | Sign in with ChatGPT is hidden without them. OpenAI's endpoints are constants in code, not env |
 | `GOTRUE_INTERNAL_URL` | | | optional GoTrue service root for the server-only OAuth authorize/callback bridge; Compose defaults to `http://auth:9999` |
+| `AUTH_PROVIDER_ALLOWED_ORIGINS` | when `AUTH_PROVIDER_ADMIN_ENABLED=true` | | comma-separated exact HTTPS origins of the identity providers (Google, a self-hosted Authentik or Keycloak, ...). Login provider management stays off while it is empty; the settings page names the missing variable |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_ADMIN_EMAIL`, `SMTP_SENDER_NAME` | | `SMTP_PORT=587`, `SMTP_SENDER_NAME=EduLog` | GoTrue Auth mail and API pending-account notices. API notices are off without `SMTP_HOST` and `SMTP_ADMIN_EMAIL`; production must use a verified sender domain |
 | `SYSTEM_OWNER_USER_ID` | for `npm run bootstrap:system-owner` | | uuid; read by that script only |
 

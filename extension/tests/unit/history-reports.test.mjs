@@ -83,12 +83,12 @@ test('history keeps dates in wrapper divs and parses the real assessment columns
  assert.equal(JSON.stringify(r).includes('管理'),false);dom.window.close()
 })
 
-test('attendance action URLs are lookup evidence only and empty rows are classified as unfilled',async()=>{
+test('a lone attendance action names its report without following it, and empty rows are classified as unfilled',async()=>{
  const {api,pages,calls,dom}=fixture()
  const html=`<div id="page-body"><div class="content"><div id="admission-data"><ul><li><strong>學生：</strong><a href="/students/9981">林同學</a></li><li><strong>課程名稱：</strong>菁英_Python程式開發班(dt-python)</li></ul></div><table><thead><tr><th>堂次</th><th>日期</th><th>啟用進度</th><th>課程進度</th><th>出席狀況</th><th>學習評估</th><th>寄送時未填寫</th></tr></thead><tbody><tr><td>2</td><td><div>2026-10-24</div></td><td colspan="2"></td><td><a href="/dt/admissions/lesson_reports/attendance_status?report_ids%5B%5D=6422189&amp;type=1">設為不出席</a></td><td colspan="2"></td></tr></tbody></table></div></div>`
  pages.set('/dt_admissions/301',html)
  const [record]=await api.readHistory('/dt_admissions/301')
- assert.equal(record.sourceRowType,'unfilled');assert.equal(record.source_id,null);assert.equal(record.sourceLookupReportId,'6422189');assert.equal(record.data.attendance_status,undefined);assert.equal(record.sourceFields.length,0)
+ assert.equal(record.sourceRowType,'unfilled');assert.equal(record.source_id,'6422189');assert.equal(record.sourceReportIdFromAttendanceAction,true);assert.equal(record.sourceLookupReportId,'6422189');assert.equal(record.data.attendance_status,undefined);assert.equal(record.sourceFields.length,0)
  assert.equal(calls.length,1,'the lookup action is never followed and no guessed editor request is made')
  dom.window.close()
 })
