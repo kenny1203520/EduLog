@@ -1,8 +1,8 @@
 import { createHash, createPublicKey } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { posix } from 'node:path'
+import { dirname, join, posix } from 'node:path'
 import { safePath, zipFiles, unzipFiles } from './archive.mjs'
 import { assertNoSecrets } from './secrets.mjs'
 import { repoRoot } from './paths.mjs'
@@ -15,7 +15,20 @@ const gitExecutable = process.platform === 'win32' ? 'C:\\Program Files\\Git\\cm
 const gitOptions = { cwd: repoRoot, maxBuffer: 20 * 1024 * 1024, shell: false }
 const requireToolDependency = createRequire(import.meta.url)
 
+function assertLexerVersion() {
+  const pinned = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).devDependencies?.['es-module-lexer']
+  let directory = dirname(requireToolDependency.resolve('es-module-lexer'))
+  while (!existsSync(join(directory, 'package.json')) || JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8')).name !== 'es-module-lexer') {
+    const parent = dirname(directory)
+    if (parent === directory) throw new Error('Cannot locate the installed es-module-lexer package')
+    directory = parent
+  }
+  const installed = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8')).version
+  if (installed !== pinned) throw new Error(`es-module-lexer ${installed} is installed but ${pinned} is required (${directory}). Run "npm install" at the repository root.`)
+}
+
 function moduleReferences(source, name) {
+  assertLexerVersion()
   const { parse } = requireToolDependency('es-module-lexer')
   const [imports] = parse(source, name)
   return imports.filter(entry => entry.type !== 'import-meta').map(entry => {
