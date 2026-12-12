@@ -30,7 +30,7 @@ Settings, for the `db-migrate` service or when you run the script yourself:
 
 | Variable | Effect |
 | --- | --- |
-| `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` | Connection (Compose fills them in from `.env`) |
+| `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` | Connection (Compose fills them in from `.env`; `PGUSER` comes from `EDULOG_MIGRATE_USER`, default `supabase_admin`). The role must own the objects in `public` or be able to act as their owner. Otherwise the runner stops at once and names the owner |
 | `EDULOG_MIGRATE_VERIFY_ONLY=true` | Apply nothing; list pending files and check the schema |
 | `EDULOG_MIGRATE_ALLOW_DRIFT=true` | Report schema differences but do not fail. Only for investigating a hand-made change |
 
@@ -43,6 +43,7 @@ docker compose logs db-migrate
 ## Upgrading
 
 - **From v2.0.0-alpha.12**: take a backup, pull the new release and start it. The runner adopts the database as described above.
+- **A database that is not fully at v2.0.0-alpha.12**: the runner decides by comparing the schema, not by one column, so a database that has some recent changes but lacks older ones is refused with `refusing to adopt` and a list of differences (`-` missing, `+` extra). Missing tables, policies or function bodies mean older chain files were never applied. Bring it up to the v2.0.0-alpha.12 chain as described in the next item, then start the new release. Nothing is recorded or adopted until the schema matches.
 - **From a release before v2.0.0-alpha.12**: the runner refuses this database. First upgrade it with the v2.0.0-alpha.12 chain. Check out the `v2.0.0-alpha.12` tag and apply the `supabase/migrations/*.sql` files from there that the database does not have yet, following that tag's `supabase/migrations/README.md`. Then start the new release.
 - **Moving to a new server**: restore the backup on the new server (the roles from `pg_dumpall --roles-only`, then the `pg_dump` of the database) and start the new release there. CI runs exactly this path with seeded data.
 
