@@ -382,6 +382,31 @@ test('a previous admission is made a source enrollment before preview and never 
   assert.equal(rows.some(row=>row.record.kind==='history_report'),false)
   assert.match([...(f.work.needs||[]),failure?.message||''].join(' '),/原站報名/)
 })
+test('the next round of a new student carries its source enrollment reports without adding it to this class',async()=>{
+  const item=historyItem('history','history-previous',{data:{enrollment_id:'source-enrollment',report_date:'2026-10-04',content:'earlier class'},includedFields:['content']})
+  const f=classifiedHistoryFixture([item],{continuationMode:true,completedSourceKeys:['student:student-source']}),order=[]
+  f.work.snapshot.records[0].sourcePreviousAdmission=true
+  f.context.mappingController.studentSelect=()=>({value:'new'})
+  // The round that created the student is done; ensureSourceEnrollments now made the classless enrollment.
+  f.context.mappingController.ensureSourceEnrollments=async()=>{order.push('ensure');f.controls['enrollment-301'].value='source-enrollment';f.context.context.enrollments.push({id:'source-enrollment',class_session_id:null});return ['301']}
+  f.controls['enrollment-301'].value='new'
+  await f.preview()
+  assert.deepEqual(order,['ensure'])
+  const rows=f.work.batches.flatMap(batch=>batch.rows)
+  assert.equal(rows.some(row=>row.record.kind==='enrollment'),false)
+  assert.equal(rows.some(row=>row.record.kind==='student'),false,'the student was saved in the earlier round')
+  assert.deepEqual(rows.filter(row=>row.record.kind==='history_report').map(row=>row.record.data.enrollment_id),['source-enrollment'])
+  assert.doesNotMatch((f.work.needs||[]).join(' '),/原站報名/)
+})
+test('a finished round starts the next one only when a new student now has a pending source enrollment',async()=>{
+  const continueScript=script.slice(script.indexOf('async function continueSourceEnrollments()'),script.indexOf('async function refreshImportCheckpoint()'))
+  for(const [pending,expected] of [[[],[]],[['301'],['flow:import','mapping','issues','preview:false','notice']]]){
+    const calls=[],context=vm.createContext({work:{snapshot:{records:[]}},activeStages:{import:3},mappingController:{pendingSourceEnrollments:()=>pending},flow:v=>calls.push('flow:'+v),mappingView:async()=>calls.push('mapping'),renderHistoryIssues:()=>calls.push('issues'),preview:async reuse=>calls.push('preview:'+reuse),notice:()=>calls.push('notice')})
+    vm.runInContext(continueScript,context);await context.continueSourceEnrollments()
+    assert.deepEqual(calls,expected)
+    if(pending.length){assert.equal(context.work.continuationMode,true);assert.equal(context.activeStages.import,2)}
+  }
+})
 test('server round metadata is merged with the current local checkpoint instead of replacing it',()=>{
   const roundsScript=script.slice(script.indexOf('function roundImportSummary('),script.indexOf('function renderImportOutcome('))
   const work={jobId:'current-job',submissionRoundNo:2,status:'stale',done:1,batchCount:3,appliedBatchKeys:['local-applied'],batchSummaries:{'local-applied':{course:{added:2}}},submissionRounds:[{roundNo:1,jobId:'old-job',appliedBatchKeys:['old-applied'],batchSummaries:{student:{added:1}}},{roundNo:2,jobId:'current-job',status:'previewed',done:0,batchCount:0,appliedBatchKeys:[],batchSummaries:{}}]}

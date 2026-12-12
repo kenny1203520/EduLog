@@ -9,6 +9,7 @@
     "verify-package": "node ../scripts/extension/package.mjs --verify",
     "scan-secrets": "node ../scripts/extension/secrets.mjs",
     "test:release": "node --test ../scripts/extension/tests/*.test.mjs",
-    "test:installed": "node tests/browser/installed-browser-check.mjs"
+    "test:installed": "node tests/browser/installed-browser-check.mjs",
+    "test:acceptance": "node tests/browser/acceptance-browser-check.mjs"
   }
 }

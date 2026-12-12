@@ -196,24 +196,32 @@ describe('AiReportPanel', () => {
         const focus = document.body.querySelector<HTMLTextAreaElement>('#ai-settings-body textarea')!
         focus.focus()
 
+        // The browser cancels a modal dialog on Escape unless the keydown's default is prevented.
+        const escape = (target: Element, init: KeyboardEventInit = {}) => {
+            const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...init })
+            target.dispatchEvent(event)
+            if (!event.defaultPrevented) document.body.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }))
+        }
+
         // 注音 / 倉頡: Esc drops the candidate list while composing.
-        focus.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }))
+        escape(focus, { isComposing: true })
         expect(wrapper.emitted('close')).toBeUndefined()
 
         // Inside a field the first Esc only leaves the field…
-        focus.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        escape(focus)
         expect(wrapper.emitted('close')).toBeUndefined()
         expect(document.activeElement).not.toBe(focus)
 
         // …and the next one closes the panel.
-        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+        escape(document.body.querySelector('#ai-panel-title')!)
         expect(wrapper.emitted('close')).toHaveLength(1)
         wrapper.unmount()
     })
 
     // Regression: clicking 長度「短」 focused a visually hidden radio outside the
-    // drawer's scroll area; the browser scrolled the overflow-hidden overlay to
-    // reveal it and the whole drawer slid out of view (looked like it closed).
+    // drawer's scroll area; the browser scrolled the drawer to reveal it and the
+    // whole drawer slid out of view (looked like it closed). The radios must stay
+    // inside their label, and only the body may scroll.
     it('keeps the drawer from being scrolled away when a style option takes focus', async () => {
         service.bootstrap.mockResolvedValue(bootstrap())
         const wrapper = mount(AiReportPanel, { props: { show: true, reportId: 'r1' }, global: { plugins: [i18n] }, attachTo: document.body })
@@ -221,9 +229,8 @@ describe('AiReportPanel', () => {
         document.body.querySelector<HTMLButtonElement>('[data-testid="ai-style-toggle"]')!.click()
         await flushPromises()
 
-        const overlay = document.body.querySelector('[role="dialog"]')!.parentElement!
-        expect(overlay.classList).toContain('overflow-clip')
-        expect(overlay.classList).not.toContain('overflow-hidden')
+        // overflow-clip, not overflow-hidden: a hidden box is still a scroll container.
+        expect(document.body.querySelector('dialog')!.classList).toContain('overflow-clip')
         for (const input of document.body.querySelectorAll<HTMLInputElement>('input[name="ai-tone"], input[name="ai-length"]')) {
             expect(input.classList).toContain('sr-only')
             expect(input.closest('label')!.classList).toContain('relative')

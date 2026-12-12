@@ -3,7 +3,6 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type RouteLocationRaw, type RouteRecordRaw } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import Toast from 'vue-toastification'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import i18n from '@/i18n'
@@ -62,7 +61,7 @@ async function openPage(location: RouteLocationRaw) {
   await router.push(location)
   await router.isReady()
   const Host = defineComponent({ render: () => h(RouterView) })
-  const wrapper = mount(Host, { global: { plugins: [router, i18n, [Toast, {}]] }, attachTo: document.body })
+  const wrapper = mount(Host, { global: { plugins: [router, i18n] }, attachTo: document.body })
   for (let i = 0; i < 6; i += 1) { await flushPromises(); await new Promise(resolve => setTimeout(resolve, 20)) }
   wrapper.unmount()
 }

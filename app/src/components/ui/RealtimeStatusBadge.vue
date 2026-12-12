@@ -56,17 +56,17 @@ function placePopover() {
 const popoverId = `realtime-status-${useId()}`
 
 const dotClass = computed(() => ({
-    live: 'bg-emerald-500',
+    live: 'bg-brand-500',
     connecting: 'bg-sky-500 motion-safe:animate-pulse',
     warning: 'bg-amber-500 motion-safe:animate-pulse',
-    paused: 'bg-gray-400'
+    paused: 'bg-line-strong'
 }[props.tone]))
 
 const badgeClass = computed(() => ({
-    live: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+    live: 'border-brand-200 bg-brand-soft text-brand-ink',
     connecting: 'border-sky-200 bg-sky-50 text-sky-800',
     warning: 'border-amber-200 bg-amber-50 text-amber-900',
-    paused: 'border-gray-200 bg-gray-50 text-gray-700'
+    paused: 'border-line bg-surface text-ink-muted'
 }[props.tone]))
 
 function onDocumentPointer(event: PointerEvent) {
@@ -98,7 +98,7 @@ onBeforeUnmount(() => { open.value = false })
 <template>
     <div ref="root" class="relative inline-flex">
         <button type="button"
-            class="inline-flex h-9 min-w-[8.5rem] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            class="inline-flex h-9 min-w-[8.5rem] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             :class="badgeClass"
             :aria-label="statusLabel"
             :aria-expanded="open"
@@ -113,12 +113,12 @@ onBeforeUnmount(() => { open.value = false })
         <div v-if="open" ref="popover" :id="popoverId" role="dialog" :aria-label="statusLabel"
             :class="popoverLeft === null ? (align === 'start' ? 'left-0' : 'right-0') : ''"
             :style="popoverLeft === null ? undefined : { left: `${popoverLeft}px` }"
-            class="absolute top-full z-40 mt-2 w-72 max-w-[calc(100vw-1rem)] rounded-2xl border border-gray-200 bg-white p-4 text-left text-sm shadow-xl">
-            <p class="font-bold text-gray-900">{{ message }}</p>
-            <p v-if="note" class="mt-1 text-xs text-gray-600">{{ note }}</p>
-            <p v-if="detail" class="mt-2 break-words text-xs text-gray-600">{{ detail }}</p>
+            class="absolute top-full z-40 mt-2 w-72 max-w-[calc(100vw-1rem)] rounded-2xl border border-line bg-surface-raised p-4 text-left text-sm shadow-xl">
+            <p class="font-bold text-ink">{{ message }}</p>
+            <p v-if="note" class="mt-1 text-xs text-ink-muted">{{ note }}</p>
+            <p v-if="detail" class="mt-2 break-words text-xs text-ink-muted">{{ detail }}</p>
             <button v-if="canRetry" type="button" :disabled="busy"
-                class="mt-3 min-h-[44px] w-full cursor-pointer rounded-xl border border-gray-200 bg-white px-3 text-sm font-bold text-gray-800 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
+                class="mt-3 min-h-[44px] w-full cursor-pointer rounded-xl border border-line bg-surface-raised px-3 text-sm font-bold text-ink transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
                 @click="emit('retry')">
                 {{ retryLabel }}
             </button>

@@ -10,12 +10,14 @@ All tokens live in `app/src/style.css` under `@theme`. Use the semantic tokens f
 | --- | --- | --- | --- |
 | `surface` | page background | #F7FAF9 | #0B1615 |
 | `surface-raised` | cards, dialogs | #FFFFFF | #13211F |
+| `surface-muted` | chips, table headers, hover fills | #F1F5F9 | #1C2C29 |
 | `ink` | body text | #0F172A | #E7F0EE |
 | `ink-muted` | secondary text | #475569 | #A7BAB7 |
 | `line` | decorative dividers only | #E2E8F0 | #24332F |
 | `line-strong` | form control borders (3:1) | #64748B | #6B807D |
 | `brand-ink` | brand-colored text and links | #0F766E | #5EEAD4 |
 | `brand-soft` | tinted backgrounds, chips | #F0FDFA | #123A36 |
+| `brand-muted` | stronger tint, selected or hovered brand chips | #CCFBF1 | #17504A |
 | `accent` / `accent-hover` | the one primary action per view, white text | #C2410C / #9A3412 | same |
 | `accent-ink` | orange text | #C2410C | #FDBA74 |
 | `danger-ink` | error text | #B91C1C | #FCA5A5 |
@@ -29,21 +31,23 @@ Contrast rules that the scale alone does not give you:
 
 ## How to migrate a file
 
-1. Run the codemod. It renames `emerald-*` and `teal-*` to `brand-*` (same shade), is idempotent, and prints the classes to check by hand:
+1. Run the token codemod. It renames `emerald-*` and `teal-*` to `brand-*` (same shade), then maps raw grays and brand tints to semantic tokens by role (`bg-white` → `bg-surface-raised`, `bg-gray-100` → `bg-surface-muted`, `text-gray-900` → `text-ink`, `text-gray-500` → `text-ink-muted`, `border-gray-100` → `border-line`, `bg-emerald-50` → `bg-brand-soft`, field borders → `border-line-strong`). It is idempotent and prints the classes to check by hand. The full mapping is at the top of the script.
 
    ```sh
-   node scripts/brand-codemod.mjs app/src/views/HomeView.vue app/src/layouts/MainLayout.vue
+   node scripts/token-codemod.mjs app/src/views/HomeView.vue app/src/layouts/MainLayout.vue
    ```
 
-2. Fix every line the codemod lists under "Check by hand".
-3. Replace raw grays with semantic tokens where the element is a surface or text (`bg-white` → `bg-surface-raised`, `text-gray-900` → `text-ink`, `text-gray-500` → `text-ink-muted`, `border-gray-100` → `border-line`). This is what makes dark mode possible later.
+2. Fix every line the codemod lists under "Check by hand": light text and dark fills are left alone because they usually sit on a dark element (a tooltip, a toast) that looks the same in both themes.
+3. Run the accessibility gate (`npm run build --prefix app && node scripts/release/app-a11y-browser.mjs`); `A11Y_DETAILS=color-contrast` prints the failing elements.
 4. Check the view in the browser at 375 px and 1280 px, and tick it off below.
 
 Migrate one directory per pull request so each review stays small.
 
-## Last step: dark mode for the whole app
+## Dark mode for the whole app
 
-Dark values apply only where `<html data-theme="auto">` is set. The router sets it for routes with `meta.themeAuto`. When every file below is ticked, set `themeAuto` on the signed-in routes (or set the attribute unconditionally), then check the editor, calendar and dialogs in dark mode.
+Dark values apply where `data-theme="auto"` is set. `app/index.html` puts it on `<html>`, so every page follows the OS color scheme, and the `color-scheme` meta tag lets the browser paint the first frame in that scheme before any script runs (no light flash on a dark system). The accessibility gate scans every route in light and dark.
+
+Still raw: status hues (`red`, `rose`, `amber`, `blue`, `indigo`, `sky`, `purple`). Self-contained chips (`bg-amber-50 text-amber-700`) stay readable in dark mode, but status text placed straight on a surface is below 4.5:1 there. Move those to tokens next.
 
 ## Legal templates
 
@@ -55,138 +59,138 @@ Generated with `grep -rcE "(emerald|teal)-[0-9]" app/src --include=*.vue` on 202
 
 ### components/classroom
 
-- [ ] `app/src/components/classroom/AttendanceCopyTemplateModal.vue` (2)
-- [ ] `app/src/components/classroom/ClassHeldCard.vue` (2)
-- [ ] `app/src/components/classroom/ClassroomManagementPanel.vue` (8)
-- [ ] `app/src/components/classroom/ClassroomRoleAssignmentsPanel.vue` (9)
-- [ ] `app/src/components/classroom/MakeupStudentModal.vue` (8)
-- [ ] `app/src/components/classroom/OccurrenceNavigatorCard.vue` (1)
-- [ ] `app/src/components/classroom/QuickAttendancePanel.vue` (10)
-- [ ] `app/src/components/classroom/SessionHeader.vue` (3)
-- [ ] `app/src/components/classroom/StudentFilterBar.vue` (2)
-- [ ] `app/src/components/classroom/StudentRosterPanel.vue` (13)
-- [ ] `app/src/components/classroom/TeacherAssignmentModal.vue` (11)
-- [ ] `app/src/components/classroom/TeacherAttendanceCard.vue` (5)
-- [ ] `app/src/components/classroom/TransferredOutStudents.vue` (1)
+- [x] `app/src/components/classroom/AttendanceCopyTemplateModal.vue` (2)
+- [x] `app/src/components/classroom/ClassHeldCard.vue` (2)
+- [x] `app/src/components/classroom/ClassroomManagementPanel.vue` (8)
+- [x] `app/src/components/classroom/ClassroomRoleAssignmentsPanel.vue` (9)
+- [x] `app/src/components/classroom/MakeupStudentModal.vue` (8)
+- [x] `app/src/components/classroom/OccurrenceNavigatorCard.vue` (1)
+- [x] `app/src/components/classroom/QuickAttendancePanel.vue` (10)
+- [x] `app/src/components/classroom/SessionHeader.vue` (3)
+- [x] `app/src/components/classroom/StudentFilterBar.vue` (2)
+- [x] `app/src/components/classroom/StudentRosterPanel.vue` (13)
+- [x] `app/src/components/classroom/TeacherAssignmentModal.vue` (11)
+- [x] `app/src/components/classroom/TeacherAttendanceCard.vue` (5)
+- [x] `app/src/components/classroom/TransferredOutStudents.vue` (1)
 
 ### components/copy-template
 
-- [ ] `app/src/components/copy-template/CopyTemplateEditorModal.vue` (16)
+- [x] `app/src/components/copy-template/CopyTemplateEditorModal.vue` (16)
 
 ### components/enrollment
 
-- [ ] `app/src/components/enrollment/ClassTimeline.vue` (2)
-- [ ] `app/src/components/enrollment/EnrollStudentModal.vue` (7)
-- [ ] `app/src/components/enrollment/KodingCodeCheckModal.vue` (1)
-- [ ] `app/src/components/enrollment/PlacementBadge.vue` (1)
-- [ ] `app/src/components/enrollment/SingleLessonTransferHistoryModal.vue` (8)
-- [ ] `app/src/components/enrollment/TransferReportConflictModal.vue` (5)
+- [x] `app/src/components/enrollment/ClassTimeline.vue` (2)
+- [x] `app/src/components/enrollment/EnrollStudentModal.vue` (7)
+- [x] `app/src/components/enrollment/KodingCodeCheckModal.vue` (1)
+- [x] `app/src/components/enrollment/PlacementBadge.vue` (1)
+- [x] `app/src/components/enrollment/SingleLessonTransferHistoryModal.vue` (8)
+- [x] `app/src/components/enrollment/TransferReportConflictModal.vue` (5)
 
 ### components/occurrence
 
-- [ ] `app/src/components/occurrence/OccurrenceCalendar.vue` (10)
+- [x] `app/src/components/occurrence/OccurrenceCalendar.vue` (10)
 
 ### components/report
 
-- [ ] `app/src/components/report/ConflictModal.vue` (32)
-- [ ] `app/src/components/report/PanelOccurrenceBar.vue` (1)
-- [ ] `app/src/components/report/ReportAttendanceSection.vue` (1)
-- [ ] `app/src/components/report/ReportEditor.vue` (15)
-- [ ] `app/src/components/report/ReportLessonEntriesEditor.vue` (1)
-- [ ] `app/src/components/report/ReportReferencePanel.vue` (1)
-- [ ] `app/src/components/report/ReportTemplateManagerModal.vue` (2)
-- [ ] `app/src/components/report/ReportVersionHistoryModal.vue` (11)
-- [ ] `app/src/components/report/UnscheduledReportDialog.vue` (8)
-- [ ] `app/src/components/report/ai/AiGenerateSettings.vue` (11)
-- [ ] `app/src/components/report/ai/AiHistoryList.vue` (3)
-- [ ] `app/src/components/report/ai/AiNotice.vue` (2)
-- [ ] `app/src/components/report/ai/AiReportPanel.vue` (9)
-- [ ] `app/src/components/report/ai/AiResultView.vue` (8)
-- [ ] `app/src/components/report/ai/AiSectionCard.vue` (3)
-- [ ] `app/src/components/report/ai/AiSourcePicker.vue` (6)
+- [x] `app/src/components/report/ConflictModal.vue` (32)
+- [x] `app/src/components/report/PanelOccurrenceBar.vue` (1)
+- [x] `app/src/components/report/ReportAttendanceSection.vue` (1)
+- [x] `app/src/components/report/ReportEditor.vue` (15)
+- [x] `app/src/components/report/ReportLessonEntriesEditor.vue` (1)
+- [x] `app/src/components/report/ReportReferencePanel.vue` (1)
+- [x] `app/src/components/report/ReportTemplateManagerModal.vue` (2)
+- [x] `app/src/components/report/ReportVersionHistoryModal.vue` (11)
+- [x] `app/src/components/report/UnscheduledReportDialog.vue` (8)
+- [x] `app/src/components/report/ai/AiGenerateSettings.vue` (11)
+- [x] `app/src/components/report/ai/AiHistoryList.vue` (3)
+- [x] `app/src/components/report/ai/AiNotice.vue` (2)
+- [x] `app/src/components/report/ai/AiReportPanel.vue` (9)
+- [x] `app/src/components/report/ai/AiResultView.vue` (8)
+- [x] `app/src/components/report/ai/AiSectionCard.vue` (3)
+- [x] `app/src/components/report/ai/AiSourcePicker.vue` (6)
 
 ### components/settings
 
-- [ ] `app/src/components/settings/AccountApprovalPanel.vue` (7)
-- [ ] `app/src/components/settings/AuditLogPanel.vue` (18)
-- [ ] `app/src/components/settings/DashboardScheduleModeEditor.vue` (3)
-- [ ] `app/src/components/settings/DashboardScheduleVisibilitySettings.vue` (1)
-- [ ] `app/src/components/settings/FactorChallenge.vue` (3)
-- [ ] `app/src/components/settings/IncompleteReportNotificationSettings.vue` (1)
-- [ ] `app/src/components/settings/LinkedIdentities.vue` (4)
-- [ ] `app/src/components/settings/LoginProviders.vue` (2)
-- [ ] `app/src/components/settings/OutboundOAuthClients.vue` (2)
-- [ ] `app/src/components/settings/PlatformTeachingRoleAssignmentsPanel.vue` (6)
-- [ ] `app/src/components/settings/RolePermissionEditor.vue` (6)
-- [ ] `app/src/components/settings/ScopedRolePolicyEditor.vue` (2)
-- [ ] `app/src/components/settings/SystemSettingsPanel.vue` (5)
-- [ ] `app/src/components/settings/WebExtensionIntegrations.vue` (2)
-- [ ] `app/src/components/settings/ai/AiAdminPanel.vue` (9)
-- [ ] `app/src/components/settings/ai/AiCredentialList.vue` (8)
-- [ ] `app/src/components/settings/ai/AiDeidentificationPanel.vue` (16)
-- [ ] `app/src/components/settings/ai/AiQuotaSettings.vue` (2)
-- [ ] `app/src/components/settings/ai/AiUsagePanel.vue` (4)
-- [ ] `app/src/components/settings/ai/ModelPicker.vue` (1)
-- [ ] `app/src/components/settings/ai/MyAiCredentials.vue` (3)
-- [ ] `app/src/components/settings/security/AuthMethodRow.vue` (2)
-- [ ] `app/src/components/settings/security/EnrollFactorDialog.vue` (4)
-- [ ] `app/src/components/settings/security/ProviderIcon.vue` (1)
-- [ ] `app/src/components/settings/security/RecoveryCodesPanel.vue` (1)
+- [x] `app/src/components/settings/AccountApprovalPanel.vue` (7)
+- [x] `app/src/components/settings/AuditLogPanel.vue` (18)
+- [x] `app/src/components/settings/DashboardScheduleModeEditor.vue` (3)
+- [x] `app/src/components/settings/DashboardScheduleVisibilitySettings.vue` (1)
+- [x] `app/src/components/settings/FactorChallenge.vue` (3)
+- [x] `app/src/components/settings/IncompleteReportNotificationSettings.vue` (1)
+- [x] `app/src/components/settings/LinkedIdentities.vue` (4)
+- [x] `app/src/components/settings/LoginProviders.vue` (2)
+- [x] `app/src/components/settings/OutboundOAuthClients.vue` (2)
+- [x] `app/src/components/settings/PlatformTeachingRoleAssignmentsPanel.vue` (6)
+- [x] `app/src/components/settings/RolePermissionEditor.vue` (6)
+- [x] `app/src/components/settings/ScopedRolePolicyEditor.vue` (2)
+- [x] `app/src/components/settings/SystemSettingsPanel.vue` (5)
+- [x] `app/src/components/settings/WebExtensionIntegrations.vue` (2)
+- [x] `app/src/components/settings/ai/AiAdminPanel.vue` (9)
+- [x] `app/src/components/settings/ai/AiCredentialList.vue` (8)
+- [x] `app/src/components/settings/ai/AiDeidentificationPanel.vue` (16)
+- [x] `app/src/components/settings/ai/AiQuotaSettings.vue` (2)
+- [x] `app/src/components/settings/ai/AiUsagePanel.vue` (4)
+- [x] `app/src/components/settings/ai/ModelPicker.vue` (1)
+- [x] `app/src/components/settings/ai/MyAiCredentials.vue` (3)
+- [x] `app/src/components/settings/security/AuthMethodRow.vue` (2)
+- [x] `app/src/components/settings/security/EnrollFactorDialog.vue` (4)
+- [x] `app/src/components/settings/security/ProviderIcon.vue` (1)
+- [x] `app/src/components/settings/security/RecoveryCodesPanel.vue` (1)
 
 ### components/student
 
-- [ ] `app/src/components/student/StudentContacts.vue` (21)
-- [ ] `app/src/components/student/StudentCredentials.vue` (17)
-- [ ] `app/src/components/student/StudentEnrollments.vue` (14)
-- [ ] `app/src/components/student/StudentMainDetails.vue` (11)
-- [ ] `app/src/components/student/StudentSchools.vue` (22)
-- [ ] `app/src/components/student/StudentSuspensions.vue` (18)
+- [x] `app/src/components/student/StudentContacts.vue` (21)
+- [x] `app/src/components/student/StudentCredentials.vue` (17)
+- [x] `app/src/components/student/StudentEnrollments.vue` (14)
+- [x] `app/src/components/student/StudentMainDetails.vue` (11)
+- [x] `app/src/components/student/StudentSchools.vue` (22)
+- [x] `app/src/components/student/StudentSuspensions.vue` (18)
 
 ### components/teacher
 
-- [ ] `app/src/components/teacher/TeacherAccountLinkDialog.vue` (2)
-- [ ] `app/src/components/teacher/TeacherAssignmentsSection.vue` (5)
-- [ ] `app/src/components/teacher/TeacherDetailPane.vue` (10)
-- [ ] `app/src/components/teacher/TeacherFormDialog.vue` (13)
-- [ ] `app/src/components/teacher/TeacherListTable.vue` (12)
+- [x] `app/src/components/teacher/TeacherAccountLinkDialog.vue` (2)
+- [x] `app/src/components/teacher/TeacherAssignmentsSection.vue` (5)
+- [x] `app/src/components/teacher/TeacherDetailPane.vue` (10)
+- [x] `app/src/components/teacher/TeacherFormDialog.vue` (13)
+- [x] `app/src/components/teacher/TeacherListTable.vue` (12)
 
 ### components/ui
 
-- [ ] `app/src/components/ui/AppDialog.vue` (1)
-- [ ] `app/src/components/ui/BaseCalendar.vue` (7)
-- [ ] `app/src/components/ui/BaseDatePicker.vue` (3)
-- [ ] `app/src/components/ui/BaseDropdown.vue` (5)
-- [ ] `app/src/components/ui/BasePageHeader.vue` (3)
-- [ ] `app/src/components/ui/CapacityProgressBar.vue` (5)
-- [ ] `app/src/components/ui/ConfirmModal.vue` (2)
-- [ ] `app/src/components/ui/Pagination.vue` (2)
-- [ ] `app/src/components/ui/RatingInput.vue` (3)
-- [ ] `app/src/components/ui/RealtimeStatusBadge.vue` (4)
-- [ ] `app/src/components/ui/SearchableSelect.vue` (5)
-- [ ] `app/src/components/ui/ToggleSwitch.vue` (2)
+- [x] `app/src/components/ui/AppDialog.vue` (1)
+- [x] `app/src/components/ui/BaseCalendar.vue` (7)
+- [x] `app/src/components/ui/BaseDatePicker.vue` (3)
+- [x] `app/src/components/ui/BaseDropdown.vue` (5)
+- [x] `app/src/components/ui/BasePageHeader.vue` (3)
+- [x] `app/src/components/ui/CapacityProgressBar.vue` (5)
+- [x] `app/src/components/ui/ConfirmModal.vue` (2)
+- [x] `app/src/components/ui/Pagination.vue` (2)
+- [x] `app/src/components/ui/RatingInput.vue` (3)
+- [x] `app/src/components/ui/RealtimeStatusBadge.vue` (4)
+- [x] `app/src/components/ui/SearchableSelect.vue` (5)
+- [x] `app/src/components/ui/ToggleSwitch.vue` (2)
 
 ### layouts
 
-- [ ] `app/src/layouts/MainLayout.vue` (32)
+- [x] `app/src/layouts/MainLayout.vue` (32)
 
 ### views
 
-- [ ] `app/src/views/AboutView.vue` (2)
-- [ ] `app/src/views/AccountDisabledView.vue` (1)
-- [ ] `app/src/views/AccountPendingView.vue` (1)
-- [ ] `app/src/views/ChangelogView.vue` (5)
-- [ ] `app/src/views/ClassroomManagementView.vue` (42)
-- [ ] `app/src/views/CourseManagementView.vue` (26)
-- [ ] `app/src/views/ForgotPasswordView.vue` (6)
-- [ ] `app/src/views/GlobalIncompleteReportsView.vue` (27)
-- [ ] `app/src/views/HolidayManagementView.vue` (33)
-- [ ] `app/src/views/HomeView.vue` (17)
-- [ ] `app/src/views/OutboundOAuthConsentView.vue` (2)
-- [ ] `app/src/views/SessionDetailsView.vue` (9)
-- [ ] `app/src/views/SetPasswordView.vue` (5)
-- [ ] `app/src/views/SettingsView.vue` (10)
-- [ ] `app/src/views/StudentAllReportsView.vue` (6)
-- [ ] `app/src/views/StudentManagementView.vue` (15)
-- [ ] `app/src/views/StudentProfileView.vue` (3)
-- [ ] `app/src/views/StudentReportsView.vue` (20)
-- [ ] `app/src/views/TeacherManagementView.vue` (7)
+- [x] `app/src/views/AboutView.vue` (2)
+- [x] `app/src/views/AccountDisabledView.vue` (1)
+- [x] `app/src/views/AccountPendingView.vue` (1)
+- [x] `app/src/views/ChangelogView.vue` (5)
+- [x] `app/src/views/ClassroomManagementView.vue` (42)
+- [x] `app/src/views/CourseManagementView.vue` (26)
+- [x] `app/src/views/ForgotPasswordView.vue` (6)
+- [x] `app/src/views/GlobalIncompleteReportsView.vue` (27)
+- [x] `app/src/views/HolidayManagementView.vue` (33)
+- [x] `app/src/views/HomeView.vue` (17)
+- [x] `app/src/views/OutboundOAuthConsentView.vue` (2)
+- [x] `app/src/views/SessionDetailsView.vue` (9)
+- [x] `app/src/views/SetPasswordView.vue` (5)
+- [x] `app/src/views/SettingsView.vue` (10)
+- [x] `app/src/views/StudentAllReportsView.vue` (6)
+- [x] `app/src/views/StudentManagementView.vue` (15)
+- [x] `app/src/views/StudentProfileView.vue` (3)
+- [x] `app/src/views/StudentReportsView.vue` (20)
+- [x] `app/src/views/TeacherManagementView.vue` (7)

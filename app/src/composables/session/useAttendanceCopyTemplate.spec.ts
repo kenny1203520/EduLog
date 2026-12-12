@@ -31,9 +31,11 @@ describe('attendance copy template helpers', () => {
     })
 
     it('shows sample names for an empty roster', () => {
-        const groups = groupAttendancePreviewNames(t, [], new Map())
-        expect(groups.present_list).toHaveLength(2)
-        expect(groups.absent_list).toHaveLength(1)
+        const samples: Record<string, string> = { 'classroom.preview_present_names': 'Alex Wang|Emma Chen', 'classroom.preview_absent_names': 'Lily Lin' }
+        const groups = groupAttendancePreviewNames(key => samples[key] ?? key, [], new Map())
+        // Sample names come from the locale, so an English preview shows English names.
+        expect(groups.present_list).toEqual(['Alex Wang', 'Emma Chen'])
+        expect(groups.absent_list).toEqual(['Lily Lin'])
         expect(groups.pending_list).toEqual(['classroom.pending_list'])
     })
 

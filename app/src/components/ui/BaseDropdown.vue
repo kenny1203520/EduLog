@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
+import { useAnchoredMenu } from '@/components/ui/useAnchoredMenu'
+import { vTopLayer } from '@/components/ui/vTopLayer'
 
 interface Option {
     label: string
@@ -35,6 +37,7 @@ const emit = defineEmits(['update:modelValue', 'change'])
 const isOpen = ref(false)
 const placement = ref<'bottom' | 'top'>('bottom')
 const containerRef = ref<HTMLElement | null>(null)
+const menuRef = ref<HTMLElement | null>(null)
 const menuStyle = ref<Record<string, string>>({})
 
 function updatePosition() {
@@ -59,6 +62,9 @@ const selectedOption = computed(() => {
     return props.options.find(opt => opt.value === props.modelValue)
 })
 
+/** What the closed trigger shows. An aria-label must contain it, or speech users cannot say what they see. */
+const triggerText = computed(() => selectedOption.value ? selectedOption.value.label : (props.placeholder))
+
 const themeClasses = computed(() => {
     const themes = {
         indigo: {
@@ -69,25 +75,25 @@ const themeClasses = computed(() => {
             hoverText: 'hover:text-indigo-600'
         },
         emerald: {
-            text: 'text-emerald-600',
-            ring: 'focus:ring-emerald-500/10',
-            bg: 'bg-emerald-50',
-            border: 'border-emerald-50',
-            hoverText: 'hover:text-emerald-600'
+            text: 'text-brand-ink',
+            ring: 'focus:ring-brand-500/10',
+            bg: 'bg-brand-soft',
+            border: 'border-brand-50',
+            hoverText: 'hover:text-brand-ink'
         },
         amber: {
-            text: 'text-amber-600',
+            text: 'text-amber-700',
             ring: 'focus:ring-amber-500/10',
             bg: 'bg-amber-50',
             border: 'border-amber-50',
             hoverText: 'hover:text-amber-600'
         },
         gray: {
-            text: 'text-gray-900',
+            text: 'text-ink',
             ring: 'focus:ring-gray-500/10',
-            bg: 'bg-gray-100',
-            border: 'border-gray-100',
-            hoverText: 'hover:text-gray-900'
+            bg: 'bg-surface-muted',
+            border: 'border-line',
+            hoverText: 'hover:text-ink'
         },
         red: {
             text: 'text-red-600',
@@ -100,57 +106,30 @@ const themeClasses = computed(() => {
     return themes[props.theme]
 })
 
-function toggle() {
-    if (!isOpen.value) {
-        updatePosition()
-        window.addEventListener('scroll', updatePosition, true)
-        window.addEventListener('resize', updatePosition)
-    } else {
-        cleanup()
-    }
-    isOpen.value = !isOpen.value
-}
-
-function close() {
-    cleanup()
-    isOpen.value = false
-}
-
-function cleanup() {
-    window.removeEventListener('scroll', updatePosition, true)
-    window.removeEventListener('resize', updatePosition)
-}
+const { toggle, close, onEscape } = useAnchoredMenu({ isOpen, containerRef, menuRef, updatePosition })
 
 function select(value: any) {
     emit('update:modelValue', value)
     emit('change', value)
     close()
 }
-
-onUnmounted(() => {
-    cleanup()
-})
 </script>
 
 <template>
-    <div class="relative" :class="widthClass" ref="containerRef">
-        <button :id="id" :aria-label="ariaLabel || undefined" @click="toggle" type="button" :disabled="disabled"
-            class="w-full flex items-center justify-between gap-2 font-bold border border-gray-100 rounded-xl px-3 py-2.5 bg-white hover:bg-gray-50 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50"
+    <div class="relative" :class="widthClass" ref="containerRef" @keydown.esc="onEscape">
+        <button :id="id" :aria-label="ariaLabel ? `${ariaLabel}: ${triggerText || $t('common.select_placeholder')}` : undefined" @click="toggle" type="button" :disabled="disabled"
+            class="w-full flex items-center justify-between gap-2 font-bold border border-line rounded-xl px-3 py-2.5 bg-surface-raised hover:bg-surface transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-surface"
             :class="[themeClasses.ring, isOpen ? 'ring-4' : '', fontSizeClass]">
-            <span class="truncate" :class="modelValue !== '' && modelValue !== null && !disabled ? themeClasses.text : 'text-gray-400'">
-                {{ selectedOption ? selectedOption.label : (placeholder || $t('common.select_placeholder')) }}
+            <span class="truncate" :class="modelValue !== '' && modelValue !== null && !disabled ? themeClasses.text : 'text-ink-muted'">
+                {{ triggerText || $t('common.select_placeholder') }}
             </span>
             <svg xmlns="http://www.w3.org/2000/svg" 
-                class="h-3.5 w-3.5 transition-transform duration-300 text-gray-400" 
+                class="h-3.5 w-3.5 transition-transform duration-300 text-ink-muted" 
                 :class="[isOpen ? 'rotate-180' : '', modelValue !== '' && modelValue !== null ? themeClasses.text : '']" 
                 fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
             </svg>
         </button>
-
-        <Teleport to="body">
-            <!-- Overlay to close when clicking outside -->
-            <div v-if="isOpen" class="fixed inset-0 z-[9998]" @click="close"></div>
 
             <transition
                 enter-active-class="transition duration-200 ease-out"
@@ -160,8 +139,8 @@ onUnmounted(() => {
                 leave-from-class="transform scale-100 translate-y-0 opacity-100"
                 :leave-to-class="placement === 'bottom' ? 'transform scale-95 -translate-y-2 opacity-0' : 'transform scale-95 translate-y-2 opacity-0'"
             >
-                <div v-if="isOpen" 
-                    class="p-1.5 bg-white border rounded-2xl shadow-2xl overflow-y-auto no-scrollbar"
+                <div v-if="isOpen" ref="menuRef" v-top-layer popover="manual"
+                    class="top-layer-menu p-1.5 bg-surface-raised text-ink border rounded-2xl shadow-2xl overflow-y-auto no-scrollbar"
                     :style="menuStyle"
                     :class="[
                         themeClasses.border,
@@ -171,7 +150,7 @@ onUnmounted(() => {
                         @click="select(opt.value)"
                         class="px-3 py-2.5 rounded-xl font-bold cursor-pointer transition-colors flex items-center justify-between group"
                         :class="[
-                            modelValue === opt.value ? [themeClasses.bg, themeClasses.text] : ['text-gray-600', 'hover:bg-gray-50', themeClasses.hoverText],
+                            modelValue === opt.value ? [themeClasses.bg, themeClasses.text] : ['text-ink-muted', 'hover:bg-surface', themeClasses.hoverText],
                             fontSizeClass
                         ]">
                         <span class="truncate">{{ opt.label }}</span>
@@ -181,7 +160,6 @@ onUnmounted(() => {
                     </div>
                 </div>
             </transition>
-        </Teleport>
     </div>
 </template>
 

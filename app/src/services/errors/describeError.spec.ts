@@ -40,7 +40,7 @@ describe('describeError', () => {
 
 describe('toastSignature', () => {
     it('treats the same title and message as the same toast', () => {
-        const content = (title: string) => ({ component: {}, props: { title, message: 'Network' } })
+        const content = (title: string) => ({ title, message: 'Network' })
         expect(toastSignature('error', content('Save failed'))).toBe(toastSignature('error', content('Save failed')))
         expect(toastSignature('error', content('Save failed'))).not.toBe(toastSignature('error', content('Load failed')))
         expect(toastSignature('success', 'Saved')).toBe('success:Saved')

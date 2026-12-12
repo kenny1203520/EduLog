@@ -1,6 +1,5 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { ReportTemplateService } from '@/services/report/ReportTemplateService'
 import { useFeedback } from '@/composables/useFeedback'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -89,8 +88,8 @@ interface ReportTemplateManagerOptions {
 /** The user's saved report templates and the manager modal that edits and applies them. */
 export function useReportTemplateManager(options: ReportTemplateManagerOptions) {
     const { t } = useI18n()
-    const toast = useToast()
-    const { errorKey, reportError } = useFeedback()
+    const feedback = useFeedback()
+    const { errorKey, reportError } = feedback
     const authStore = useAuthStore()
 
     const savedTemplates = ref<ReportTemplate[]>([])
@@ -339,7 +338,7 @@ export function useReportTemplateManager(options: ReportTemplateManagerOptions) 
             await loadTemplates()
             selectedTemplateId.value = saved.id || ''
             syncTemplateDraftFromSelection()
-            toast.success(t('report.editor.template_saved'))
+            feedback.success('report.editor.template_saved')
         } catch (error) {
             console.error('Failed to save template draft', error)
             reportError(error, 'report.editor.template_load_error')
@@ -389,7 +388,7 @@ export function useReportTemplateManager(options: ReportTemplateManagerOptions) 
                     savedTemplates.value = savedTemplates.value.filter(item => item.id !== id)
                     selectedTemplateId.value = savedTemplates.value[0]?.id || ''
                     syncTemplateDraftFromSelection()
-                    toast.success(t('report.editor.template_deleted') || 'Template deleted')
+                    feedback.success('report.editor.template_deleted')
                 } catch (error) {
                     console.error('Failed to delete template', error)
                 }

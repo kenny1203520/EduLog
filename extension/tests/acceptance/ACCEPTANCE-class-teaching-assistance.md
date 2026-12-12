@@ -23,3 +23,7 @@
 
 - The synthetic Chrome/Edge browser check was not run because Playwright is not installed in this environment. CSS layout, native styles, responsive behavior at 360, 390, 768, 1024, 1200, 1440 and 1920 CSS pixels, 480px short viewport, 200% zoom, keyboard navigation, dropdown clipping and real extension side-loading remain pending. Automated DOM tests do not establish rendered visibility or pixel geometry.
 - Live Corp pages were not used for writes. Source-site verification remains read-only and pending; no teaching record was submitted.
+
+## Automated since 2026-12-11
+
+Pending items above that concern side-loading, native 200% zoom, keyboard-only use, short viewports, service-worker restarts or the ~600-report load now run in the CI `acceptance` job against de-identified fixtures. See `ACCEPTANCE-browser-automation.md`. Real-site read and write, Edge desktop windows, cross-device resume and the first Chrome Web Store submission remain manual.

@@ -28,3 +28,7 @@
 - 新增資料庫 migration：`1000136_import_preview_diagnostics_and_work_rounds.sql`。部署前應先備份資料庫，依版本順序套用 migration；舊伺服器不提供原因診斷或跨裝置輪次關聯時，介面會保留安全重查能力並提示跨裝置限制。
 - 側載包：`extension/dist/EduLog-Teaching-Tools-0.1.0-stale-import-recovery.zip`。
 - 版本維持 **0.1.0**；未新增 API 端點，仍使用既有工作紀錄與匯入查詢／提交端點。
+
+## 2026-12-11 自動化更新
+
+本文件待驗收項目中，屬於側載、原生 200% 縮放、純鍵盤操作、短視窗、背景服務重啟或約 600 份報告載入者，已改由 CI `acceptance` 工作以去識別化樣本自動檢查，見 `ACCEPTANCE-browser-automation.md`。實站讀寫、Edge 桌面視窗、跨裝置續傳與 Chrome 線上應用程式商店首次提交仍須人工驗收。
