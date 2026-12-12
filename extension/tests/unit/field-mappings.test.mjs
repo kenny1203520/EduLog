@@ -75,3 +75,10 @@ test('lesson stages auto-map only to one lesson with the same sequence in the co
  lessons.push({id:'duplicate',course_id:'courseA',sequence:2})
  assert.ok(mappedReport(record,'courseA',lessons).needs.some(reason=>reason.includes('多個教材候選')))
 })
+
+test('mappable only accepts select fields the server can store mappings for', () => {
+  assert.equal(m.mappable(attendance()), true)
+  assert.equal(m.mappable(select('learning_status', '', [['on_track', '跟得上']])), false)
+  assert.equal(m.mappable({ ...attendance(), internal: true }), false)
+  assert.equal(m.mappable({ key: 'content', type: 'text' }), false)
+})

@@ -392,6 +392,8 @@
     return [...days.values()]
   }
   async function readReport(record, suppliedUrl, confirmedDate) {
+    // Works saved by older versions may hold list rows without sourceFields; the editor form stays the source of truth.
+    if(!Array.isArray(record.sourceFields))record={...record,sourceFields:[]}
     const editPath=path(suppliedUrl||record.data?.external_link),match=editPath.match(/^\/dt_admissions\/(\d+)\/reports\/(\d+)\/edit$/)
     if(!match||match[1]!==record.enrollment_source_id||record.source_id&&match[2]!==record.source_id)throw new Error(tx('編輯連結與來源報名／報告不一致。'))
     if(suppliedUrl){const url=new URL(suppliedUrl,ORIGIN);if(url.origin!==ORIGIN||url.search||url.hash||url.username||url.password)throw new Error(tx('請提供原站完整且沒有查詢參數的報告編輯連結。'))}
@@ -428,7 +430,7 @@
       else if(field.value!==''&&!field.disabled)needs.push(`「${field.label}」需要確認欄位映射`)
     }
     const lesson=saved.fields.find(f=>f.key==='lesson_id'),sourceLessonLabel=lesson?.options.find(o=>o.value===lesson.value)?.label
-    const raw=saved.fields.map(f=>({key:f.key,label:f.label,text:f.options.find(o=>o.value===f.value)?.label||f.value})).filter(f=>f.text!==''&&f.text!==undefined)
+    const raw=saved.fields.map(f=>({key:f.key,label:f.label,text:(f.options||[]).find(o=>o.value===f.value)?.label||f.value})).filter(f=>f.text!==''&&f.text!==undefined)
     const internalField=saved.fields.find(f=>f.key==='class_notes'),internalNotes=internalField?.value??record.sourceInternalNotes??''
     if(internalField&&record.sourceFields.some(f=>f.label==='內部紀錄')&&internalNotes!==record.sourceInternalNotes){sourceFieldConflicts.push({key:'class_notes',label:'內部紀錄',listValue:record.sourceInternalNotes||'空白',editValue:internalNotes||'空白'});needs.push('列表與報告編輯頁的「內部紀錄」不同，請核對原站。')}
     const mergedFields=[...record.sourceFields||[]]

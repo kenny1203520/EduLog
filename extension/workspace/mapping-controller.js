@@ -502,7 +502,7 @@ export function createMappingController(hooks) {
   async function resolveReportFields(record,courseId){
     record.fieldRules=[];record.fieldRuleScope=courseId
     if(!hooks.capabilities?.()?.field_mapping_memory)return
-    const fields=(record.sourceFields||[]).filter(f=>f.type!=='text'&&!f.internal)
+    const fields=(record.sourceFields||[]).filter(globalThis.edulogFieldMappings.mappable)
     if(!fields.length)return
     const response=await api('field-resolve',{source_origin:work().snapshot.sourceOrigin,adapter_version:'orange-apple-v1',items:fields.map(f=>({field_key:f.key,...(f.key==='lesson_id'?{course_id:courseId}:{}),options_signature:globalThis.edulogFieldMappings.signature(f)}))})
     record.fieldRules=response.items||[]
@@ -512,7 +512,7 @@ export function createMappingController(hooks) {
   }
   async function resolveFieldRules(){
     const records=work().snapshot.records.filter(r=>r.kind==='report'&&!r.sourceSkipped&&r.date&&r.date>=work().dateFrom&&r.date<=work().dateTo),references=new Map(),scopeFor=field=>field.key==='lesson_id'?'course':'global',key=(f,course)=>`${scopeFor(f)==='course'?course:'*'}:${f.key}:${globalThis.edulogFieldMappings.signature(f)}`
-    for(const record of records){const course=$(`enrollment-course-${record.enrollment_source_id}`)?.value;record.fieldRuleScope=course;record.fieldRules=[];if(!course||course==='new')continue;for(const field of record.sourceFields||[])if(field.type!=='text'&&!field.internal)references.set(key(field,course),{field_key:field.key,...(scopeFor(field)==='course'?{course_id:course}:{}),options_signature:globalThis.edulogFieldMappings.signature(field)})}
+    for(const record of records){const course=$(`enrollment-course-${record.enrollment_source_id}`)?.value;record.fieldRuleScope=course;record.fieldRules=[];if(!course||course==='new')continue;for(const field of record.sourceFields||[])if(globalThis.edulogFieldMappings.mappable(field))references.set(key(field,course),{field_key:field.key,...(scopeFor(field)==='course'?{course_id:course}:{}),options_signature:globalThis.edulogFieldMappings.signature(field)})}
     const items=[...references.values()],rules=[]
     if(hooks.capabilities?.()?.field_mapping_memory)for(let i=0;i<items.length;i+=50){const response=await api('field-resolve',{source_origin:work().snapshot.sourceOrigin,adapter_version:'orange-apple-v1',items:items.slice(i,i+50)});rules.push(...response.items||[])}
     const lessonIds=new Set()
@@ -522,7 +522,7 @@ export function createMappingController(hooks) {
   async function resolveReportFieldRules(record,courseId){
     record.fieldRuleScope=courseId;record.fieldRules=[]
     if(!courseId||courseId==='new')return
-    const fields=(record.sourceFields||[]).filter(f=>f.type!=='text'&&!f.internal&&f.key!=='learning_status'),scopeFor=field=>field.key==='lesson_id'?'course':'global',items=[...new Map(fields.map(f=>[`${scopeFor(f)==='course'?courseId:'*'}:${f.key}:${globalThis.edulogFieldMappings.signature(f)}`,{field_key:f.key,...(scopeFor(f)==='course'?{course_id:courseId}:{}),options_signature:globalThis.edulogFieldMappings.signature(f)}])).values()],rules=[]
+    const fields=(record.sourceFields||[]).filter(globalThis.edulogFieldMappings.mappable),scopeFor=field=>field.key==='lesson_id'?'course':'global',items=[...new Map(fields.map(f=>[`${scopeFor(f)==='course'?courseId:'*'}:${f.key}:${globalThis.edulogFieldMappings.signature(f)}`,{field_key:f.key,...(scopeFor(f)==='course'?{course_id:courseId}:{}),options_signature:globalThis.edulogFieldMappings.signature(f)}])).values()],rules=[]
     if(hooks.capabilities?.()?.field_mapping_memory)for(let i=0;i<items.length;i+=50){const response=await api('field-resolve',{source_origin:work().snapshot.sourceOrigin,adapter_version:'orange-apple-v1',items:items.slice(i,i+50)});rules.push(...response.items||[])}
     record.fieldRules=rules
     const lessonIds=new Set(rules.filter(r=>r.field_key==='lesson_id'&&r.valid!==false).map(r=>r.canonical_value))
