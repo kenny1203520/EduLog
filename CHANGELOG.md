@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Open the correct report from the extension side panel: when a date matches several occurrences of an enrollment, the one that already has a report is selected, so the "Create New Report?" prompt no longer appears for an empty bookable slot.
+- Fill the source "learning course" automatically: the source `Lesson N` option is matched to the EduLog lesson with sequence N instead of by name, and lesson/progress mapping memory no longer expires when the source adds or renames options.
 - Make the Realtime container healthy: its health check passed the `Authorization` header with literal backslash-quotes, so curl received a broken header and Realtime answered 403 forever, which stopped the whole stack from starting.
 - Let `db-migrate` upgrade existing databases: it now connects as `supabase_admin` (setting `EDULOG_MIGRATE_USER`), the role that owns their objects. As `postgres` it failed with "must be owner of function".
 - Name the owner and the role to use when migrations cannot alter the objects, and explain what to do when a database is behind the v2.0.0-alpha.12 schema, instead of a bare psql error.

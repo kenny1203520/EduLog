@@ -591,6 +591,7 @@
 </template>
 
 <script setup lang="ts">
+import { pickOccurrenceForDate } from '@/utils/pickOccurrenceForDate'
 import UnscheduledReportDialog from '@/components/report/UnscheduledReportDialog.vue'
 import { useUnscheduledReports } from '@/composables/useUnscheduledReports'
 import { computed, ref, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
@@ -1453,7 +1454,14 @@ async function loadOccurrences() {
         occurrences.value = merged
 
         // 6. A lesson date requested by the extension wins; otherwise auto-select the nearest occurrence.
-        const requested = requestedDate.value ? merged.find(occ => DateUtils.formatLocalDate(occ.occurrenceDate) === requestedDate.value) : undefined
+        const requested = requestedDate.value
+            ? pickOccurrenceForDate(merged, requestedDate.value, {
+                reportOccurrenceIds: new Set(allReports.value.map(r => r.class_occurrence_id).filter(Boolean)),
+                transferTargetIds: new Set(effectiveTransferTargets.value.filter(t => t.is_effective_target).map(t => t.target_occurrence_id)),
+                currentSessionId: enrollment.classSessionId,
+                formatDate: DateUtils.formatLocalDate,
+            })
+            : undefined
         requestedDateMissing.value = Boolean(requestedDate.value && !requested)
         if (requested) {
             await selectOccurrence(requested, { allowCreatePrompt: isEnrollmentActive.value })

@@ -224,11 +224,11 @@ export function installWorkspaceBroker(getStatus) {
           if(bound.status.capabilities?.field_mapping_memory!==true)fail('目前連線未提供跨裝置欄位映射記憶；本次核對仍可繼續。','CAPABILITY_UNAVAILABLE')
           const target=await inlineTarget(form,bound)
           if(!target)fail('請先確認有效報名，才能保存課程範圍的映射。')
-          const items=operation==='field-resolve'?form.fields.filter(f=>f.type!=='text'&&!f.internal&&['attendance_status','absence_reason','is_completed','class_participation','classroom_behavior','lesson_id','progress_start','progress_end'].includes(f.key)).map(f=>({field_key:f.key,options_signature:JSON.stringify(f.options.map(o=>[String(o.value),o.label,Boolean(o.disabled)]))})):message.items
+          const items=operation==='field-resolve'?form.fields.filter(f=>f.type!=='text'&&!f.internal&&['attendance_status','absence_reason','is_completed','class_participation','classroom_behavior','lesson_id','progress_start','progress_end'].includes(f.key)).map(f=>({field_key:f.key,options_signature:({lesson_id:'lesson-stage-v1',progress_start:'progress-letter-v1',progress_end:'progress-letter-v1'}[f.key]||JSON.stringify(f.options.map(o=>[String(o.value),o.label,Boolean(o.disabled)])))})):message.items
           if(!Array.isArray(items)||!items.length||items.length>50)fail('欄位映射格式不正確。')
           const safe=items.map(item=>{
             const field=form.fields.find(f=>f.key===item.field_key&&f.type!=='text')
-            const signature=field&&JSON.stringify(field.options.map(o=>[String(o.value),o.label,Boolean(o.disabled)]))
+            const signature=field&&({lesson_id:'lesson-stage-v1',progress_start:'progress-letter-v1',progress_end:'progress-letter-v1'}[field.key]||JSON.stringify(field.options.map(o=>[String(o.value),o.label,Boolean(o.disabled)])))
             if(!field||signature!==item.options_signature||operation==='field-confirm'&&item.action!=='clear'&&(field.disabled||!field.options.some(o=>o.value===item.source_value&&!o.disabled)))fail('原站欄位選項已變更，請重新核對。')
             return {field_key:field.key,options_signature:signature,...(field.key==='lesson_id'?{course_id:target.courseId}:{}),class_session_id:target.classSessionId,...(operation==='field-confirm'?{action:item.action,source_value:item.source_value,canonical_value:item.canonical_value,expected_revision:item.expected_revision}: {})}
           })
