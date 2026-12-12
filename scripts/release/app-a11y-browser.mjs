@@ -197,6 +197,11 @@ async function scan(browser, route, scheme, signedIn) {
     // A redirect (to /login or the dashboard) would scan the wrong page.
     assert.equal(new URL(page.url()).pathname, route, `${route} redirected to ${page.url()}`)
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    // A11Y_DETAILS=button-name,link-name prints where those rules fail, to find what to fix.
+    const details = (process.env.A11Y_DETAILS ?? '').split(',').filter(Boolean)
+    for (const violation of violations.filter(v => details.includes(v.id))) {
+      for (const node of violation.nodes) console.log(`${route} ${violation.id}: ${node.target.join(' ')} ${node.html.slice(0, 160)}`)
+    }
     return Object.fromEntries(violations.map(v => [`${v.id} (${v.impact})`, v.nodes.length]).sort())
   } finally {
     await context.close()
@@ -362,7 +367,13 @@ async function checkToastInDialog(browser) {
     await region.getByText('Could not save').waitFor({ state: 'visible' })
     assert.ok(await region.evaluate(el => !!el.closest('dialog[open]')), 'the toast region did not move into the open dialog')
     // Scan once the toasts have faded in: mid-transition opacity reads as low contrast.
-    await region.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)))
+    // Vue starts the enter transition a frame after insertion, so waiting for running
+    // animations alone can return before any has begun. Wait for the end state instead.
+    await page.waitForFunction(
+      el => !el.querySelector('.toast-enter-from, .toast-enter-active') && [...el.querySelectorAll('li')].every(li => getComputedStyle(li).opacity === '1'),
+      await region.elementHandle(),
+      { timeout: 3000 }
+    ).catch(() => assert.fail('the toasts did not finish fading in'))
     const { violations } = await new AxeBuilder({ page }).include('[role="region"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
     assert.deepEqual(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`), [], 'axe violations in the toast region')
     if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'ToastInDialog.png') })

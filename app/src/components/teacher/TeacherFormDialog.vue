@@ -249,35 +249,35 @@ async function deleteCredential(credential: EditableCredential) {
     } catch (error) { reportError(error, 'teacher.credentials_save_failed') } finally { credentialSaving.value = false }
 }
 
-const inputClass = 'min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100 disabled:bg-slate-50'
-const labelClass = 'mb-1 block text-sm font-bold text-slate-700'
+const inputClass = 'min-h-11 w-full rounded-xl border border-line bg-surface-raised px-3 text-sm text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:bg-surface'
+const labelClass = 'mb-1 block text-sm font-bold text-ink-muted'
 </script>
 
 <template>
-    <dialog ref="dialog" class="teacher-form-dialog m-auto w-[min(100vw-1rem,56rem)] max-h-[calc(100dvh-1rem)] rounded-2xl bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50"
+    <dialog ref="dialog" class="teacher-form-dialog m-auto w-[min(100vw-1rem,56rem)] max-h-[calc(100dvh-1rem)] rounded-2xl bg-surface-raised p-0 text-ink shadow-2xl backdrop:bg-slate-950/50"
         :aria-labelledby="titleId" @close="emit('close')">
         <form class="flex max-h-[calc(100dvh-1rem)] flex-col" novalidate @submit.prevent="save">
-            <header class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+            <header class="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
                 <div>
                     <h2 :id="titleId" class="text-xl font-black">{{ isEditing ? t('teacher.edit_teacher') : t('teacher.add_teacher') }}</h2>
-                    <p class="mt-1 text-sm text-slate-500">{{ isEditing ? t('teacher.edit_teacher_hint') : t('teacher.add_teacher_hint') }}</p>
+                    <p class="mt-1 text-sm text-ink-muted">{{ isEditing ? t('teacher.edit_teacher_hint') : t('teacher.add_teacher_hint') }}</p>
                 </div>
-                <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
+                <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                     :aria-label="t('teacher.directory.form_dialog_close')" @click="emit('close')">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </header>
 
             <div class="flex-1 space-y-6 overflow-y-auto px-5 py-5" :aria-busy="loading">
-                <p v-if="loading" role="status" class="py-10 text-center text-sm font-bold text-slate-400">{{ t('common.loading') }}</p>
+                <p v-if="loading" role="status" class="py-10 text-center text-sm font-bold text-ink-muted">{{ t('common.loading') }}</p>
                 <template v-else>
                     <!-- Account link (create only; existing links change through "Manage account link"). -->
-                    <section v-if="!isEditing" class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <section v-if="!isEditing" class="space-y-2 rounded-xl border border-line bg-surface p-4">
                         <h3 class="text-sm font-black">{{ t('teacher.user_search_label') }}</h3>
-                        <p class="text-xs text-slate-500">{{ t('teacher.add_teacher_hint') }}</p>
-                        <div v-if="linkedAccount" class="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2">
-                            <span class="min-w-0 truncate text-sm font-bold">{{ linkedAccount.display_name || linkedAccount.email }} <span class="font-normal text-slate-500">{{ linkedAccount.email }}</span></span>
-                            <button type="button" class="min-h-11 shrink-0 rounded-lg px-3 text-sm font-bold text-slate-600 hover:bg-slate-100" @click="linkedAccount = null">{{ t('common.clear') }}</button>
+                        <p class="text-xs text-ink-muted">{{ t('teacher.add_teacher_hint') }}</p>
+                        <div v-if="linkedAccount" class="flex items-center justify-between gap-3 rounded-xl bg-surface-raised px-3 py-2">
+                            <span class="min-w-0 truncate text-sm font-bold">{{ linkedAccount.display_name || linkedAccount.email }} <span class="font-normal text-ink-muted">{{ linkedAccount.email }}</span></span>
+                            <button type="button" class="min-h-11 shrink-0 rounded-lg px-3 text-sm font-bold text-ink-muted hover:bg-surface-muted" @click="linkedAccount = null">{{ t('common.clear') }}</button>
                         </div>
                         <template v-else>
                             <div class="flex flex-col gap-2 sm:flex-row">
@@ -289,16 +289,16 @@ const labelClass = 'mb-1 block text-sm font-bold text-slate-700'
                                 <button type="button" class="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
                                     :disabled="userSearching" @click="searchUsers">{{ userSearching ? t('teacher.user_search_loading') : t('teacher.user_search_button') }}</button>
                             </div>
-                            <label class="inline-flex min-h-11 items-center gap-2 text-sm text-slate-700">
-                                <input v-model="onlyUnlinked" type="checkbox" class="h-4 w-4 accent-emerald-600" />{{ t('teacher.filter_unlinked') }}
+                            <label class="inline-flex min-h-11 items-center gap-2 text-sm text-ink-muted">
+                                <input v-model="onlyUnlinked" type="checkbox" class="h-4 w-4 accent-brand-600" />{{ t('teacher.filter_unlinked') }}
                             </label>
-                            <p v-if="userMessage" class="text-sm text-slate-600" role="status">{{ userMessage }}</p>
+                            <p v-if="userMessage" class="text-sm text-ink-muted" role="status">{{ userMessage }}</p>
                             <ul v-if="userResults.length" class="space-y-1">
                                 <li v-for="result in userResults" :key="result.id">
-                                    <button type="button" class="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 text-left text-sm hover:border-emerald-300 hover:bg-emerald-50"
+                                    <button type="button" class="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-3 text-left text-sm hover:border-brand-300 hover:bg-brand-soft"
                                         @click="chooseAccount(result)">
-                                        <span class="min-w-0 truncate"><span class="font-bold">{{ result.display_name || result.email }}</span> <span class="text-slate-500">{{ result.email }}</span></span>
-                                        <span class="shrink-0 text-xs font-bold text-emerald-700">{{ t('teacher.user_search_select') }}</span>
+                                        <span class="min-w-0 truncate"><span class="font-bold">{{ result.display_name || result.email }}</span> <span class="text-ink-muted">{{ result.email }}</span></span>
+                                        <span class="shrink-0 text-xs font-bold text-brand-ink">{{ t('teacher.user_search_select') }}</span>
                                     </button>
                                 </li>
                             </ul>
@@ -338,16 +338,16 @@ const labelClass = 'mb-1 block text-sm font-bold text-slate-700'
                         </div>
                     </div>
 
-                    <section v-if="canEditSensitive" class="space-y-3 rounded-xl border border-emerald-100 bg-emerald-50/40 p-4" aria-labelledby="teacher-credentials-title">
+                    <section v-if="canEditSensitive" class="space-y-3 rounded-xl border border-brand-100 bg-brand-soft/40 p-4" aria-labelledby="teacher-credentials-title">
                         <div class="flex items-center justify-between gap-3">
                             <div>
                                 <h3 id="teacher-credentials-title" class="text-sm font-black">{{ t('teacher.credentials_title') }}</h3>
-                                <p class="text-xs text-slate-500">{{ isEditing ? t('teacher.credentials_hint') : t('teacher.directory.credentials_after_create') }}</p>
+                                <p class="text-xs text-ink-muted">{{ isEditing ? t('teacher.credentials_hint') : t('teacher.directory.credentials_after_create') }}</p>
                             </div>
-                            <span v-if="isEditing" class="rounded-full bg-white px-3 py-1 text-xs font-bold text-emerald-700">{{ credentials.length }}</span>
+                            <span v-if="isEditing" class="rounded-full bg-surface-raised px-3 py-1 text-xs font-bold text-brand-ink">{{ credentials.length }}</span>
                         </div>
                         <template v-if="isEditing">
-                            <div v-for="credential in credentials" :key="credential.id" class="grid gap-2 rounded-xl border border-emerald-100 bg-white p-3 md:grid-cols-2">
+                            <div v-for="credential in credentials" :key="credential.id" class="grid gap-2 rounded-xl border border-brand-100 bg-surface-raised p-3 md:grid-cols-2">
                                 <label class="block"><span :class="labelClass">{{ t('teacher.credentials_platform') }}</span>
                                     <select v-model="credential.platformSelection" :class="inputClass">
                                         <option v-for="option in platformOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
@@ -368,16 +368,16 @@ const labelClass = 'mb-1 block text-sm font-bold text-slate-700'
                                 </label>
                                 <div class="flex gap-2 md:col-span-2 md:justify-end">
                                     <button type="button" class="min-h-11 rounded-xl border border-rose-200 px-4 text-sm font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-50" :disabled="credentialSaving" @click="deleteCredential(credential)">{{ t('common.delete') }}</button>
-                                    <button type="button" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50" :disabled="credentialSaving" @click="updateCredential(credential)">{{ t('common.save') }}</button>
+                                    <button type="button" class="min-h-11 rounded-xl bg-brand-700 px-4 text-sm font-bold text-white hover:bg-brand-800 disabled:opacity-50" :disabled="credentialSaving" @click="updateCredential(credential)">{{ t('common.save') }}</button>
                                 </div>
                             </div>
-                            <p v-if="!credentials.length" class="rounded-xl border border-dashed border-emerald-200 bg-white/70 px-3 py-4 text-center text-sm text-slate-500">{{ t('teacher.credentials_empty') }}</p>
-                            <button type="button" data-testid="teacher-credential-add-toggle" class="flex min-h-11 w-full items-center justify-between rounded-xl border border-dashed border-emerald-300 bg-white px-3 text-sm font-black text-emerald-700 hover:bg-emerald-50"
+                            <p v-if="!credentials.length" class="rounded-xl border border-dashed border-brand-200 bg-surface-raised/70 px-3 py-4 text-center text-sm text-ink-muted">{{ t('teacher.credentials_empty') }}</p>
+                            <button type="button" data-testid="teacher-credential-add-toggle" class="flex min-h-11 w-full items-center justify-between rounded-xl border border-dashed border-brand-300 bg-surface-raised px-3 text-sm font-black text-brand-ink hover:bg-brand-soft"
                                 :aria-expanded="addCredentialOpen" @click="addCredentialOpen = !addCredentialOpen">
                                 <span>{{ t('teacher.credentials_add') }}</span>
                                 <svg class="h-4 w-4 transition-transform motion-reduce:transition-none" :class="{ 'rotate-180': addCredentialOpen }" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7" /></svg>
                             </button>
-                            <div v-if="addCredentialOpen" data-testid="teacher-credential-add-form" class="grid gap-2 rounded-xl border border-dashed border-emerald-200 bg-white p-3 md:grid-cols-2">
+                            <div v-if="addCredentialOpen" data-testid="teacher-credential-add-form" class="grid gap-2 rounded-xl border border-dashed border-brand-200 bg-surface-raised p-3 md:grid-cols-2">
                                 <label class="block"><span :class="labelClass">{{ t('teacher.credentials_platform') }}</span>
                                     <select v-model="newCredential.platform" :class="inputClass">
                                         <option value="" disabled>{{ t('teacher.directory.credentials_platform_select') }}</option>
@@ -398,7 +398,7 @@ const labelClass = 'mb-1 block text-sm font-bold text-slate-700'
                                     <input v-model="newCredential.url" type="url" :class="inputClass" />
                                 </label>
                                 <div class="flex gap-2 md:col-span-2 md:justify-end">
-                                    <button type="button" class="min-h-11 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-600 hover:bg-slate-50" :disabled="credentialSaving" @click="addCredentialOpen = false; newCredential = emptyCredential()">{{ t('common.cancel') }}</button>
+                                    <button type="button" class="min-h-11 rounded-xl border border-line px-4 text-sm font-bold text-ink-muted hover:bg-surface" :disabled="credentialSaving" @click="addCredentialOpen = false; newCredential = emptyCredential()">{{ t('common.cancel') }}</button>
                                     <button type="button" class="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50" :disabled="credentialSaving" @click="addCredential">{{ t('teacher.credentials_add') }}</button>
                                 </div>
                             </div>
@@ -407,9 +407,9 @@ const labelClass = 'mb-1 block text-sm font-bold text-slate-700'
                 </template>
             </div>
 
-            <footer class="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4">
-                <button type="button" class="min-h-11 rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 hover:bg-slate-50" @click="emit('close')">{{ t('common.cancel') }}</button>
-                <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60" :disabled="saving || loading">
+            <footer class="flex justify-end gap-2 border-t border-line bg-surface px-5 py-4">
+                <button type="button" class="min-h-11 rounded-xl border border-line bg-surface-raised px-5 text-sm font-bold text-ink-muted hover:bg-surface" @click="emit('close')">{{ t('common.cancel') }}</button>
+                <button type="submit" class="min-h-11 rounded-xl bg-brand-700 px-5 text-sm font-bold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60" :disabled="saving || loading">
                     {{ saving ? t('common.saving') : t('common.save') }}
                 </button>
             </footer>

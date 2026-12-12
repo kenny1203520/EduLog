@@ -45,9 +45,9 @@ const themeClasses = computed(() => {
             border: 'focus:border-amber-500'
         },
         emerald: {
-            text: 'text-emerald-700',
-            ring: 'focus:ring-emerald-500/10',
-            border: 'focus:border-emerald-500'
+            text: 'text-brand-ink',
+            ring: 'focus:ring-brand-500/10',
+            border: 'focus:border-brand-500'
         },
         indigo: {
             text: 'text-indigo-700',
@@ -55,9 +55,9 @@ const themeClasses = computed(() => {
             border: 'focus:border-indigo-500'
         },
         gray: {
-            text: 'text-gray-700',
-            ring: 'focus:ring-gray-500/10',
-            border: 'focus:border-gray-500'
+            text: 'text-ink-muted',
+            ring: 'focus:ring-line-strong/10',
+            border: 'focus:border-line-strong'
         }
     }
     return themes[props.theme]
@@ -105,12 +105,12 @@ function handleSelect(date: Date) {
 <template>
     <div ref="containerRef" class="relative" @keydown.esc="onEscape">
         <button :id="id" type="button" :disabled="disabled" @click="toggle"
-            class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 transition-all text-lg font-bold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-between gap-3"
+            class="w-full bg-surface border border-line rounded-2xl px-5 py-4 focus:ring-4 transition-all text-lg font-bold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-between gap-3"
             :class="[themeClasses.ring, themeClasses.border]">
-            <span class="truncate" :class="selectedDate ? themeClasses.text : 'text-gray-400'">
+            <span class="truncate" :class="selectedDate ? themeClasses.text : 'text-ink-muted'">
                 {{ displayText || placeholder || $t('common.select_placeholder') }}
             </span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-gray-400" fill="none"
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-ink-muted" fill="none"
                 viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M8 7V3m8 4V3M5 11h14M7 21h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" />
@@ -126,7 +126,7 @@ function handleSelect(date: Date) {
                 :leave-to-class="placement === 'bottom' ? 'transform scale-95 -translate-y-2 opacity-0' : 'transform scale-95 translate-y-2 opacity-0'"
             >
                 <div v-if="isOpen" ref="menuRef" v-top-layer popover="manual"
-                    class="top-layer-menu rounded-2xl border border-amber-100 bg-white p-2 text-gray-900 shadow-2xl"
+                    class="top-layer-menu rounded-2xl border border-amber-100 bg-surface-raised p-2 text-ink shadow-2xl"
                     :style="menuStyle">
                     <BaseCalendar compact :model-value="modelValue" :initial-month="modelValue"
                         @select-date="handleSelect" />

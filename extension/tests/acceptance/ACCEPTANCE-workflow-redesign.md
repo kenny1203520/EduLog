@@ -64,3 +64,7 @@
 6. 驗收文件、瀏覽器回歸腳本及封裝。
 
 側載包：`extension/dist/EduLog-Teaching-Tools-0.1.0-workflow-redesign.zip`。執行 `extension/scripts/package-side-load.ps1`；檢查 manifest 版本、content script 與本地依賴，包含本輪验收紀錄及既有部署文件。解壓後載入該目錄，更新擴充套件後保存原站草稿並重新載入來源頁與工作台。
+
+## 2026-12-11 自動化更新
+
+本文件待驗收項目中，屬於側載、原生 200% 縮放、純鍵盤操作、短視窗、背景服務重啟或約 600 份報告載入者，已改由 CI `acceptance` 工作以去識別化樣本自動檢查，見 `ACCEPTANCE-browser-automation.md`。實站讀寫、Edge 桌面視窗、跨裝置續傳與 Chrome 線上應用程式商店首次提交仍須人工驗收。

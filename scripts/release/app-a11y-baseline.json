@@ -11,132 +11,38 @@
   "/login [dark]": {},
   "/forgot-password [light]": {},
   "/forgot-password [dark]": {},
-  "/account-disabled [light]": {
-    "color-contrast (serious)": 1
-  },
-  "/account-disabled [dark]": {
-    "color-contrast (serious)": 1
-  },
+  "/account-disabled [light]": {},
+  "/account-disabled [dark]": {},
   "/no-such-page [light]": {},
   "/no-such-page [dark]": {},
-  "/dashboard [light]": {
-    "color-contrast (serious)": 8,
-    "label-content-name-mismatch (serious)": 1,
-    "link-name (serious)": 1
-  },
-  "/dashboard [dark]": {
-    "color-contrast (serious)": 8,
-    "label-content-name-mismatch (serious)": 1,
-    "link-name (serious)": 1
-  },
-  "/dashboard/courses [light]": {
-    "color-contrast (serious)": 4,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/courses [dark]": {
-    "color-contrast (serious)": 4,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/students [light]": {
-    "color-contrast (serious)": 3,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/students [dark]": {
-    "color-contrast (serious)": 3,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/classrooms [light]": {
-    "color-contrast (serious)": 8,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/classrooms [dark]": {
-    "color-contrast (serious)": 8,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/classrooms/session/33333333-3333-4333-8333-333333333333 [light]": {
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/classrooms/session/33333333-3333-4333-8333-333333333333 [dark]": {
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/student/11111111-1111-4111-8111-111111111111 [light]": {
-    "button-name (critical)": 1,
-    "color-contrast (serious)": 5,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/student/11111111-1111-4111-8111-111111111111 [dark]": {
-    "button-name (critical)": 1,
-    "color-contrast (serious)": 5,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/student/11111111-1111-4111-8111-111111111111/reports [light]": {
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/student/11111111-1111-4111-8111-111111111111/reports [dark]": {
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/reports/22222222-2222-4222-8222-222222222222 [light]": {
-    "color-contrast (serious)": 13,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/reports/22222222-2222-4222-8222-222222222222 [dark]": {
-    "color-contrast (serious)": 13,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/reports/incomplete [light]": {
-    "color-contrast (serious)": 1,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/reports/incomplete [dark]": {
-    "color-contrast (serious)": 1,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/holidays [light]": {
-    "color-contrast (serious)": 4,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/holidays [dark]": {
-    "color-contrast (serious)": 4,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/teachers [light]": {
-    "color-contrast (serious)": 3,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/teachers [dark]": {
-    "color-contrast (serious)": 3,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/settings [light]": {
-    "color-contrast (serious)": 5,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/settings [dark]": {
-    "color-contrast (serious)": 5,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/tutorials [light]": {
-    "color-contrast (serious)": 5,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/tutorials [dark]": {
-    "color-contrast (serious)": 5,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/about [light]": {
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/about [dark]": {
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/about/changelog [light]": {
-    "button-name (critical)": 1,
-    "color-contrast (serious)": 1,
-    "label-content-name-mismatch (serious)": 1
-  },
-  "/dashboard/about/changelog [dark]": {
-    "button-name (critical)": 1,
-    "color-contrast (serious)": 1,
-    "label-content-name-mismatch (serious)": 1
-  }
+  "/dashboard [light]": {},
+  "/dashboard [dark]": {},
+  "/dashboard/courses [light]": {},
+  "/dashboard/courses [dark]": {},
+  "/dashboard/students [light]": {},
+  "/dashboard/students [dark]": {},
+  "/dashboard/classrooms [light]": {},
+  "/dashboard/classrooms [dark]": {},
+  "/dashboard/classrooms/session/33333333-3333-4333-8333-333333333333 [light]": {},
+  "/dashboard/classrooms/session/33333333-3333-4333-8333-333333333333 [dark]": {},
+  "/dashboard/student/11111111-1111-4111-8111-111111111111 [light]": {},
+  "/dashboard/student/11111111-1111-4111-8111-111111111111 [dark]": {},
+  "/dashboard/student/11111111-1111-4111-8111-111111111111/reports [light]": {},
+  "/dashboard/student/11111111-1111-4111-8111-111111111111/reports [dark]": {},
+  "/dashboard/reports/22222222-2222-4222-8222-222222222222 [light]": {},
+  "/dashboard/reports/22222222-2222-4222-8222-222222222222 [dark]": {},
+  "/dashboard/reports/incomplete [light]": {},
+  "/dashboard/reports/incomplete [dark]": {},
+  "/dashboard/holidays [light]": {},
+  "/dashboard/holidays [dark]": {},
+  "/dashboard/teachers [light]": {},
+  "/dashboard/teachers [dark]": {},
+  "/dashboard/settings [light]": {},
+  "/dashboard/settings [dark]": {},
+  "/dashboard/tutorials [light]": {},
+  "/dashboard/tutorials [dark]": {},
+  "/dashboard/about [light]": {},
+  "/dashboard/about [dark]": {},
+  "/dashboard/about/changelog [light]": {},
+  "/dashboard/about/changelog [dark]": {}
 }

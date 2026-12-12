@@ -16,7 +16,7 @@ const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
     document.getElementById(decodeURIComponent(to.hash.slice(1)))?.scrollIntoView()
     return false
   }
-  if (to.meta.themeAuto && to.path !== from.path) return { top: 0 }
+  if (to.meta.sitePage && to.path !== from.path) return { top: 0 }
   return false
 }
 
@@ -28,31 +28,31 @@ const router = createRouter({
       path: '/',
       name: 'landing',
       component: () => import('@/views/LandingView.vue'),
-      meta: { requiresAuth: false, themeAuto: true, title: 'nav.home', description: 'nav.subtitle' }
+      meta: { requiresAuth: false, sitePage: true, title: 'nav.home', description: 'nav.subtitle' }
     },
     {
       path: '/privacy',
       name: 'privacy',
       component: () => import('@/views/legal/PrivacyView.vue'),
-      meta: { requiresAuth: false, themeAuto: true, title: 'legal.privacy.title', description: 'legal.privacy.description' }
+      meta: { requiresAuth: false, sitePage: true, title: 'legal.privacy.title', description: 'legal.privacy.description' }
     },
     {
       path: '/terms',
       name: 'terms',
       component: () => import('@/views/legal/TermsView.vue'),
-      meta: { requiresAuth: false, themeAuto: true, title: 'legal.terms.title', description: 'legal.terms.description' }
+      meta: { requiresAuth: false, sitePage: true, title: 'legal.terms.title', description: 'legal.terms.description' }
     },
     {
       path: '/accessibility',
       name: 'accessibility',
       component: () => import('@/views/legal/AccessibilityView.vue'),
-      meta: { requiresAuth: false, themeAuto: true, title: 'legal.accessibility.title', description: 'legal.accessibility.description' }
+      meta: { requiresAuth: false, sitePage: true, title: 'legal.accessibility.title', description: 'legal.accessibility.description' }
     },
     {
       path: '/login',
       name: 'login',
       component: LoginView,
-      meta: { themeAuto: true, title: 'nav.login', description: 'nav.subtitle' }
+      meta: { sitePage: true, title: 'nav.login', description: 'nav.subtitle' }
     },
     {
       path: '/account-disabled',
@@ -185,7 +185,7 @@ const router = createRouter({
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
-      meta: { themeAuto: true, noindex: true, title: 'legal.not_found.title', description: 'legal.not_found.body' }
+      meta: { sitePage: true, noindex: true, title: 'legal.not_found.title', description: 'legal.not_found.body' }
     }
   ]
 })

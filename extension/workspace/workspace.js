@@ -635,10 +635,11 @@ function prepareRows() {
       if(sourceStudent){add('student',r.student_source_id,studentId,sourceStudent.data);addedStudents.add(r.student_source_id)}
     }
     // A previous admission is never added to this class; it becomes a classless source enrollment first.
-    if(r.sourcePreviousAdmission&&choice==='new'){needs.push(`報名 ${r.source_id}（${r.sourceStudentName||'姓名未辨識'}）的學生尚未在 EduLog 建立；完成本次同步後再同步一次，即可建立原站報名並保存其報告。`);continue}
+    if(r.sourcePreviousAdmission&&choice==='new'){needs.push(`報名 ${r.source_id}（${r.sourceStudentName||'姓名未辨識'}）的學生尚未在 EduLog 建立；本次同步建立學生後，會自動開始下一輪建立原站報名並保存其報告。`);continue}
     const id=choice==='new'?idFor('enrollment',r.source_id):choice;enrollments.set(r.source_id,id); enrollmentCourses.set(r.source_id,chosenCourse)
     work.sourceRosterEntries.push({ id, name:r.sourceStudentName,course:context.courses.find(c=>c.id===chosenCourse)?.display_name||r.sourceCourseLabel, start_date: start, status })
-    const existingEnrollment=studentChoice!=='new'&&choice!=='new'&&context.enrollments.find(e=>e.id===choice)
+    // A previous admission's chosen enrollment already exists (a source enrollment once its new student was created).
+    const existingEnrollment=(studentChoice!=='new'||r.sourcePreviousAdmission)&&choice!=='new'&&context.enrollments.find(e=>e.id===choice)
     // A one-time transfer changes the occurrence roster, not the enrollment's
     // class-session relation. Keep that relation intact and rely on the
     // transfer-aware report validation below.
@@ -1368,6 +1369,7 @@ async function apply() {
     else { await api('job-status', { status: work.status }, { jobId: work.jobId }); await save(); progress() }
     if (finished || cancelRequested) { previewResults = []; $('mapping').hidden = true; $('preview-section').hidden = true; $('pause').hidden = true; $('cancel-work').hidden = true; stage('import', 'cancel-work') }
     notice(finished ? `已核對 ${work.batchCount} 個匯入批次；${currentImportIssueCounts().pending} 項仍需處理，請查看名單核對結果。` : cancelRequested ? '已取消剩餘工作，成功寫入的資料保留。' : '工作已暫停，成功批次保留。')
+    if (finished && typeof continueSourceEnrollments === 'function') await continueSourceEnrollments()
   } catch (error) {
     if(error.code==='PREVIEW_STALE') {
       work.status='stale';work.previewDirty=true;work.staleBatchKey=work.batches?.[work.done||0]?.key||null
@@ -1378,6 +1380,15 @@ async function apply() {
     } else {work.status = ['API_TIMEOUT','API_NETWORK_ERROR','API_RESPONSE_INVALID'].includes(error.code) || /^HTTP_5/.test(error.code || '') ? 'outcome_unknown' : 'failed'; await save(); progress()}
     throw error
   }
+}
+// A previous admission of a brand-new student waits for this round to create the student. Start the
+// next round of the same work at once, so its source enrollment and reports need no second sync.
+async function continueSourceEnrollments() {
+  if(!work?.snapshot||!mappingController.pendingSourceEnrollments().length)return
+  work.continuationMode=true;flow('import');activeStages.import=2
+  await mappingView();renderHistoryIssues()
+  await preview(false)
+  notice('已建立新學生；下一輪已加入其原站報名與報告，請核對差異後同步。')
 }
 async function refreshImportCheckpoint() {
   const owner=work?.id,jobId=work?.jobId

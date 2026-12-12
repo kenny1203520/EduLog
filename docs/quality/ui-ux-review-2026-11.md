@@ -33,6 +33,26 @@ What already works:
 - The login form has labels and `autocomplete`.
 - Error toasts carry translated text plus a copyable error code (`useFeedback`).
 
+## Status (2026-12-12)
+
+The Phase 1 pull requests below are stacked; each lists its own checks. The accessibility gate (`scripts/release/app-a11y-browser.mjs`) now checks dialogs, the phone drawer, toasts and the language switch in a real browser. Its axe baseline went from 158 violations to 24, all colour contrast.
+
+| Item | Status | Where |
+|---|---|---|
+| C1 modals | Fixed: every overlay is a native `<dialog>` (`AppDialog`), drawers included | #146–#149 |
+| C2 mobile drawer | Fixed: the closed drawer is inert; the open one keeps focus, closes on Escape and returns focus | #152 |
+| C3 clickable `div`s | Fixed: the calendar's lesson list and the incomplete-report shortcuts are buttons; the teacher picker already was | #154 |
+| H1 field borders | Fixed: a base rule gives text fields a 1px `line-strong` border unless a utility sets one. Fields with `border-gray-200/300` still fall short of 3:1 and move to tokens in Phase 2 | #154 |
+| H2 focus | Fixed: one global `:focus-visible` ring; 44 `outline-none` uses with no replacement removed | #154 |
+| H3 contrast | Mostly fixed: `text-emerald-600`, `bg-emerald-600` and `text-gray-400` moved one step darker everywhere. 24 contrast nodes remain in the baseline for Phase 2 | #154 |
+| H4 icon controls | Fixed: the four unnamed controls found by axe are named, and the account button's name now includes its visible text | #154 |
+| H5 OAuth consent | Fixed: `btn-base` is defined (44px), Deny is as visible as Approve, and the redirect host is shown | #154 |
+| H6 login errors | Already fixed before this round: login branches on `AUTH_INVALID` | — |
+| M1 toasts | Fixed: vue-toastification replaced by an in-app region | #150, #151 |
+| L3 dead animation classes | Fixed: the `animate-in` family removed from 17 files; the two pages that define it themselves keep it, with reduced motion honoured | #154 |
+| L6 i18n leftovers | Fixed: timestamps follow the user's language and time zone; remaining hardcoded text moved to locales | #153 |
+| L7 focus colours | Fixed with H2: one emerald-700 ring by default | #154 |
+
 ---
 
 ## Critical

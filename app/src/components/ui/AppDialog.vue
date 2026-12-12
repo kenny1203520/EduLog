@@ -55,27 +55,27 @@ function onBackdrop(event: MouseEvent) {
 <template>
     <dialog ref="dialog" :aria-labelledby="labelledby ?? (bare ? undefined : titleId)" :aria-label="bare && !labelledby ? title : undefined"
         :aria-describedby="description && !bare ? descriptionId : undefined"
-        class="app-dialog bg-transparent p-0 text-gray-900 backdrop:bg-gray-950/50 backdrop:backdrop-blur-sm"
+        class="app-dialog bg-transparent p-0 text-ink backdrop:bg-gray-950/50 backdrop:backdrop-blur-sm"
         :class="variant === 'drawer'
             ? 'app-dialog--drawer my-0 me-0 ms-auto h-dvh max-h-dvh w-full max-w-none overflow-clip sm:w-[600px]'
             : ['m-auto w-[calc(100%-2rem)] overflow-visible rounded-3xl', { full: 'max-w-7xl', xl: 'max-w-5xl', lg: 'max-w-2xl', md: 'max-w-lg' }[size]]"
         @cancel="onCancel" @click="onBackdrop">
-        <div v-if="open && bare" class="flex h-full max-h-dvh flex-col" :class="variant === 'drawer' ? 'bg-gray-50 shadow-2xl' : 'rounded-3xl bg-white shadow-2xl'">
+        <div v-if="open && bare" class="flex h-full max-h-dvh flex-col" :class="variant === 'drawer' ? 'bg-surface shadow-2xl' : 'rounded-3xl bg-surface-raised shadow-2xl'">
             <slot />
         </div>
         <!-- Header and footer stay put; only the body scrolls, so long forms keep their actions in view. -->
-        <div v-else-if="open" class="flex flex-col bg-white shadow-2xl"
+        <div v-else-if="open" class="flex flex-col bg-surface-raised shadow-2xl"
             :class="variant === 'drawer' ? 'h-full' : ['max-h-[calc(100dvh-2rem)] rounded-3xl', { 'h-[calc(100dvh-2rem)]': size === 'full' }]">
             <header class="flex shrink-0 items-start justify-between gap-4 px-6 pb-5 pt-6 sm:px-8 sm:pt-8">
                 <div class="flex min-w-0 items-center gap-4">
                     <slot name="icon" />
                     <div class="min-w-0">
                         <h2 :id="titleId" class="text-xl font-black leading-tight">{{ title }}</h2>
-                        <p v-if="description" :id="descriptionId" class="mt-1 text-sm text-gray-600">{{ description }}</p>
+                        <p v-if="description" :id="descriptionId" class="mt-1 text-sm text-ink-muted">{{ description }}</p>
                     </div>
                 </div>
                 <button v-if="dismissible" type="button" :aria-label="$t('common.close')"
-                    class="-mr-2 -mt-1 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-gray-500 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                    class="-mr-2 -mt-1 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-muted transition-colors duration-200 hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                     @click="requestClose">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>

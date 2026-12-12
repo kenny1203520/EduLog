@@ -31,30 +31,30 @@ function destination(transfer: OccurrenceLessonTransfer) {
 </script>
 
 <template>
-    <section v-if="transfers.length" class="border-t border-slate-100 px-4 pb-5 pt-4 sm:px-5" aria-labelledby="transferred-out-title">
-        <h4 id="transferred-out-title" class="mb-3 text-xs font-black uppercase tracking-wider text-slate-500">
+    <section v-if="transfers.length" class="border-t border-line px-4 pb-5 pt-4 sm:px-5" aria-labelledby="transferred-out-title">
+        <h4 id="transferred-out-title" class="mb-3 text-xs font-black uppercase tracking-wider text-ink-muted">
             {{ t('classroom.lesson_transfer.title') }}
         </h4>
         <ul class="space-y-2">
             <li v-for="transfer in transfers" :key="transfer.transfer_id"
-                class="flex flex-col gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                class="flex flex-col gap-3 rounded-2xl border border-dashed border-line-strong bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex min-w-0 items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-slate-200 font-black text-slate-600" aria-hidden="true">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-line font-black text-ink-muted" aria-hidden="true">
                         {{ transfer.student_name.trim().charAt(0) || '?' }}
                     </div>
-                    <p class="min-w-0 break-words text-sm text-slate-600">
-                        <span class="font-black text-slate-700">{{ transfer.student_name }}</span>
+                    <p class="min-w-0 break-words text-sm text-ink-muted">
+                        <span class="font-black text-ink-muted">{{ transfer.student_name }}</span>
                         <span class="ml-1">{{ destination(transfer) }}</span>
                     </p>
                 </div>
                 <div class="flex shrink-0 gap-2">
                     <button type="button"
-                        class="min-h-[44px] cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        class="min-h-[44px] cursor-pointer rounded-xl border border-line bg-surface-raised px-3 text-xs font-black text-ink-muted transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
                         @click="emit('open', transfer)">
                         {{ t('classroom.lesson_transfer.open_target') }}
                     </button>
                     <button v-if="transfer.can_cancel" type="button" :disabled="cancellingTransferId === transfer.transfer_id"
-                        class="min-h-[44px] cursor-pointer rounded-xl border border-rose-200 bg-white px-3 text-xs font-black text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-60"
+                        class="min-h-[44px] cursor-pointer rounded-xl border border-rose-200 bg-surface-raised px-3 text-xs font-black text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-60"
                         @click="emit('cancel', transfer)">
                         {{ t('student.transfer_history.cancel_transfer') }}
                     </button>

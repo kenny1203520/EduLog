@@ -135,8 +135,8 @@ describe('StudentReportsView scheduled report filter', () => {
 
     it('keeps the calendar on the selected report month and wraps class metadata', () => {
         expect(source).toContain(':model-value="selectedOccurrence?.occurrenceDate || null"')
-        expect(source).toContain('grid-cols-1 gap-4 text-sm text-gray-600 sm:grid-cols-2')
-        expect(source).toContain('break-words whitespace-normal font-medium text-gray-800')
+        expect(source).toContain('grid-cols-1 gap-4 text-sm text-ink-muted sm:grid-cols-2')
+        expect(source).toContain('break-words whitespace-normal font-medium text-ink')
         expect(source).not.toContain('font-medium truncate')
     })
 

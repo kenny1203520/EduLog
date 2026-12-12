@@ -130,9 +130,9 @@ async function copyToClipboard(text: string) {
 </script>
 
 <template>
-    <section class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-fit transition-all hover:shadow-md">
-        <h2 class="text-2xl font-bold mb-8 flex items-center gap-3 text-gray-800">
-            <div class="p-2 bg-emerald-50 rounded-lg text-emerald-600">
+    <section class="bg-surface-raised p-6 rounded-2xl shadow-sm border border-line h-fit transition-all hover:shadow-md">
+        <h2 class="text-2xl font-bold mb-8 flex items-center gap-3 text-ink">
+            <div class="p-2 bg-brand-soft rounded-lg text-brand-ink">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="w-6 h-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -144,24 +144,24 @@ async function copyToClipboard(text: string) {
 
         <ul class="space-y-4 mb-8">
             <li v-for="c in contacts" :key="c.id"
-                class="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-5 shadow-sm transition hover:border-emerald-200 hover:shadow-md">
+                class="rounded-2xl border border-line bg-gradient-to-br from-surface-raised to-surface p-5 shadow-sm transition hover:border-brand-200 hover:shadow-md">
                 <div v-if="editingContactId !== c.id" class="flex justify-between items-start">
                     <div class="min-w-0 flex-1">
-                        <div class="font-bold text-gray-800 text-xl flex flex-wrap items-center gap-3">
+                        <div class="font-bold text-ink text-xl flex flex-wrap items-center gap-3">
                             {{ c.name }}
                             <span v-if="c.relation"
-                                class="text-sm text-gray-500 font-medium bg-white px-3 py-1 rounded-full border border-gray-100">{{
+                                class="text-sm text-ink-muted font-medium bg-surface-raised px-3 py-1 rounded-full border border-line">{{
                                     c.relation }}</span>
                         </div>
-                        <div v-if="c.phone" class="mt-4 flex items-center gap-2 rounded-xl border border-slate-100 bg-white px-3 py-2 text-base text-slate-700">
+                        <div v-if="c.phone" class="mt-4 flex items-center gap-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-base text-ink-muted">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-3.5 h-3.5">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
                             </svg>
-                            <a :href="`tel:${c.phone}`" class="min-w-0 flex-1 truncate font-bold text-emerald-700 hover:underline">{{ c.phone }}</a>
+                            <a :href="`tel:${c.phone}`" class="min-w-0 flex-1 truncate font-bold text-brand-ink hover:underline">{{ c.phone }}</a>
                             <button v-if="c.phone" @click="copyToClipboard(c.phone)"
-                                class="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-emerald-50 hover:text-emerald-600 cursor-pointer"
+                                class="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted transition-all hover:bg-brand-soft hover:text-brand-ink cursor-pointer"
                                 :title="$t('common.copy')">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5">
@@ -170,15 +170,15 @@ async function copyToClipboard(text: string) {
                                 </svg>
                             </button>
                         </div>
-                        <div v-if="c.email" class="mt-2 flex items-center gap-2 rounded-xl border border-slate-100 bg-white px-3 py-2 text-base text-slate-700">
+                        <div v-if="c.email" class="mt-2 flex items-center gap-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-base text-ink-muted">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-3.5 h-3.5">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                             </svg>
-                            <a :href="`mailto:${c.email}`" class="min-w-0 flex-1 truncate font-bold text-emerald-700 hover:underline">{{ c.email }}</a>
+                            <a :href="`mailto:${c.email}`" class="min-w-0 flex-1 truncate font-bold text-brand-ink hover:underline">{{ c.email }}</a>
                             <button v-if="c.email" @click="copyToClipboard(c.email)"
-                                class="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-emerald-50 hover:text-emerald-600 cursor-pointer"
+                                class="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted transition-all hover:bg-brand-soft hover:text-brand-ink cursor-pointer"
                                 :title="$t('common.copy')">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5">
@@ -190,7 +190,7 @@ async function copyToClipboard(text: string) {
                     </div>
                     <div class="flex space-x-1">
                         <button v-if="canUpdate" @click="startEditContact(c)"
-                            class="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                            class="p-1.5 text-ink-muted hover:text-brand-ink hover:bg-brand-soft rounded-lg transition-colors cursor-pointer"
                             :title="$t('common.edit')">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-4 h-4">
@@ -199,7 +199,7 @@ async function copyToClipboard(text: string) {
                             </svg>
                         </button>
                         <button v-if="canUpdate" @click="confirmDeleteContact(c.id!)"
-                            class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            class="p-1.5 text-ink-muted hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                             :title="$t('common.delete')">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-4 h-4">
@@ -213,20 +213,20 @@ async function copyToClipboard(text: string) {
                 <div v-else class="space-y-3">
                     <div class="grid grid-cols-2 gap-3">
                         <input v-model="editContactForm.name" :placeholder="$t('student.contacts.name')"
-                            class="px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm rounded-xl border border-gray-200" :aria-label="$t('student.contacts.name')">
+                            class="px-4 py-3 text-base font-bold bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm rounded-xl border border-line-strong" :aria-label="$t('student.contacts.name')">
                         <input v-model="editContactForm.relation" :placeholder="$t('student.contacts.relation')"
-                            class="px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm rounded-xl border border-gray-200" :aria-label="$t('student.contacts.relation')">
+                            class="px-4 py-3 text-base font-bold bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm rounded-xl border border-line-strong" :aria-label="$t('student.contacts.relation')">
                         <input v-model="editContactForm.phone" :placeholder="$t('student.contacts.phone')"
-                            class="px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm rounded-xl border border-gray-200" :aria-label="$t('student.contacts.phone')">
+                            class="px-4 py-3 text-base font-bold bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm rounded-xl border border-line-strong" :aria-label="$t('student.contacts.phone')">
                         <input v-model="editContactForm.email" :placeholder="$t('student.contacts.email')"
-                            class="px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm rounded-xl border border-gray-200" :aria-label="$t('student.contacts.email')">
+                            class="px-4 py-3 text-base font-bold bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm rounded-xl border border-line-strong" :aria-label="$t('student.contacts.email')">
                     </div>
                     <div class="flex justify-end space-x-2 pt-2">
                         <button @click="cancelEditContact"
-                            class="text-gray-500 text-sm hover:text-gray-700 px-3 py-1.5 rounded hover:bg-gray-100 transition-colors cursor-pointer">{{
+                            class="text-ink-muted text-sm hover:text-ink-muted px-3 py-1.5 rounded hover:bg-surface-muted transition-colors cursor-pointer">{{
                                 $t('student.cancel') }}</button>
                         <button @click="saveContact" :disabled="isModifying"
-                            class="bg-emerald-600 text-white px-8 py-2.5 rounded-xl text-base font-black uppercase tracking-widest hover:bg-emerald-700 shadow-lg shadow-emerald-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                            class="bg-brand-700 text-white px-8 py-2.5 rounded-xl text-base font-black uppercase tracking-widest hover:bg-brand-800 shadow-lg shadow-brand-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
@@ -241,11 +241,11 @@ async function copyToClipboard(text: string) {
             </li>
         </ul>
 
-        <div class="border-t border-gray-100 pt-8 mt-4">
+        <div class="border-t border-line pt-8 mt-4">
             <button v-if="canUpdate" type="button" data-testid="student-contact-add-toggle" @click="isAddFormOpen = !isAddFormOpen"
-                class="mb-4 flex w-full items-center justify-between rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-4 py-3 text-left text-sm font-black uppercase tracking-widest text-gray-500 transition-colors hover:border-emerald-200 hover:bg-emerald-50/50 hover:text-emerald-700">
+                class="mb-4 flex w-full items-center justify-between rounded-2xl border border-dashed border-line bg-surface px-4 py-3 text-left text-sm font-black uppercase tracking-widest text-ink-muted transition-colors hover:border-brand-200 hover:bg-brand-soft/50 hover:text-brand-ink">
                 <span class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="w-2 h-2 rounded-full bg-brand-500"></span>
                     {{ $t('student.contacts.add_title') }}
                 </span>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform"
@@ -259,29 +259,29 @@ async function copyToClipboard(text: string) {
                     {{ $t('student.contacts.add_title') }}
                 </h3>
                 <div
-                    class="bg-gray-50 p-6 rounded-2xl border border-dashed border-gray-200 hover:border-emerald-200 transition-colors">
+                    class="bg-surface p-6 rounded-2xl border border-dashed border-line hover:border-brand-200 transition-colors">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div class="space-y-1">
-                            <label class="text-xs font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-134-12264">{{ $t('student.contacts.name') }}</label>
+                            <label class="text-xs font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-134-12264">{{ $t('student.contacts.name') }}</label>
                             <input v-model="newContact.name" :placeholder="$t('student.contacts.name')"
-                                class="w-full border-gray-200 rounded-xl px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm" id="edulog-studentcontacts-134-12264">
+                                class="w-full border-line-strong rounded-xl px-4 py-3 text-base font-bold bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm" id="edulog-studentcontacts-134-12264">
                         </div>
                         <div class="space-y-1">
-                            <label class="text-xs font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-139-12795">{{ $t('student.contacts.relation') }}</label>
+                            <label class="text-xs font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-139-12795">{{ $t('student.contacts.relation') }}</label>
                             <input v-model="newContact.relation" :placeholder="$t('student.contacts.relation')"
-                                class="w-full border-gray-200 rounded-xl px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm" id="edulog-studentcontacts-139-12795">
+                                class="w-full border-line-strong rounded-xl px-4 py-3 text-base font-bold bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm" id="edulog-studentcontacts-139-12795">
                         </div>
                         <div class="space-y-1">
-                            <label class="text-xs font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-144-13338">{{ $t('student.contacts.phone') }}</label>
+                            <label class="text-xs font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-144-13338">{{ $t('student.contacts.phone') }}</label>
                             <input v-model="newContact.phone" :placeholder="$t('student.contacts.phone')"
-                                class="w-full border-gray-200 rounded-xl px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm" id="edulog-studentcontacts-144-13338">
+                                class="w-full border-line-strong rounded-xl px-4 py-3 text-base font-bold bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm" id="edulog-studentcontacts-144-13338">
                         </div>
                         <div class="space-y-1">
-                            <label class="text-xs font-black text-gray-400 uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-149-13872">{{ $t('student.contacts.email') }}</label>
+                            <label class="text-xs font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentcontacts-149-13872">{{ $t('student.contacts.email') }}</label>
                             <div class="relative">
                                 <input v-model="newContact.email" type="email" @blur="contactEmailTouched = true"
                                     :placeholder="$t('student.contacts.email')"
-                                    class="w-full border-gray-200 rounded-xl px-4 py-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all shadow-sm"
+                                    class="w-full border-line-strong rounded-xl px-4 py-3 text-base font-bold bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm"
                                     :class="{ 'border-red-500 focus:ring-red-500': contactEmailError }" id="edulog-studentcontacts-149-13872">
                                 <p v-if="contactEmailError" class="text-xs text-red-500 mt-1">{{ contactEmailError }}</p>
                             </div>
@@ -289,12 +289,12 @@ async function copyToClipboard(text: string) {
                     </div>
                     <div class="flex flex-col gap-3 sm:flex-row">
                         <button @click="closeAddContactForm" :disabled="isModifying"
-                            class="w-full rounded-xl border border-gray-200 bg-white py-4 text-base font-black uppercase tracking-widest text-gray-500 transition-all hover:bg-gray-50 disabled:opacity-50 sm:w-40">
+                            class="w-full rounded-xl border border-line bg-surface-raised py-4 text-base font-black uppercase tracking-widest text-ink-muted transition-all hover:bg-surface disabled:opacity-50 sm:w-40">
                             {{ $t('common.cancel') }}
                         </button>
                         <button @click="addContact" :disabled="isModifying"
-                            class="w-full bg-emerald-600 text-white py-4 rounded-xl hover:bg-emerald-700 text-base font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-50 flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                            <svg v-if="isModifying" class="animate-spin h-4 w-4 text-emerald-600" viewBox="0 0 24 24">
+                            class="w-full bg-brand-700 text-white py-4 rounded-xl hover:bg-brand-800 text-base font-black uppercase tracking-widest transition-all shadow-lg shadow-brand-50 flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            <svg v-if="isModifying" class="animate-spin h-4 w-4 text-brand-ink" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor"
                                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">

@@ -163,9 +163,9 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
         </template>
 
         <div class="py-1">
-            <p v-if="notice" role="status" class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{{ notice }}</p>
-            <div v-if="isLoading" class="flex flex-col items-center justify-center py-16 text-gray-500">
-                <svg class="mb-3 h-8 w-8 animate-spin text-emerald-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+            <p v-if="notice" role="status" class="mb-4 rounded-xl border border-brand-200 bg-brand-soft px-4 py-3 text-sm font-bold text-brand-ink">{{ notice }}</p>
+            <div v-if="isLoading" class="flex flex-col items-center justify-center py-16 text-ink-muted">
+                <svg class="mb-3 h-8 w-8 animate-spin text-brand-ink" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
                 <span class="text-sm font-bold">{{ $t('student.transfer_history.loading') }}</span>
             </div>
 
@@ -175,27 +175,27 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
                 <button type="button" class="mt-4 rounded-xl bg-rose-600 px-4 py-2 text-sm font-black text-white hover:bg-rose-700" @click="loadHistory">{{ $t('student.transfer_history.retry') }}</button>
             </div>
 
-            <div v-else-if="history.length === 0" class="flex flex-col items-center justify-center py-16 text-center text-gray-600">
-                <svg class="mb-3 h-12 w-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m7-3a10 10 0 11-20 0 10 10 0 0120 0z" /></svg>
+            <div v-else-if="history.length === 0" class="flex flex-col items-center justify-center py-16 text-center text-ink-muted">
+                <svg class="mb-3 h-12 w-12 text-ink-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m7-3a10 10 0 11-20 0 10 10 0 0120 0z" /></svg>
                 <p class="font-bold">{{ $t('student.transfer_history.empty') }}</p>
             </div>
 
             <div v-else class="space-y-8">
                 <section v-if="activeHistory.length" aria-labelledby="active-transfer-history">
-                    <h4 id="active-transfer-history" class="mb-3 flex items-center gap-2 text-sm font-black text-emerald-700"><span class="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />{{ $t('student.transfer_history.active') }}</h4>
+                    <h4 id="active-transfer-history" class="mb-3 flex items-center gap-2 text-sm font-black text-brand-ink"><span class="h-2 w-2 animate-pulse rounded-full bg-brand-500" />{{ $t('student.transfer_history.active') }}</h4>
                     <div class="space-y-3">
-                        <article v-for="item in activeHistory" :key="item.id" class="relative overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm">
-                            <div class="absolute inset-y-0 left-0 w-1 bg-emerald-500" />
+                        <article v-for="item in activeHistory" :key="item.id" class="relative overflow-hidden rounded-2xl border border-brand-200 bg-surface-raised shadow-sm">
+                            <div class="absolute inset-y-0 left-0 w-1 bg-brand-500" />
                             <div class="p-4 pl-5 sm:p-5 sm:pl-6">
-                                <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-700">{{ $t('student.transfer_history.active') }}</span><span class="text-xs font-semibold text-gray-500">{{ $t('student.transfer_history.created_at', { date: formatDateTime(item.created_at) }) }}</span></div>
+                                <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><span class="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-black text-brand-ink">{{ $t('student.transfer_history.active') }}</span><span class="text-xs font-semibold text-ink-muted">{{ $t('student.transfer_history.created_at', { date: formatDateTime(item.created_at) }) }}</span></div>
                                 <div class="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch">
-                                    <div class="rounded-xl bg-gray-50 p-3"><p class="text-[11px] font-black uppercase tracking-wider text-gray-600">{{ $t('student.transfer_history.source') }}</p><p class="mt-1 font-bold text-gray-900">{{ occurrenceTitle(item, 'source') }}</p><p class="mt-1 text-sm text-gray-500">{{ formatDate(occurrenceDate(item, 'source')) }} · {{ occurrenceTime(item, 'source') }}</p></div>
+                                    <div class="rounded-xl bg-surface p-3"><p class="text-[11px] font-black uppercase tracking-wider text-ink-muted">{{ $t('student.transfer_history.source') }}</p><p class="mt-1 font-bold text-ink">{{ occurrenceTitle(item, 'source') }}</p><p class="mt-1 text-sm text-ink-muted">{{ formatDate(occurrenceDate(item, 'source')) }} · {{ occurrenceTime(item, 'source') }}</p></div>
                                     <div class="flex items-center justify-center text-amber-500"><svg class="h-6 w-6 rotate-90 sm:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14m-5-5 5 5-5 5" /></svg></div>
-                                    <div class="rounded-xl bg-emerald-50/70 p-3"><p class="text-[11px] font-black uppercase tracking-wider text-emerald-700">{{ $t('student.transfer_history.target') }}</p><p class="mt-1 font-bold text-gray-900">{{ occurrenceTitle(item, 'target') }}</p><p class="mt-1 text-sm text-gray-500">{{ formatDate(occurrenceDate(item, 'target')) }} · {{ occurrenceTime(item, 'target') }}</p></div>
+                                    <div class="rounded-xl bg-brand-soft/70 p-3"><p class="text-[11px] font-black uppercase tracking-wider text-brand-ink">{{ $t('student.transfer_history.target') }}</p><p class="mt-1 font-bold text-ink">{{ occurrenceTitle(item, 'target') }}</p><p class="mt-1 text-sm text-ink-muted">{{ formatDate(occurrenceDate(item, 'target')) }} · {{ occurrenceTime(item, 'target') }}</p></div>
                                 </div>
                                 <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
                                     <template v-if="effectiveTargetFor(item)">
-                                    <span v-if="!isMissingTargetReport(item)" class="text-xs font-bold text-emerald-700">{{ $t('student.transfer_history.report_exists') }}</span>
+                                    <span v-if="!isMissingTargetReport(item)" class="text-xs font-bold text-brand-ink">{{ $t('student.transfer_history.report_exists') }}</span>
                                     <template v-else>
                                         <span class="text-xs font-bold text-amber-700">{{ $t('student.transfer_history.report_missing') }}</span>
                                         <button type="button" :disabled="repairingTransferId === item.id" @click="repairTargetReport(item)"
@@ -205,7 +205,7 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
                                     </template>
                                     </template>
                                     <button type="button" :disabled="isCancelling" @click="requestCancel(item)"
-                                        class="cursor-pointer rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-black text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-60">
+                                        class="cursor-pointer rounded-xl border border-rose-200 bg-surface-raised px-3 py-2 text-xs font-black text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-60">
                                         {{ $t('student.transfer_history.cancel_transfer') }}
                                     </button>
                                 </div>
@@ -215,16 +215,16 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
                 </section>
 
                 <section v-if="closedHistory.length" aria-labelledby="closed-transfer-history">
-                    <h4 id="closed-transfer-history" class="mb-3 flex items-center gap-2 text-sm font-black text-gray-600"><span class="h-2 w-2 rounded-full bg-gray-400" />{{ $t('student.transfer_history.closed') }}</h4>
+                    <h4 id="closed-transfer-history" class="mb-3 flex items-center gap-2 text-sm font-black text-ink-muted"><span class="h-2 w-2 rounded-full bg-line-strong" />{{ $t('student.transfer_history.closed') }}</h4>
                     <div class="space-y-3">
-                        <article v-for="item in closedHistory" :key="item.id" class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm opacity-90">
-                            <div class="absolute inset-y-0 left-0 w-1 bg-gray-300" />
+                        <article v-for="item in closedHistory" :key="item.id" class="relative overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-sm opacity-90">
+                            <div class="absolute inset-y-0 left-0 w-1 bg-line-strong" />
                             <div class="p-4 pl-5 sm:p-5 sm:pl-6">
-                                <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-black text-gray-600">{{ $t('student.transfer_history.closed') }}</span><span class="text-xs font-semibold text-gray-500">{{ $t('student.transfer_history.closed_at', { date: formatDateTime(item.cancelled_at!) }) }}</span></div>
+                                <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><span class="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-black text-ink-muted">{{ $t('student.transfer_history.closed') }}</span><span class="text-xs font-semibold text-ink-muted">{{ $t('student.transfer_history.closed_at', { date: formatDateTime(item.cancelled_at!) }) }}</span></div>
                                 <div class="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch">
-                                    <div class="rounded-xl bg-gray-50 p-3"><p class="text-[11px] font-black uppercase tracking-wider text-gray-600">{{ $t('student.transfer_history.source') }}</p><p class="mt-1 font-bold text-gray-800">{{ occurrenceTitle(item, 'source') }}</p><p class="mt-1 text-sm text-gray-500">{{ formatDate(occurrenceDate(item, 'source')) }} · {{ occurrenceTime(item, 'source') }}</p></div>
-                                    <div class="flex items-center justify-center text-gray-600"><svg class="h-6 w-6 rotate-90 sm:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14m-5-5 5 5-5 5" /></svg></div>
-                                    <div class="rounded-xl bg-gray-50 p-3"><p class="text-[11px] font-black uppercase tracking-wider text-gray-600">{{ $t('student.transfer_history.target') }}</p><p class="mt-1 font-bold text-gray-800">{{ occurrenceTitle(item, 'target') }}</p><p class="mt-1 text-sm text-gray-500">{{ formatDate(occurrenceDate(item, 'target')) }} · {{ occurrenceTime(item, 'target') }}</p></div>
+                                    <div class="rounded-xl bg-surface p-3"><p class="text-[11px] font-black uppercase tracking-wider text-ink-muted">{{ $t('student.transfer_history.source') }}</p><p class="mt-1 font-bold text-ink">{{ occurrenceTitle(item, 'source') }}</p><p class="mt-1 text-sm text-ink-muted">{{ formatDate(occurrenceDate(item, 'source')) }} · {{ occurrenceTime(item, 'source') }}</p></div>
+                                    <div class="flex items-center justify-center text-ink-muted"><svg class="h-6 w-6 rotate-90 sm:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14m-5-5 5 5-5 5" /></svg></div>
+                                    <div class="rounded-xl bg-surface p-3"><p class="text-[11px] font-black uppercase tracking-wider text-ink-muted">{{ $t('student.transfer_history.target') }}</p><p class="mt-1 font-bold text-ink">{{ occurrenceTitle(item, 'target') }}</p><p class="mt-1 text-sm text-ink-muted">{{ formatDate(occurrenceDate(item, 'target')) }} · {{ occurrenceTime(item, 'target') }}</p></div>
                                 </div>
                             </div>
                         </article>

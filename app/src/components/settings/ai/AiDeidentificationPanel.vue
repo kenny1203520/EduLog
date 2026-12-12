@@ -31,7 +31,7 @@ const saving = ref(false)
 
 /** Same colour per kind everywhere; each mark also carries a text label. */
 const KIND_CLASSES: Record<DeidSpanKind, string> = {
-    student: 'bg-emerald-100 text-emerald-900 ring-emerald-300',
+    student: 'bg-brand-muted text-brand-ink ring-brand-300',
     teacher: 'bg-sky-100 text-sky-900 ring-sky-300',
     school: 'bg-indigo-100 text-indigo-900 ring-indigo-300',
     person: 'bg-amber-100 text-amber-900 ring-amber-300',
@@ -284,81 +284,81 @@ onMounted(load)
 
 <template>
     <div class="space-y-6">
-        <div v-if="loading" class="h-40 animate-pulse rounded-3xl bg-gray-100 motion-reduce:animate-none" aria-busy="true"></div>
+        <div v-if="loading" class="h-40 animate-pulse rounded-3xl bg-surface-muted motion-reduce:animate-none" aria-busy="true"></div>
 
         <template v-else-if="overview">
             <!-- Status and languages -->
-            <section class="space-y-4 rounded-3xl border border-gray-100 bg-white p-6 shadow-sm" aria-labelledby="deid-status-title">
-                <h3 id="deid-status-title" class="text-lg font-black text-gray-900">{{ t('aiDeid.status.title') }}</h3>
-                <p class="text-sm text-gray-600">{{ t('aiDeid.intro') }}</p>
+            <section class="space-y-4 rounded-3xl border border-line bg-surface-raised p-6 shadow-sm" aria-labelledby="deid-status-title">
+                <h3 id="deid-status-title" class="text-lg font-black text-ink">{{ t('aiDeid.status.title') }}</h3>
+                <p class="text-sm text-ink-muted">{{ t('aiDeid.intro') }}</p>
                 <p class="rounded-xl px-4 py-3 text-sm font-bold" data-test="deid-connection"
-                    :class="overview.connection === 'ok' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'">
+                    :class="overview.connection === 'ok' ? 'bg-brand-soft text-brand-ink' : 'bg-red-50 text-red-800'">
                     {{ t(`aiDeid.status.${overview.connection}`) }}
                 </p>
                 <fieldset class="space-y-2">
-                    <legend class="text-sm font-black text-gray-800">{{ t('aiDeid.status.languages') }}</legend>
-                    <p class="text-xs text-gray-600">{{ t('aiDeid.status.languages_hint') }}</p>
+                    <legend class="text-sm font-black text-ink">{{ t('aiDeid.status.languages') }}</legend>
+                    <p class="text-xs text-ink-muted">{{ t('aiDeid.status.languages_hint') }}</p>
                     <div class="flex flex-wrap gap-2">
                         <label v-for="code in overview.installed_languages" :key="code"
-                            class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 px-3 text-sm font-bold text-gray-800">
-                            <input type="checkbox" class="h-5 w-5 accent-emerald-600" :checked="overview.enabled_languages.includes(code)"
+                            class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 text-sm font-bold text-ink">
+                            <input type="checkbox" class="h-5 w-5 accent-brand-600" :checked="overview.enabled_languages.includes(code)"
                                 :disabled="saving || (overview.enabled_languages.length === 1 && overview.enabled_languages.includes(code))"
                                 @change="toggleLanguage(code, ($event.target as HTMLInputElement).checked)" />
                             {{ languageLabel(code) }}
                         </label>
-                        <span v-for="code in missingLanguages" :key="code" class="flex min-h-11 items-center rounded-xl bg-gray-50 px-3 text-sm text-gray-500">
+                        <span v-for="code in missingLanguages" :key="code" class="flex min-h-11 items-center rounded-xl bg-surface px-3 text-sm text-ink-muted">
                             {{ languageLabel(code) }} · {{ t('aiDeid.status.not_installed') }}
                         </span>
                     </div>
                 </fieldset>
-                <div class="rounded-2xl border border-gray-200 p-4">
-                    <h4 class="text-sm font-black text-gray-800">{{ t('aiDeid.status.add_languages') }}</h4>
-                    <p v-if="!missingLanguages.length" class="mt-1 text-xs text-gray-600">{{ t('aiDeid.status.all_installed') }}</p>
+                <div class="rounded-2xl border border-line p-4">
+                    <h4 class="text-sm font-black text-ink">{{ t('aiDeid.status.add_languages') }}</h4>
+                    <p v-if="!missingLanguages.length" class="mt-1 text-xs text-ink-muted">{{ t('aiDeid.status.all_installed') }}</p>
                     <template v-else>
-                        <p class="mt-1 text-xs text-gray-600">{{ t('aiDeid.status.add_languages_hint') }}</p>
+                        <p class="mt-1 text-xs text-ink-muted">{{ t('aiDeid.status.add_languages_hint') }}</p>
                         <div class="mt-2 flex flex-wrap gap-2">
-                            <label v-for="code in missingLanguages" :key="code" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 px-3 text-sm font-bold text-gray-800">
-                                <input v-model="languagesToAdd" type="checkbox" class="h-5 w-5 accent-emerald-600" :value="code" />
+                            <label v-for="code in missingLanguages" :key="code" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 text-sm font-bold text-ink">
+                                <input v-model="languagesToAdd" type="checkbox" class="h-5 w-5 accent-brand-600" :value="code" />
                                 {{ languageLabel(code) }}
                             </label>
                         </div>
-                        <p class="mt-3 block text-xs font-bold text-gray-700">{{ t('aiDeid.status.restart_command') }}</p>
+                        <p class="mt-3 block text-xs font-bold text-ink-muted">{{ t('aiDeid.status.restart_command') }}</p>
                         <div class="mt-1 flex flex-wrap items-stretch gap-2">
                             <code id="deid-restart" class="min-w-0 flex-1 break-all rounded-xl bg-gray-900 px-3 py-2 font-mono text-xs leading-relaxed text-gray-100">{{ restartCommand }}</code>
-                            <button type="button" class="min-h-11 rounded-xl border border-gray-200 px-3 text-sm font-bold text-gray-700 hover:bg-gray-50" @click="copyCommand">{{ t('aiDeid.status.copy') }}</button>
+                            <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-sm font-bold text-ink-muted hover:bg-surface" @click="copyCommand">{{ t('aiDeid.status.copy') }}</button>
                         </div>
                     </template>
                 </div>
             </section>
 
             <!-- Custom rules -->
-            <section class="space-y-4 rounded-3xl border border-gray-100 bg-white p-6 shadow-sm" aria-labelledby="deid-rules-title">
+            <section class="space-y-4 rounded-3xl border border-line bg-surface-raised p-6 shadow-sm" aria-labelledby="deid-rules-title">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h3 id="deid-rules-title" class="text-lg font-black text-gray-900">{{ t('aiDeid.rules.title') }}</h3>
-                        <p class="mt-1 text-sm text-gray-600">{{ t('aiDeid.rules.hint') }}</p>
+                        <h3 id="deid-rules-title" class="text-lg font-black text-ink">{{ t('aiDeid.rules.title') }}</h3>
+                        <p class="mt-1 text-sm text-ink-muted">{{ t('aiDeid.rules.hint') }}</p>
                     </div>
-                    <button type="button" class="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white hover:bg-emerald-800 disabled:opacity-50" :disabled="saving" @click="openRule()">{{ t('aiDeid.rules.add') }}</button>
+                    <button type="button" class="min-h-11 rounded-xl bg-brand-700 px-4 text-sm font-black text-white hover:bg-brand-800 disabled:opacity-50" :disabled="saving" @click="openRule()">{{ t('aiDeid.rules.add') }}</button>
                 </div>
-                <p v-if="!overview.rules.length" class="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">{{ t('aiDeid.rules.empty') }}</p>
+                <p v-if="!overview.rules.length" class="rounded-xl bg-surface px-4 py-3 text-sm text-ink-muted">{{ t('aiDeid.rules.empty') }}</p>
                 <ul v-else class="space-y-2">
-                    <li v-for="rule in overview.rules" :key="rule.id" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 px-4 py-3" data-test="deid-rule">
+                    <li v-for="rule in overview.rules" :key="rule.id" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3" data-test="deid-rule">
                         <div class="min-w-0 space-y-1">
-                            <p class="font-bold text-gray-900">{{ rule.name }}</p>
+                            <p class="font-bold text-ink">{{ rule.name }}</p>
                             <p class="flex flex-wrap gap-1.5 text-xs">
-                                <span class="rounded-full bg-gray-100 px-2 py-0.5 font-bold text-gray-700">{{ t(`aiDeid.rules.kind_${rule.kind}`) }}</span>
+                                <span class="rounded-full bg-surface-muted px-2 py-0.5 font-bold text-ink-muted">{{ t(`aiDeid.rules.kind_${rule.kind}`) }}</span>
                                 <span class="rounded-full px-2 py-0.5 font-bold ring-1" :class="KIND_CLASSES[rule.placeholder_kind]">→ {{ t(`aiDeid.kinds.${rule.placeholder_kind}`) }}</span>
-                                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">{{ rule.languages.length ? rule.languages.map(languageLabel).join('、') : t('aiDeid.rules.all_languages') }}</span>
+                                <span class="rounded-full bg-surface-muted px-2 py-0.5 text-ink-muted">{{ rule.languages.length ? rule.languages.map(languageLabel).join('、') : t('aiDeid.rules.all_languages') }}</span>
                             </p>
-                            <p class="truncate font-mono text-xs text-gray-600">{{ rule.kind === 'regex' ? rule.pattern : `${t('aiDeid.rules.words', { n: rule.entries.length })}：${rule.entries.join('、')}` }}</p>
+                            <p class="truncate font-mono text-xs text-ink-muted">{{ rule.kind === 'regex' ? rule.pattern : `${t('aiDeid.rules.words', { n: rule.entries.length })}：${rule.entries.join('、')}` }}</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-gray-700">
-                                <input type="checkbox" role="switch" class="h-5 w-5 accent-emerald-600" :checked="rule.enabled" :disabled="saving" :aria-label="`${t('aiDeid.rules.enabled')}：${rule.name}`"
+                            <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-ink-muted">
+                                <input type="checkbox" role="switch" class="h-5 w-5 accent-brand-600" :checked="rule.enabled" :disabled="saving" :aria-label="`${t('aiDeid.rules.enabled')}：${rule.name}`"
                                     @change="toggleRule(rule, ($event.target as HTMLInputElement).checked)" />
                                 {{ t('aiDeid.rules.enabled') }}
                             </label>
-                            <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-emerald-700 hover:bg-emerald-50" @click="openRule(rule)">{{ t('aiDeid.rules.edit') }}</button>
+                            <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-brand-ink hover:bg-brand-soft" @click="openRule(rule)">{{ t('aiDeid.rules.edit') }}</button>
                             <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-50" :disabled="saving" @click="deleteRule(rule)">{{ t('aiDeid.rules.delete') }}</button>
                         </div>
                     </li>
@@ -366,47 +366,47 @@ onMounted(load)
             </section>
 
             <!-- Exceptions -->
-            <section class="space-y-3 rounded-3xl border border-gray-100 bg-white p-6 shadow-sm" aria-labelledby="deid-allow-title">
-                <h3 id="deid-allow-title" class="text-lg font-black text-gray-900">{{ t('aiDeid.allow_list.title') }}</h3>
-                <p class="text-sm text-gray-600">{{ t('aiDeid.allow_list.hint') }}</p>
+            <section class="space-y-3 rounded-3xl border border-line bg-surface-raised p-6 shadow-sm" aria-labelledby="deid-allow-title">
+                <h3 id="deid-allow-title" class="text-lg font-black text-ink">{{ t('aiDeid.allow_list.title') }}</h3>
+                <p class="text-sm text-ink-muted">{{ t('aiDeid.allow_list.hint') }}</p>
                 <ul v-if="overview.allow_list.length" class="flex flex-wrap gap-2">
-                    <li v-for="word in overview.allow_list" :key="word" class="flex items-center gap-1 rounded-full bg-emerald-50 pl-3 text-sm font-bold text-emerald-900">
+                    <li v-for="word in overview.allow_list" :key="word" class="flex items-center gap-1 rounded-full bg-brand-soft pl-3 text-sm font-bold text-brand-ink">
                         {{ word }}
-                        <button type="button" class="flex min-h-11 min-w-11 items-center justify-center rounded-full text-emerald-700 hover:bg-emerald-100 disabled:opacity-50" :disabled="saving"
+                        <button type="button" class="flex min-h-11 min-w-11 items-center justify-center rounded-full text-brand-ink hover:bg-brand-muted disabled:opacity-50" :disabled="saving"
                             :aria-label="t('aiDeid.allow_list.remove', { word })" @click="saveAllowList(overview.allow_list.filter((item) => item !== word))">×</button>
                     </li>
                 </ul>
-                <p v-else class="text-sm text-gray-500">{{ t('aiDeid.allow_list.empty') }}</p>
+                <p v-else class="text-sm text-ink-muted">{{ t('aiDeid.allow_list.empty') }}</p>
                 <form class="flex flex-wrap gap-2" @submit.prevent="addAllowWords">
-                    <input v-model="allowInput" maxlength="1000" class="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-200 px-3 text-sm" :placeholder="t('aiDeid.allow_list.placeholder')" :aria-label="t('aiDeid.allow_list.title')" />
-                    <button type="submit" class="min-h-11 rounded-xl border border-gray-200 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50" :disabled="saving || !allowInput.trim()">{{ t('aiDeid.allow_list.add') }}</button>
+                    <input v-model="allowInput" maxlength="1000" class="min-h-11 min-w-0 flex-1 rounded-xl border border-line-strong px-3 text-sm" :placeholder="t('aiDeid.allow_list.placeholder')" :aria-label="t('aiDeid.allow_list.title')" />
+                    <button type="submit" class="min-h-11 rounded-xl border border-line px-4 text-sm font-bold text-ink-muted hover:bg-surface disabled:opacity-50" :disabled="saving || !allowInput.trim()">{{ t('aiDeid.allow_list.add') }}</button>
                 </form>
             </section>
 
             <!-- Test bench -->
-            <section class="space-y-4 rounded-3xl border border-gray-100 bg-white p-6 shadow-sm" aria-labelledby="deid-test-title">
-                <h3 id="deid-test-title" class="text-lg font-black text-gray-900">{{ t('aiDeid.test.title') }}</h3>
-                <p class="text-sm text-gray-600">{{ t('aiDeid.test.hint') }}</p>
+            <section class="space-y-4 rounded-3xl border border-line bg-surface-raised p-6 shadow-sm" aria-labelledby="deid-test-title">
+                <h3 id="deid-test-title" class="text-lg font-black text-ink">{{ t('aiDeid.test.title') }}</h3>
+                <p class="text-sm text-ink-muted">{{ t('aiDeid.test.hint') }}</p>
                 <form class="space-y-3" @submit.prevent="runTest">
-                    <label class="block text-sm font-bold text-gray-700" for="edulog-aideidentificationpanel-107-9562">{{ t('aiDeid.test.text') }}
-                        <textarea v-model="testForm.text" rows="4" maxlength="5000" class="mt-1 w-full rounded-xl border border-gray-200 p-3 text-sm leading-relaxed"></textarea>
+                    <label class="block text-sm font-bold text-ink-muted" for="edulog-aideidentificationpanel-107-9562">{{ t('aiDeid.test.text') }}
+                        <textarea v-model="testForm.text" rows="4" maxlength="5000" class="mt-1 w-full rounded-xl border border-line-strong p-3 text-sm leading-relaxed"></textarea>
                     </label>
                     <fieldset>
-                        <legend class="text-sm font-bold text-gray-700">{{ t('aiDeid.test.names') }}</legend>
-                        <p class="text-xs text-gray-600">{{ t('aiDeid.test.names_hint') }}</p>
+                        <legend class="text-sm font-bold text-ink-muted">{{ t('aiDeid.test.names') }}</legend>
+                        <p class="text-xs text-ink-muted">{{ t('aiDeid.test.names_hint') }}</p>
                         <div class="mt-1 grid gap-2 sm:grid-cols-3">
-                            <label v-for="field in (['students', 'teachers', 'schools'] as const)" :key="field" class="block text-xs font-bold text-gray-700">{{ t(`aiDeid.test.${field}`) }}
-                                <input v-model="testForm[field]" maxlength="500" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 px-3 text-sm"  id="edulog-aideidentificationpanel-107-9562"/>
+                            <label v-for="field in (['students', 'teachers', 'schools'] as const)" :key="field" class="block text-xs font-bold text-ink-muted">{{ t(`aiDeid.test.${field}`) }}
+                                <input v-model="testForm[field]" maxlength="500" class="mt-1 min-h-11 w-full rounded-xl border border-line-strong px-3 text-sm"  id="edulog-aideidentificationpanel-107-9562"/>
                             </label>
                         </div>
                     </fieldset>
                     <div class="flex flex-wrap items-center gap-3">
-                        <label v-if="draft" class="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-gray-800">
-                            <input v-model="useDraft" type="checkbox" class="h-5 w-5 accent-emerald-600" />
+                        <label v-if="draft" class="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-ink">
+                            <input v-model="useDraft" type="checkbox" class="h-5 w-5 accent-brand-600" />
                             {{ t('aiDeid.test.use_draft') }}
                         </label>
-                        <button v-if="draft && !drawerOpen" type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-emerald-700 hover:bg-emerald-50" @click="drawerOpen = true">{{ t('aiDeid.test.continue_draft') }}</button>
-                        <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="testing || !testForm.text.trim() || overview.connection !== 'ok'">
+                        <button v-if="draft && !drawerOpen" type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-brand-ink hover:bg-brand-soft" @click="drawerOpen = true">{{ t('aiDeid.test.continue_draft') }}</button>
+                        <button type="submit" class="min-h-11 rounded-xl bg-brand-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="testing || !testForm.text.trim() || overview.connection !== 'ok'">
                             {{ testing ? t('aiDeid.test.running') : t('aiDeid.test.run') }}
                         </button>
                     </div>
@@ -419,25 +419,25 @@ onMounted(load)
                             {{ t('aiDeid.test.ignored', { words: testResult.ignored_exceptions.join('、') }) }}
                         </p>
                         <div class="grid gap-3 lg:grid-cols-2">
-                            <div class="rounded-2xl border border-gray-200 p-4">
-                                <h4 class="text-sm font-black text-gray-800">{{ t('aiDeid.test.original') }}</h4>
-                                <p class="mt-2 whitespace-pre-wrap text-sm leading-loose text-gray-900" data-test="deid-original"><template v-for="(piece, index) in segments" :key="index"><mark v-if="piece.span"
+                            <div class="rounded-2xl border border-line p-4">
+                                <h4 class="text-sm font-black text-ink">{{ t('aiDeid.test.original') }}</h4>
+                                <p class="mt-2 whitespace-pre-wrap text-sm leading-loose text-ink" data-test="deid-original"><template v-for="(piece, index) in segments" :key="index"><mark v-if="piece.span"
                                     class="rounded px-1 ring-1" :class="KIND_CLASSES[piece.span.kind]" :data-kind="piece.span.kind">{{ piece.text }}<span
-                                        class="ml-1 rounded bg-white/70 px-1 text-[10px] font-black">{{ t(`aiDeid.kinds.${piece.span.kind}`) }}</span></mark><template v-else>{{ piece.text }}</template></template></p>
+                                        class="ml-1 rounded bg-surface-raised/70 px-1 text-[10px] font-black">{{ t(`aiDeid.kinds.${piece.span.kind}`) }}</span></mark><template v-else>{{ piece.text }}</template></template></p>
                             </div>
-                            <div class="rounded-2xl border border-gray-200 p-4">
-                                <h4 class="text-sm font-black text-gray-800">{{ t('aiDeid.test.result') }}</h4>
-                                <p class="mt-2 whitespace-pre-wrap text-sm leading-loose text-gray-900" data-test="deid-sanitized">{{ testResult.sanitized }}</p>
+                            <div class="rounded-2xl border border-line p-4">
+                                <h4 class="text-sm font-black text-ink">{{ t('aiDeid.test.result') }}</h4>
+                                <p class="mt-2 whitespace-pre-wrap text-sm leading-loose text-ink" data-test="deid-sanitized">{{ testResult.sanitized }}</p>
                             </div>
                         </div>
                         <div>
-                            <h4 class="text-sm font-black text-gray-800">{{ testResult.spans.length ? t('aiDeid.test.hits', { n: testResult.spans.length }) : t('aiDeid.test.no_hits') }}</h4>
+                            <h4 class="text-sm font-black text-ink">{{ testResult.spans.length ? t('aiDeid.test.hits', { n: testResult.spans.length }) : t('aiDeid.test.no_hits') }}</h4>
                             <ul class="mt-2 space-y-1 text-sm" data-test="deid-hits">
-                                <li v-for="span in testResult.spans" :key="`${span.start}-${span.end}`" class="flex flex-wrap items-center gap-2 rounded-xl bg-gray-50 px-3 py-2">
+                                <li v-for="span in testResult.spans" :key="`${span.start}-${span.end}`" class="flex flex-wrap items-center gap-2 rounded-xl bg-surface px-3 py-2">
                                     <span class="rounded px-1.5 font-bold ring-1" :class="KIND_CLASSES[span.kind]">{{ span.text }}</span>
                                     <span aria-hidden="true">→</span>
                                     <span class="font-mono font-bold">{{ span.token }}</span>
-                                    <span class="text-gray-600">{{ sourceLabel(span) }}</span>
+                                    <span class="text-ink-muted">{{ sourceLabel(span) }}</span>
                                 </li>
                             </ul>
                         </div>
@@ -449,68 +449,68 @@ onMounted(load)
         <!-- Rule drawer -->
         <AppDialog :open="drawerOpen && !!draft" variant="drawer" bare labelledby="deid-rule-title"
             :title="draft?.id ? t('aiDeid.form.edit_title') : t('aiDeid.form.new_title')" @close="drawerOpen = false">
-                <form v-if="draft" class="flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-white p-6" @submit.prevent="saveRule">
+                <form v-if="draft" class="flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-surface-raised p-6" @submit.prevent="saveRule">
                     <div class="flex items-start justify-between gap-3">
-                        <h3 id="deid-rule-title" class="text-lg font-black text-gray-900">{{ draft.id ? t('aiDeid.form.edit_title') : t('aiDeid.form.new_title') }}</h3>
-                        <button type="button" class="min-h-11 min-w-11 rounded-xl text-gray-600 hover:bg-gray-100" :aria-label="t('aiDeid.form.close')" @click="drawerOpen = false">×</button>
+                        <h3 id="deid-rule-title" class="text-lg font-black text-ink">{{ draft.id ? t('aiDeid.form.edit_title') : t('aiDeid.form.new_title') }}</h3>
+                        <button type="button" class="min-h-11 min-w-11 rounded-xl text-ink-muted hover:bg-surface-muted" :aria-label="t('aiDeid.form.close')" @click="drawerOpen = false">×</button>
                     </div>
                     <div class="mt-4 space-y-4">
-                        <label class="block text-sm font-bold text-gray-700">{{ t('aiDeid.form.name') }}
-                            <input ref="nameInput" data-autofocus v-model="draft.name" required maxlength="100" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 px-3 text-sm" />
+                        <label class="block text-sm font-bold text-ink-muted">{{ t('aiDeid.form.name') }}
+                            <input ref="nameInput" data-autofocus v-model="draft.name" required maxlength="100" class="mt-1 min-h-11 w-full rounded-xl border border-line-strong px-3 text-sm" />
                         </label>
                         <fieldset>
-                            <legend class="text-sm font-bold text-gray-700">{{ t('aiDeid.form.kind') }}</legend>
+                            <legend class="text-sm font-bold text-ink-muted">{{ t('aiDeid.form.kind') }}</legend>
                             <div class="mt-1 flex flex-wrap gap-2">
-                                <label v-for="kind in (['deny_list', 'regex'] as const)" :key="kind" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 px-3 text-sm font-bold text-gray-800">
-                                    <input v-model="draft.kind" type="radio" name="deid-rule-kind" class="h-5 w-5 accent-emerald-600" :value="kind" />
+                                <label v-for="kind in (['deny_list', 'regex'] as const)" :key="kind" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 text-sm font-bold text-ink">
+                                    <input v-model="draft.kind" type="radio" name="deid-rule-kind" class="h-5 w-5 accent-brand-600" :value="kind" />
                                     {{ t(`aiDeid.rules.kind_${kind}`) }}
                                 </label>
                             </div>
                         </fieldset>
-                        <label v-if="draft.kind === 'deny_list'" class="block text-sm font-bold text-gray-700">{{ t('aiDeid.form.entries') }}
-                            <textarea v-model="draft.entriesText" rows="6" required class="mt-1 w-full rounded-xl border border-gray-200 p-3 text-sm" aria-describedby="deid-entries-hint"></textarea>
-                            <span id="deid-entries-hint" class="mt-1 block text-xs font-normal text-gray-600">{{ t('aiDeid.form.entries_hint') }}</span>
+                        <label v-if="draft.kind === 'deny_list'" class="block text-sm font-bold text-ink-muted">{{ t('aiDeid.form.entries') }}
+                            <textarea v-model="draft.entriesText" rows="6" required class="mt-1 w-full rounded-xl border border-line-strong p-3 text-sm" aria-describedby="deid-entries-hint"></textarea>
+                            <span id="deid-entries-hint" class="mt-1 block text-xs font-normal text-ink-muted">{{ t('aiDeid.form.entries_hint') }}</span>
                             <span v-for="message in formErrors.entries ?? []" :key="message" class="mt-1 block text-xs text-red-700" role="alert">{{ message }}</span>
                         </label>
                         <div v-else>
-                            <label class="block text-sm font-bold text-gray-700" for="deid-pattern">{{ t('aiDeid.form.pattern') }}</label>
+                            <label class="block text-sm font-bold text-ink-muted" for="deid-pattern">{{ t('aiDeid.form.pattern') }}</label>
                             <input id="deid-pattern" v-model="draft.pattern" required maxlength="1000" spellcheck="false" class="mt-1 min-h-11 w-full rounded-xl border px-3 font-mono text-sm"
-                                :class="patternError || formErrors.pattern ? 'border-red-400' : 'border-gray-200'" aria-describedby="deid-pattern-hint deid-pattern-error" :aria-invalid="Boolean(patternError || formErrors.pattern)" />
+                                :class="patternError || formErrors.pattern ? 'border-red-400' : 'border-line-strong'" aria-describedby="deid-pattern-hint deid-pattern-error" :aria-invalid="Boolean(patternError || formErrors.pattern)" />
                             <p id="deid-pattern-error" aria-live="polite" class="text-xs text-red-700">
                                 <span v-if="patternError" class="mt-1 block">{{ t('aiDeid.form.pattern_invalid', { message: patternError }) }}</span>
                                 <span v-for="message in formErrors.pattern ?? []" :key="message" class="mt-1 block">{{ t('aiDeid.form.pattern_invalid', { message }) }}</span>
                             </p>
-                            <p id="deid-pattern-hint" class="mt-1 text-xs text-gray-600">{{ t('aiDeid.form.pattern_hint') }}</p>
+                            <p id="deid-pattern-hint" class="mt-1 text-xs text-ink-muted">{{ t('aiDeid.form.pattern_hint') }}</p>
                             <div class="mt-1 flex flex-wrap gap-2">
-                                <button v-for="example in PATTERN_EXAMPLES" :key="example.key" type="button" class="min-h-11 rounded-xl border border-gray-200 px-3 text-xs font-bold text-gray-700 hover:bg-gray-50"
+                                <button v-for="example in PATTERN_EXAMPLES" :key="example.key" type="button" class="min-h-11 rounded-xl border border-line px-3 text-xs font-bold text-ink-muted hover:bg-surface"
                                     :title="example.pattern" @click="draft.pattern = example.pattern; formErrors = {}">{{ t(`aiDeid.examples.${example.key}`) }}</button>
                             </div>
                         </div>
-                        <label class="block text-sm font-bold text-gray-700">{{ t('aiDeid.form.placeholder_kind') }}
-                            <select v-model="draft.placeholder_kind" class="mt-1 min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm">
+                        <label class="block text-sm font-bold text-ink-muted">{{ t('aiDeid.form.placeholder_kind') }}
+                            <select v-model="draft.placeholder_kind" class="mt-1 min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 text-sm">
                                 <option v-for="kind in DEID_PLACEHOLDER_KINDS" :key="kind" :value="kind">{{ t(`aiDeid.kinds.${kind}`) }}</option>
                             </select>
                         </label>
                         <fieldset>
-                            <legend class="text-sm font-bold text-gray-700">{{ t('aiDeid.form.languages') }}</legend>
-                            <p class="text-xs text-gray-600">{{ t('aiDeid.form.languages_hint') }}</p>
+                            <legend class="text-sm font-bold text-ink-muted">{{ t('aiDeid.form.languages') }}</legend>
+                            <p class="text-xs text-ink-muted">{{ t('aiDeid.form.languages_hint') }}</p>
                             <div class="mt-1 flex flex-wrap gap-2">
-                                <label v-for="code in overview?.available_languages ?? []" :key="code" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 px-3 text-sm font-bold text-gray-800">
-                                    <input type="checkbox" class="h-5 w-5 accent-emerald-600" :checked="draft.languages.includes(code)" @change="toggleDraftLanguage(code, ($event.target as HTMLInputElement).checked)" />
+                                <label v-for="code in overview?.available_languages ?? []" :key="code" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 text-sm font-bold text-ink">
+                                    <input type="checkbox" class="h-5 w-5 accent-brand-600" :checked="draft.languages.includes(code)" @change="toggleDraftLanguage(code, ($event.target as HTMLInputElement).checked)" />
                                     {{ languageLabel(code) }}
                                 </label>
                             </div>
                         </fieldset>
-                        <label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold text-gray-800">
-                            <input v-model="draft.enabled" type="checkbox" class="h-5 w-5 accent-emerald-600" />
+                        <label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold text-ink">
+                            <input v-model="draft.enabled" type="checkbox" class="h-5 w-5 accent-brand-600" />
                             {{ t('aiDeid.form.enabled') }}
                         </label>
                     </div>
-                    <div class="mt-auto flex flex-wrap gap-2 border-t border-gray-100 pt-4">
-                        <button type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving">{{ t('aiDeid.form.save') }}</button>
-                        <button type="button" class="min-h-11 rounded-xl border border-gray-200 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                    <div class="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
+                        <button type="submit" class="min-h-11 rounded-xl bg-brand-700 px-4 text-sm font-black text-white disabled:opacity-50" :disabled="saving">{{ t('aiDeid.form.save') }}</button>
+                        <button type="button" class="min-h-11 rounded-xl border border-line px-4 text-sm font-bold text-ink-muted hover:bg-surface disabled:opacity-50"
                             :disabled="overview?.connection !== 'ok'" @click="testDraft">{{ t('aiDeid.form.test_draft') }}</button>
-                        <button type="button" class="min-h-11 rounded-xl px-4 text-sm font-bold text-gray-700 hover:bg-gray-50" @click="discardDraft">{{ t('aiDeid.form.cancel') }}</button>
+                        <button type="button" class="min-h-11 rounded-xl px-4 text-sm font-bold text-ink-muted hover:bg-surface" @click="discardDraft">{{ t('aiDeid.form.cancel') }}</button>
                     </div>
                 </form>
         </AppDialog>
