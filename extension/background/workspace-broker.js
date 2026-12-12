@@ -16,6 +16,27 @@ export function installWorkspaceBroker(getStatus) {
     const change = changes.edulogExtension
     if (area === 'local' && change && (change.oldValue?.origin !== change.newValue?.origin || change.oldValue?.token !== change.newValue?.token || change.oldValue?.userId !== change.newValue?.userId)) for (const request of requests) request.controller.abort('connection-changed')
   })
+  // Supported class pages open in this browser. The workspace asks for this list again whenever a tab changes.
+  const listTabs = async () => (await chrome.tabs.query({})).filter(t => supported(t.url)).map(t => ({ id: t.id, title: t.title, path: new URL(t.url).pathname, url: t.url }))
+  const knownTabs = new Set()
+  void listTabs().then(tabs => tabs.forEach(tab => knownTabs.add(tab.id))).catch(() => {})
+  let tabsTimer
+  const tabsChanged = () => {
+    clearTimeout(tabsTimer)
+    tabsTimer = setTimeout(async () => {
+      try {
+        const workspaces = await chrome.tabs.query({ url: `${chrome.runtime.getURL('workspace/workspace.html')}*` })
+        await Promise.allSettled(workspaces.map(tab => chrome.tabs.sendMessage(tab.id, { type: 'workspace-tabs-changed' })))
+      } catch { /* The workspace also refreshes when it regains focus. */ }
+    }, 300)
+  }
+  chrome.tabs?.onCreated?.addListener(tab => { if (supported(tab.url)) { knownTabs.add(tab.id); tabsChanged() } })
+  chrome.tabs?.onRemoved?.addListener(tabId => { if (knownTabs.delete(tabId)) tabsChanged() })
+  chrome.tabs?.onUpdated?.addListener((tabId, change, tab) => {
+    const was = knownTabs.has(tabId), is = supported(tab.url)
+    if (is) knownTabs.add(tabId); else knownTabs.delete(tabId)
+    if ((was || is) && (was !== is || change.url !== undefined || change.title !== undefined || change.status === 'complete')) tabsChanged()
+  })
   const trusted = sender => sender.id === chrome.runtime.id && sender.url?.split('?')[0] === chrome.runtime.getURL('workspace/workspace.html')
   const entry = sender => sender.id === chrome.runtime.id && (sender.url === chrome.runtime.getURL('popup/popup.html') || supported(sender.url))
   async function binding(expected) {
@@ -52,7 +73,7 @@ export function installWorkspaceBroker(getStatus) {
       'field-resolve':['POST','/field-mappings/resolve'], 'field-confirm':['POST','/field-mappings/confirm'], 'sync-preferences-get':['GET','/sync-preferences'], 'sync-preferences-save':['PATCH','/sync-preferences'], context: ['GET', '/context'], catalog: ['GET', '/catalog'], resolve: ['POST', '/catalog/resolve'], confirm: ['POST', '/catalog/confirm'], reports: ['GET', '/reports'], work: ['GET', '/work'], map: ['POST', '/source-links'],
       job: ['POST', '/imports'], preview: ['POST', `/imports/${message.jobId}/preview`], apply: ['POST', `/imports/${message.jobId}/apply`],
       'job-status': ['PATCH', `/imports/${message.jobId}`], push: ['POST', '/report-pushes'],
-      'work-records':['GET','/work-records'], 'work-record-save':['PATCH',`/work-records/${message.workId}`],
+      'class-sync-status':['POST','/class-sync-status'], 'work-records':['GET','/work-records'], 'work-record-save':['PATCH',`/work-records/${message.workId}`],
       'attendance-evidence':['POST','/attendance-evidence'], 'source-enrollment':['POST','/source-enrollments'],
       'report-decisions-resolve':['POST','/report-decisions/resolve'], 'report-decisions-confirm':['POST','/report-decisions/confirm'],
     }
@@ -64,7 +85,7 @@ export function installWorkspaceBroker(getStatus) {
     if (message.operation === 'work-records' && message.query) for (const [key,value] of Object.entries(message.query)) { if(value==null||value==='')continue;if(!['limit','cursor'].includes(key)||String(value).length>100)fail('工作紀錄查詢格式不正確。');url.searchParams.set(key,String(value)) }
     const payload = method === 'GET' ? undefined : JSON.stringify(message.body)
     if (payload && new TextEncoder().encode(payload).byteLength > 200000) fail('批次過大，請拆分後再試。')
-    const readOnly = ['history-list','history-route','history-detail','history-candidates','context','catalog','resolve','field-resolve','sync-preferences-get','reports','work','work-records','report-decisions-resolve','reconcile','import-info','attendance-sync-preview'].includes(message.operation)
+    const readOnly = ['history-list','history-route','history-detail','history-candidates','context','catalog','resolve','field-resolve','sync-preferences-get','reports','work','work-records','class-sync-status','report-decisions-resolve','reconcile','import-info','attendance-sync-preview'].includes(message.operation)
     if (readOnly && message.requestId && !/^[a-f0-9-]{36}$/i.test(message.requestId)) fail('查詢識別碼不正確。')
     const remaining = 30000 - (Date.now() - startedAt)
     if (remaining <= 0) { const error = new Error('連線驗證與 API 查詢超過 30 秒。'); error.code = 'API_TIMEOUT'; throw error }
@@ -285,9 +306,9 @@ export function installWorkspaceBroker(getStatus) {
     void (async () => {
       if (message.type === 'workspace-init') {
         const bound = await binding()
-        const tabs = (await chrome.tabs.query({})).filter(t => supported(t.url)).map(t => ({ id: t.id, title: t.title, path: new URL(t.url).pathname, url: t.url }))
-        return { data: { binding: { instance: bound.instance, userId: bound.userId }, status: bound.status, tabs } }
+        return { data: { binding: { instance: bound.instance, userId: bound.userId }, status: bound.status, tabs: await listTabs() } }
       }
+      if (message.type === 'workspace-tabs') return { data: { tabs: await listTabs() } }
       if (message.type === 'workspace-store-authorize') {
         const bound = await binding(message.binding)
         return { data: { instance: bound.instance, userId: bound.userId, action: message.action, workId: message.workId, revision: message.revision } }

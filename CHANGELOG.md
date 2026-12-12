@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Show when each class was last synced, from EduLog instead of this browser: the workspace class list asks the server (`POST /api/extension/v1/class-sync-status`, migration `2000006`) for the last completed import of each listed class, including imports run by other teachers who can read the same classroom. Only the time and whether you ran it are returned, never who else did; older servers fall back to this browser's own records.
+
+### Changed
+- Keep the workspace class list and the source-tab choices current: they follow browser tabs opening, closing and changing, and the sync times refresh when the workspace regains focus, after an import completes and every minute while it is visible.
+
 ### Fixed
 - Open the correct report from the extension side panel: when a date matches several occurrences of an enrollment, the one that already has a report is selected, so the "Create New Report?" prompt no longer appears for an empty bookable slot.
 - Fill the source "learning course" automatically: the source `Lesson N` option is matched to the EduLog lesson with sequence N instead of by name, and lesson/progress mapping memory no longer expires when the source adds or renames options.

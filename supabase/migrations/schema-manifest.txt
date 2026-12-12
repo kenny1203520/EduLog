@@ -2065,6 +2065,7 @@ index public.user_status_events.user_status_events_pkey unique=t
 index public.user_status_events.user_status_events_target_created_idx unique=f
 index public.web_extension_field_mapping_memory.web_extension_field_mapping_memory_pkey unique=t
 index public.web_extension_import_batches.web_extension_import_batches_pkey unique=t
+index public.web_extension_import_jobs.web_extension_import_jobs_class_sync_idx unique=f
 index public.web_extension_import_jobs.web_extension_import_jobs_pkey unique=t
 index public.web_extension_import_jobs.web_extension_import_jobs_user_idx unique=f
 index public.web_extension_import_report_effects.web_extension_import_report_effects_pkey unique=t
@@ -2481,6 +2482,7 @@ routine public.web_extension_attendance_evidence(uuid,text,text,jsonb) kind=f vo
 routine public.web_extension_attendance_sync(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=0525695be8261a97de5ca847d4ee794b
 routine public.web_extension_catalog(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=e2dce70c0e6bcf1e1d173ad4a0c04988
 routine public.web_extension_catalog_target(text,uuid) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=80ed93fd6aebb87ebbd48dc5cdb7a3f8
+routine public.web_extension_class_sync_status(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=89ff67ae5b35bd9e60d9259660e8a47a
 routine public.web_extension_enrollment_info(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=129ad6d5c0d0af468289b4db161701fe
 routine public.web_extension_field_mappings(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=3e188893eea63cafac891247e9fa4c23
 routine public.web_extension_finalize_import(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=cd18975727e91756b589c1eb2980707b
@@ -2751,6 +2753,7 @@ routine-grant public.validate_user_role_assignment_domain() service_role EXECUTE
 routine-grant public.web_extension_attendance_evidence(uuid,text,text,jsonb) service_role EXECUTE
 routine-grant public.web_extension_attendance_sync(uuid,text,text,jsonb) service_role EXECUTE
 routine-grant public.web_extension_catalog(uuid,text,text,jsonb) service_role EXECUTE
+routine-grant public.web_extension_class_sync_status(uuid,text,text,jsonb) service_role EXECUTE
 routine-grant public.web_extension_enrollment_info(uuid,text,text,jsonb) service_role EXECUTE
 routine-grant public.web_extension_field_mappings(uuid,text,text,jsonb) service_role EXECUTE
 routine-grant public.web_extension_finalize_import(uuid,text,text,jsonb) service_role EXECUTE
