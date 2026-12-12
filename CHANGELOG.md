@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-alpha.13] - 2026-12-12
+
+### Added
+- Sync the class roster and attendance from the source site by default, including students missing on either side, with every automatic decision shown for review before anything is written.
+- Add an in-app notification area that screen readers announce, that shows inside open dialogs and that pauses on hover and focus.
+- Follow the system light or dark setting across the whole app from the first paint.
+
+### Changed
+- Build every dialog, the report, AI and de-identification side panels, the phone menu and the language picker on the native dialog, with focus kept inside and returned afterwards.
+- Open select, dropdown and date menus in the top layer; ask with in-app dialogs instead of the browser's confirm and prompt boxes.
+- Move all colours to brand tokens; raise text contrast to WCAG AA in light and dark; show field borders and a focus ring on every focusable element.
+- Show timestamps in the user's language and preferred time zone, and move the remaining hardcoded text into the translations.
+
+### Fixed
+- Create a brand-new student's source enrollment and reports in the same sync.
+- Fix sign-in provider administration errors, MFA rules for passkeys and recovery codes, and the extension sync diff.
+- Stop the Presidio container deadlocking at start-up.
+
+### Security
+- Replace the unmaintained `vue-toastification` release candidate and pin the web app base images by digest.
+
+### Deployment
+- Back up first. The new `db-migrate` service applies the consolidated `2000001`–`2000005` baseline on every start and upgrades an alpha.12 database; older databases first need the alpha.12 migrations.
+- Reload the extension and recheck its connection after upgrading.
+
+
 ## [2.0.0-alpha.12] - 2026-12-10
 
 ### Added
