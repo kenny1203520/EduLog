@@ -367,7 +367,13 @@ async function checkToastInDialog(browser) {
     await region.getByText('Could not save').waitFor({ state: 'visible' })
     assert.ok(await region.evaluate(el => !!el.closest('dialog[open]')), 'the toast region did not move into the open dialog')
     // Scan once the toasts have faded in: mid-transition opacity reads as low contrast.
-    await region.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)))
+    // Vue starts the enter transition a frame after insertion, so waiting for running
+    // animations alone can return before any has begun. Wait for the end state instead.
+    await page.waitForFunction(
+      el => !el.querySelector('.toast-enter-from, .toast-enter-active') && [...el.querySelectorAll('li')].every(li => getComputedStyle(li).opacity === '1'),
+      await region.elementHandle(),
+      { timeout: 3000 }
+    ).catch(() => assert.fail('the toasts did not finish fading in'))
     const { violations } = await new AxeBuilder({ page }).include('[role="region"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
     assert.deepEqual(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`), [], 'axe violations in the toast region')
     if (screenshotDir) await page.screenshot({ path: join(screenshotDir, 'ToastInDialog.png') })
