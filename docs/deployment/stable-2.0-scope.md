@@ -31,13 +31,14 @@
 | Item | Why | Proposal |
 |---|---|---|
 | Storage proxy (uploads and downloads) | No frontend Storage calls today; needs a permission-checked signed-URL design first | Defer past 2.0 |
+| Extension: import every visible class, confirm a submit | No source-site evidence to build them on safely (capability probe, 2026-12-11) | Defer past 2.0 |
 | TypeScript 7 (Dependabot #57) | `vue-tsc` supports only TypeScript 6 | Defer until `vue-tsc` supports it |
 
 ## 3. Questions for the maintainer
 
 1. **AI report assist (row 8):** enabled for everyone in 2.0, or off by default until an operator configures a provider?
 2. **External OIDC applications (row 10):** keep as an opt-in 2.0 feature, or defer?
-3. **Extension features shipped turned off:** an earlier audit mentioned two extension actions left disabled (importing every visible class at once, and confirming that a fill-back submit succeeded). I could not find them in the current code or docs. Do they still exist, and are they in 2.0?
+3. **Extension features that stay off:** importing every visible class at once (`all_classes_import`) and confirming that a source-site submit succeeded (`submission_confirmation`). The capability probe in CI concluded on 2026-12-11 that neither can be enabled from the evidence available (see `docs/deployment/extension-workspace.md`, "停用能力的樣本證據"). Proposed: defer both past 2.0 unless real source-site samples become available. Agree?
 4. **Which sign-in providers** will the first stable deployment enable? Only those need a real-provider check.
 5. **Chrome Web Store:** is a store listing part of 2.0, or is side-loading enough for the first stable release?
 
