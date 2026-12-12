@@ -498,7 +498,10 @@ html[data-edulog-ui="on"] .edulog-card-menu { display:flex; flex-wrap:wrap; gap:
 html[data-edulog-ui="on"] .edulog-card-stats { flex-basis:100%; margin:0; font-size:var(--edulog-text-sm); color:var(--edulog-text-muted); }
 html[data-edulog-ui="on"] .edulog-card-detail:not(:empty) { margin-top:10px; }
 html[data-edulog-ui="on"] .edulog-badge[data-tone="neutral"] { background:var(--edulog-surface-muted); color:var(--edulog-text-secondary); border-color:var(--edulog-border-strong); }
-@media (min-width:1024px) {
+/* Rows lay out by the width of their own list, not the window: the provider sidebar, page padding
+   and a browser side panel all take width the viewport media queries cannot see. */
+html[data-edulog-ui="on"] :is(.edulog-session-cards,.edulog-roster-cards) { container-type:inline-size; }
+@container (min-width:960px) {
   html[data-edulog-ui="on"] .edulog-card-face { grid-template-columns:minmax(180px,1.4fr) minmax(140px,1fr) auto; }
   html[data-edulog-ui="on"] .edulog-card-actions { justify-content:flex-end; }
   html[data-edulog-ui="on"] .edulog-card-more[open] .edulog-card-menu { justify-content:flex-end; }
@@ -514,7 +517,7 @@ html[data-edulog-ui="on"] .edulog-card-status li[data-tone="warn"] { color:var(-
 html[data-edulog-ui="on"] .edulog-card-status li[data-tone="danger"] { color:var(--edulog-status-danger-text); background:var(--edulog-status-danger-soft); border-color:var(--edulog-status-danger); }
 html[data-edulog-ui="on"] .edulog-card-status li[data-tone="neutral"] { color:var(--edulog-text-subtle); background:var(--edulog-surface-subtle); }
 html[data-edulog-ui="on"] .edulog-card-status[data-calm="true"] li { border-color:var(--edulog-border-soft); background:var(--edulog-surface-subtle); }
-@media (min-width:768px) { html[data-edulog-ui="on"] .edulog-card-status { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@container (min-width:560px) { html[data-edulog-ui="on"] .edulog-card-status { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 /* Student learning-account modal: platform list with masked credentials. */
 html[data-edulog-ui="on"] [data-edulog-account-section="closed"] { display:none !important; }
 html[data-edulog-ui="on"] [data-edulog-account-section="open"] { display:block !important; margin:12px 0; padding:12px; border:1px solid var(--edulog-primary-border); border-radius:var(--edulog-radius); background:var(--edulog-surface-subtle); }
@@ -587,7 +590,7 @@ html[data-edulog-ui="on"] :is(.edulog-roster-select,.edulog-roster-select-all) {
 html[data-edulog-ui="on"] :is(.edulog-roster-select,.edulog-roster-select-all) input { width:20px; height:20px; margin:0; cursor:pointer; }
 html[data-edulog-ui="on"] .edulog-roster-laptop { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 4px 0 12px; border:1px solid var(--edulog-border-strong); border-radius:var(--edulog-radius-sm); }
 html[data-edulog-ui="on"] .edulog-roster-laptop .dropdown > i { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; cursor:pointer; }
-@media (min-width:1024px) {
+@container (min-width:960px) {
   html[data-edulog-ui="on"] .edulog-roster-card .edulog-card-face { grid-template-columns:minmax(180px,1.3fr) minmax(150px,0.8fr) minmax(140px,1fr) 200px; }
   html[data-edulog-ui="on"] .edulog-roster-card .edulog-card-actions { justify-content:flex-end; }
 }
@@ -630,10 +633,13 @@ html[data-edulog-ui="on"] .edulog-density-toggle { display:none; }
   html[data-edulog-ui="on"] .edulog-table-tools .edulog-density-toggle { display:inline-flex; align-items:center; min-height:44px; padding:6px 14px; border:1px solid var(--edulog-border-strong); border-radius:999px; background:var(--edulog-surface); color:var(--edulog-text-secondary); font:inherit; font-size:var(--edulog-text-md); cursor:pointer; transition:background-color var(--edulog-duration), border-color var(--edulog-duration); }
   html[data-edulog-ui="on"] .edulog-table-tools .edulog-density-toggle:hover { border-color:var(--edulog-primary); }
   html[data-edulog-ui="on"] .edulog-table-tools .edulog-density-toggle[aria-pressed="true"] { background:var(--edulog-primary); border-color:var(--edulog-primary); color:var(--edulog-surface); }
+}
+/* Compact rows need the same list width as the three-column layout; narrower lists keep the comfortable rows. */
+@container (min-width:960px) {
   html[data-edulog-ui="on"] [data-edulog-density="compact"] .edulog-card-list { gap:6px; }
   html[data-edulog-ui="on"] [data-edulog-density="compact"] :is(.edulog-session-card,.edulog-roster-card) { padding:6px 12px; }
   html[data-edulog-ui="on"] [data-edulog-density="compact"] .edulog-todo-meta, html[data-edulog-ui="on"] [data-edulog-density="compact"] .edulog-roster-bar { display:none; }
-  html[data-edulog-ui="on"] [data-edulog-density="compact"] .edulog-session-card .edulog-card-face { grid-template-columns:minmax(140px,1fr) minmax(320px,2.2fr) auto auto; }
+  html[data-edulog-ui="on"] [data-edulog-density="compact"] .edulog-session-card .edulog-card-face { grid-template-columns:minmax(140px,1fr) minmax(0,2.2fr) auto auto; }
   html[data-edulog-ui="on"] [data-edulog-density="compact"] .edulog-session-card .edulog-card-status { grid-column:auto; grid-row:1; grid-column-start:2; }
   html[data-edulog-ui="on"] [data-edulog-density="compact"] .edulog-card-status li { min-height:36px; padding:2px 8px; }
 }
@@ -756,16 +762,23 @@ html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-more[open] .edulog-
 html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-menu :is(a,button) { justify-content:flex-start; min-height:36px; border:0; }
 html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-stats { padding:4px 14px; font-size:var(--edulog-text-sm); }
 html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-detail:not(:empty) { margin-top:8px; }
-@media (min-width:768px) {
+@container (min-width:560px) {
   html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-status { grid-template-columns:repeat(4,auto); justify-content:start; }
 }
-@media (min-width:1024px) {
-  html[data-edulog-ui="on"] .edulog-rows-head:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) auto 232px; gap:16px; margin-top:12px; padding:6px 16px 6px 19px; border-top:1px solid var(--edulog-border); background:var(--edulog-surface-subtle); font-size:var(--edulog-text-sm); font-weight:600; color:var(--edulog-text-muted); }
+@container (min-width:960px) {
+  html[data-edulog-ui="on"] .edulog-rows-head:not([hidden]) { display:grid; grid-template-columns:minmax(160px,1fr) auto 232px; gap:16px; margin-top:12px; padding:6px 16px 6px 19px; border-top:1px solid var(--edulog-border); background:var(--edulog-surface-subtle); font-size:var(--edulog-text-sm); font-weight:600; color:var(--edulog-text-muted); }
   html[data-edulog-ui="on"] .edulog-rows-head > :last-child { text-align:right; }
   html[data-edulog-ui="on"] .edulog-rows-head:not([hidden]) + .edulog-row-list { margin-top:0; }
-  html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-face, html[data-edulog-ui="on"] [data-edulog-density="compact"] .edulog-session-card .edulog-card-face { grid-template-columns:minmax(0,1fr) auto 232px; }
+  html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-face, html[data-edulog-ui="on"] [data-edulog-density="compact"] .edulog-session-card .edulog-card-face { grid-template-columns:minmax(160px,1fr) auto 232px; }
   html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-status, html[data-edulog-ui="on"] [data-edulog-density="compact"] .edulog-session-card .edulog-card-status { grid-column:2; grid-row:1; justify-content:end; }
   html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-actions { grid-column:3; }
+}
+/* A narrow list cannot share a line between the name and the buttons: the name would shrink to a sliver.
+   Name on top, the four statuses, then the actions on their own line. */
+@container (max-width:559px) {
+  html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-face { grid-template-columns:minmax(0,1fr); }
+  html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-status { grid-row:2; }
+  html[data-edulog-ui="on"] .edulog-session-cards .edulog-card-actions { grid-column:1; grid-row:3; justify-content:flex-end; flex-wrap:wrap; }
 }
 @media (max-width:767px) {
   html[data-edulog-ui="on"] .edulog-session-cards .edulog-session-card { padding:10px 12px 10px 15px; }
