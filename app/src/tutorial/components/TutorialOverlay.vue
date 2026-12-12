@@ -12,6 +12,12 @@ const { t } = useI18n()
 const card = ref<HTMLElement | null>(null)
 const heading = ref<HTMLElement | null>(null)
 const target = ref<HTMLElement | null>(null)
+/**
+ * The open modal dialog holding the target, if any. Everything outside a modal
+ * dialog is inert, so the dimming, the ring and the card move into it while
+ * the step points inside it.
+ */
+const host = ref<HTMLDialogElement | null>(null)
 const rect = ref<DOMRect | null>(null)
 /** The step's element is not on the page (yet); the card is shown on its own. */
 const targetMissing = ref(false)
@@ -95,6 +101,7 @@ function scheduleMeasure() { if (!frame) frame = requestAnimationFrame(measure) 
 
 function attach(element: HTMLElement) {
   target.value = element
+  host.value = element.closest<HTMLDialogElement>('dialog[open]')
   targetMissing.value = false
   window.clearTimeout(missingTimer)
   resizeObserver?.disconnect()
@@ -110,6 +117,7 @@ function attach(element: HTMLElement) {
 function findTarget() {
   observer?.disconnect()
   target.value = null
+  host.value = null
   rect.value = null
   if (!anchor.value) { targetMissing.value = false; return }
   const query = `[data-tour="${CSS.escape(anchor.value)}"]`
@@ -176,6 +184,9 @@ watch(() => [tutorial.lesson?.id, tutorial.stepIndex, tutorial.finished] as cons
   void showCard()
 })
 
+// Moving the card in or out of a dialog takes it out of the top layer; show it again.
+watch(host, () => { void showCard() }, { flush: 'post' })
+
 onMounted(() => {
   window.addEventListener(TUTORIAL_WRITE_EVENT, onWrite)
   window.addEventListener('scroll', scheduleMeasure, true)
@@ -202,73 +213,76 @@ function restart() {
 </script>
 
 <template>
-  <div class="tutorial-layer" aria-hidden="true">
-    <!-- Dims the page around the highlighted element and stops clicks outside it. -->
-    <div v-for="(box, index) in blockers" :key="index" class="tutorial-blocker" :style="px(box)"></div>
-    <!-- In a "read this" step the highlighted element itself is not clickable either. -->
-    <div v-if="hole && !isAction" class="tutorial-shield" :style="px(hole)"></div>
-    <div v-if="hole" class="tutorial-ring" :class="{ 'tutorial-ring--action': isAction }" :style="px(hole)"></div>
-  </div>
+  <Teleport :to="host ?? 'body'" :disabled="!host">
+    <div class="tutorial-layer" aria-hidden="true" data-over-modal>
+      <!-- Dims the page around the highlighted element and stops clicks outside it. -->
+      <div v-for="(box, index) in blockers" :key="index" class="tutorial-blocker" :style="px(box)"></div>
+      <!-- In a "read this" step the highlighted element itself is not clickable either. -->
+      <div v-if="hole && !isAction" class="tutorial-shield" :style="px(hole)"></div>
+      <div v-if="hole" class="tutorial-ring" :class="{ 'tutorial-ring--action': isAction }" :style="px(hole)"></div>
+    </div>
 
-  <div
-    ref="card"
-    popover="manual"
-    role="dialog"
-    aria-modal="false"
-    aria-labelledby="tutorial-card-title"
-    aria-describedby="tutorial-card-body"
-    class="tutorial-card"
-    :class="{ 'tutorial-card--floating': floating && !compact, 'tutorial-card--compact': compact }"
-    data-testid="tutorial-card"
-    @keydown="onCardKeydown"
-  >
-    <template v-if="confirmingLeave && !tutorial.finished">
-      <h2 id="tutorial-card-title" ref="heading" tabindex="-1" class="tutorial-card__title">{{ t('tour.card.leave_confirm_title') }}</h2>
-      <p id="tutorial-card-body" class="tutorial-card__body">{{ t('tour.card.leave_confirm_body') }}</p>
-      <div class="tutorial-card__actions">
-        <button type="button" class="tutorial-button tutorial-button--ghost" data-testid="tutorial-leave-confirm" @click="tutorial.leave()">{{ t('tour.card.leave') }}</button>
-        <span class="flex-1"></span>
-        <button ref="keepButton" type="button" class="tutorial-button tutorial-button--primary" @click="cancelLeave">{{ t('tour.card.keep_practicing') }}</button>
-      </div>
-    </template>
-    <template v-else-if="tutorial.finished && tutorial.lesson">
-      <p class="tutorial-card__meta">{{ t('tour.card.lesson_done_meta') }}</p>
-      <h2 id="tutorial-card-title" ref="heading" tabindex="-1" class="tutorial-card__title">{{ t('tour.card.lesson_done_title', { lesson: t(tutorial.lesson.titleKey) }) }}</h2>
-      <p id="tutorial-card-body" class="tutorial-card__body">{{ t('tour.card.lesson_done_body') }}</p>
-      <div class="tutorial-card__actions">
-        <button type="button" class="tutorial-button tutorial-button--secondary" @click="restart">{{ t('tour.card.practice_again') }}</button>
-        <button type="button" class="tutorial-button tutorial-button--primary" data-testid="tutorial-finish" @click="tutorial.leave('/dashboard/tutorials')">{{ t('tour.card.back_to_center') }}</button>
-      </div>
-    </template>
-    <template v-else-if="step && tutorial.lesson && compact">
-      <h2 id="tutorial-card-title" ref="heading" tabindex="-1" class="tutorial-card__title tutorial-card__title--compact">{{ t(step.titleKey) }}</h2>
-      <button type="button" class="tutorial-button tutorial-button--secondary" data-testid="tutorial-expand" @click="minimized = false">{{ t('tour.card.expand') }}</button>
-    </template>
-    <template v-else-if="step && tutorial.lesson">
-      <p class="tutorial-card__meta">
-        <span>{{ t(tutorial.lesson.titleKey) }}</span>
-        <span aria-hidden="true">·</span>
-        <span>{{ t('tour.card.step_of', { current: tutorial.stepIndex + 1, total: tutorial.stepCount }) }}</span>
-        <button v-if="isAction && sheet" type="button" class="tutorial-card__minimize" data-testid="tutorial-minimize" @click="minimized = true">{{ t('tour.card.minimize') }}</button>
-      </p>
-      <h2 id="tutorial-card-title" ref="heading" tabindex="-1" class="tutorial-card__title">{{ t(step.titleKey) }}</h2>
-      <p id="tutorial-card-body" class="tutorial-card__body">{{ t(step.bodyKey) }}</p>
-      <p v-if="targetMissing" class="tutorial-card__hint" role="status">{{ t('tour.card.target_missing') }}</p>
-      <p v-else-if="isAction" class="tutorial-card__waiting" role="status">
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" /></svg>
-        {{ t('tour.card.waiting') }}
-      </p>
-      <div class="tutorial-card__actions">
-        <button type="button" class="tutorial-button tutorial-button--ghost" data-testid="tutorial-leave" @click="tutorial.leave()">{{ t('tour.card.leave') }}</button>
-        <span class="flex-1"></span>
-        <button v-if="tutorial.stepIndex > 0" type="button" class="tutorial-button tutorial-button--secondary" @click="tutorial.back()">{{ t('tour.card.back') }}</button>
-        <button v-if="isAction && target" type="button" class="tutorial-button tutorial-button--secondary" @click="focusTarget">{{ t('tour.card.go_to_target') }}</button>
-        <button v-if="!isAction || targetMissing" type="button" class="tutorial-button tutorial-button--primary" data-testid="tutorial-next" @click="tutorial.next()">
-          {{ tutorial.stepIndex === tutorial.stepCount - 1 ? t('tour.card.finish') : (isAction ? t('tour.card.skip') : t('tour.card.next')) }}
-        </button>
-      </div>
-    </template>
-  </div>
+    <div
+      ref="card"
+      data-over-modal
+      popover="manual"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="tutorial-card-title"
+      aria-describedby="tutorial-card-body"
+      class="tutorial-card"
+      :class="{ 'tutorial-card--floating': floating && !compact, 'tutorial-card--compact': compact }"
+      data-testid="tutorial-card"
+      @keydown="onCardKeydown"
+    >
+      <template v-if="confirmingLeave && !tutorial.finished">
+        <h2 id="tutorial-card-title" ref="heading" tabindex="-1" class="tutorial-card__title">{{ t('tour.card.leave_confirm_title') }}</h2>
+        <p id="tutorial-card-body" class="tutorial-card__body">{{ t('tour.card.leave_confirm_body') }}</p>
+        <div class="tutorial-card__actions">
+          <button type="button" class="tutorial-button tutorial-button--ghost" data-testid="tutorial-leave-confirm" @click="tutorial.leave()">{{ t('tour.card.leave') }}</button>
+          <span class="flex-1"></span>
+          <button ref="keepButton" type="button" class="tutorial-button tutorial-button--primary" @click="cancelLeave">{{ t('tour.card.keep_practicing') }}</button>
+        </div>
+      </template>
+      <template v-else-if="tutorial.finished && tutorial.lesson">
+        <p class="tutorial-card__meta">{{ t('tour.card.lesson_done_meta') }}</p>
+        <h2 id="tutorial-card-title" ref="heading" tabindex="-1" class="tutorial-card__title">{{ t('tour.card.lesson_done_title', { lesson: t(tutorial.lesson.titleKey) }) }}</h2>
+        <p id="tutorial-card-body" class="tutorial-card__body">{{ t('tour.card.lesson_done_body') }}</p>
+        <div class="tutorial-card__actions">
+          <button type="button" class="tutorial-button tutorial-button--secondary" @click="restart">{{ t('tour.card.practice_again') }}</button>
+          <button type="button" class="tutorial-button tutorial-button--primary" data-testid="tutorial-finish" @click="tutorial.leave('/dashboard/tutorials')">{{ t('tour.card.back_to_center') }}</button>
+        </div>
+      </template>
+      <template v-else-if="step && tutorial.lesson && compact">
+        <h2 id="tutorial-card-title" ref="heading" tabindex="-1" class="tutorial-card__title tutorial-card__title--compact">{{ t(step.titleKey) }}</h2>
+        <button type="button" class="tutorial-button tutorial-button--secondary" data-testid="tutorial-expand" @click="minimized = false">{{ t('tour.card.expand') }}</button>
+      </template>
+      <template v-else-if="step && tutorial.lesson">
+        <p class="tutorial-card__meta">
+          <span>{{ t(tutorial.lesson.titleKey) }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ t('tour.card.step_of', { current: tutorial.stepIndex + 1, total: tutorial.stepCount }) }}</span>
+          <button v-if="isAction && sheet" type="button" class="tutorial-card__minimize" data-testid="tutorial-minimize" @click="minimized = true">{{ t('tour.card.minimize') }}</button>
+        </p>
+        <h2 id="tutorial-card-title" ref="heading" tabindex="-1" class="tutorial-card__title">{{ t(step.titleKey) }}</h2>
+        <p id="tutorial-card-body" class="tutorial-card__body">{{ t(step.bodyKey) }}</p>
+        <p v-if="targetMissing" class="tutorial-card__hint" role="status">{{ t('tour.card.target_missing') }}</p>
+        <p v-else-if="isAction" class="tutorial-card__waiting" role="status">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" /></svg>
+          {{ t('tour.card.waiting') }}
+        </p>
+        <div class="tutorial-card__actions">
+          <button type="button" class="tutorial-button tutorial-button--ghost" data-testid="tutorial-leave" @click="tutorial.leave()">{{ t('tour.card.leave') }}</button>
+          <span class="flex-1"></span>
+          <button v-if="tutorial.stepIndex > 0" type="button" class="tutorial-button tutorial-button--secondary" @click="tutorial.back()">{{ t('tour.card.back') }}</button>
+          <button v-if="isAction && target" type="button" class="tutorial-button tutorial-button--secondary" @click="focusTarget">{{ t('tour.card.go_to_target') }}</button>
+          <button v-if="!isAction || targetMissing" type="button" class="tutorial-button tutorial-button--primary" data-testid="tutorial-next" @click="tutorial.next()">
+            {{ tutorial.stepIndex === tutorial.stepCount - 1 ? t('tour.card.finish') : (isAction ? t('tour.card.skip') : t('tour.card.next')) }}
+          </button>
+        </div>
+      </template>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>

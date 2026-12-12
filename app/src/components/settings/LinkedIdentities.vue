@@ -62,7 +62,7 @@ onMounted(load)
     <section class="space-y-4" aria-labelledby="linked-identities-title" :aria-busy="busy">
         <div>
             <h3 id="linked-identities-title" class="text-lg font-black">{{ $t('auth.identities_title') }}</h3>
-            <p class="mt-1 text-sm text-gray-600">{{ $t('auth.identities_description') }}</p>
+            <p class="mt-1 text-sm text-ink-muted">{{ $t('auth.identities_description') }}</p>
         </div>
         <p v-if="message" role="status" :class="message === 'identity_failed' ? ui.alert : ui.notice">{{ $t('auth.' + message) }}</p>
         <div v-if="failed" role="alert" :class="ui.alert">
@@ -71,35 +71,35 @@ onMounted(load)
         </div>
 
         <div v-if="!data && !failed" class="grid gap-3 sm:grid-cols-2" aria-hidden="true">
-            <div v-for="index in 2" :key="index" class="h-20 animate-pulse rounded-2xl bg-gray-100 motion-reduce:animate-none" />
+            <div v-for="index in 2" :key="index" class="h-20 animate-pulse rounded-2xl bg-surface-muted motion-reduce:animate-none" />
         </div>
 
         <template v-if="data && !failed">
             <ul v-if="data.identities.length || linkable.length" class="grid gap-3 sm:grid-cols-2">
-                <li v-for="item in data.identities" :key="item.id" class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gray-100 bg-white"><ProviderIcon :provider="item.provider" /></span>
+                <li v-for="item in data.identities" :key="item.id" class="flex items-center gap-3 rounded-2xl border border-line bg-surface-raised p-4">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-raised"><ProviderIcon :provider="item.provider" /></span>
                     <div class="min-w-0 flex-1">
                         <p class="truncate font-black" translate="no">{{ providerLabel(item.provider) }}</p>
-                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-800">{{ $t('auth.linked_badge') }}</span>
+                        <span class="inline-flex items-center gap-1 rounded-full bg-brand-muted px-2 py-0.5 text-xs font-black text-brand-ink">{{ $t('auth.linked_badge') }}</span>
                     </div>
                     <button v-if="data.manual_linking" type="button" :disabled="busy" :class="ui.danger" @click="selected = { id: item.id, provider: item.provider }">{{ $t('auth.unlink') }}</button>
                 </li>
                 <li v-for="provider in linkable" :key="provider">
                     <button type="button" :disabled="busy"
-                        class="group flex min-h-[4.5rem] w-full cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-gray-300 bg-gray-50/60 p-4 text-left transition-colors duration-200 hover:border-emerald-400 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+                        class="group flex min-h-[4.5rem] w-full cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-line-strong bg-surface/60 p-4 text-left transition-colors duration-200 hover:border-brand-400 hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
                         @click="link(provider)">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gray-100 bg-white"><ProviderIcon :provider="provider" /></span>
-                        <span class="min-w-0 flex-1 font-black text-gray-800 group-hover:text-emerald-800">{{ $t('auth.link_provider', { provider: providerLabel(provider) }) }}</span>
-                        <svg class="h-5 w-5 text-gray-400 group-hover:text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-raised"><ProviderIcon :provider="provider" /></span>
+                        <span class="min-w-0 flex-1 font-black text-ink group-hover:text-brand-ink">{{ $t('auth.link_provider', { provider: providerLabel(provider) }) }}</span>
+                        <svg class="h-5 w-5 text-ink-muted group-hover:text-brand-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
                     </button>
                 </li>
             </ul>
 
-            <div v-if="!data.manual_linking || !data.providers.length" class="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-gray-200 p-5 sm:flex-row sm:items-center">
-                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-500"><MethodIcon name="link" /></span>
+            <div v-if="!data.manual_linking || !data.providers.length" class="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-line p-5 sm:flex-row sm:items-center">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-ink-muted"><MethodIcon name="link" /></span>
                 <div class="min-w-0 flex-1 text-sm">
-                    <p class="font-bold text-gray-800">{{ $t(!data.manual_linking ? 'auth.identity_linking_disabled' : 'auth.identity_providers_empty') }}</p>
-                    <p v-if="!data.identities.length" class="mt-0.5 text-gray-600">{{ $t('auth.identities_empty') }}</p>
+                    <p class="font-bold text-ink">{{ $t(!data.manual_linking ? 'auth.identity_linking_disabled' : 'auth.identity_providers_empty') }}</p>
+                    <p v-if="!data.identities.length" class="mt-0.5 text-ink-muted">{{ $t('auth.identities_empty') }}</p>
                 </div>
                 <RouterLink v-if="props.canManageProviders" :to="providerSettings" :class="ui.secondary">{{ $t('auth.configure_providers') }}</RouterLink>
             </div>

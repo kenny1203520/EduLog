@@ -1,6 +1,4 @@
 import { computed, nextTick, ref, type Ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { shouldApplyCommittedReport } from '@/services/report/CommittedReportState'
 import { useFeedback } from '@/composables/useFeedback'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -45,9 +43,8 @@ interface SessionReportEditorSource {
  * editor's own report snapshot, save/restore handling and conflict resolution.
  */
 export function useSessionReportEditor(source: SessionReportEditorSource) {
-    const { t } = useI18n()
-    const toast = useToast()
-    const { reportError } = useFeedback()
+    const feedback = useFeedback()
+    const { reportError } = feedback
     const auth = useAuthStore()
     const { todayOccurrence, selectedDateKey, enrollments, reportMap, savingMap, quickReportEditorRef } = source
 
@@ -233,7 +230,7 @@ export function useSessionReportEditor(source: SessionReportEditorSource) {
 
             showConflictModal.value = false
             conflictReportId.value = null
-            toast.success(t('report.save_success'))
+            feedback.success('report.save_success')
         } catch (error) {
             console.error('Failed to resolve conflict:', error)
             reportError(error, 'report.resolve_conflict_error')

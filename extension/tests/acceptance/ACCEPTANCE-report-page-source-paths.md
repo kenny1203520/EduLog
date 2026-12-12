@@ -21,3 +21,7 @@
 - Extension version remains 0.1.0.
 - Existing drafts can be resumed with their original job ID, batch keys, evidence, and checkpoints after the API and migration are deployed together.
 - Deploy migration `1000140_report_page_source_paths.sql` with the API update. Older servers should not be retried repeatedly; keep the draft and update the server first.
+
+## Automated since 2026-12-11
+
+Pending items above that concern side-loading, native 200% zoom, keyboard-only use, short viewports, service-worker restarts or the ~600-report load now run in the CI `acceptance` job against de-identified fixtures. See `ACCEPTANCE-browser-automation.md`. Real-site read and write, Edge desktop windows, cross-device resume and the first Chrome Web Store submission remain manual.

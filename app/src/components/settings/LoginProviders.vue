@@ -226,10 +226,10 @@ onMounted(load)
     <section :class="ui.card" class="space-y-6" aria-labelledby="login-providers-title" :aria-busy="loading || saving">
         <div>
             <h3 id="login-providers-title" class="text-xl font-black">{{ $t('settings.login_providers.title') }}</h3>
-            <p class="mt-1 text-sm text-gray-600">{{ $t('settings.login_providers.description') }}</p>
+            <p class="mt-1 text-sm text-ink-muted">{{ $t('settings.login_providers.description') }}</p>
         </div>
         <div v-if="loading && !info" class="space-y-3" aria-hidden="true">
-            <div v-for="index in 2" :key="index" class="h-16 animate-pulse rounded-2xl bg-gray-100 motion-reduce:animate-none" />
+            <div v-for="index in 2" :key="index" class="h-16 animate-pulse rounded-2xl bg-surface-muted motion-reduce:animate-none" />
         </div>
         <p v-if="loading" role="status" class="sr-only">{{ $t('common.loading') }}</p>
         <div v-if="failed || failedSection" :class="ui.alert">
@@ -239,9 +239,9 @@ onMounted(load)
         <template v-if="info">
             <div v-if="info.builtin !== null" class="space-y-2">
                 <h4 class="font-black">{{ $t('settings.login_providers.builtin') }}</h4>
-                <p v-if="!activeBuiltIn.length" class="rounded-2xl border border-dashed border-gray-200 px-4 py-3 text-sm text-gray-600">{{ $t('settings.login_providers.no_builtin') }}</p>
+                <p v-if="!activeBuiltIn.length" class="rounded-2xl border border-dashed border-line px-4 py-3 text-sm text-ink-muted">{{ $t('settings.login_providers.no_builtin') }}</p>
                 <ul v-else class="flex flex-wrap gap-2">
-                    <li v-for="provider in activeBuiltIn" :key="provider.identifier" class="inline-flex items-center gap-2 rounded-xl border border-gray-100 bg-white px-3 py-2 text-sm font-bold text-gray-900 shadow-sm">
+                    <li v-for="provider in activeBuiltIn" :key="provider.identifier" class="inline-flex items-center gap-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-sm font-bold text-ink shadow-sm">
                         <ProviderIcon :provider="provider.identifier" />
                         <span translate="no">{{ providerLabel(provider.identifier) }}</span>
                         <span class="sr-only">{{ $t('settings.login_providers.enabled') }}</span>
@@ -249,15 +249,15 @@ onMounted(load)
                 </ul>
             </div>
 
-            <div v-if="!info.enabled" role="status" class="flex items-start gap-4 rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 p-5">
-                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-500"><MethodIcon name="shield" /></span>
+            <div v-if="!info.enabled" role="status" class="flex items-start gap-4 rounded-2xl border border-dashed border-line bg-surface/60 p-5">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-ink-muted"><MethodIcon name="shield" /></span>
                 <div class="min-w-0 text-sm">
-                    <p class="font-bold text-gray-800">{{ $t('settings.login_providers.disabled_hint') }}</p>
-                    <p class="mt-1 text-gray-600">{{ $t('settings.login_providers.enable_hint') }}</p>
+                    <p class="font-bold text-ink">{{ $t('settings.login_providers.disabled_hint') }}</p>
+                    <p class="mt-1 text-ink-muted">{{ $t('settings.login_providers.enable_hint') }}</p>
                     <ul class="mt-2 space-y-1.5">
                         <li v-for="setting in missingSettings" :key="setting.name">
-                            <code translate="no" class="break-all rounded bg-white px-1.5 py-0.5 font-mono text-xs">{{ setting.line }}</code>
-                            <p v-if="setting.name === 'EDULOG_AUTH_PROVIDER_ALLOWED_ORIGINS'" class="mt-1 text-xs text-gray-500">{{ $t('settings.login_providers.allowed_origins_hint') }}</p>
+                            <code translate="no" class="break-all rounded bg-surface-raised px-1.5 py-0.5 font-mono text-xs">{{ setting.line }}</code>
+                            <p v-if="setting.name === 'EDULOG_AUTH_PROVIDER_ALLOWED_ORIGINS'" class="mt-1 text-xs text-ink-muted">{{ $t('settings.login_providers.allowed_origins_hint') }}</p>
                         </li>
                     </ul>
                 </div>
@@ -272,17 +272,17 @@ onMounted(load)
                 </div>
 
                 <p v-if="error" role="alert" :class="ui.alert">{{ $t('settings.login_providers.' + error) }}</p>
-                <p role="status" class="text-sm font-bold text-emerald-800">{{ notice ? $t('settings.login_providers.' + notice) : '' }}</p>
+                <p role="status" class="text-sm font-bold text-brand-ink">{{ notice ? $t('settings.login_providers.' + notice) : '' }}</p>
 
                 <ul v-if="info.custom?.length" class="space-y-3" :aria-label="$t('settings.login_providers.custom_list')">
-                    <li v-for="provider in info.custom" :key="provider.identifier" class="space-y-3 rounded-2xl border border-gray-100 p-4">
+                    <li v-for="provider in info.custom" :key="provider.identifier" class="space-y-3 rounded-2xl border border-line p-4">
                         <div class="flex flex-wrap items-center gap-3">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gray-100 bg-white"><ProviderIcon :provider="provider.identifier" /></span>
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-raised"><ProviderIcon :provider="provider.identifier" /></span>
                             <div class="min-w-0 flex-1">
                                 <strong class="font-black">{{ provider.name }}</strong>
-                                <p class="text-xs text-gray-500" translate="no">{{ provider.identifier }}</p>
+                                <p class="text-xs text-ink-muted" translate="no">{{ provider.identifier }}</p>
                             </div>
-                            <span class="rounded-full px-2 py-0.5 text-xs font-black" :class="provider.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'">{{ provider.enabled ? $t('settings.login_providers.enabled') : $t('settings.login_providers.disabled') }}</span>
+                            <span class="rounded-full px-2 py-0.5 text-xs font-black" :class="provider.enabled ? 'bg-brand-muted text-brand-ink' : 'bg-surface-muted text-ink-muted'">{{ provider.enabled ? $t('settings.login_providers.enabled') : $t('settings.login_providers.disabled') }}</span>
                         </div>
                         <div v-if="operation?.id !== provider.identifier" class="flex flex-wrap gap-2">
                             <button type="button" :class="buttonClass" :disabled="saving" @click="selectAction(provider.identifier, provider.enabled ? 'disable' : 'enable')">
@@ -310,26 +310,26 @@ onMounted(load)
                             <p v-else-if="detailsFailed" role="alert" :class="ui.alert">{{ $t('settings.login_providers.details_failed') }}</p>
                             <template v-else-if="operation.action === 'edit'">
                                 <fieldset v-if="editFields && editDetails" class="grid gap-3 md:grid-cols-2" :disabled="saving">
-                                    <p class="text-xs text-gray-600 md:col-span-2">
+                                    <p class="text-xs text-ink-muted md:col-span-2">
                                         {{ $t('settings.login_providers.edit_identity', { identifier: editDetails.identifier, type: editDetails.provider_type === 'oidc' ? 'OIDC' : 'OAuth 2.0' }) }}
                                     </p>
-                                    <label class="text-sm font-bold text-gray-700">
+                                    <label class="text-sm font-bold text-ink-muted">
                                         {{ $t('settings.login_providers.name') }}
                                         <input v-model="editFields.name" required maxlength="100" :class="inputClass" />
                                     </label>
-                                    <label class="text-sm font-bold text-gray-700">
+                                    <label class="text-sm font-bold text-ink-muted">
                                         {{ $t('settings.login_providers.client_id') }}
-                                        <span class="block font-normal text-gray-600">{{ $t('settings.login_providers.client_id_keep') }}</span>
+                                        <span class="block font-normal text-ink-muted">{{ $t('settings.login_providers.client_id_keep') }}</span>
                                         <input v-model="editFields.client_id" dir="ltr" spellcheck="false" maxlength="512" :disabled="connectionLocked" :class="inputClass" />
                                     </label>
-                                    <label v-for="key in endpointKeys(editDetails.provider_type)" :key="key" class="text-sm font-bold text-gray-700">
+                                    <label v-for="key in endpointKeys(editDetails.provider_type)" :key="key" class="text-sm font-bold text-ink-muted">
                                         {{ $t('settings.login_providers.' + key) }}
                                         <input v-model="editFields[key]" dir="ltr" type="url" inputmode="url" maxlength="2048" :disabled="connectionLocked" :class="inputClass" />
                                     </label>
-                                    <p v-if="connectionLocked" class="text-xs text-gray-600 md:col-span-2">{{ $t('settings.login_providers.edit_locked') }}</p>
-                                    <p v-else class="text-xs text-gray-600 md:col-span-2">{{ $t('settings.login_providers.edit_reenable') }}</p>
+                                    <p v-if="connectionLocked" class="text-xs text-ink-muted md:col-span-2">{{ $t('settings.login_providers.edit_locked') }}</p>
+                                    <p v-else class="text-xs text-ink-muted md:col-span-2">{{ $t('settings.login_providers.edit_reenable') }}</p>
                                 </fieldset>
-                                <p v-else role="status" class="text-sm text-gray-600">{{ $t('common.loading') }}</p>
+                                <p v-else role="status" class="text-sm text-ink-muted">{{ $t('common.loading') }}</p>
                             </template>
                             <template v-else-if="operation.action === 'delete'">
                                 <div v-if="usage" class="space-y-2 rounded-xl border border-rose-100 bg-rose-50/60 p-3 text-sm text-rose-900">
@@ -337,7 +337,7 @@ onMounted(load)
                                     <p v-if="usage.sole_method">{{ $t('settings.login_providers.delete_sole', usage.sole_method, { named: { count: usage.sole_method } }) }}</p>
                                     <p>{{ $t('settings.login_providers.delete_restore') }}</p>
                                 </div>
-                                <p v-else role="status" class="text-sm text-gray-600">{{ $t('common.loading') }}</p>
+                                <p v-else role="status" class="text-sm text-ink-muted">{{ $t('common.loading') }}</p>
                                 <label for="provider-delete-confirm" class="block text-sm font-bold">
                                     {{ $t('settings.login_providers.delete_confirm', { identifier: operation.id }) }}
                                     <input id="provider-delete-confirm" v-model="deleteConfirmation" dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" required :class="inputClass" />
@@ -351,42 +351,42 @@ onMounted(load)
                         </form>
                     </li>
                 </ul>
-                <p v-else-if="info.custom" class="rounded-2xl border border-dashed border-gray-200 px-4 py-3 text-sm text-gray-600">{{ $t('settings.login_providers.no_custom') }}</p>
+                <p v-else-if="info.custom" class="rounded-2xl border border-dashed border-line px-4 py-3 text-sm text-ink-muted">{{ $t('settings.login_providers.no_custom') }}</p>
 
-                <form class="space-y-4 rounded-2xl border border-gray-100 bg-gray-50/50 p-5" @submit.prevent="saveDraft">
+                <form class="space-y-4 rounded-2xl border border-line bg-surface/50 p-5" @submit.prevent="saveDraft">
                     <h4 class="font-black">{{ $t('settings.login_providers.add') }}</h4>
                     <fieldset class="grid gap-3 md:grid-cols-2" :disabled="saving">
-                        <label class="text-sm font-bold text-gray-700">
+                        <label class="text-sm font-bold text-ink-muted">
                             {{ $t('settings.login_providers.type') }}
                             <select v-model="draft.provider_type" :class="inputClass">
                                 <option value="oidc">OpenID Connect (OIDC)</option>
                                 <option value="oauth2">OAuth 2.0</option>
                             </select>
                         </label>
-                        <label class="text-sm font-bold text-gray-700">
+                        <label class="text-sm font-bold text-ink-muted">
                             {{ $t('settings.login_providers.name') }}
                             <input v-model.trim="draft.name" required maxlength="100" :class="inputClass" />
                         </label>
-                        <label class="text-sm font-bold text-gray-700">
+                        <label class="text-sm font-bold text-ink-muted">
                             {{ $t('settings.login_providers.identifier') }}
-                            <span class="block font-normal text-slate-700">{{ $t('settings.login_providers.identifier_hint') }}</span>
+                            <span class="block font-normal text-ink-muted">{{ $t('settings.login_providers.identifier_hint') }}</span>
                             <input v-model.trim="draft.identifier" dir="ltr" autocapitalize="none" spellcheck="false" required minlength="2" maxlength="43" pattern="[a-z0-9:\-]{2,43}" :class="inputClass" />
                         </label>
-                        <label class="text-sm font-bold text-gray-700">
+                        <label class="text-sm font-bold text-ink-muted">
                             {{ $t('settings.login_providers.client_id') }}
                             <input v-model.trim="draft.client_id" dir="ltr" spellcheck="false" required maxlength="512" :class="inputClass" />
                         </label>
-                        <label for="provider-draft-secret" class="text-sm font-bold text-gray-700">
+                        <label for="provider-draft-secret" class="text-sm font-bold text-ink-muted">
                             {{ $t('settings.login_providers.client_secret') }}
                             <PasswordInput id="provider-draft-secret" v-model="draft.client_secret" purpose="new" required :maxlength="2048" :input-class="inputClass" />
                         </label>
                         <template v-if="draft.provider_type === 'oidc'">
-                            <label v-for="key in (['issuer', 'discovery_url'] as const)" :key="key" class="text-sm font-bold text-gray-700">
+                            <label v-for="key in (['issuer', 'discovery_url'] as const)" :key="key" class="text-sm font-bold text-ink-muted">
                                 {{ $t('settings.login_providers.' + key) }}
                                 <input v-model.trim="draft[key]" dir="ltr" type="url" inputmode="url" maxlength="2048" :class="inputClass" />
                             </label>
                         </template>
-                        <label v-for="key in (draft.provider_type === 'oauth2' ? (['authorization_url', 'token_url', 'userinfo_url'] as const) : [])" :key="key" class="text-sm font-bold text-gray-700">
+                        <label v-for="key in (draft.provider_type === 'oauth2' ? (['authorization_url', 'token_url', 'userinfo_url'] as const) : [])" :key="key" class="text-sm font-bold text-ink-muted">
                             {{ $t('settings.login_providers.' + key) }}
                             <input v-model.trim="draft[key]" dir="ltr" type="url" inputmode="url" required maxlength="2048" :class="inputClass" />
                         </label>

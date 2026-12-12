@@ -22,7 +22,7 @@ const TONE_CLASS = {
     info: 'border-sky-200 bg-sky-50 text-sky-900',
     warning: 'border-amber-300 bg-amber-50 text-amber-900',
     error: 'border-red-200 bg-red-50 text-red-900',
-    success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
+    success: 'border-brand-200 bg-brand-soft text-brand-ink',
 } as const
 
 const ICON_PATH = {
@@ -54,9 +54,9 @@ async function copyDetail() {
                 <slot />
                 <details v-if="detail" class="pt-1">
                     <summary class="inline-flex min-h-[44px] cursor-pointer items-center font-semibold underline-offset-2 hover:underline">{{ $t('ai.notice_detail.title') }}</summary>
-                    <p class="mt-1 break-words rounded-lg bg-white/70 p-2 font-mono text-sm">{{ detail }}</p>
+                    <p class="mt-1 break-words rounded-lg bg-surface-raised/70 p-2 font-mono text-sm">{{ detail }}</p>
                     <button type="button"
-                        class="mt-1 min-h-[44px] cursor-pointer rounded-lg px-2 font-semibold transition-colors duration-200 hover:bg-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
+                        class="mt-1 min-h-[44px] cursor-pointer rounded-lg px-2 font-semibold transition-colors duration-200 hover:bg-surface-raised/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                         @click="copyDetail">{{ copied ? $t('ai.panel.copied') : $t('ai.notice_detail.copy') }}</button>
                 </details>
                 <div v-if="$slots.actions" class="flex flex-wrap gap-2 pt-1">

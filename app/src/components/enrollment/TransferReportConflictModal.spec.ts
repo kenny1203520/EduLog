@@ -92,6 +92,7 @@ function mountModal(override: Partial<SingleLessonTransferConflict> = {}) {
     return mount(TransferReportConflictModal, {
         props: { conflict: { ...conflict, ...override } },
         global: {
+            mocks: { $t: (key: string) => key },
             stubs: {
                 RichTextViewer: { props: ['content'], template: '<div data-testid="rich-text">{{ content }}</div>' }
             }
@@ -107,7 +108,7 @@ describe('TransferReportConflictModal', () => {
 
     it('shows readable lesson and class context while keeping UUIDs out of the primary display', () => {
         const wrapper = mountModal()
-        const mainClone = wrapper.get('main').element.cloneNode(true) as HTMLElement
+        const mainClone = wrapper.get('[data-testid="conflict-body"]').element.cloneNode(true) as HTMLElement
         mainClone.querySelector('[data-testid="technical-details"]')?.remove()
         const primaryText = mainClone.textContent || ''
 
@@ -151,7 +152,7 @@ describe('TransferReportConflictModal', () => {
 
     it('lets the user preserve every target value or cancel the transfer', async () => {
         const wrapper = mountModal()
-        await wrapper.findAll('main > template, main button').filter(button => button.element.tagName === 'BUTTON')[1]!.trigger('click')
+        await wrapper.findAll('[data-testid="conflict-body"] button').filter(button => button.element.tagName === 'BUTTON')[1]!.trigger('click')
         await wrapper.get('footer button:last-child').trigger('click')
 
         const selections = wrapper.emitted('resolve')?.[0]?.[0] as Record<string, string>

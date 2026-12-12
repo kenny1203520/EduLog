@@ -14,10 +14,10 @@ const props = withDefaults(defineProps<{
 })
 
 const tone = computed(() => ({
-    regular: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+    regular: 'border-brand-200 bg-brand-soft text-brand-ink',
     makeup_in: 'border-purple-200 bg-purple-50 text-purple-800',
     retained_after_transfer: 'border-amber-200 bg-amber-50 text-amber-900',
-    outside: 'border-gray-200 bg-gray-100 text-gray-700',
+    outside: 'border-line bg-surface-muted text-ink-muted',
 }[props.placement]))
 </script>
 

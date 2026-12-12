@@ -1,7 +1,8 @@
+import { useFeedback } from '@/composables/useFeedback'
+import { confirmAction } from '@/composables/useConfirm'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, inject, type Ref, type WatchStopHandle } from 'vue'
 import { onBeforeRouteLeave, routerViewLocationKey } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useToast } from 'vue-toastification'
 import { apiSandboxInstalled } from '@/services/api/ApiV1Client'
 import { useAutoSave, type AutoSaveErrorContext } from '@/composables/useAutoSave'
 import { classifyDraftRecovery, mergeDraftOntoServer, useReportLocalDraft, type DraftRecoveryAction } from '@/composables/useReportLocalDraft'
@@ -62,12 +63,12 @@ export function useReportEditorSession(
     const contactNotesEditorRef = options.editors.contactNotes
     const classNotesEditorRef = options.editors.classNotes
     const openConfirm = options.openConfirm
-    const toast = useToast()
+    const feedback = useFeedback()
     const effectiveAutoSaveEnabled = computed(() => props.autoSaveEnabled ?? preferences.editorSettings.autoSave.enabled)
     // The tutorial sandbox has no collaboration server, so demo reports are edited alone.
     const effectiveCollaborationEnabled = computed(() => !apiSandboxInstalled() && (props.collaborationEnabled ?? preferences.editorSettings.collaboration.enabled))
     const effectiveNotificationsEnabled = computed(() => props.notificationsEnabled ?? preferences.editorSettings.notificationsEnabled)
-    const editorNotifier = createEditorNotifier(notification => emit('notification', notification), toast, effectiveNotificationsEnabled.value)
+    const editorNotifier = createEditorNotifier(notification => emit('notification', notification), feedback.notify, effectiveNotificationsEnabled.value)
     watch(effectiveNotificationsEnabled, enabled => editorNotifier.setEnabled(enabled))
 
     const handleCopyContent = (text: string) => {
@@ -128,7 +129,7 @@ export function useReportEditorSession(
             async () => {
                 try {
                     await ReportCommandService.deleteReportAndRevertProgress(props.reportId!)
-                    toast.success(t('report.editor.delete_success') || 'Report deleted')
+                    feedback.success('report.editor.delete_success')
                     emit('deleted')
                 } catch (e: any) {
                     console.error('Failed to delete report', e)
@@ -1421,7 +1422,7 @@ export function useReportEditorSession(
             if (!hasUnsavedChanges.value) return true
             if (await saveNow()) return true
             await localDraft.flush()
-            return window.confirm(t('report.editor.leave_unsaved_confirm'))
+            return confirmAction({ message: t('report.editor.leave_unsaved_confirm'), confirmText: t('common.leave'), isDangerous: true })
         })
     }
     function handleVisibilityChange() {

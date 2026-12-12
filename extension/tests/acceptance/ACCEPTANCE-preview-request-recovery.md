@@ -18,3 +18,7 @@
 - 實站只讀驗收；本輪未提交來源教學紀錄。
 
 部署包：`extension/dist/EduLog-Teaching-Tools-0.1.0-preview-request-recovery.zip`。更新前先保存來源表單草稿，再重新載入擴充功能、來源分頁及工作台。
+
+## 2026-12-11 自動化更新
+
+本文件待驗收項目中，屬於側載、原生 200% 縮放、純鍵盤操作、短視窗、背景服務重啟或約 600 份報告載入者，已改由 CI `acceptance` 工作以去識別化樣本自動檢查，見 `ACCEPTANCE-browser-automation.md`。實站讀寫、Edge 桌面視窗、跨裝置續傳與 Chrome 線上應用程式商店首次提交仍須人工驗收。

@@ -11,8 +11,7 @@ const { canManageRbac, getDashboardSchedulePolicies, saveDashboardScheduleModes,
 }))
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
-vi.mock('vue-toastification', () => ({ useToast: () => ({ success: toastSuccess }) }))
-vi.mock('@/composables/useFeedback', () => ({ useFeedback: () => ({ reportError: vi.fn() }) }))
+vi.mock('@/composables/useFeedback', () => ({ useFeedback: () => ({ reportError: vi.fn(), success: toastSuccess }) }))
 vi.mock('@/services/rbac/RoleService', () => ({ RoleService: { getRoles } }))
 vi.mock('@/services/rbac/PermissionPolicyService', () => ({
     PermissionPolicyService: { canManageRbac, getDashboardSchedulePolicies, saveDashboardScheduleModes }

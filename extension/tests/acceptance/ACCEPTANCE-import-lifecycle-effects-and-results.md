@@ -20,3 +20,7 @@ The workspace derives current pending, explicitly skipped, excluded, and unfille
 ## Verification limits
 
 These checks use isolated database and synthetic extension fixtures. A live Chrome or Edge side-load session was not exercised for this change. Production-site verification remains read-only; no teaching records were submitted.
+
+## Automated since 2026-12-11
+
+Pending items above that concern side-loading, native 200% zoom, keyboard-only use, short viewports, service-worker restarts or the ~600-report load now run in the CI `acceptance` job against de-identified fixtures. See `ACCEPTANCE-browser-automation.md`. Real-site read and write, Edge desktop windows, cross-device resume and the first Chrome Web Store submission remain manual.

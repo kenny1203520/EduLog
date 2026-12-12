@@ -61,3 +61,7 @@ PGlite 是 server lockfile 內的可重現依賴。瀏覽器腳本可接受 Play
 新增 migration **1000126_enrollment_history_reports.sql**；版本 **0.1.0**。
 
 側載包：`extension/dist/EduLog-Teaching-Tools-0.1.0-history-field-reconciliation.zip`，包含 runtime、部署說明、驗收紀錄及 1000118–1000126。封裝檢查 manifest、入口及本地 JS／HTML 相依。SQL／API／主站須依專案部署，不由 ZIP 自動更新伺服器。
+
+## 2026-12-11 自動化更新
+
+本文件待驗收項目中，屬於側載、原生 200% 縮放、純鍵盤操作、短視窗、背景服務重啟或約 600 份報告載入者，已改由 CI `acceptance` 工作以去識別化樣本自動檢查，見 `ACCEPTANCE-browser-automation.md`。實站讀寫、Edge 桌面視窗、跨裝置續傳與 Chrome 線上應用程式商店首次提交仍須人工驗收。

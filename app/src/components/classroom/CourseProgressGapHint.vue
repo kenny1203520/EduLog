@@ -27,10 +27,10 @@ const extraCount = computed(() => Math.max(0, props.lessons.length - 1))
                 </svg>
             </span>
             <span class="shrink-0 whitespace-nowrap text-amber-900/80">{{ t('classroom.progress_gap_sequence', { sequence: firstLesson?.sequence }) }}</span>
-            <span v-if="extraCount" class="shrink-0 whitespace-nowrap text-slate-500">{{ t('classroom.progress_gap_more', { count: extraCount }) }}</span>
+            <span v-if="extraCount" class="shrink-0 whitespace-nowrap text-ink-muted">{{ t('classroom.progress_gap_more', { count: extraCount }) }}</span>
             <span class="sr-only">{{ t('classroom.progress_gap_details_label') }}</span>
         </summary>
-        <ul class="progress-gap-lessons mt-1 border-l-2 border-amber-200 pl-3 text-xs text-slate-700" :aria-label="t('classroom.progress_gap_details_label')">
+        <ul class="progress-gap-lessons mt-1 border-l-2 border-amber-200 pl-3 text-xs text-ink-muted" :aria-label="t('classroom.progress_gap_details_label')">
             <li v-for="lesson in lessons" :key="lesson.id" class="min-w-0 break-words py-1 font-medium">
                 {{ t('classroom.progress_gap_details', { sequence: lesson.sequence, title: lesson.title }) }}
             </li>
