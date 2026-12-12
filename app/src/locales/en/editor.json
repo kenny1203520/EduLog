@@ -5,7 +5,7 @@
     "heading_2": "Heading 2", "heading_3": "Heading 3", "bullet_list": "Bullet list",
     "ordered_list": "Ordered list", "blockquote": "Blockquote", "highlight": "Highlight",
     "clear_formatting": "Clear formatting", "undo": "Undo", "redo": "Redo", "link": "Link",
-    "remove_link": "Remove link", "link_url_prompt": "Link URL"
+    "remove_link": "Remove link", "link_url_prompt": "Link URL", "link_url_invalid": "Enter a valid address, such as https://example.com", "link_apply": "Apply", "link_cancel": "Cancel"
   },
   "settings": {
     "style_controls": "Style controls", "preset": "Preset", "font_scale": "Font scale",

@@ -1,5 +1,9 @@
-{
+{
     "add": "新增",
+    "notifications": "通知",
+    "dismiss_notification": "關閉通知",
+    "leave": "離開",
+    "remove": "移除",
     "no_results": "無資料",
     "select_placeholder": "-- 請選擇 --",
     "search": "搜尋",

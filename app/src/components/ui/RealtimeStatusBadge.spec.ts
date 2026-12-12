@@ -24,7 +24,7 @@ describe('RealtimeStatusBadge', () => {
 
     it('recolors by tone without a retry action when not retryable', async () => {
         const wrapper = mount(RealtimeStatusBadge, { props: { ...base, tone: 'live', label: '即時協作' } })
-        expect(wrapper.get('button').classes()).toContain('bg-emerald-50')
+        expect(wrapper.get('button').classes()).toContain('bg-brand-soft')
         await wrapper.get('button').trigger('click')
         expect(wrapper.findAll('button')).toHaveLength(1)
     })

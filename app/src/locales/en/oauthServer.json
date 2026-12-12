@@ -5,6 +5,7 @@
   "unavailable": "OAuth is temporarily unavailable. Try again shortly.",
   "retry": "Retry",
   "request": "{app} requests access to the following account information.",
+  "redirect_host": "Your answer is sent to:",
   "approve": "Allow",
   "deny": "Decline",
   "back": "Return to EduLog",

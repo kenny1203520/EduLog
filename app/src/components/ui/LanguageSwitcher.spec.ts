@@ -25,13 +25,16 @@ describe('LanguageSwitcher', () => {
     beforeEach(() => { preferences.locale = 'zh-TW' })
 
     it('opens an accessible menu and changes locale without navigation', async () => {
-        const wrapper = mount(LanguageSwitcher, { attachTo: document.body })
+        const wrapper = mount(LanguageSwitcher, { attachTo: document.body, global: { mocks: { $t: (key: string) => key } } })
         const trigger = wrapper.get('button[aria-haspopup="dialog"]')
         expect(trigger.attributes('aria-label')).toContain('繁體中文')
 
         await trigger.trigger('click')
-        const menu = document.body.querySelector('[role="dialog"]') as HTMLElement
+        await new Promise(resolve => setTimeout(resolve))
+        const menu = document.body.querySelector('dialog[open]') as HTMLElement
         expect(menu).toBeTruthy()
+        // Focus starts on the current language.
+        expect(document.activeElement?.textContent).toContain('繁體中文')
         const english = [...menu.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
             .find(button => button.textContent?.includes('English'))!
         english.click()
@@ -42,16 +45,22 @@ describe('LanguageSwitcher', () => {
         wrapper.unmount()
     })
 
-    it('supports keyboard opening and Escape focus restoration', async () => {
-        const wrapper = mount(LanguageSwitcher, { attachTo: document.body })
+    it('opens from the keyboard, moves between languages with arrows and closes on Escape', async () => {
+        const wrapper = mount(LanguageSwitcher, { attachTo: document.body, global: { mocks: { $t: (key: string) => key } } })
         const trigger = wrapper.get('button[aria-haspopup="dialog"]')
         await trigger.trigger('keydown', { key: 'ArrowDown' })
-        expect(document.body.querySelector('[role="dialog"]')).toBeTruthy()
-        const first = document.body.querySelector('[role="radio"]') as HTMLButtonElement
-        await first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        await new Promise(resolve => setTimeout(resolve))
+        const dialog = document.body.querySelector('dialog[open]') as HTMLDialogElement
+        expect(dialog).toBeTruthy()
+        const radios = [...dialog.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
+        radios[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        expect(document.activeElement).toBe(radios[1])
+        // The browser turns Escape into the dialog's cancel event (and returns focus to the trigger).
+        dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
         await wrapper.vm.$nextTick()
-        expect(document.body.querySelector('[role="dialog"]')).toBeFalsy()
-        expect(document.activeElement).toBe(trigger.element)
+        await wrapper.vm.$nextTick()
+        expect(document.body.querySelector('dialog[open]')).toBeFalsy()
+        expect(trigger.attributes('aria-expanded')).toBe('false')
         wrapper.unmount()
     })
 })

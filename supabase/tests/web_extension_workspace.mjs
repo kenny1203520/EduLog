@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 const { PGlite } = await import(process.argv[2] ? pathToFileURL(process.argv[2]).href : '../../server/node_modules/@electric-sql/pglite/dist/index.js')
 const db = new PGlite()
-const read = name => readFileSync(new URL(`../migrations/${name}`, import.meta.url), 'utf8')
+import { readLegacyMigration as read } from './legacy_migrations.mjs'
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const actor = id(1), token = id(2), room = id(3), course = id(4), session = id(5), teaching = id(6)
 async function rpc(operation, input) {

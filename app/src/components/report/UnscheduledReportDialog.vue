@@ -100,8 +100,8 @@ async function assign(apply: boolean) {
     }
 }
 
-const inputClass = 'mt-1 block w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600'
-const labelClass = 'block text-sm font-bold text-gray-700'
+const inputClass = 'mt-1 block w-full rounded-xl border border-line-strong bg-surface-raised px-3 py-2.5 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600'
+const labelClass = 'block text-sm font-bold text-ink-muted'
 </script>
 
 <template>
@@ -131,8 +131,8 @@ const labelClass = 'block text-sm font-bold text-gray-700'
                     <input v-model="form.progress_letter" type="text" maxlength="1" pattern="[A-Za-z]" autocapitalize="characters" :class="inputClass">
                 </label>
             </div>
-            <label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold text-gray-700">
-                <input v-model="form.is_completed" type="checkbox" class="h-5 w-5 accent-emerald-600">
+            <label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold text-ink-muted">
+                <input v-model="form.is_completed" type="checkbox" class="h-5 w-5 accent-brand-600">
                 {{ t('report.unscheduled.completed') }}
             </label>
             <div class="grid gap-4 sm:grid-cols-2">
@@ -163,16 +163,16 @@ const labelClass = 'block text-sm font-bold text-gray-700'
             </a>
         </form>
 
-        <section v-if="report" class="mt-6 rounded-2xl border border-gray-200 bg-gray-50 p-4" :aria-busy="reports.binding.value">
-            <h3 class="font-black text-gray-900">{{ t('report.unscheduled.assign_title') }}</h3>
-            <p class="mt-1 text-sm text-gray-600">{{ t('report.unscheduled.assign_hint') }}</p>
+        <section v-if="report" class="mt-6 rounded-2xl border border-line bg-surface p-4" :aria-busy="reports.binding.value">
+            <h3 class="font-black text-ink">{{ t('report.unscheduled.assign_title') }}</h3>
+            <p class="mt-1 text-sm text-ink-muted">{{ t('report.unscheduled.assign_hint') }}</p>
             <button v-if="!assignOpen" type="button" data-testid="unscheduled-find-occurrences"
-                class="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-gray-300 bg-white px-4 text-sm font-bold text-gray-800 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                class="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-line-strong bg-surface-raised px-4 text-sm font-bold text-ink hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 @click="openAssign">
                 {{ t('report.unscheduled.find_occurrences') }}
             </button>
             <template v-else>
-                <p v-if="reports.bindMessage.value" role="status" class="mt-3 text-sm text-gray-700">
+                <p v-if="reports.bindMessage.value" role="status" class="mt-3 text-sm text-ink-muted">
                     {{ t(reports.bindMessage.value.i18nKey, reports.bindMessage.value.i18nParams ?? {}) }}
                 </p>
                 <label v-if="reports.candidates.value.length" :class="[labelClass, 'mt-3']">{{ t('report.unscheduled.occurrence') }}
@@ -184,24 +184,24 @@ const labelClass = 'block text-sm font-bold text-gray-700'
                     </select>
                 </label>
                 <button v-if="reports.candidateCursor.value" type="button" :disabled="reports.binding.value"
-                    class="mt-2 min-h-11 cursor-pointer rounded-xl px-3 text-sm font-bold text-emerald-700 hover:bg-emerald-50"
+                    class="mt-2 min-h-11 cursor-pointer rounded-xl px-3 text-sm font-bold text-brand-ink hover:bg-brand-soft"
                     @click="reports.choose(report, true)">
                     {{ t('report.unscheduled.more_occurrences') }}
                 </button>
-                <label v-if="reports.occurrence.value && report.class_notes" class="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-gray-700">
-                    <input v-model="includeInternal" type="checkbox" class="h-5 w-5 accent-emerald-600">
+                <label v-if="reports.occurrence.value && report.class_notes" class="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink-muted">
+                    <input v-model="includeInternal" type="checkbox" class="h-5 w-5 accent-brand-600">
                     {{ t('report.unscheduled.include_internal') }}
                 </label>
                 <fieldset v-if="reports.conflicts.value.length" class="mt-3">
-                    <legend class="text-sm font-black text-gray-800">{{ t('report.unscheduled.conflicts_title') }}</legend>
-                    <label v-for="conflict in reports.conflicts.value" :key="conflict.field" class="mt-2 flex cursor-pointer items-start gap-3 text-sm text-gray-700">
-                        <input v-model="overwrite" type="checkbox" :value="conflict.field" class="mt-0.5 h-5 w-5 shrink-0 accent-emerald-600">
+                    <legend class="text-sm font-black text-ink">{{ t('report.unscheduled.conflicts_title') }}</legend>
+                    <label v-for="conflict in reports.conflicts.value" :key="conflict.field" class="mt-2 flex cursor-pointer items-start gap-3 text-sm text-ink-muted">
+                        <input v-model="overwrite" type="checkbox" :value="conflict.field" class="mt-0.5 h-5 w-5 shrink-0 accent-brand-600">
                         <span><strong>{{ fieldLabels[conflict.field] ?? conflict.field }}</strong>：{{ conflict.before ?? '—' }} → {{ conflict.after ?? '—' }}</span>
                     </label>
-                    <p class="mt-2 text-xs text-gray-600">{{ t('report.unscheduled.conflicts_hint') }}</p>
+                    <p class="mt-2 text-xs text-ink-muted">{{ t('report.unscheduled.conflicts_hint') }}</p>
                 </fieldset>
                 <button v-if="reports.occurrence.value" type="button" :disabled="reports.binding.value" data-testid="unscheduled-assign"
-                    class="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-gray-900 px-4 text-sm font-bold text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                    class="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-gray-900 px-4 text-sm font-bold text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                     @click="assign(Boolean(reports.preview.value))">
                     {{ reports.preview.value ? t('report.unscheduled.confirm_assign') : t('report.unscheduled.check_differences') }}
                 </button>
@@ -209,11 +209,11 @@ const labelClass = 'block text-sm font-bold text-gray-700'
         </section>
 
         <template #footer>
-            <button type="button" class="min-h-11 cursor-pointer rounded-xl px-4 text-sm font-bold text-gray-600 hover:bg-gray-100" @click="emit('close')">
+            <button type="button" class="min-h-11 cursor-pointer rounded-xl px-4 text-sm font-bold text-ink-muted hover:bg-surface-muted" @click="emit('close')">
                 {{ t('common.cancel') }}
             </button>
             <button type="submit" form="unscheduled-report-form" :disabled="saving" data-testid="unscheduled-save"
-                class="min-h-11 cursor-pointer rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800">
+                class="min-h-11 cursor-pointer rounded-xl bg-brand-700 px-5 text-sm font-bold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-800">
                 {{ saving ? t('common.saving') : t('common.save') }}
             </button>
         </template>

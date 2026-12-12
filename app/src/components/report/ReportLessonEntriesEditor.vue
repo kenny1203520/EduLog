@@ -2,48 +2,48 @@
     <section class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4" :aria-labelledby="`${editorId}-title`">
         <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h3 :id="`${editorId}-title`" class="text-sm font-semibold text-gray-800">
+                <h3 :id="`${editorId}-title`" class="text-sm font-semibold text-ink">
                     {{ $t('report.editor.lesson_entries.title') }}
                 </h3>
-                <p class="mt-1 text-xs text-gray-600">{{ $t('report.editor.lesson_entries.description') }}</p>
+                <p class="mt-1 text-xs text-ink-muted">{{ $t('report.editor.lesson_entries.description') }}</p>
             </div>
             <button
                 type="button"
                 :disabled="disabled"
-                class="inline-flex min-h-11 items-center rounded-lg border border-amber-300 bg-white px-3 text-sm font-semibold text-amber-800 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                class="inline-flex min-h-11 items-center rounded-lg border border-amber-300 bg-surface-raised px-3 text-sm font-semibold text-amber-800 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
                 @click="addEntry"
             >
                 {{ $t('report.editor.lesson_entries.add') }}
             </button>
         </div>
 
-        <p v-if="optionsLoading" class="mb-3 text-sm text-gray-600" role="status">
+        <p v-if="optionsLoading" class="mb-3 text-sm text-ink-muted" role="status">
             {{ $t('report.editor.lesson_entries.loading') }}
         </p>
-        <div v-if="optionsError" class="mb-3 rounded-md border border-red-200 bg-white p-3 text-sm text-red-700" role="alert">
+        <div v-if="optionsError" class="mb-3 rounded-md border border-red-200 bg-surface-raised p-3 text-sm text-red-700" role="alert">
             <span>{{ optionsError }}</span>
             <button type="button" class="ml-2 min-h-11 px-2 font-semibold underline focus-visible:outline focus-visible:outline-2" @click="$emit('retry-options')">
                 {{ $t('report.editor.progress_check.retry') }}
             </button>
         </div>
 
-        <div v-if="!displayedEntries.length" class="rounded-lg border border-dashed border-amber-300 bg-white/70 p-4 text-sm text-gray-600">
+        <div v-if="!displayedEntries.length" class="rounded-lg border border-dashed border-amber-300 bg-surface-raised/70 p-4 text-sm text-ink-muted">
             {{ $t('report.editor.lesson_entries.empty') }}
         </div>
 
         <fieldset
             v-for="(entry, index) in displayedEntries"
             :key="entry.id"
-            class="mb-3 min-w-0 rounded-lg border border-amber-200 bg-white p-3 last:mb-0"
+            class="mb-3 min-w-0 rounded-lg border border-amber-200 bg-surface-raised p-3 last:mb-0"
         >
-            <legend class="max-w-full px-1 text-sm font-semibold text-gray-800">
+            <legend class="max-w-full px-1 text-sm font-semibold text-ink">
                 {{ $t('report.editor.lesson_entries.entry_heading', { index: index + 1 }) }}
-                <span v-if="courseName(entry)" class="font-normal text-gray-600">· {{ courseName(entry) }}</span>
+                <span v-if="courseName(entry)" class="font-normal text-ink-muted">· {{ courseName(entry) }}</span>
             </legend>
 
             <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                 <div class="min-w-0">
-                    <label :for="fieldId(entry.id, 'course')" class="mb-1 block text-xs font-medium text-gray-700">
+                    <label :for="fieldId(entry.id, 'course')" class="mb-1 block text-xs font-medium text-ink-muted">
                         {{ $t('report.editor.lesson_entries.course') }}
                     </label>
                     <select
@@ -54,7 +54,7 @@
                         :aria-invalid="isEntryIncomplete(entry)"
                         :aria-describedby="isEntryIncomplete(entry) ? fieldId(entry.id, 'required') : undefined"
                         :disabled="disabled || optionsLoading"
-                        class="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-gray-100"
+                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-surface-muted"
                         @change="changeEnrollment(entry, ($event.target as HTMLSelectElement).value)"
                     >
                         <option value="" disabled>{{ $t('report.editor.lesson_entries.select_course') }}</option>
@@ -64,7 +64,7 @@
                     </select>
                 </div>
                 <div class="min-w-0">
-                    <label :for="fieldId(entry.id, 'lesson')" class="mb-1 block text-xs font-medium text-gray-700">
+                    <label :for="fieldId(entry.id, 'lesson')" class="mb-1 block text-xs font-medium text-ink-muted">
                         {{ $t('report.editor.lesson_label') }}
                     </label>
                     <select
@@ -75,7 +75,7 @@
                         :aria-invalid="isEntryIncomplete(entry)"
                         :aria-describedby="isEntryIncomplete(entry) ? fieldId(entry.id, 'required') : undefined"
                         :disabled="disabled || !lessonsFor(entry).length"
-                        class="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-gray-100"
+                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-surface-muted"
                         @change="changeLesson(entry, ($event.target as HTMLSelectElement).value)"
                     >
                         <option value="">{{ $t('report.editor.select_lesson') }}</option>
@@ -91,7 +91,7 @@
 
             <div class="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
                 <div class="min-w-0">
-                    <label :for="fieldId(entry.id, 'start')" class="mb-1 block text-xs font-medium text-gray-700">
+                    <label :for="fieldId(entry.id, 'start')" class="mb-1 block text-xs font-medium text-ink-muted">
                         {{ $t('report.editor.progress_start_label') }}
                     </label>
                     <select
@@ -99,7 +99,7 @@
                         :name="fieldId(entry.id, 'start')"
                         :value="progressStart(entry)"
                         :disabled="disabled"
-                        class="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-gray-100"
+                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-surface-muted"
                         @change="changeProgress(entry, 'start', ($event.target as HTMLSelectElement).value)"
                     >
                         <option value="">{{ $t('report.editor.select_progress') }}</option>
@@ -107,7 +107,7 @@
                     </select>
                 </div>
                 <div class="min-w-0">
-                    <label :for="fieldId(entry.id, 'end')" class="mb-1 block text-xs font-medium text-gray-700">
+                    <label :for="fieldId(entry.id, 'end')" class="mb-1 block text-xs font-medium text-ink-muted">
                         {{ $t('report.editor.progress_end_label') }}
                     </label>
                     <select
@@ -115,36 +115,36 @@
                         :name="fieldId(entry.id, 'end')"
                         :value="progressEnd(entry)"
                         :disabled="disabled"
-                        class="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-gray-100"
+                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-surface-muted"
                         @change="changeProgress(entry, 'end', ($event.target as HTMLSelectElement).value)"
                     >
                         <option value="">{{ $t('report.editor.select_progress') }}</option>
                         <option v-for="letter in letters" :key="letter" :value="letter">{{ letter }}</option>
                     </select>
                 </div>
-                <label class="flex min-h-11 items-center gap-2 rounded-md px-1 text-sm text-gray-700">
+                <label class="flex min-h-11 items-center gap-2 rounded-md px-1 text-sm text-ink-muted">
                     <input
                         type="checkbox"
                         :id="fieldId(entry.id, 'completed')"
                         :name="fieldId(entry.id, 'completed')"
                         :checked="entry.is_completed"
                         :disabled="disabled"
-                        class="h-5 w-5 rounded border-gray-300 accent-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+                        class="h-5 w-5 rounded border-line-strong accent-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
                         @change="updateEntry(entry.id, { is_completed: ($event.target as HTMLInputElement).checked })"
                     >
                     <span>{{ $t('report.editor.lesson_completed') }}</span>
                 </label>
             </div>
 
-            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-2">
-                <label :for="fieldId(entry.id, 'primary')" class="flex min-h-11 items-center gap-2 px-1 text-sm font-medium text-gray-700">
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+                <label :for="fieldId(entry.id, 'primary')" class="flex min-h-11 items-center gap-2 px-1 text-sm font-medium text-ink-muted">
                     <input
                         type="radio"
                         :id="fieldId(entry.id, 'primary')"
                         :name="`${editorId}-primary-entry`"
                         :checked="entry.id === primaryEntryId"
                         :disabled="disabled || entry.id === initialDraft?.id"
-                        class="h-4 w-4 accent-emerald-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                        class="h-4 w-4 accent-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
                         @change="$emit('update:primaryEntryId', entry.id)"
                     >
                     <span>{{ $t(entry.id === primaryEntryId ? 'report.editor.lesson_entries.primary_label' : 'report.editor.lesson_entries.primary') }}</span>

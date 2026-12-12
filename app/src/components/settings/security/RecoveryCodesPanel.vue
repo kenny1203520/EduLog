@@ -25,16 +25,16 @@ function download() {
 <template>
     <div class="space-y-4">
         <p role="status" class="rounded-2xl bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900">{{ $t('auth.save_recovery_codes') }}</p>
-        <ul class="grid grid-cols-2 gap-2 rounded-2xl border border-gray-100 bg-gray-50 p-4 font-mono text-sm sm:grid-cols-2" :aria-label="$t('auth.factor_recovery_code')">
-            <li v-for="code in codes" :key="code" class="rounded-lg bg-white px-3 py-2 text-center tracking-wider text-gray-900 shadow-sm"><code class="select-all">{{ code }}</code></li>
+        <ul class="grid grid-cols-2 gap-2 rounded-2xl border border-line bg-surface p-4 font-mono text-sm sm:grid-cols-2" :aria-label="$t('auth.factor_recovery_code')">
+            <li v-for="code in codes" :key="code" class="rounded-lg bg-surface-raised px-3 py-2 text-center tracking-wider text-ink shadow-sm"><code class="select-all">{{ code }}</code></li>
         </ul>
         <div class="flex flex-wrap gap-2">
             <button type="button" :class="ui.secondary" @click="copyAll">{{ $t(copied ? 'auth.copied' : 'auth.copy_codes') }}</button>
             <button type="button" :class="ui.secondary" @click="download">{{ $t('auth.download_codes') }}</button>
         </div>
-        <div class="flex items-start gap-3 rounded-2xl border border-gray-100 p-4">
-            <input :id="checkboxId" v-model="saved" type="checkbox" class="mt-0.5 h-5 w-5 cursor-pointer rounded accent-emerald-600">
-            <label :for="checkboxId" class="cursor-pointer text-sm font-bold text-gray-800">{{ $t('auth.recovery_saved_confirm') }}</label>
+        <div class="flex items-start gap-3 rounded-2xl border border-line p-4">
+            <input :id="checkboxId" v-model="saved" type="checkbox" class="mt-0.5 h-5 w-5 cursor-pointer rounded accent-brand-600">
+            <label :for="checkboxId" class="cursor-pointer text-sm font-bold text-ink">{{ $t('auth.recovery_saved_confirm') }}</label>
         </div>
     </div>
 </template>

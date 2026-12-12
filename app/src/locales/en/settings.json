@@ -1,4 +1,5 @@
 {
+    "unsaved_switch_confirm": "You have unsaved changes. Switch tabs anyway?",
     "login_providers": {
         "title": "Login providers",
         "description": "Manage the third-party accounts people can use to sign in to EduLog.",

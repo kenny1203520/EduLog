@@ -75,17 +75,6 @@ function updateRobotsTag(route: RouteLocationNormalizedLoaded) {
   }
 }
 
-/**
- * Public site pages follow the OS color scheme on <html> too, so the page
- * canvas and dialogs teleported to <body> match the page. The signed-in app
- * has no data-theme and stays light.
- */
-function updateThemeScope(route: RouteLocationNormalizedLoaded) {
-  const root = document.documentElement
-  if (route.matched.some((record) => record.meta.themeAuto === true)) root.dataset.theme = 'auto'
-  else delete root.dataset.theme
-}
-
 export function updateDocumentHead(route: RouteLocationNormalizedLoaded) {
   if (typeof document === 'undefined') return
 
@@ -95,7 +84,6 @@ export function updateDocumentHead(route: RouteLocationNormalizedLoaded) {
   const canonicalUrl = `${siteUrl()}${route.path}`
 
   document.documentElement.lang = locale
-  updateThemeScope(route)
   document.title = title
 
   upsertMetaTag('meta[name="description"]', 'content', description)

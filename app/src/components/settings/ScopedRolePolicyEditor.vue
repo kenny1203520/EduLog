@@ -85,32 +85,32 @@ function update(roleId: string, effect: PolicySelection) {
 <template>
     <div class="space-y-3" :class="{ 'space-y-2': compact }">
         <article v-for="role in roles" :key="role.id"
-            class="grid min-w-0 gap-3 rounded-2xl border border-gray-100 bg-gray-50"
+            class="grid min-w-0 gap-3 rounded-2xl border border-line bg-surface"
             :class="compact ? 'p-3 md:grid-cols-[minmax(8rem,1fr)_auto]' : 'p-4 lg:grid-cols-[minmax(10rem,1fr)_auto_minmax(12rem,1fr)] lg:items-center'">
             <div class="min-w-0">
-                <p class="truncate font-black text-gray-800" :title="roleDisplayName(role, t)">{{ roleDisplayName(role, t) }}</p>
+                <p class="truncate font-black text-ink" :title="roleDisplayName(role, t)">{{ roleDisplayName(role, t) }}</p>
                 <p v-if="role.is_protected" class="mt-1 text-xs font-bold text-amber-700">{{ $t('rbac.protected_read_only') }}</p>
-                <p class="mt-1 text-xs font-bold text-gray-400">
+                <p class="mt-1 text-xs font-bold text-ink-muted">
                     {{ $t(`${labelNamespace}.effective`) }}:
-                    <span :class="effectiveFor(role.id).effect === 'deny' ? 'text-red-600' : effectiveFor(role.id).effect === 'allow' ? 'text-emerald-600' : 'text-gray-500'">
+                    <span :class="effectiveFor(role.id).effect === 'deny' ? 'text-red-600' : effectiveFor(role.id).effect === 'allow' ? 'text-brand-ink' : 'text-ink-muted'">
                         {{ resultLabel(role.id) }}
                     </span>
                     · {{ sourceLabel(role.id) }}
                 </p>
             </div>
-            <div class="inline-flex w-full rounded-xl bg-white p-1 shadow-sm sm:w-auto" role="group"
+            <div class="inline-flex w-full rounded-xl bg-surface-raised p-1 shadow-sm sm:w-auto" role="group"
                 :aria-label="roleDisplayName(role, t)">
                 <button v-for="effect in choices" :key="effect" type="button"
                     class="min-w-0 flex-1 rounded-lg px-2.5 py-2 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
                     :class="modelValue[role.id] === effect
-                        ? effect === 'allow' ? 'bg-emerald-600 text-white' : effect === 'deny' ? 'bg-red-600 text-white' : 'bg-gray-700 text-white'
-                        : 'text-gray-500 hover:bg-gray-100'"
+                        ? effect === 'allow' ? 'bg-brand-700 text-white' : effect === 'deny' ? 'bg-red-600 text-white' : 'bg-gray-700 text-white'
+                        : 'text-ink-muted hover:bg-surface-muted'"
                     :aria-pressed="modelValue[role.id] === effect" :disabled="disabled || role.is_protected"
                     @click="update(role.id, effect)">
                     {{ $t(`${labelNamespace}.${effect}`) }}
                 </button>
             </div>
-            <p v-if="!compact" class="text-xs font-bold text-gray-400">
+            <p v-if="!compact" class="text-xs font-bold text-ink-muted">
                 {{ $t(`${labelNamespace}.inherited`) }}:
                 {{ resultLabel(role.id, true) }} · {{ sourceLabel(role.id, true) }}
             </p>
