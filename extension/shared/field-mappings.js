@@ -91,5 +91,8 @@
     const source = canonical(field,rules)
     return source !== undefined && source === reportValue(field,report)
   }
-  globalThis.edulogFieldMappings = Object.freeze({ empty, signature, scalar, reportValue, lessonLabel, display, suggest, canonical, equal, attendance, reasons, learningStatus, splitClassNotes, composeClassNotes })
+  // Keys the server accepts for field mapping memory. Other select fields (e.g. learning_status) are handled separately.
+  const MAPPABLE_KEYS = new Set(['attendance_status','absence_reason','is_completed','class_participation','classroom_behavior','lesson_id','progress_start','progress_end'])
+  const mappable = field => Boolean(field) && field.type !== 'text' && !field.internal && MAPPABLE_KEYS.has(field.key)
+  globalThis.edulogFieldMappings = Object.freeze({ empty, signature, mappable, scalar, reportValue, lessonLabel, display, suggest, canonical, equal, attendance, reasons, learningStatus, splitClassNotes, composeClassNotes })
 })()
