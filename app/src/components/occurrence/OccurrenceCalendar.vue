@@ -15,7 +15,7 @@
                     </span>
                     <!-- Students who joined by a make-up or a class transfer -->
                     <span v-if="joinCountFor(day.date)"
-                        class="absolute left-0.5 bottom-0.5 inline-flex items-center gap-0.5 rounded-md bg-purple-100 px-1 text-[9px] font-black leading-4 text-purple-800"
+                        class="absolute left-0.5 bottom-0.5 inline-flex items-center gap-0.5 rounded-md bg-info-soft px-1 text-[9px] font-black leading-4 text-info-ink"
                         :title="joinLabelFor(day.date)">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-2.5 w-2.5" aria-hidden="true">
                             <path d="M10 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3.465 14.493a1.23 1.23 0 0 0 .41 1.412A9.957 9.957 0 0 0 10 18c2.31 0 4.438-.784 6.131-2.1.43-.333.604-.903.408-1.41a7.002 7.002 0 0 0-13.074.003Z" />
@@ -78,10 +78,10 @@
         <ul v-if="props.markClassDays" class="mt-3 flex flex-wrap gap-x-4 gap-y-2 px-1 text-[11px] font-bold text-ink-muted"
             :aria-label="$t('classroom.calendar.legend')">
             <li class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-brand-200 bg-brand-muted" aria-hidden="true" />{{ $t('classroom.calendar.held') }}</li>
-            <li class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-sky-400 bg-sky-50" aria-hidden="true" />{{ $t('classroom.calendar.upcoming') }}</li>
+            <li class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-sky-400 bg-info-soft" aria-hidden="true" />{{ $t('classroom.calendar.upcoming') }}</li>
             <li class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-line bg-surface-muted" aria-hidden="true" />{{ $t('classroom.calendar.cancelled') }}</li>
             <li class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true" /><span class="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" /><span class="h-2 w-2 rounded-full bg-red-500" aria-hidden="true" />{{ $t('classroom.calendar.completion') }}</li>
-            <li class="flex items-center gap-1.5"><span class="inline-flex h-3 items-center rounded bg-purple-100 px-1 text-[9px] font-black text-purple-800" aria-hidden="true">1</span>{{ $t('classroom.calendar.joined') }}</li>
+            <li class="flex items-center gap-1.5"><span class="inline-flex h-3 items-center rounded bg-info-soft px-1 text-[9px] font-black text-info-ink" aria-hidden="true">1</span>{{ $t('classroom.calendar.joined') }}</li>
         </ul>
     </div>
 </template>
@@ -153,7 +153,7 @@ function isNonClassDay(date: Date) {
 function classDayTone(date: Date): string | null {
     switch (classDayKind(date)) {
         case 'held': return 'bg-brand-muted border-brand-200'
-        case 'upcoming': return 'bg-sky-50 border-sky-400'
+        case 'upcoming': return 'bg-info-soft border-sky-400'
         case 'cancelled': return 'bg-surface-muted border-line line-through'
         default: return null
     }
@@ -221,7 +221,7 @@ function getOccurrenceStatusBadgeClass(status: string) {
             return 'bg-brand-soft text-brand-ink border-brand-100'
         case 'absent':
         case 'excused':
-            return 'bg-red-50 text-red-600 border-red-100'
+            return 'bg-danger-soft text-danger-ink border-danger-ink/30'
         case 'cancelled':
         case 'rescheduled':
         case 'scheduled':
@@ -231,7 +231,7 @@ function getOccurrenceStatusBadgeClass(status: string) {
         default:
             return 'bg-surface text-ink-muted border-line'
         case 'pending':
-            return 'bg-amber-50 text-amber-700 border-amber-100'
+            return 'bg-warning-soft text-warning-ink border-warning-ink/30'
     }
 }
 
@@ -259,11 +259,11 @@ function formatSelectedDate(date: Date): string {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
+    background: var(--color-line);
     border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #cbd5e1;
+    background: var(--color-line-strong);
 }
 </style>

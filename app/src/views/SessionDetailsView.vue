@@ -111,7 +111,7 @@ const {
         </div>
 
         <div v-else class="session-workspace w-full">
-            <div v-if="occurrenceLoadError" class="flex flex-col items-center justify-center rounded-3xl border border-red-100 bg-surface-raised px-6 py-20 text-center shadow-sm">
+            <div v-if="occurrenceLoadError" class="flex flex-col items-center justify-center rounded-3xl border border-danger-ink/30 bg-surface-raised px-6 py-20 text-center shadow-sm">
                 <p class="font-black text-danger-ink">{{ occurrenceLoadError }}</p>
                 <button type="button" class="mt-5 rounded-xl bg-red-600 px-5 py-3 text-sm font-black text-white hover:bg-red-700" @click="loadData">
                     {{ $t('classroom.retry_occurrence_load') }}
@@ -178,7 +178,7 @@ const {
                     <div v-for="notice in [
                         { failed: reportLoadFailed, text: 'occurrence_reports_unavailable', retry: retryOccurrenceReports },
                         { failed: progressSummaryFailed, text: 'progress_summary_unavailable', retry: retryProgressSummary }
-                    ].filter(item => item.failed)" :key="notice.text" class="flex flex-wrap items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+                    ].filter(item => item.failed)" :key="notice.text" class="flex flex-wrap items-center gap-2 rounded-xl border border-warning-ink/30 bg-warning-soft p-3 text-sm text-warning-ink">
                         <span role="status">{{ $t('classroom.' + notice.text) }}</span>
                         <button type="button" class="rounded-lg border px-3 py-2 focus-visible:ring-2" @click="notice.retry">{{ $t('classroom.progress_gap_retry') }}</button>
                     </div>
@@ -187,9 +187,9 @@ const {
                         <span class="h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-brand-600 motion-reduce:animate-none" aria-hidden="true"></span>
                         {{ $t('classroom.progress_gap_checking') }}
                     </div>
-                    <div v-if="todayOccurrence && progressGapCheckFailed" class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-950" role="alert" aria-busy="false">
+                    <div v-if="todayOccurrence && progressGapCheckFailed" class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-bold text-warning-ink" role="alert" aria-busy="false">
                         <span>{{ $t('classroom.progress_gap_check_failed') }}</span>
-                        <button type="button" class="min-h-11 rounded-lg border border-amber-400 bg-surface-raised px-4 py-2 text-xs font-black text-amber-900 transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700" @click="retryStudentProgressGaps">
+                        <button type="button" class="min-h-11 rounded-lg border border-amber-400 bg-surface-raised px-4 py-2 text-xs font-black text-warning-ink transition hover:bg-warning-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700" @click="retryStudentProgressGaps">
                             {{ $t('classroom.progress_gap_retry') }}
                         </button>
                     </div>
@@ -218,7 +218,7 @@ const {
                                     $t('classroom.total_students') }}</h4>
                                 <p class="text-5xl font-black tracking-tighter">{{ allRosterEnrollments.length }}</p>
                             </div>
-                            <div class="bg-white/20 p-4 rounded-3xl">
+                            <div class="bg-surface-raised/20 p-4 rounded-3xl">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -298,7 +298,7 @@ const {
                             </div>
 
                             <button @click="closeSplitView"
-                                class="w-10 h-10 rounded-xl bg-surface text-ink-muted hover:text-red-500 hover:bg-red-50 transition-all flex items-center justify-center group active:scale-90">
+                                class="w-10 h-10 rounded-xl bg-surface text-ink-muted hover:text-danger-ink hover:bg-danger-soft transition-all flex items-center justify-center group active:scale-90">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -460,17 +460,17 @@ const {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
+    background: var(--color-line);
     border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #cbd5e1;
+    background: var(--color-line-strong);
 }
 
 /* For Firefox */
 .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: #e2e8f0 transparent;
+    scrollbar-color: var(--color-line) transparent;
 }
 </style>

@@ -120,8 +120,8 @@ function selectAll(source: TransferReportFieldSource) {
 function toneClass(value: TransferConflictDisplayValue): string {
     if (value.kind !== 'text') return 'text-ink-muted'
     if (value.tone === 'success') return 'text-brand-ink bg-brand-muted'
-    if (value.tone === 'danger') return 'text-rose-700 bg-rose-100'
-    if (value.tone === 'warning') return 'text-amber-700 bg-amber-100'
+    if (value.tone === 'danger') return 'text-danger-ink bg-danger-soft'
+    if (value.tone === 'warning') return 'text-warning-ink bg-warning-soft'
     return 'text-ink-muted'
 }
 
@@ -140,8 +140,8 @@ async function copyId(value: string) {
         size="xl" :dismissible="!isResolving" @close="emit('cancel')">
         <div data-testid="conflict-body" class="space-y-6 py-1">
             <div class="grid gap-3 sm:grid-cols-2">
-                <section class="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
-                    <p class="text-xs font-black uppercase tracking-widest text-amber-700">
+                <section class="rounded-2xl border border-warning-ink/30 bg-warning-soft/60 p-4">
+                    <p class="text-xs font-black uppercase tracking-widest text-warning-ink">
                         {{ t('student.transfer_conflict.source_report') }}
                     </p>
                     <h3 class="mt-2 text-base font-black text-ink">{{ sourceHeading.title }}</h3>
@@ -157,7 +157,7 @@ async function copyId(value: string) {
             </div>
 
             <div v-if="!conflict.sourceReport" data-testid="no-source-report"
-                class="rounded-2xl border border-blue-100 bg-blue-50 p-5 text-sm font-bold leading-relaxed text-blue-800">
+                class="rounded-2xl border border-info-ink/30 bg-info-soft p-5 text-sm font-bold leading-relaxed text-info-ink">
                 {{ t('student.transfer_conflict.no_source_report') }}
             </div>
 
@@ -181,8 +181,8 @@ async function copyId(value: string) {
                         </h3>
                         <div class="grid gap-0 sm:grid-cols-2">
                             <label class="cursor-pointer border-b border-line p-4 sm:border-b-0 sm:border-r"
-                                :class="selections[row.field] === 'source' ? 'bg-amber-50 ring-2 ring-inset ring-amber-400' : ''">
-                                <span class="flex items-center gap-2 text-xs font-black text-amber-700">
+                                :class="selections[row.field] === 'source' ? 'bg-warning-soft ring-2 ring-inset ring-amber-400' : ''">
+                                <span class="flex items-center gap-2 text-xs font-black text-warning-ink">
                                     <input v-model="selections[row.field]" type="radio" :name="row.field" value="source">
                                     {{ t('student.transfer_conflict.source_report') }}
                                 </span>
@@ -190,7 +190,7 @@ async function copyId(value: string) {
                                     <RichTextViewer v-if="row.source.kind === 'rich'" :content="row.source.content"
                                         :font-scale="preferences.editorFontScale" />
                                     <a v-else-if="row.source.kind === 'link'" :href="row.source.href" target="_blank" rel="noopener noreferrer"
-                                        class="block break-words font-bold text-blue-700 underline decoration-blue-300 underline-offset-4">
+                                        class="block break-words font-bold text-info-ink underline decoration-blue-300 underline-offset-4">
                                         {{ row.source.text }}<span v-if="row.source.detail" class="block text-xs font-medium text-ink-muted">{{ row.source.detail }}</span>
                                     </a>
                                     <div v-else-if="row.source.kind === 'rating'" class="flex items-center gap-2">
@@ -215,7 +215,7 @@ async function copyId(value: string) {
                                     <RichTextViewer v-if="row.target.kind === 'rich'" :content="row.target.content"
                                         :font-scale="preferences.editorFontScale" />
                                     <a v-else-if="row.target.kind === 'link'" :href="row.target.href" target="_blank" rel="noopener noreferrer"
-                                        class="block break-words font-bold text-blue-700 underline decoration-blue-300 underline-offset-4">
+                                        class="block break-words font-bold text-info-ink underline decoration-blue-300 underline-offset-4">
                                         {{ row.target.text }}<span v-if="row.target.detail" class="block text-xs font-medium text-ink-muted">{{ row.target.detail }}</span>
                                     </a>
                                     <div v-else-if="row.target.kind === 'rating'" class="flex items-center gap-2">
