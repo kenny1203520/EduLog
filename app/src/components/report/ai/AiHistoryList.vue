@@ -18,9 +18,9 @@ const emit = defineEmits<{ (e: 'open', entry: GenerationHistoryEntry): void }>()
 const { t, d } = useI18n()
 
 const STATUS_CLASS: Record<GenerationHistoryEntry['status'], string> = {
-    running: 'bg-sky-100 text-sky-800 ring-sky-200',
+    running: 'bg-info-soft text-info-ink ring-info-ink/30',
     succeeded: 'bg-brand-muted text-brand-ink ring-brand-200',
-    failed: 'bg-red-100 text-red-800 ring-red-200',
+    failed: 'bg-danger-soft text-danger-ink ring-danger-ink/30',
     cancelled: 'bg-surface-muted text-ink-muted ring-line',
 }
 

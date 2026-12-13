@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
 
                     <AiNotice v-else-if="status === 'error' && !bootstrap" tone="error" live="alert" :message="errorMessage" :detail="errorReason">
                         <template #actions>
-                            <button type="button" class="min-h-[44px] cursor-pointer rounded-lg bg-surface-raised px-3 font-semibold text-red-800 ring-1 ring-red-200 hover:bg-red-100"
+                            <button type="button" class="min-h-[44px] cursor-pointer rounded-lg bg-surface-raised px-3 font-semibold text-danger-ink ring-1 ring-danger-ink/30 hover:bg-danger-soft"
                                 @click="assist.load()">{{ $t('ai.panel.retry') }}</button>
                         </template>
                     </AiNotice>

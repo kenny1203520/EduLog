@@ -53,10 +53,10 @@ const courseTemplateModal = ref<InstanceType<typeof CopyTemplateEditorModal> | n
         @update:template-document="emit('update:templateDocument', $event)"
         @save="emit('save')">
         <template #controls>
-            <div class="rounded-2xl border border-amber-200 bg-amber-50/60 px-4 py-3">
+            <div class="rounded-2xl border border-warning-ink/30 bg-warning-soft/60 px-4 py-3">
                 <div class="flex flex-col gap-2 md:flex-row md:items-end">
                     <div class="flex-1">
-                        <label class="block text-xs font-bold uppercase tracking-wide text-amber-900 mb-1" for="edulog-reporteditor-593-41796">
+                        <label class="block text-xs font-bold uppercase tracking-wide text-warning-ink mb-1" for="edulog-reporteditor-593-41796">
                             {{ $t('report.editor.copy_course_template_load_from') }}
                         </label>
                         <BaseDropdown v-model="loadKey"
@@ -80,7 +80,7 @@ const courseTemplateModal = ref<InstanceType<typeof CopyTemplateEditorModal> | n
                             <p class="mt-1 text-xs leading-5 text-ink-muted">{{ variable.description }}</p>
                         </div>
                         <button @click="courseTemplateModal?.insertVariableAtFocus?.(variable.token)"
-                            class="shrink-0 whitespace-nowrap rounded-lg bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100"
+                            class="shrink-0 whitespace-nowrap rounded-lg bg-info-soft px-2 py-1 text-xs font-semibold text-info-ink transition-colors hover:bg-info-soft"
                             :title="variable.token">
                             {{ variable.token }}
                         </button>

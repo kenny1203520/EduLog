@@ -2,7 +2,7 @@
     <AppDialog :open="isOpen" :title="$t('report.conflict.title')" :description="$t('report.conflict.description')"
         size="xl" @close="close">
         <template #icon>
-            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-warning-soft text-warning-ink">
                 <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                         d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -59,7 +59,7 @@
                                 <td class="px-6 py-4 font-bold text-ink-muted">{{ diff.label }}</td>
                                 <td :class="[
                                     (selectedStrategy === 'keep-server') || (selectedStrategy === 'manual' && (mergedReport as any)[diff.field] === (serverReport as any)[diff.field])
-                                        ? 'bg-brand-soft' : 'bg-rose-50'
+                                        ? 'bg-brand-soft' : 'bg-danger-soft'
                                 ]" class="px-6 py-4 text-ink-muted font-mono text-xs">
                                     {{diff.field == 'lesson_id' ? "Lesson " + availableLessons?.find((l: any) =>
                                         l.id === diff.serverRaw)?.sequence + " " + availableLessons?.find((l: any) =>
@@ -72,7 +72,7 @@
                                 </td>
                                 <td :class="[
                                     (selectedStrategy === 'keep-local') || (selectedStrategy === 'manual' && (mergedReport as any)[diff.field] === (localReport as any)[diff.field])
-                                        ? 'bg-brand-soft' : 'bg-rose-50'
+                                        ? 'bg-brand-soft' : 'bg-danger-soft'
                                 ]" class="px-6 py-4 text-ink-muted font-mono text-xs">
                                     {{diff.field == 'lesson_id' ? "Lesson " + availableLessons?.find((l: any) =>
                                         l.id === diff.localRaw)?.sequence + " " + availableLessons?.find((l: any) =>
@@ -128,7 +128,7 @@
                             <div class="whitespace-pre-wrap">
                                 <template v-for="(chunk, idx) in contactNotesDiff" :key="idx">
                                     <span v-if="chunk.type !== 'added'"
-                                        :class="chunk.type === 'removed' ? 'bg-rose-100 text-rose-900 line-through' : ''">
+                                        :class="chunk.type === 'removed' ? 'bg-danger-soft text-danger-ink line-through' : ''">
                                         {{ chunk.value }}
                                     </span>
                                 </template>
@@ -208,7 +208,7 @@
                             <div class="whitespace-pre-wrap">
                                 <template v-for="(chunk, idx) in classNotesDiff" :key="idx">
                                     <span v-if="chunk.type !== 'added'"
-                                        :class="chunk.type === 'removed' ? 'bg-rose-100 text-rose-900 line-through' : ''">
+                                        :class="chunk.type === 'removed' ? 'bg-danger-soft text-danger-ink line-through' : ''">
                                         {{ chunk.value }}
                                     </span>
                                 </template>
@@ -288,7 +288,7 @@
                             <div class="whitespace-pre-wrap">
                                 <template v-for="(chunk, idx) in contentDiff" :key="idx">
                                     <span v-if="chunk.type !== 'added'"
-                                        :class="chunk.type === 'removed' ? 'bg-rose-100 text-rose-900 line-through' : ''">
+                                        :class="chunk.type === 'removed' ? 'bg-danger-soft text-danger-ink line-through' : ''">
                                         {{ chunk.value }}
                                     </span>
                                 </template>

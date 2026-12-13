@@ -3,13 +3,13 @@
             <div class="flex h-full min-h-0 w-full flex-col bg-surface">
 
                 <!-- Header Section (Fixed at top) -->
-                <div class="shrink-0 bg-surface-raised/80 backdrop-blur-md border-b border-indigo-100/30 sticky top-0 z-50">
+                <div class="shrink-0 bg-surface-raised/80 backdrop-blur-md border-b border-info-ink/30 sticky top-0 z-50">
                     <!-- Title Bar -->
                     <div class="px-4 py-3 sm:px-6 sm:py-5 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
                             <div
-                                class="p-2 sm:p-2.5 bg-indigo-50 rounded-xl sm:rounded-2xl ring-1 ring-indigo-100/50 shadow-sm">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6 text-indigo-600"
+                                class="p-2 sm:p-2.5 bg-info-soft rounded-xl sm:rounded-2xl ring-1 ring-info-ink/50 shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6 text-info-ink"
                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -22,7 +22,7 @@
                                 </h2>
                                 <div class="flex items-center gap-1.5">
                                     <span class="w-1 h-1 rounded-full bg-indigo-500 animate-pulse"></span>
-                                    <p class="text-[9px] font-black text-indigo-700 uppercase tracking-[0.2em]">{{
+                                    <p class="text-[9px] font-black text-info-ink uppercase tracking-[0.2em]">{{
                                         activeTab === 'peer' ? $t('report.reference_panel.peer_reports') :
                                             $t('report.reference_panel.student_history') }}</p>
                                 </div>
@@ -44,7 +44,7 @@
                     <div class="flex px-4 sm:px-6 gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
                         <button type="button" :aria-pressed="activeTab === 'peer'" @click="switchTab('peer')"
                             class="relative py-3 sm:py-4 text-xs sm:text-sm font-black transition-all whitespace-nowrap group"
-                            :class="activeTab === 'peer' ? 'text-indigo-600' : 'text-ink-muted hover:text-ink'">
+                            :class="activeTab === 'peer' ? 'text-info-ink' : 'text-ink-muted hover:text-ink'">
                             {{ $t('report.reference_panel.peer_reports') }}
                             <div v-if="activeTab === 'peer'"
                                 class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-indigo-600 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
@@ -52,7 +52,7 @@
                         </button>
                         <button type="button" :aria-pressed="activeTab === 'history'" @click="switchTab('history')"
                             class="relative py-3 sm:py-4 text-xs sm:text-sm font-black transition-all whitespace-nowrap group"
-                            :class="activeTab === 'history' ? 'text-indigo-600' : 'text-ink-muted hover:text-ink'">
+                            :class="activeTab === 'history' ? 'text-info-ink' : 'text-ink-muted hover:text-ink'">
                             {{ $t('report.reference_panel.student_history') }}
                             <div v-if="activeTab === 'history'"
                                 class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-indigo-600 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
@@ -63,10 +63,10 @@
 
                 <!-- Filters Bar -->
                 <div
-                    class="px-4 py-3 sm:px-6 sm:py-4 bg-surface-raised/40 border-b border-indigo-50/50 space-y-3 sm:space-y-4 backdrop-blur-sm relative z-40">
+                    class="px-4 py-3 sm:px-6 sm:py-4 bg-surface-raised/40 border-b border-info-ink/50 space-y-3 sm:space-y-4 backdrop-blur-sm relative z-40">
                     <!-- Search -->
                     <button v-if="activeTab === 'history' && focusedHistoryId" type="button"
-                        class="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-2"
+                        class="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-info-ink hover:bg-info-soft focus-visible:outline-2"
                         @click="viewAllHistory">{{ $t('report.reference_panel.view_all_history') }}</button>
                     <div v-else class="relative group">
                         <input ref="searchInput" v-model="searchQuery" type="text" maxlength="200"
@@ -74,7 +74,7 @@
                             class="w-full pl-10 pr-4 py-2.5 sm:pl-12 sm:py-3.5 bg-surface-raised border border-line-strong rounded-xl sm:rounded-2xl text-xs sm:text-sm font-medium focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 shadow-sm transition-all placeholder:text-ink-muted"
                             @keyup.enter="applyFilters"  :aria-label="$t('report.reference_panel.search_placeholder')"/>
                         <svg xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4 sm:h-5 sm:w-5 text-ink-muted absolute left-3.5 sm:left-4.5 top-3 sm:top-4 transition-colors group-focus-within:text-indigo-600"
+                            class="h-4 w-4 sm:h-5 sm:w-5 text-ink-muted absolute left-3.5 sm:left-4.5 top-3 sm:top-4 transition-colors group-focus-within:text-info-ink"
                             fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -122,20 +122,20 @@
                     class="flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-6 space-y-6 sm:space-y-8 scroll-smooth no-scrollbar">
                     <div v-if="loading" role="status" class="flex flex-col items-center justify-center py-20 sm:py-32 gap-5">
                         <div class="relative">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-indigo-50 animate-pulse">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-info-ink/30 animate-pulse">
                             </div>
                             <div
                                 class="absolute inset-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full border-t-4 border-indigo-600 animate-spin">
                             </div>
                         </div>
                         <span
-                            class="text-[10px] sm:text-xs font-black text-indigo-600 uppercase tracking-widest animate-pulse">{{
+                            class="text-[10px] sm:text-xs font-black text-info-ink uppercase tracking-widest animate-pulse">{{
                                 $t('common.loading') }}</span>
                     </div>
 
                     <div v-else-if="loadError" role="alert"
-                        class="flex flex-col items-center justify-center py-20 sm:py-32 gap-4 text-center bg-red-50/60 rounded-[2rem] sm:rounded-[2.5rem] border-2 border-dashed border-red-200">
-                        <p class="text-xs sm:text-sm font-bold text-red-700">{{ loadError }}</p>
+                        class="flex flex-col items-center justify-center py-20 sm:py-32 gap-4 text-center bg-danger-soft/60 rounded-[2rem] sm:rounded-[2.5rem] border-2 border-dashed border-danger-ink/30">
+                        <p class="text-xs sm:text-sm font-bold text-danger-ink">{{ loadError }}</p>
                         <button type="button" @click="refreshData"
                             class="px-4 py-2 rounded-md bg-indigo-600 text-white text-xs sm:text-sm font-medium hover:bg-indigo-700 transition-colors">
                             {{ $t('common.refresh') }}
@@ -154,13 +154,13 @@
                     </div>
 
                     <div v-else v-for="report in reports" :key="report.id"
-                        class="group bg-surface-raised rounded-[1.5rem] sm:rounded-[2rem] border border-line shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 hover:border-indigo-100 transition-all duration-500 overflow-hidden">
+                        class="group bg-surface-raised rounded-[1.5rem] sm:rounded-[2rem] border border-line shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 hover:border-info-ink/30 transition-all duration-500 overflow-hidden">
                         <!-- Card Header Section -->
                         <div
                             class="px-5 py-4 sm:px-7 sm:py-6 border-b border-line flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-5 bg-gradient-to-br from-surface-raised to-indigo-50/20">
                             <div class="flex-1 min-w-0">
                                 <h4
-                                    class="text-base sm:text-lg font-black text-ink truncate tracking-tight group-hover:text-indigo-600 transition-colors duration-300">
+                                    class="text-base sm:text-lg font-black text-ink truncate tracking-tight group-hover:text-info-ink transition-colors duration-300">
                                     {{ formatHeader(report) }}
                                 </h4>
                                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2 sm:mt-2.5">
@@ -184,11 +184,11 @@
                                         {{ $t('report.completed') }}
                                     </span>
                                     <span v-else
-                                        class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest bg-rose-50 text-rose-600 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full ring-1 ring-rose-100/50">
+                                        class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest bg-danger-soft text-danger-ink px-2 sm:px-3 py-0.5 sm:py-1 rounded-full ring-1 ring-danger-ink/50">
                                         {{ $t('report.incomplete') }}
                                     </span>
                                     <span v-if="activeTab === 'peer' && getReportProgress(report)"
-                                        class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest bg-indigo-50 text-indigo-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full ring-1 ring-indigo-100/50">
+                                        class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest bg-info-soft text-info-ink px-2 sm:px-3 py-0.5 sm:py-1 rounded-full ring-1 ring-info-ink/50">
                                         {{ getReportProgress(report) }}
                                     </span>
                                 </div>
@@ -230,12 +230,12 @@
                                 :class="shouldShowToggle(report.contact_notes, 'notes') ? (isExpanded(report.id, 'contact') ? 'pb-7 sm:pb-8' : 'pb-5 sm:pb-6') : ''">
                                 <div class="flex gap-3 sm:gap-4">
                                     <div
-                                        class="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-amber-50 flex items-center justify-center border border-amber-100/50 text-[10px] sm:text-xs">
+                                        class="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-warning-soft flex items-center justify-center border border-warning-ink/50 text-[10px] sm:text-xs">
                                         📞
                                     </div>
                                     <div class="flex-1">
                                         <span
-                                            class="text-[12px] sm:text-[13px] font-black text-amber-600 uppercase tracking-widest block mb-0.5 sm:mb-1">
+                                            class="text-[12px] sm:text-[13px] font-black text-warning-ink uppercase tracking-widest block mb-0.5 sm:mb-1">
                                             {{ $t('report.reference_panel.contact') }}
                                         </span>
                                         <RichTextViewer class="text-[13px] sm:text-[14px] text-ink-muted font-medium leading-relaxed"
@@ -249,7 +249,7 @@
                                 <div v-if="shouldShowToggle(report.contact_notes, 'notes')"
                                     class="absolute bottom-0 right-0">
                                     <button @click="toggleExpanded(report.id, 'contact')"
-                                        class="text-[8px] sm:text-[9px] font-black text-amber-600 hover:bg-amber-50 flex items-center gap-1 sm:gap-1.5 bg-surface-raised px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl border border-amber-100 shadow-sm transition-all active:scale-95">
+                                        class="text-[8px] sm:text-[9px] font-black text-warning-ink hover:bg-warning-soft flex items-center gap-1 sm:gap-1.5 bg-surface-raised px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl border border-warning-ink/30 shadow-sm transition-all active:scale-95">
                                         {{ isExpanded(report.id, 'contact') ? $t('common.show_less') :
                                             $t('common.show_more') }}
                                         <svg class="w-2 sm:w-2.5 h-2 sm:h-2.5 transition-transform duration-300"
@@ -268,12 +268,12 @@
                                 :class="shouldShowToggle(report.class_notes, 'notes') ? (isExpanded(report.id, 'class') ? 'pb-7 sm:pb-8' : 'pb-5 sm:pb-6') : ''">
                                 <div class="flex gap-3 sm:gap-4">
                                     <div
-                                        class="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-blue-50 flex items-center justify-center border border-blue-100/50 text-[10px] sm:text-xs">
+                                        class="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-info-soft flex items-center justify-center border border-info-ink/50 text-[10px] sm:text-xs">
                                         📝
                                     </div>
                                     <div class="flex-1">
                                         <span
-                                            class="text-[12px] sm:text-[13px] font-black text-blue-600 uppercase tracking-widest block mb-0.5 sm:mb-1">
+                                            class="text-[12px] sm:text-[13px] font-black text-info-ink uppercase tracking-widest block mb-0.5 sm:mb-1">
                                             {{ $t('report.reference_panel.class_notes') }}
                                         </span>
                                         <RichTextViewer class="text-[13px] sm:text-[14px] text-ink-muted font-medium leading-relaxed"
@@ -287,7 +287,7 @@
                                 <div v-if="shouldShowToggle(report.class_notes, 'notes')"
                                     class="absolute bottom-0 right-0">
                                     <button @click="toggleExpanded(report.id, 'class')"
-                                        class="text-[10px] sm:text-[11px] font-black text-blue-600 hover:bg-blue-50 flex items-center gap-1 sm:gap-1.5 bg-surface-raised px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl border border-blue-100 shadow-sm transition-all active:scale-95">
+                                        class="text-[10px] sm:text-[11px] font-black text-info-ink hover:bg-info-soft flex items-center gap-1 sm:gap-1.5 bg-surface-raised px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl border border-info-ink/30 shadow-sm transition-all active:scale-95">
                                         {{ isExpanded(report.id, 'class') ? $t('common.show_less') :
                                             $t('common.show_more') }}
                                         <svg class="w-2 sm:w-2.5 h-2 sm:h-2.5 transition-transform duration-300"
@@ -335,7 +335,7 @@
 
                 <!-- Footer / Pagination Section -->
                 <div
-                    class="shrink-0 px-4 py-3 sm:px-6 sm:py-5 border-t border-indigo-50/50 bg-surface-raised/90 backdrop-blur-md flex flex-col gap-3 sm:gap-4 shadow-[0_-20px_50px_rgba(0,0,0,0.04)] relative z-40">
+                    class="shrink-0 px-4 py-3 sm:px-6 sm:py-5 border-t border-info-ink/50 bg-surface-raised/90 backdrop-blur-md flex flex-col gap-3 sm:gap-4 shadow-[0_-20px_50px_rgba(0,0,0,0.04)] relative z-40">
                     <div class="flex items-center justify-between gap-3">
                         <div
                             class="bg-surface p-1 rounded-lg sm:rounded-xl border border-line flex-1 min-w-0 flex items-center gap-2">
@@ -348,18 +348,18 @@
                                 @change="handlePageSizeChange" />
                         </div>
                         <div
-                            class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 bg-indigo-50/50 rounded-lg sm:rounded-xl border border-indigo-100/50 shrink-0">
+                            class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 bg-info-soft/50 rounded-lg sm:rounded-xl border border-info-ink/50 shrink-0">
                             <span
-                                class="text-[10px] sm:text-[12px] font-black text-indigo-700 uppercase tracking-widest">{{
+                                class="text-[10px] sm:text-[12px] font-black text-info-ink uppercase tracking-widest">{{
                                     $t('report.reference_panel.total') }}</span>
-                            <span class="text-indigo-600 font-black text-[10px] sm:text-xs">{{ totalCount }}</span>
+                            <span class="text-info-ink font-black text-[10px] sm:text-xs">{{ totalCount }}</span>
                         </div>
                     </div>
 
                     <div v-if="totalCount > pageSize"
-                        class="flex items-center justify-between bg-surface-raised rounded-xl sm:rounded-[1.5rem] p-1 sm:p-1.5 border border-indigo-50 shadow-sm">
+                        class="flex items-center justify-between bg-surface-raised rounded-xl sm:rounded-[1.5rem] p-1 sm:p-1.5 border border-info-ink/30 shadow-sm">
                         <button type="button" :aria-label="$t('common.previous')" @click="prevPage" :disabled="currentPage === 1 || loading"
-                            class="p-2 sm:p-3 text-ink-muted hover:text-indigo-600 hover:bg-indigo-50 rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
+                            class="p-2 sm:p-3 text-ink-muted hover:text-info-ink hover:bg-info-soft rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
                                     d="M15 19l-7-7 7-7" />
@@ -367,12 +367,12 @@
                         </button>
                         <div class="text-[10px] sm:text-[12px] font-black text-ink tracking-tighter uppercase">
                             {{ $t('report.reference_panel.page') }} <span
-                                class="text-indigo-600 text-base sm:text-lg mx-0.5 sm:mx-1">{{
+                                class="text-info-ink text-base sm:text-lg mx-0.5 sm:mx-1">{{
                                     currentPage }}</span> <span class="text-ink-muted mx-0.5 sm:mx-1">/</span> {{ totalPages
                                 }}
                         </div>
                         <button type="button" :aria-label="$t('common.next')" @click="nextPage" :disabled="currentPage === totalPages || loading"
-                            class="p-2 sm:p-3 text-ink-muted hover:text-indigo-600 hover:bg-indigo-50 rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
+                            class="p-2 sm:p-3 text-ink-muted hover:text-info-ink hover:bg-info-soft rounded-lg sm:rounded-2xl disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
                                     d="M9 5l7 7-7 7" />

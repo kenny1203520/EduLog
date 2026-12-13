@@ -126,7 +126,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
                 <div v-if="menuOpen" id="ai-result-menu" ref="menuRef" role="menu" :aria-label="$t('ai.panel.more')"
                     class="absolute right-0 top-full z-10 mt-1 w-48 rounded-xl border border-line bg-surface-raised py-1 shadow-lg" @keydown="onMenuKeydown">
                     <button type="button" role="menuitem" tabindex="-1" data-testid="ai-replace-all"
-                        class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-sm font-semibold text-red-700 hover:bg-red-50 focus:bg-red-50"
+                        class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-sm font-semibold text-danger-ink hover:bg-danger-soft focus:bg-danger-soft"
                         @click="choose('replace-all')">{{ $t('ai.panel.replace_all') }}</button>
                     <button type="button" role="menuitem" tabindex="-1" data-testid="ai-copy-all"
                         class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-sm font-semibold text-ink hover:bg-surface focus:bg-surface"

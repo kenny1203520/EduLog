@@ -106,7 +106,7 @@ function onPreviewToggle(event: Event) {
                 <span class="text-sm font-semibold text-ink">{{ $t('ai.panel.focus_label') }}</span>
                 <textarea v-model="focus" rows="3" maxlength="4000"
                     class="mt-1 w-full rounded-lg border px-3 py-2 text-base text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
-                    :class="thinContext ? 'border-amber-400 bg-amber-50' : 'border-line-strong'"
+                    :class="thinContext ? 'border-amber-400 bg-warning-soft' : 'border-line-strong'"
                     :placeholder="$t('ai.panel.focus_placeholder')" :aria-label="$t('ai.panel.focus_placeholder')"></textarea>
             </label>
             <details v-if="keptSuggestions?.length" class="rounded-lg border border-line-strong bg-surface-muted p-3" data-testid="ai-kept-suggestions">
@@ -177,7 +177,7 @@ function onPreviewToggle(event: Event) {
             </div>
 
             <!-- Source, folded to one line unless there is a problem -->
-            <div class="rounded-lg border" :class="sourceProblem ? 'border-amber-300' : 'border-line'">
+            <div class="rounded-lg border" :class="sourceProblem ? 'border-warning-ink/30' : 'border-line'">
                 <button type="button" :aria-expanded="sourceOpen" aria-controls="ai-source-body" data-testid="ai-source-toggle"
                     class="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-2 px-3 text-left hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                     @click="sourceOpen = !sourceOpen">
