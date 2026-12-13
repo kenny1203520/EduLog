@@ -64,7 +64,7 @@
                             </span>
                             <span class="capitalize font-semibold" :class="{
                                 'text-brand-ink': enrollment.status === 'regular',
-                                'text-amber-600': enrollment.status === 'trial',
+                                'text-warning-ink': enrollment.status === 'trial',
                                 'text-ink-muted': enrollment.status !== 'regular' && enrollment.status !== 'trial'
                             }">
                                 {{ $t('student.internal_courses.status_' + enrollment.status) }}

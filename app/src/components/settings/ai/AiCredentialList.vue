@@ -234,7 +234,7 @@ async function confirmDelete() {
 
 const statusClass: Record<AiCredentialDTO['status'], string> = {
     active: 'bg-brand-soft text-brand-ink ring-brand-200',
-    invalid: 'bg-red-50 text-red-800 ring-red-200',
+    invalid: 'bg-danger-soft text-danger-ink ring-danger-ink/30',
     disabled: 'bg-surface-muted text-ink-muted ring-line',
 }
 </script>
@@ -261,7 +261,7 @@ const statusClass: Record<AiCredentialDTO['status'], string> = {
                         :message="testFailureMessage(testResult[credential.id])" :detail="testFailureDetail(testResult[credential.id])">
                         <template v-if="testResult[credential.id].failure === 'DATA_POLICY'" #actions>
                             <a href="https://openrouter.ai/settings/privacy" target="_blank" rel="noopener noreferrer"
-                                class="inline-flex min-h-11 cursor-pointer items-center rounded-lg bg-surface-raised px-3 font-semibold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100">{{ t('ai.settings.test_failure.open_privacy') }}</a>
+                                class="inline-flex min-h-11 cursor-pointer items-center rounded-lg bg-surface-raised px-3 font-semibold text-warning-ink ring-1 ring-warning-ink/30 hover:bg-warning-soft">{{ t('ai.settings.test_failure.open_privacy') }}</a>
                         </template>
                     </AiNotice>
                 </div>
@@ -283,7 +283,7 @@ const statusClass: Record<AiCredentialDTO['status'], string> = {
                             {{ credential.status === 'disabled' ? t('ai.settings.model_disabled') : t('ai.settings.model_enabled') }}
                         </span>
                     </span>
-                    <button type="button" class="min-h-11 rounded-xl border border-red-200 px-3 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-50" :disabled="busy !== null"
+                    <button type="button" class="min-h-11 rounded-xl border border-danger-ink/30 px-3 text-sm font-bold text-danger-ink hover:bg-danger-soft disabled:opacity-50" :disabled="busy !== null"
                         @click="pendingDelete = { kind: 'credential', id: credential.id, label: credential.label }">{{ t('ai.settings.delete') }}</button>
                 </div>
             </div>
@@ -338,8 +338,8 @@ const statusClass: Record<AiCredentialDTO['status'], string> = {
                                 <span class="ml-1 text-ink-muted">{{ model.model_id }}</span>
                                 <span v-if="!model.enabled" class="ml-2 rounded-full bg-line px-2 py-0.5 text-xs font-bold text-ink-muted" data-testid="model-disabled-badge">{{ t('ai.settings.model_disabled_badge') }}</span>
                                 <span v-if="site && defaultModelId === model.id" class="ml-2 rounded-full bg-brand-muted px-2 py-0.5 text-xs font-bold text-brand-ink">{{ t('ai.settings.default_badge') }}</span>
-                                <span v-if="isUnpriced(model)" class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">{{ t('ai.settings.unpriced') }}</span>
-                                <span v-else-if="isFree(model)" class="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-900">{{ t('ai.settings.free') }}</span>
+                                <span v-if="isUnpriced(model)" class="ml-2 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-bold text-warning-ink">{{ t('ai.settings.unpriced') }}</span>
+                                <span v-else-if="isFree(model)" class="ml-2 rounded-full bg-info-soft px-2 py-0.5 text-xs font-bold text-info-ink">{{ t('ai.settings.free') }}</span>
                                 <span v-if="model.supports_structured_output === false" class="ml-2 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-bold text-ink-muted" :title="t('ai.settings.compat_mode_hint')">{{ t('ai.settings.compat_mode') }}</span>
                                 <span v-if="site" class="ml-2 text-xs text-ink-muted">{{ t('ai.settings.model_meta', { weight: model.quota_weight, input: model.price_input_per_mtok ?? '—', output: model.price_output_per_mtok ?? '—' }) }}</span>
                             </span>
@@ -347,9 +347,9 @@ const statusClass: Record<AiCredentialDTO['status'], string> = {
                                 <ToggleSwitch :model-value="model.enabled" :label="t('ai.settings.toggle_model_label', { name: model.display_name })"
                                     :disabled="busy !== null" :data-testid="`model-switch-${model.id}`" @update:model-value="setModelEnabled(credential, model, $event)" />
                                 <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-ink-muted hover:bg-surface-muted" @click="startEdit(model)">{{ t('ai.settings.edit') }}</button>
-                                <button v-if="isUnpriced(model)" type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-sky-800 hover:bg-sky-50" :disabled="busy !== null" @click="setFree(credential, model)">{{ t('ai.settings.set_free') }}</button>
+                                <button v-if="isUnpriced(model)" type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-info-ink hover:bg-info-soft" :disabled="busy !== null" @click="setFree(credential, model)">{{ t('ai.settings.set_free') }}</button>
                                 <button v-if="site && model.enabled && defaultModelId !== model.id" type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-brand-ink hover:bg-brand-soft" @click="emit('set-default', model.id)">{{ t('ai.settings.set_default') }}</button>
-                                <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-red-700 hover:bg-red-50"
+                                <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-danger-ink hover:bg-danger-soft"
                                     @click="pendingDelete = { kind: 'model', id: model.id, label: model.display_name }">{{ t('ai.settings.delete') }}</button>
                             </span>
                         </div>

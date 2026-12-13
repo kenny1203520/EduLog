@@ -22,7 +22,7 @@
                 <a :href="safeExternalHref(enrollmentInfo?.externalLink) || undefined"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 bg-surface-raised border border-blue-100 text-blue-600 text-sm font-black uppercase tracking-widest rounded-xl hover:bg-blue-50 hover:border-blue-200 transition-all shadow-sm cursor-pointer active:scale-95">
+                    class="inline-flex items-center gap-2 px-4 py-2.5 bg-surface-raised border border-info-ink/30 text-info-ink text-sm font-black uppercase tracking-widest rounded-xl hover:bg-info-soft hover:border-info-ink/30 transition-all shadow-sm cursor-pointer active:scale-95">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
                     </svg>
@@ -33,12 +33,12 @@
 
         <!-- Incomplete Reports Module -->
         <div v-if="incompleteReports.length > 0 && !loading && !panel"
-            class="mb-6 bg-amber-50 border border-amber-200 rounded-2xl overflow-hidden shadow-sm duration-500">
+            class="mb-6 bg-warning-soft border border-warning-ink/30 rounded-2xl overflow-hidden shadow-sm duration-500">
             <button @click="showIncompleteModule = !showIncompleteModule"
-                class="w-full flex items-center justify-between p-4 bg-amber-100/50 hover:bg-amber-100 transition cursor-pointer">
+                class="w-full flex items-center justify-between p-4 bg-warning-soft/50 hover:bg-warning-soft transition cursor-pointer">
                 <div class="flex items-center gap-4">
                     <div
-                        class="w-10 h-10 rounded-full bg-amber-200 text-amber-700 flex items-center justify-center shadow-inner">
+                        class="w-10 h-10 rounded-full bg-warning-soft text-warning-ink flex items-center justify-center shadow-inner">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -46,13 +46,13 @@
                         </svg>
                     </div>
                     <div class="text-left">
-                        <h3 class="font-bold text-amber-900 text-lg">{{ $t('report.incomplete_reports_title') }}</h3>
-                        <p class="text-sm text-amber-700 font-medium">
+                        <h3 class="font-bold text-warning-ink text-lg">{{ $t('report.incomplete_reports_title') }}</h3>
+                        <p class="text-sm text-warning-ink font-medium">
                             {{ $t('report.incomplete_reports_desc', { count: incompleteReports.length }) }}
                         </p>
                     </div>
                 </div>
-                <div class="bg-surface-raised/50 p-2 rounded-full text-amber-600 transition-transform duration-300"
+                <div class="bg-surface-raised/50 p-2 rounded-full text-warning-ink transition-transform duration-300"
                     :class="{ 'rotate-180': showIncompleteModule }">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd"
@@ -62,13 +62,13 @@
                 </div>
             </button>
 
-            <div v-if="showIncompleteModule" class="divide-y divide-amber-100 bg-surface-raised/50 backdrop-blur-sm">
+            <div v-if="showIncompleteModule" class="divide-y divide-warning-ink/30 bg-surface-raised/50 backdrop-blur-sm">
                 <button type="button" v-for="item in incompleteReports" :key="item.id" @click="handleIncompleteClick(item)"
-                    class="w-full text-left p-4 hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700 transition cursor-pointer flex items-center justify-between group">
+                    class="w-full text-left p-4 hover:bg-warning-soft focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700 transition cursor-pointer flex items-center justify-between group">
                     <span class="flex items-center gap-6">
                         <!-- Date Box -->
                         <span
-                            class="flex flex-col items-center w-16 shrink-0 bg-surface-raised rounded-lg p-2 border border-amber-100 shadow-sm">
+                            class="flex flex-col items-center w-16 shrink-0 bg-surface-raised rounded-lg p-2 border border-warning-ink/30 shadow-sm">
                             <span class="block text-xs font-bold text-ink-muted uppercase">{{ formatWeekday(item.date)
                             }}</span>
                             <span class="block text-lg font-black text-ink">{{ formatDayOfMonth(item.date) }}</span>
@@ -81,7 +81,7 @@
                                 item.version }}</span>
                             <span class="flex flex-wrap gap-2">
                                 <span v-if="item.missingContent"
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-rose-50 text-rose-600 border border-rose-100">
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-danger-soft text-danger-ink border border-danger-ink/30">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20"
                                         fill="currentColor">
                                         <path fill-rule="evenodd"
@@ -91,7 +91,7 @@
                                     {{ $t('report.missing_content') }}
                                 </span>
                                 <span v-if="item.missingLesson"
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100">
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-warning-soft text-warning-ink border border-warning-ink/30">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20"
                                         fill="currentColor">
                                         <path
@@ -105,7 +105,7 @@
 
                     <!-- Action Arrow -->
                     <span
-                        class="w-10 h-10 rounded-full bg-surface-raised border border-amber-100 flex items-center justify-center text-amber-300 group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500 transition-all shadow-sm">
+                        class="w-10 h-10 rounded-full bg-surface-raised border border-warning-ink/30 flex items-center justify-center text-amber-300 group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500 transition-all shadow-sm">
                         <svg xmlns="http://www.w3.org/2000/svg"
                             class="h-5 w-5 transform group-hover:translate-x-0.5 transition-transform" fill="none"
                             viewBox="0 0 24 24" stroke="currentColor">
@@ -184,7 +184,7 @@
         </div>
 
         <div v-else-if="loadError"
-            class="flex flex-col items-center justify-center py-20 text-center bg-surface-raised rounded-2xl shadow-sm border border-red-100">
+            class="flex flex-col items-center justify-center py-20 text-center bg-surface-raised rounded-2xl shadow-sm border border-danger-ink/30">
             <p class="font-black text-danger-ink mb-4">{{ loadError }}</p>
             <button type="button" @click="loadOccurrences"
                 class="px-4 py-2 rounded-md bg-brand-700 text-white text-sm font-medium hover:bg-brand-800 transition-colors">
@@ -261,7 +261,7 @@
                                     {{ displayReport.progressDisplay }}
                                 </span>
                                 <span v-if="displayReport.unscheduledId" :title="$t('report.unscheduled.badge_hint')"
-                                    class="inline-flex items-center rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-xs font-bold text-violet-700">
+                                    class="inline-flex items-center rounded-md border border-info-ink/30 bg-info-soft px-2 py-0.5 text-xs font-bold text-info-ink">
                                     {{ $t('report.unscheduled.badge') }}
                                     <span class="sr-only">{{ $t('report.unscheduled.badge_hint') }}</span>
                                 </span>
@@ -279,22 +279,22 @@
                         </div>
 
                         <a v-if="safeExternalHref(displayReport.externalLink)" :href="safeExternalHref(displayReport.externalLink) || undefined" target="_blank" rel="noopener noreferrer" @click.stop
-                            class="inline-flex w-fit items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">
+                            class="inline-flex w-fit items-center gap-2 rounded-lg border border-info-ink/30 bg-info-soft px-3 py-2 text-xs font-bold text-info-ink hover:bg-info-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">
                             {{ $t('report.editor.view_report_link') }}
                         </a>
                         <SourceReportLink :identity="displayReport.sourceIdentity" />
 
                         <!-- Notes Summary -->
                         <div v-if="displayReport.classNotes"
-                            class="text-xs text-ink-muted italic bg-amber-50 p-2 rounded border border-amber-100">
-                            <span class="font-bold text-amber-700 not-italic">{{ $t('student.notes') }}:</span> {{
+                            class="text-xs text-ink-muted italic bg-warning-soft p-2 rounded border border-warning-ink/30">
+                            <span class="font-bold text-warning-ink not-italic">{{ $t('student.notes') }}:</span> {{
                                 displayReport.classNotes }}
                         </div>
 
                         <!-- Contact Notes Summary -->
                         <div v-if="displayReport.contactNotes"
-                            class="text-xs text-ink-muted italic bg-blue-50 p-2 rounded border border-blue-100">
-                            <span class="font-bold text-blue-700 not-italic">{{ $t('report.contact_notes') ||
+                            class="text-xs text-ink-muted italic bg-info-soft p-2 rounded border border-info-ink/30">
+                            <span class="font-bold text-info-ink not-italic">{{ $t('report.contact_notes') ||
                                 $t('report.contact_book') || 'Contact' }}:</span> {{
                                     displayReport.contactNotes }}
                         </div>
@@ -357,7 +357,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+                            <div class="w-8 h-8 rounded-lg bg-info-soft flex items-center justify-center text-info-ink">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -370,7 +370,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
+                            <div class="w-8 h-8 rounded-lg bg-warning-soft flex items-center justify-center text-warning-ink">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -387,25 +387,25 @@
                 </div>
 
                 <div v-if="occurrences.length === 0"
-                    class="mt-4 p-4 bg-amber-50 rounded-xl text-amber-700 text-xs border border-amber-200 shadow-sm">
+                    class="mt-4 p-4 bg-warning-soft rounded-xl text-warning-ink text-xs border border-warning-ink/30 shadow-sm">
                     {{ $t('report.no_occurrences') }}
                 </div>
 
-                <section v-if="unscheduledReports.rows.value.length" class="mt-6 rounded-2xl border border-violet-100 bg-surface-raised p-4 shadow-sm"
+                <section v-if="unscheduledReports.rows.value.length" class="mt-6 rounded-2xl border border-info-ink/30 bg-surface-raised p-4 shadow-sm"
                     data-testid="unscheduled-report-list">
                     <h3 class="mb-1 text-sm font-black text-ink">{{ $t('report.unscheduled.badge') }}</h3>
                     <p class="mb-3 text-xs text-ink-muted">{{ $t('report.unscheduled.badge_hint') }}</p>
                     <ul class="space-y-2">
                         <li v-for="row in unscheduledReports.rows.value" :key="row.id">
                             <button type="button" @click="openUnscheduled(row.id)"
-                                class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-left text-sm hover:border-violet-200 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600">
+                                class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-left text-sm hover:border-info-ink/30 hover:bg-info-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600">
                                 <span class="font-bold text-ink">{{ formatDate(row.report_date) }}</span>
                                 <span class="min-w-0 truncate text-ink-muted">{{ row.lesson_name || row.content || $t('common.none') }}</span>
                             </button>
                         </li>
                     </ul>
                 </section>
-                <p v-if="unscheduledReports.loadError.value" role="alert" class="mt-4 text-sm text-red-700">{{ $t('report.unscheduled.load_failed') }}</p>
+                <p v-if="unscheduledReports.loadError.value" role="alert" class="mt-4 text-sm text-danger-ink">{{ $t('report.unscheduled.load_failed') }}</p>
             </div>
 
             <!-- Editor Section -->
@@ -415,7 +415,7 @@
                     :occurrence-statuses="occurrenceStatuses" @select-occurrence="selectOccurrence"
                     @koding-check="showKodingCheckModal = true" />
                 <p v-if="requestedDateMissing" role="status" data-testid="requested-date-missing"
-                    class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                    class="mb-4 rounded-xl border border-warning-ink/30 bg-warning-soft p-4 text-sm text-warning-ink">
                     {{ $t('report.source_fill.date_missing', { date: requestedDate }) }}
                 </p>
                 <div v-if="selectedOccurrence && selectedReport" ref="editorAnchor" class="scroll-mt-3">
@@ -432,7 +432,7 @@
                                 <span>{{ formatOccurrenceDateTime(selectedOccurrence) }}</span>
                             </h2>
                             <button type="button" @click="showKodingCheckModal = true"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl border border-orange-100 bg-surface-raised px-4 py-2 text-xs font-black uppercase tracking-widest text-orange-600 shadow-sm transition hover:border-orange-200 hover:bg-orange-50 active:scale-95">
+                                class="inline-flex items-center justify-center gap-2 rounded-xl border border-warning-ink/30 bg-surface-raised px-4 py-2 text-xs font-black uppercase tracking-widest text-warning-ink shadow-sm transition hover:border-warning-ink/30 hover:bg-warning-soft active:scale-95">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -535,12 +535,12 @@
                 </div>
 
                 <div v-else-if="selectedOccurrence && isMissingTransferredOccurrence(selectedOccurrence.id)"
-                    class="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-amber-200 bg-amber-50 p-8 text-center">
+                    class="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-warning-ink/30 bg-warning-soft p-8 text-center">
                     <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-raised text-amber-500 shadow-sm">
                         <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M7.5 3h9l3 3v15H4.5V6l3-3Z" /></svg>
                     </div>
-                    <h3 class="text-xl font-black text-amber-900">{{ $t('report.transferred_report_missing') }}</h3>
-                    <p class="mt-2 max-w-md text-sm leading-relaxed text-amber-700">{{ $t('report.transferred_report_missing_hint') }}</p>
+                    <h3 class="text-xl font-black text-warning-ink">{{ $t('report.transferred_report_missing') }}</h3>
+                    <p class="mt-2 max-w-md text-sm leading-relaxed text-warning-ink">{{ $t('report.transferred_report_missing_hint') }}</p>
                     <button type="button" :disabled="isCreatingReport" @click="repairMissingTransferredReport"
                         class="mt-6 inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60">
                         <svg v-if="isCreatingReport" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
@@ -1146,9 +1146,9 @@ function getStatusColor(status: string) {
         case 'present':
         case 'late': return 'bg-brand-muted text-brand-ink'
         case 'absent':
-        case 'excused': return 'bg-red-100 text-red-700'
+        case 'excused': return 'bg-danger-soft text-danger-ink'
         case 'cancelled': return 'bg-surface-muted text-ink-muted line-through'
-        case 'pending': return 'bg-amber-100 text-amber-700'
+        case 'pending': return 'bg-warning-soft text-warning-ink'
         case 'scheduled': return 'bg-surface-muted text-ink-muted'
         case 'bookable': return 'bg-surface text-ink-muted border border-line'
         default: return 'bg-surface-muted text-ink-muted'

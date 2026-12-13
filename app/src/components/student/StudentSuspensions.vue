@@ -11,7 +11,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-2">
                         <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentsuspensions-30-1850">
-                            {{ $t('student.suspension.start_date') }} <span class="text-red-500">*</span>
+                            {{ $t('student.suspension.start_date') }} <span class="text-danger-ink">*</span>
                         </label>
                         <input type="date" v-model="newSuspension.startDate"
                             class="w-full bg-surface-raised border-line-strong rounded-2xl px-5 py-3 focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-bold text-ink-muted shadow-sm" id="edulog-studentsuspensions-30-1850">
@@ -143,7 +143,7 @@
                             </div>
                             <div class="mt-4 flex gap-2" v-if="suspension.isActive">
                                 <span
-                                    class="px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-rose-50 text-rose-600 border border-rose-100 shadow-sm">
+                                    class="px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-danger-soft text-danger-ink border border-danger-ink/30 shadow-sm">
                                     {{ $t('student.suspension.active') }}
                                 </span>
                             </div>
@@ -178,7 +178,7 @@
                             </button>
 
                             <button @click="deleteSuspension(suspension.id!)"
-                                class="p-3 text-ink-muted hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+                                class="p-3 text-ink-muted hover:text-danger-ink hover:bg-danger-soft rounded-xl transition-all"
                                 :title="$t('common.delete')" :aria-label="$t('common.delete')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">

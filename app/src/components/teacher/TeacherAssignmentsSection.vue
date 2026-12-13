@@ -166,7 +166,7 @@ defineExpose({ reload: load, activeCount: computed(() => activeAssignments.value
         <div v-if="loading && assignments.length === 0" class="space-y-2" aria-hidden="true">
             <div v-for="n in 2" :key="n" class="h-14 animate-pulse rounded-xl bg-surface-muted motion-reduce:animate-none"></div>
         </div>
-        <div v-else-if="loadFailed" role="alert" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800">
+        <div v-else-if="loadFailed" role="alert" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger-ink">
             <span>{{ t('teacher.directory.assignments_load_failed') }}</span>
             <button type="button" class="min-h-11 rounded-lg px-3 font-bold underline" @click="load">{{ t('teacher.directory.retry') }}</button>
         </div>
@@ -188,14 +188,14 @@ defineExpose({ reload: load, activeCount: computed(() => activeAssignments.value
                         <span v-if="item.classroom_name">{{ item.classroom_name }} · </span>{{ roleText(item) }}
                     </p>
                     <p class="text-xs text-ink-muted">
-                        <span class="font-bold" :class="statusOf(item) === 'current' ? 'text-brand-ink' : statusOf(item) === 'upcoming' ? 'text-sky-700' : 'text-ink-muted'">
+                        <span class="font-bold" :class="statusOf(item) === 'current' ? 'text-brand-ink' : statusOf(item) === 'upcoming' ? 'text-info-ink' : 'text-ink-muted'">
                             {{ t(`teacher.directory.assignment_${statusOf(item)}`) }}
                         </span>
                         · {{ rangeText(item) }}
                     </p>
                 </div>
                 <button v-if="item.can_manage && statusOf(item) !== 'ended'" type="button"
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600"
                     :aria-label="`${t('teacher.directory.assignment_remove')}：${item.class_session_name}`" :title="t('teacher.directory.assignment_remove')"
                     @click="removing = item">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>

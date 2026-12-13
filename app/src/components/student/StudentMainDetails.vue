@@ -259,7 +259,7 @@ watch(isEditingMainDetails, (val) => {
                 <div v-else
                     class="text-ink px-4 py-3 text-base font-bold bg-surface/50 rounded-lg border border-transparent min-h-[46px]">
                     {{ form.email || '-' }}</div>
-                <p v-if="emailError && isEditingMainDetails" class="text-xs text-red-500 mt-1">{{ emailError }}</p>
+                <p v-if="emailError && isEditingMainDetails" class="text-xs text-danger-ink mt-1">{{ emailError }}</p>
             </div>
             <div v-if="canReadPersonal" class="space-y-1.5">
                 <label class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-98-7980">{{

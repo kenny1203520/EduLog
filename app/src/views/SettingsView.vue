@@ -98,7 +98,7 @@ onMounted(async () => { await Promise.all([loadOverview(), loadPersonProfile()])
                     </section>
                     <section id="security" data-tour="settings.security" class="rounded-3xl border border-line bg-surface-raised p-6 shadow-sm">
                         <div><h2 class="text-xl font-black">{{ $t('settings.security.title') }}</h2><p class="mt-1 text-sm font-bold text-ink-muted">{{ $t('settings.security.description') }}</p></div>
-                        <p v-if="securityError" role="alert" class="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">{{ $t(securityError) }}</p>
+                        <p v-if="securityError" role="alert" class="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm font-bold text-danger-ink">{{ $t(securityError) }}</p>
                         <p v-if="securityNotice" role="status" class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-bold text-brand-ink">{{ $t(securityNotice) }}</p>
                         <div class="mt-5 grid gap-6 lg:grid-cols-2">
                             <form class="space-y-4 rounded-2xl border border-line p-5" @submit.prevent="requestEmailChange">

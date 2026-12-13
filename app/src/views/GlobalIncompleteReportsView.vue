@@ -7,7 +7,7 @@
             class="z-20 bg-surface-raised/80 backdrop-blur-md border-b border-line shadow-sm px-4 sm:px-6 lg:px-8">
             <template #icon>
                 <div
-                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 shadow-inner">
+                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-warning-soft flex items-center justify-center text-warning-ink shadow-inner">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -43,7 +43,7 @@
                     <!-- Refresh Buttons -->
                     <div class="flex items-center bg-surface p-1 rounded-xl border border-line shrink-0 shadow-sm">
                         <button @click="requestRefresh"
-                            class="p-1.5 sm:p-2 rounded-lg hover:bg-surface-raised hover:text-amber-600 hover:shadow-sm transition-all text-ink-muted active:scale-95"
+                            class="p-1.5 sm:p-2 rounded-lg hover:bg-surface-raised hover:text-warning-ink hover:shadow-sm transition-all text-ink-muted active:scale-95"
                             :class="{ 'animate-spin opacity-50 pointer-events-none': isRefreshing }"
                             :disabled="isRefreshing" :title="t('report.refresh_all')">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"

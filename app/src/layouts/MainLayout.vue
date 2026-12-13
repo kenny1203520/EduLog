@@ -137,7 +137,7 @@ async function handleLogout() {
 
 <template>
     <div class="flex h-dvh min-h-dvh overflow-hidden bg-surface">
-        <div v-if="idle.warning.value" class="fixed inset-x-3 top-3 z-50 mx-auto max-w-lg rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-xl" role="alertdialog" aria-live="assertive" aria-labelledby="idle-warning-title" aria-describedby="idle-warning-body" data-testid="idle-warning">
+        <div v-if="idle.warning.value" class="fixed inset-x-3 top-3 z-50 mx-auto max-w-lg rounded-2xl border border-warning-ink/30 bg-warning-soft p-4 text-warning-ink shadow-xl" role="alertdialog" aria-live="assertive" aria-labelledby="idle-warning-title" aria-describedby="idle-warning-body" data-testid="idle-warning">
             <p id="idle-warning-title" class="font-bold">{{ $t('auth.idle_warning_title') }}</p>
             <p id="idle-warning-body" class="mt-1 text-sm">{{ $t('auth.idle_warning_body', { minutes: idleMinutes, seconds: idleSeconds }) }}</p>
             <button type="button" class="mt-3 min-h-11 rounded-xl bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-700" @click="idle.staySignedIn()">{{ $t('auth.idle_stay') }}</button>
@@ -380,7 +380,7 @@ async function handleLogout() {
                 <div v-if="accountMenuOpen" class="absolute bottom-full left-3 right-3 z-50 mb-2 rounded-2xl border border-line bg-surface-raised p-2 shadow-xl" role="group" :aria-label="$t('nav.account_menu')">
                     <router-link to="/dashboard/settings?tab=personal" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-ink-muted hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" @click="accountMenuOpen = false; isSidebarOpen = false">{{ $t('nav.account_settings') }}</router-link>
                     <router-link to="/dashboard/tutorials" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-ink-muted hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" @click="accountMenuOpen = false; isSidebarOpen = false">{{ $t('tour.center.title') }}</router-link>
-                    <button type="button" @click="handleLogout" :disabled="logoutBusy" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-red-600 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600 disabled:opacity-50">
+                    <button type="button" @click="handleLogout" :disabled="logoutBusy" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600 disabled:opacity-50">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -395,7 +395,7 @@ async function handleLogout() {
         <!-- Main Content -->
         <main class="relative min-w-0 flex-1 overflow-auto bg-surface transition-all duration-300 lg:pt-0" :class="panel ? 'pt-0' : 'pt-16'">
             <TutorialBanner v-if="tutorial.active" />
-            <div v-if="!isOnline" class="sticky top-0 z-40 border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm font-bold text-amber-900" role="status" aria-live="polite">{{ $t('common.offline_notice') }}</div>
+            <div v-if="!isOnline" class="sticky top-0 z-40 border-b border-warning-ink/30 bg-warning-soft px-4 py-2 text-center text-sm font-bold text-warning-ink" role="status" aria-live="polite">{{ $t('common.offline_notice') }}</div>
             <div v-else-if="pendingRequests > 0" class="fixed left-0 right-0 top-0 z-[70] h-1 bg-brand-muted lg:left-64" role="status" aria-live="polite">
                 <div class="h-full w-1/3 motion-safe:animate-pulse rounded-full bg-brand-700" aria-hidden="true"></div>
                 <span class="sr-only">{{ $t('common.processing') }}</span>

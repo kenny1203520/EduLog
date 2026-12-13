@@ -258,7 +258,7 @@ function launchKodingCheck() {
         :description="[target?.studentName, targetTitle].filter(Boolean).join(' · ') || undefined" size="lg" @close="close">
         <div class="space-y-5 py-1">
             <div class="rounded-2xl border p-4"
-                :class="target?.kodingAdmissionId ? 'border-brand-100 bg-brand-soft text-brand-ink' : 'border-rose-100 bg-rose-50 text-rose-900'">
+                :class="target?.kodingAdmissionId ? 'border-brand-100 bg-brand-soft text-brand-ink' : 'border-danger-ink/30 bg-danger-soft text-danger-ink'">
                 <div class="text-xs font-black uppercase tracking-widest opacity-70">
                     {{ $t('student.internal_courses.koding_admission_id') }}
                 </div>
@@ -299,7 +299,7 @@ function launchKodingCheck() {
                                 : group.kind === 'unassigned' ? $t('classroom.koding_group_unassigned')
                                 : group.label }}</span>
                             <span v-if="group.sameCourse"
-                                class="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold normal-case tracking-normal text-amber-800">
+                                class="rounded-full border border-warning-ink/30 bg-warning-soft px-2 py-0.5 text-[11px] font-bold normal-case tracking-normal text-warning-ink">
                                 {{ $t('classroom.koding_same_course') }}
                             </span>
                         </legend>
@@ -307,7 +307,7 @@ function launchKodingCheck() {
                             :for="radioId(group.key, candidate.key)"
                             class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold focus-within:ring-2 focus-within:ring-amber-400"
                             :class="hasAccount(candidate)
-                                ? 'cursor-pointer text-ink hover:bg-amber-50'
+                                ? 'cursor-pointer text-ink hover:bg-warning-soft'
                                 : 'cursor-not-allowed text-ink-muted'">
                             <input :id="radioId(group.key, candidate.key)" v-model="form.candidateKey" type="radio"
                                 name="koding-comparison" :value="candidate.key" :disabled="!hasAccount(candidate)"
@@ -328,22 +328,22 @@ function launchKodingCheck() {
             </section>
 
             <div v-if="isLoadingCandidates"
-                class="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+                class="rounded-2xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-semibold text-warning-ink">
                 {{ $t('classroom.koding_loading_candidates') }}
             </div>
 
             <div v-if="loadCandidatesFailed" role="alert"
-                class="rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+                class="rounded-2xl border border-danger-ink/30 bg-danger-soft px-4 py-3 text-sm font-semibold text-danger-ink">
                 {{ $t('classroom.koding_load_candidates_failed') }}
             </div>
 
             <div v-if="selectedCandidate && selectedCandidateCredentials.length === 0"
-                class="rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+                class="rounded-2xl border border-danger-ink/30 bg-danger-soft px-4 py-3 text-sm font-semibold text-danger-ink">
                 {{ $t('classroom.koding_no_account') }}
             </div>
 
             <div v-if="selectedCandidateCredentials.length > 1"
-                class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+                class="rounded-2xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-semibold text-warning-ink">
                 {{ $t('classroom.koding_multiple_accounts_warning') }}
             </div>
 

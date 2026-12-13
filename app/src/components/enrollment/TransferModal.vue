@@ -437,7 +437,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
     <AppDialog :open="isOpen" :title="$t('student.transfer_modal.title')" :description="$t('student.transfer_modal.subtitle')"
         size="lg" :dismissible="!isSubmitting" @close="closeModal">
         <template #icon>
-            <div class="shrink-0 rounded-2xl bg-amber-50 p-3 text-amber-700">
+            <div class="shrink-0 rounded-2xl bg-warning-soft p-3 text-warning-ink">
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                 stroke="currentColor" class="w-6 h-6">
                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -471,7 +471,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                 </div>
             </dl>
             <p v-if="classSummary.missingCount > 0"
-                class="flex items-start gap-2 text-sm font-bold text-red-700 bg-red-50 border border-red-100 rounded-xl px-4 py-3">
+                class="flex items-start gap-2 text-sm font-bold text-danger-ink bg-danger-soft border border-danger-ink/30 rounded-xl px-4 py-3">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 shrink-0" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
                 </svg>
@@ -482,10 +482,10 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
             </template>
             <ul v-if="classSummary.retainedReports.length" class="space-y-2">
                 <li v-for="report in classSummary.retainedReports" :key="report.reportId"
-                    class="flex items-center justify-between gap-3 rounded-2xl border border-amber-100 bg-amber-50/60 px-4 py-3">
+                    class="flex items-center justify-between gap-3 rounded-2xl border border-warning-ink/30 bg-warning-soft/60 px-4 py-3">
                     <span class="font-bold text-ink">{{ DateUtils.displayDateWithWeekday(report.occurrenceDate, preferences.locale) }}</span>
                     <router-link v-if="fromEnrollmentId" :to="{ name: 'lesson-reports', params: { enrollmentId: fromEnrollmentId } }"
-                        class="min-h-[44px] inline-flex items-center rounded-xl px-3 text-xs font-black text-amber-700 transition-colors hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        class="min-h-[44px] inline-flex items-center rounded-xl px-3 text-xs font-black text-warning-ink transition-colors hover:bg-warning-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                         @click="closeModal">
                         {{ $t('student.transfer_modal.retained_open') }}
                     </router-link>
@@ -502,7 +502,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                         :class="[
                             'rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest transition-all',
                             transferForm.mode === 'class'
-                                ? 'bg-surface-raised text-amber-700 shadow-sm'
+                                ? 'bg-surface-raised text-warning-ink shadow-sm'
                                 : 'text-ink-muted hover:text-ink-muted'
                         ]">
                         {{ $t('student.transfer_modal.mode_class') }}
@@ -511,7 +511,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                         :class="[
                             'rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest transition-all',
                             transferForm.mode === 'single'
-                                ? 'bg-surface-raised text-amber-700 shadow-sm'
+                                ? 'bg-surface-raised text-warning-ink shadow-sm'
                                 : 'text-ink-muted hover:text-ink-muted'
                         ]">
                         {{ $t('student.transfer_modal.mode_single') }}
@@ -562,7 +562,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                             :class="[
                                 'rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest transition-all',
                                 transferForm.single_source_mode === 'report'
-                                    ? 'bg-surface-raised text-amber-700 shadow-sm'
+                                    ? 'bg-surface-raised text-warning-ink shadow-sm'
                                     : 'text-ink-muted hover:text-ink-muted'
                             ]">
                             {{ $t('student.transfer_modal.source_report') }}
@@ -571,7 +571,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                             :class="[
                                 'rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest transition-all',
                                 transferForm.single_source_mode === 'date'
-                                    ? 'bg-surface-raised text-amber-700 shadow-sm'
+                                    ? 'bg-surface-raised text-warning-ink shadow-sm'
                                     : 'text-ink-muted hover:text-ink-muted'
                             ]">
                             {{ $t('student.transfer_modal.source_date') }}
@@ -593,11 +593,11 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                     </div>
 
                     <p v-if="!isLoadingReports && reportOptions.length === 0 && transferForm.single_source_mode === 'report'"
-                        class="text-sm font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+                        class="text-sm font-bold text-warning-ink bg-warning-soft border border-warning-ink/30 rounded-xl px-4 py-3">
                         {{ $t('student.transfer_modal.no_reports') }}
                     </p>
                     <p v-if="transferForm.single_source_mode === 'date'"
-                        class="text-sm font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+                        class="text-sm font-bold text-warning-ink bg-warning-soft border border-warning-ink/30 rounded-xl px-4 py-3">
                         {{ $t('student.transfer_modal.source_date_hint') }}
                     </p>
                 </div>
@@ -644,15 +644,15 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                     <textarea id="transfer-note" v-model="transferForm.note" rows="2" :maxlength="NOTE_MAX_LENGTH"
                         :placeholder="$t('student.transfer_modal.note_placeholder')"
                         aria-describedby="transfer-note-count"
-                        class="w-full rounded-2xl border border-line-strong bg-surface-raised px-4 py-3 text-base text-ink placeholder:text-ink-muted focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200"></textarea>
+                        class="w-full rounded-2xl border border-line-strong bg-surface-raised px-4 py-3 text-base text-ink placeholder:text-ink-muted focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-warning-ink/30"></textarea>
                     <p id="transfer-note-count" class="text-right text-xs font-bold text-ink-muted tabular-nums">
                         {{ transferForm.note.length }} / {{ NOTE_MAX_LENGTH }}
                     </p>
                 </div>
             </div>
 
-            <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
-                <p class="text-sm font-bold text-amber-800 leading-relaxed uppercase tracking-wider">
+            <div class="bg-warning-soft rounded-2xl p-4 border border-warning-ink/30">
+                <p class="text-sm font-bold text-warning-ink leading-relaxed uppercase tracking-wider">
                     {{ transferForm.mode === 'single'
                         ? $t('student.transfer_modal.single_note')
                         : $t('student.transfer_modal.note') }}

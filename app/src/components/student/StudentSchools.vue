@@ -271,7 +271,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                             </svg>
                         </button>
                         <button v-if="canUpdate" @click="confirmDeleteSchool(s.id!)"
-                            class="p-1.5 text-ink-muted hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            class="p-1.5 text-ink-muted hover:text-danger-ink hover:bg-danger-soft rounded-lg transition-colors cursor-pointer"
                             :title="$t('common.delete')">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
@@ -333,7 +333,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                             <input type="date" v-model="editSchoolForm.start_date"
                                 class="w-full border-line-strong rounded-lg px-3 py-2 text-sm text-ink-muted bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none" id="edulog-studentschools-148-11987">
                             <p v-if="editSchoolForm.status === 'enrolled'"
-                                class="text-[10px] text-red-500 text-right mt-0.5">* {{ $t('student.required')
+                                class="text-[10px] text-danger-ink text-right mt-0.5">* {{ $t('student.required')
                                 }}</p>
                         </div>
 
@@ -432,7 +432,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                         <input type="date" v-model="newSchool.start_date"
                             class="w-full border-line-strong rounded-lg px-3 py-2 text-sm bg-surface-raised text-ink-muted focus:ring-2 focus:ring-brand-500 outline-none" id="edulog-studentschools-247-19206">
                         <p v-if="newSchool.status === 'enrolled'"
-                            class="text-[10px] text-red-500 text-right mt-0.5">* {{ $t('student.required') }}
+                            class="text-[10px] text-danger-ink text-right mt-0.5">* {{ $t('student.required') }}
                         </p>
                     </div>
 

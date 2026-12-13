@@ -48,7 +48,7 @@ const hasBio = computed(() => Boolean(props.teacher.bio_document || props.teache
                 <h2 id="teacher-detail-name" class="truncate text-lg font-black text-ink">{{ teacher.name }}</h2>
                 <div class="mt-1 flex flex-wrap gap-1.5">
                     <span v-if="archived" class="rounded-full bg-surface-muted px-2 py-0.5 text-xs font-bold text-ink-muted">{{ t('teacher.directory.archived_badge') }}</span>
-                    <span class="rounded-full px-2 py-0.5 text-xs font-bold" :class="teacher.user_id ? 'bg-brand-soft text-brand-ink' : 'bg-amber-50 text-amber-800'">
+                    <span class="rounded-full px-2 py-0.5 text-xs font-bold" :class="teacher.user_id ? 'bg-brand-soft text-brand-ink' : 'bg-warning-soft text-warning-ink'">
                         {{ teacher.user_id ? t('teacher.directory.linked') : t('teacher.directory.unlinked') }}
                     </span>
                 </div>
@@ -97,7 +97,7 @@ const hasBio = computed(() => Boolean(props.teacher.bio_document || props.teache
             </section>
 
             <div v-if="canDelete" class="border-t border-line pt-4">
-                <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600"
+                <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-danger-ink transition-colors hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600"
                     @click="emit('delete')">{{ t('teacher.directory.delete_permanent') }}</button>
             </div>
         </div>

@@ -69,7 +69,7 @@ watch(() => [props.userId, props.scopeType, props.scopeId, props.effectiveDate],
       <span class="text-xs text-ink-muted">{{ t('rbac.effective_roles.date', { date: effectiveDate || t('rbac.effective_roles.today') }) }}</span>
     </div>
     <p v-if="loading" role="status" aria-live="polite" class="mt-2 text-sm text-ink-muted">{{ t('common.loading') }}</p>
-    <div v-else-if="failed" role="alert" class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-rose-700">
+    <div v-else-if="failed" role="alert" class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-danger-ink">
       <span>{{ t('rbac.effective_roles.load_failed') }}</span>
       <button type="button" class="min-h-10 rounded-lg px-3 font-bold underline" @click="load">{{ t('rbac.platform_teaching_assignments.retry') }}</button>
     </div>
@@ -82,8 +82,8 @@ watch(() => [props.userId, props.scopeType, props.scopeId, props.effectiveDate],
       </ul>
       <p v-else class="mt-2 text-sm text-ink-muted">{{ t('rbac.effective_roles.empty') }}</p>
       <div v-if="excludedRoles.length" class="mt-3 border-l-2 border-amber-400 pl-3">
-        <p class="text-xs font-bold text-amber-800">{{ t('rbac.effective_roles.exclusions') }}</p>
-        <p v-for="(row, index) in excludedRoles" :key="`${row.role_id}:${row.source_scope_id}:${index}`" class="mt-1 break-words text-xs text-amber-800">{{ roleName(row) }} · {{ sourceName(row) }} · {{ validity(row) }}</p>
+        <p class="text-xs font-bold text-warning-ink">{{ t('rbac.effective_roles.exclusions') }}</p>
+        <p v-for="(row, index) in excludedRoles" :key="`${row.role_id}:${row.source_scope_id}:${index}`" class="mt-1 break-words text-xs text-warning-ink">{{ roleName(row) }} · {{ sourceName(row) }} · {{ validity(row) }}</p>
       </div>
     </template>
   </section>

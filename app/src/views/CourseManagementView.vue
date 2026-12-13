@@ -398,7 +398,7 @@ async function deleteLesson(id: string) {
                                         {{ selectedCourse.subject }}
                                     </span>
                                     <span
-                                        class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[12px] font-black uppercase tracking-widest border border-blue-100">
+                                        class="px-3 py-1 bg-info-soft text-info-ink rounded-full text-[12px] font-black uppercase tracking-widest border border-info-ink/30">
                                         {{ selectedCourse.stage }}
                                     </span>
                                 </div>
@@ -424,7 +424,7 @@ async function deleteLesson(id: string) {
                                     </svg>
                                 </button>
                                 <button v-if="capabilities.canPlatform('teaching.courses.delete')" @click="deleteCourse(selectedCourse.id!)"
-                                    class="p-3 lg:p-4 bg-surface text-ink-muted hover:text-red-500 hover:bg-red-50 rounded-2xl transition-all shadow-sm border border-line active:scale-90"
+                                    class="p-3 lg:p-4 bg-surface text-ink-muted hover:text-danger-ink hover:bg-danger-soft rounded-2xl transition-all shadow-sm border border-line active:scale-90"
                                     :title="$t('common.delete')">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">
@@ -537,7 +537,7 @@ async function deleteLesson(id: string) {
                                         <div
                                             class="flex gap-1 opacity-100 lg:opacity-0 group-hover:opacity-100 transition-all">
                                             <button v-if="capabilities.canPlatform('teaching.lessons.update')" @click="editLesson(lesson)"
-                                                class="p-2 text-ink-muted hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all h-10 w-10 flex items-center justify-center shadow-sm bg-surface-raised"
+                                                class="p-2 text-ink-muted hover:text-info-ink hover:bg-info-soft rounded-xl transition-all h-10 w-10 flex items-center justify-center shadow-sm bg-surface-raised"
                                                 :title="$t('common.edit')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
                                                     viewBox="0 0 24 24" stroke="currentColor">
@@ -547,7 +547,7 @@ async function deleteLesson(id: string) {
                                                 </svg>
                                             </button>
                                             <button v-if="capabilities.canPlatform('teaching.lessons.delete')" @click="deleteLesson(lesson.id!)"
-                                                class="p-2 text-ink-muted hover:text-red-500 hover:bg-red-50 rounded-xl transition-all h-10 w-10 flex items-center justify-center shadow-sm bg-surface-raised"
+                                                class="p-2 text-ink-muted hover:text-danger-ink hover:bg-danger-soft rounded-xl transition-all h-10 w-10 flex items-center justify-center shadow-sm bg-surface-raised"
                                                 :title="$t('common.delete')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
                                                     viewBox="0 0 24 24" stroke="currentColor">
@@ -600,30 +600,30 @@ async function deleteLesson(id: string) {
         <AppDialog :open="iscreateModalOpen" :title="editingCourse ? $t('course.edit_course') : $t('course.add_course')"
             :dismissible="!isSaving" @close="iscreateModalOpen = false">
             <div class="space-y-4 py-1">
-                <div>
-                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-coursemanagementview-337-26122">{{ $t('course.subject')
-                    }}</label>
-                    <input v-model="courseForm.subject" :placeholder="$t('course.subject_placeholder')"
-                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" id="edulog-coursemanagementview-337-26122">
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-coursemanagementview-343-26549">{{ $t('course.stage') }}</label>
-                    <input v-model="courseForm.stage" :placeholder="$t('course.stage_placeholder')"
-                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" id="edulog-coursemanagementview-343-26549">
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-coursemanagementview-348-26946">
-                        {{ $t('course.display_name') }}
-                        <span class="text-xs text-ink-muted block font-normal mt-0.5">{{
-                            $t('course.display_name_hint') }}</span>
-                    </label>
-                    <input v-model="courseForm.display_name" :placeholder="$t('course.display_name_placeholder')"
-                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" id="edulog-coursemanagementview-348-26946">
-                </div>
-                <div>
-                    <p class="block text-sm font-semibold text-ink-muted mb-1.5">{{ $t('course.description')
-                    }}</p>
-                    <TextEditor v-model="courseDescriptionContent" :aria-label="$t('course.description')" preset="form" :min-height="96" />
+                <div>
+                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-coursemanagementview-337-26122">{{ $t('course.subject')
+                    }}</label>
+                    <input v-model="courseForm.subject" :placeholder="$t('course.subject_placeholder')"
+                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" id="edulog-coursemanagementview-337-26122">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-coursemanagementview-343-26549">{{ $t('course.stage') }}</label>
+                    <input v-model="courseForm.stage" :placeholder="$t('course.stage_placeholder')"
+                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" id="edulog-coursemanagementview-343-26549">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-ink-muted mb-1.5" for="edulog-coursemanagementview-348-26946">
+                        {{ $t('course.display_name') }}
+                        <span class="text-xs text-ink-muted block font-normal mt-0.5">{{
+                            $t('course.display_name_hint') }}</span>
+                    </label>
+                    <input v-model="courseForm.display_name" :placeholder="$t('course.display_name_placeholder')"
+                        class="min-h-11 w-full rounded-lg border border-line-strong px-3 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30" id="edulog-coursemanagementview-348-26946">
+                </div>
+                <div>
+                    <p class="block text-sm font-semibold text-ink-muted mb-1.5">{{ $t('course.description')
+                    }}</p>
+                    <TextEditor v-model="courseDescriptionContent" :aria-label="$t('course.description')" preset="form" :min-height="96" />
                 </div>
             </div>
 

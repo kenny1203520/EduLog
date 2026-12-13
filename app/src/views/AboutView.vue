@@ -22,7 +22,7 @@ const version = __APP_VERSION__
             <!-- Version Card -->
             <div class="bg-surface-raised p-6 rounded-2xl shadow-sm border border-line hover:shadow-md transition-shadow">
                 <div class="flex items-center gap-4">
-                    <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                    <div class="p-3 bg-info-soft text-info-ink rounded-xl">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                         </svg>
@@ -37,7 +37,7 @@ const version = __APP_VERSION__
             <!-- Developer Card -->
             <div class="bg-surface-raised p-6 rounded-2xl shadow-sm border border-line hover:shadow-md transition-shadow">
                 <div class="flex items-center gap-4">
-                    <div class="p-3 bg-purple-50 text-purple-600 rounded-xl">
+                    <div class="p-3 bg-info-soft text-info-ink rounded-xl">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                         </svg>
@@ -84,7 +84,7 @@ const version = __APP_VERSION__
                 </a>
                 <a href="https://github.com/kenny1203520/EduLog/releases" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-4 hover:bg-surface transition-colors group">
                     <div class="flex items-center gap-3">
-                        <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                        <div class="p-2 bg-info-soft text-info-ink rounded-lg">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <!-- Geometric whale body -->
                                 <path d="M2 13c0 4 3 6 8 6h6c3 0 5-2 5-5s-2-4-4-4" />
@@ -109,7 +109,7 @@ const version = __APP_VERSION__
                 </a>
                 <a href="mailto:support@kenny945.tk" class="flex items-center justify-between p-4 hover:bg-surface transition-colors group">
                     <div class="flex items-center gap-3">
-                        <div class="p-2 bg-orange-50 text-orange-600 rounded-lg">
+                        <div class="p-2 bg-warning-soft text-warning-ink rounded-lg">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>

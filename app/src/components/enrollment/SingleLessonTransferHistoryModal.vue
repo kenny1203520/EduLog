@@ -155,7 +155,7 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
     <AppDialog :open="isOpen" :title="$t('student.transfer_history.title')" :description="$t('student.transfer_history.subtitle')"
         size="xl" @close="close">
         <template #icon>
-            <div class="shrink-0 rounded-xl bg-amber-50 p-2.5 text-amber-700">
+            <div class="shrink-0 rounded-xl bg-warning-soft p-2.5 text-warning-ink">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -169,9 +169,9 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
                 <span class="text-sm font-bold">{{ $t('student.transfer_history.loading') }}</span>
             </div>
 
-            <div v-else-if="error" class="mx-auto max-w-md rounded-2xl border border-rose-100 bg-rose-50 p-6 text-center">
-                <p class="font-bold text-rose-700">{{ $t('student.transfer_history.load_error') }}</p>
-                <p class="mt-1 break-words text-sm text-rose-600">{{ error }}</p>
+            <div v-else-if="error" class="mx-auto max-w-md rounded-2xl border border-danger-ink/30 bg-danger-soft p-6 text-center">
+                <p class="font-bold text-danger-ink">{{ $t('student.transfer_history.load_error') }}</p>
+                <p class="mt-1 break-words text-sm text-danger-ink">{{ error }}</p>
                 <button type="button" class="mt-4 rounded-xl bg-rose-600 px-4 py-2 text-sm font-black text-white hover:bg-rose-700" @click="loadHistory">{{ $t('student.transfer_history.retry') }}</button>
             </div>
 
@@ -197,7 +197,7 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
                                     <template v-if="effectiveTargetFor(item)">
                                     <span v-if="!isMissingTargetReport(item)" class="text-xs font-bold text-brand-ink">{{ $t('student.transfer_history.report_exists') }}</span>
                                     <template v-else>
-                                        <span class="text-xs font-bold text-amber-700">{{ $t('student.transfer_history.report_missing') }}</span>
+                                        <span class="text-xs font-bold text-warning-ink">{{ $t('student.transfer_history.report_missing') }}</span>
                                         <button type="button" :disabled="repairingTransferId === item.id" @click="repairTargetReport(item)"
                                             class="rounded-xl bg-amber-700 px-3 py-2 text-xs font-black text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:opacity-60">
                                             {{ repairingTransferId === item.id ? $t('student.transfer_history.repairing') : $t('student.transfer_history.repair_report') }}
@@ -205,7 +205,7 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
                                     </template>
                                     </template>
                                     <button type="button" :disabled="isCancelling" @click="requestCancel(item)"
-                                        class="cursor-pointer rounded-xl border border-rose-200 bg-surface-raised px-3 py-2 text-xs font-black text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-60">
+                                        class="cursor-pointer rounded-xl border border-danger-ink/30 bg-surface-raised px-3 py-2 text-xs font-black text-danger-ink transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-60">
                                         {{ $t('student.transfer_history.cancel_transfer') }}
                                     </button>
                                 </div>

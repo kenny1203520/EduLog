@@ -40,7 +40,7 @@ const displayText = computed(() => {
 const themeClasses = computed(() => {
     const themes = {
         amber: {
-            text: 'text-amber-700',
+            text: 'text-warning-ink',
             ring: 'focus:ring-amber-500/10',
             border: 'focus:border-amber-500'
         },
@@ -50,7 +50,7 @@ const themeClasses = computed(() => {
             border: 'focus:border-brand-500'
         },
         indigo: {
-            text: 'text-indigo-700',
+            text: 'text-info-ink',
             ring: 'focus:ring-indigo-500/10',
             border: 'focus:border-indigo-500'
         },
@@ -126,7 +126,7 @@ function handleSelect(date: Date) {
                 :leave-to-class="placement === 'bottom' ? 'transform scale-95 -translate-y-2 opacity-0' : 'transform scale-95 translate-y-2 opacity-0'"
             >
                 <div v-if="isOpen" ref="menuRef" v-top-layer popover="manual"
-                    class="top-layer-menu rounded-2xl border border-amber-100 bg-surface-raised p-2 text-ink shadow-2xl"
+                    class="top-layer-menu rounded-2xl border border-warning-ink/30 bg-surface-raised p-2 text-ink shadow-2xl"
                     :style="menuStyle">
                     <BaseCalendar compact :model-value="modelValue" :initial-month="modelValue"
                         @select-date="handleSelect" />

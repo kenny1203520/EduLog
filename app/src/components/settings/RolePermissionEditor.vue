@@ -218,11 +218,11 @@ onMounted(loadRoles)
                 <p class="text-xs text-ink-muted">{{ t('rbac.permissions.subtitle', 'Configure local policy and review inherited access.') }}</p>
             </div>
             <div class="flex items-center gap-3">
-                <span v-if="selectedRole?.is_protected" class="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">{{ t('rbac.protected_read_only', 'Protected role · read only') }}</span>
+                <span v-if="selectedRole?.is_protected" class="rounded-full bg-warning-soft px-3 py-1 text-xs font-bold text-warning-ink">{{ t('rbac.protected_read_only', 'Protected role · read only') }}</span>
             </div>
         </div>
 
-        <div v-if="conflict" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">
+        <div v-if="conflict" class="rounded-xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-bold text-warning-ink">
             {{ t('rbac.version_conflict', 'The permission configuration changed. Your draft is preserved; reload before saving again.') }}
         </div>
 
@@ -236,7 +236,7 @@ onMounted(loadRoles)
                 <button v-for="role in roles" :key="role.id" type="button" :aria-pressed="selectedRoleId === role.id" class="mb-1 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" :class="selectedRoleId === role.id ? 'bg-brand-soft text-brand-ink' : 'hover:bg-surface'" @click="selectedRoleId = role.id">
                     <span>{{ roleName(role) }}</span><span v-if="role.is_builtin" class="text-[10px] text-ink-muted">{{ t('rbac.builtin', 'Built-in') }}</span>
                 </button>
-                <button v-if="selectedRole && !selectedRole.is_builtin && !selectedRole.is_protected && canEdit && canManageRoleDefinitions" class="mt-3 min-h-11 rounded-lg px-3 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-40" :disabled="saving" @click="requestDeleteRole">{{ saving ? t('common.processing') : t('common.delete', 'Delete') }}</button>
+                <button v-if="selectedRole && !selectedRole.is_builtin && !selectedRole.is_protected && canEdit && canManageRoleDefinitions" class="mt-3 min-h-11 rounded-lg px-3 text-sm font-bold text-danger-ink hover:bg-danger-soft disabled:opacity-40" :disabled="saving" @click="requestDeleteRole">{{ saving ? t('common.processing') : t('common.delete', 'Delete') }}</button>
             </div>
 
             <div class="min-w-0 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5">
@@ -271,8 +271,8 @@ onMounted(loadRoles)
                             </p>
                             <p v-if="row.inherited_effect" class="text-[11px] text-ink-muted">{{ t('rbac.inherited_from', 'Inherited from') }}: {{ inheritedSource(row) }}</p>
                         </div>
-                        <span v-if="row.denied" class="text-xs font-bold text-red-600">{{ t('rbac.denied', 'Denied') }}</span>
-                        <select :value="row.local_effect ?? 'inherit'" :disabled="readOnly" :aria-label="`${resourceName(resource)}: ${actionName(row.action)}`" class="rounded-lg border px-2 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" :class="row.denied ? 'border-red-300 text-red-700' : ''" @change="setLocalEffect(row, ($event.target as HTMLSelectElement).value)">
+                        <span v-if="row.denied" class="text-xs font-bold text-danger-ink">{{ t('rbac.denied', 'Denied') }}</span>
+                        <select :value="row.local_effect ?? 'inherit'" :disabled="readOnly" :aria-label="`${resourceName(resource)}: ${actionName(row.action)}`" class="rounded-lg border px-2 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" :class="row.denied ? 'border-danger-ink/30 text-danger-ink' : ''" @change="setLocalEffect(row, ($event.target as HTMLSelectElement).value)">
                             <option value="inherit">{{ t('rbac.permission.inherit', 'Inherit') }}</option><option value="allow">{{ t('rbac.permission.allow', 'Allow') }}</option><option value="deny">{{ t('rbac.permission.deny', 'Deny') }}</option>
                         </select>
                     </div>

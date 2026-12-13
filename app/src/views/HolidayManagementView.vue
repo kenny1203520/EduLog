@@ -344,7 +344,7 @@ function getStatusLabel(holiday: Holiday) {
 function getStatusClass(holiday: Holiday) {
     const status = getHolidayStatus(holiday)
     if (status === 'active') return 'bg-brand-soft text-brand-ink border-brand-100'
-    if (status === 'upcoming') return 'bg-blue-50 text-blue-700 border-blue-100'
+    if (status === 'upcoming') return 'bg-info-soft text-info-ink border-info-ink/30'
     return 'bg-surface text-ink-muted border-line'
 }
 
@@ -516,7 +516,7 @@ function closeModal() {
                         </button>
                         <button @click="activeTab = 'teacherLeaves'"
                             class="flex-1 lg:flex-none px-4 sm:px-5 py-2 rounded-xl text-[10px] sm:text-xs font-black transition-all uppercase tracking-widest whitespace-nowrap"
-                            :class="activeTab === 'teacherLeaves' ? 'bg-surface-raised text-amber-600 shadow-sm' : 'text-ink-muted hover:text-ink-muted'">
+                            :class="activeTab === 'teacherLeaves' ? 'bg-surface-raised text-warning-ink shadow-sm' : 'text-ink-muted hover:text-ink-muted'">
                             {{ t('holiday.tab_teacher_leaves') }}
                         </button>
                     </div>
@@ -532,7 +532,7 @@ function closeModal() {
 
         <!-- System Message -->
         <div class="p-4 rounded-r-lg border-l-4"
-            :class="activeTab === 'teacherLeaves' ? 'bg-amber-50 border-amber-400' : 'bg-blue-50 border-blue-400'">
+            :class="activeTab === 'teacherLeaves' ? 'bg-warning-soft border-amber-400' : 'bg-info-soft border-blue-400'">
             <div class="flex">
                 <div class="flex-shrink-0">
                     <svg class="h-5 w-5" :class="activeTab === 'teacherLeaves' ? 'text-amber-500' : 'text-blue-400'"
@@ -544,7 +544,7 @@ function closeModal() {
                 </div>
                 <div class="ml-3">
                     <p class="text-sm"
-                        :class="activeTab === 'teacherLeaves' ? 'text-amber-800' : 'text-blue-700'">
+                        :class="activeTab === 'teacherLeaves' ? 'text-warning-ink' : 'text-info-ink'">
                         {{ activeTab === 'teacherLeaves' ? $t('holiday.teacher_leave_marking_status') :
                             $t('holiday.closure_marking_status') }}
                     </p>
@@ -573,11 +573,11 @@ function closeModal() {
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2 mb-1">
                                 <span v-if="holiday.classSessionIds.length > 0"
-                                    class="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-[12px] font-black uppercase tracking-widest border border-purple-100">
+                                    class="px-3 py-1 bg-info-soft text-info-ink rounded-full text-[12px] font-black uppercase tracking-widest border border-info-ink/30">
                                     {{ $t('holiday.scope_session') }}
                                 </span>
                                 <span v-else-if="holiday.classroomIds.length > 0"
-                                    class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-[12px] font-black uppercase tracking-widest border border-blue-100">
+                                    class="px-3 py-1 bg-info-soft text-info-ink rounded-full text-[12px] font-black uppercase tracking-widest border border-info-ink/30">
                                     {{ $t('holiday.scope_classroom') }}
                                 </span>
                                 <span v-else
@@ -601,7 +601,7 @@ function closeModal() {
                                 </svg>
                             </button>
                             <button v-if="capabilities.can('teaching.holidays.delete')" @click="handleDeleteHoliday(holiday.id!)"
-                                class="p-2 text-ink-muted hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
+                                class="p-2 text-ink-muted hover:text-danger-ink hover:bg-danger-soft rounded-xl transition-all"
                                 :title="$t('common.delete')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20"
                                     fill="currentColor">
@@ -649,7 +649,7 @@ function closeModal() {
                                             </p>
                                         </div>
                                         <span
-                                            class="shrink-0 text-[10px] font-black text-purple-700 bg-purple-50 border border-purple-100 rounded-lg px-2 py-1 whitespace-nowrap">
+                                            class="shrink-0 text-[10px] font-black text-info-ink bg-info-soft border border-info-ink/30 rounded-lg px-2 py-1 whitespace-nowrap">
                                             {{ formatSessionSchedule(session) }}
                                         </span>
                                     </div>
@@ -702,7 +702,7 @@ function closeModal() {
                 <div class="bg-surface-raised rounded-2xl border border-line p-4 shadow-sm">
                     <p class="text-[10px] font-black text-ink-muted uppercase tracking-widest">
                         {{ $t('holiday.leave_active_upcoming_count') }}</p>
-                    <p class="mt-2 text-2xl font-black text-amber-700">{{ holidayStats.activeOrUpcomingCount }}</p>
+                    <p class="mt-2 text-2xl font-black text-warning-ink">{{ holidayStats.activeOrUpcomingCount }}</p>
                 </div>
                 <div class="bg-surface-raised rounded-2xl border border-line p-4 shadow-sm">
                     <p class="text-[10px] font-black text-ink-muted uppercase tracking-widest">
@@ -715,7 +715,7 @@ function closeModal() {
                 <aside class="bg-surface-raised rounded-[2rem] border border-line shadow-sm p-3 h-fit xl:sticky xl:top-4">
                     <button @click="selectedTeacherId = 'all'"
                         class="w-full text-left rounded-2xl p-4 transition-all border mb-2"
-                        :class="selectedTeacherId === 'all' ? 'bg-amber-50 border-amber-100 text-amber-800' : 'border-transparent hover:bg-surface text-ink-muted'">
+                        :class="selectedTeacherId === 'all' ? 'bg-warning-soft border-warning-ink/30 text-warning-ink' : 'border-transparent hover:bg-surface text-ink-muted'">
                         <div class="flex items-center justify-between gap-3">
                             <div>
                                 <p class="text-sm font-black">{{ $t('holiday.all_teachers') }}</p>
@@ -724,7 +724,7 @@ function closeModal() {
                                 </p>
                             </div>
                             <span
-                                class="shrink-0 px-2.5 py-1 rounded-full text-xs font-black bg-surface-raised border border-amber-100 text-amber-700">
+                                class="shrink-0 px-2.5 py-1 rounded-full text-xs font-black bg-surface-raised border border-warning-ink/30 text-warning-ink">
                                 {{ teacherLeaveHolidays.length }}
                             </span>
                         </div>
@@ -734,7 +734,7 @@ function closeModal() {
                         <button v-for="group in teacherLeaveGroups" :key="group.teacherId"
                             @click="selectedTeacherId = group.teacherId"
                             class="w-full text-left rounded-2xl p-4 transition-all border"
-                            :class="selectedTeacherId === group.teacherId ? 'bg-amber-50 border-amber-100 text-amber-800' : 'border-transparent hover:bg-surface text-ink-muted'">
+                            :class="selectedTeacherId === group.teacherId ? 'bg-warning-soft border-warning-ink/30 text-warning-ink' : 'border-transparent hover:bg-surface text-ink-muted'">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <p class="text-sm font-black truncate">
@@ -749,7 +749,7 @@ function closeModal() {
                                 </div>
                                 <span
                                     class="shrink-0 px-2.5 py-1 rounded-full text-xs font-black bg-surface-raised border border-line"
-                                    :class="selectedTeacherId === group.teacherId ? 'text-amber-700' : 'text-ink-muted'">
+                                    :class="selectedTeacherId === group.teacherId ? 'text-warning-ink' : 'text-ink-muted'">
                                     {{ group.count }}
                                 </span>
                             </div>
@@ -761,7 +761,7 @@ function closeModal() {
                     <div class="bg-surface-raised rounded-[2rem] border border-line shadow-sm p-5 mb-4">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
-                                <p class="text-[10px] font-black text-amber-600 uppercase tracking-widest">
+                                <p class="text-[10px] font-black text-warning-ink uppercase tracking-widest">
                                     {{ $t('holiday.teacher_leave_records') }}</p>
                                 <h3 class="text-xl font-black text-ink mt-1">
                                     {{ selectedTeacherLeaveGroup
@@ -787,11 +787,11 @@ function closeModal() {
                                             {{ getStatusLabel(holiday) }}
                                         </span>
                                         <span
-                                            class="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-[11px] font-black border border-amber-100">
+                                            class="px-3 py-1 bg-warning-soft text-warning-ink rounded-full text-[11px] font-black border border-warning-ink/30">
                                             {{ getScopeBadgeLabel(holiday) }}
                                         </span>
                                         <span v-if="holiday.teacherIds.length > 1"
-                                            class="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-[11px] font-black border border-indigo-100">
+                                            class="px-3 py-1 bg-info-soft text-info-ink rounded-full text-[11px] font-black border border-info-ink/30">
                                             {{ $t('holiday.shared_leave') }}
                                         </span>
                                     </div>
@@ -814,7 +814,7 @@ function closeModal() {
                                         </svg>
                                     </button>
                                     <button v-if="capabilities.can('teaching.holidays.delete')" @click="handleDeleteHoliday(holiday.id!)"
-                                        class="p-2 text-ink-muted hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
+                                        class="p-2 text-ink-muted hover:text-danger-ink hover:bg-danger-soft rounded-xl transition-all"
                                         :title="$t('common.delete')">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20"
                                             fill="currentColor">
@@ -834,7 +834,7 @@ function closeModal() {
                                         {{ getTeacherNames(holiday.teacherIds) || '-' }}
                                     </p>
                                     <p v-if="selectedTeacherId !== 'all' && holiday.teacherIds.length > 1"
-                                        class="mt-1 text-xs font-bold text-indigo-600">
+                                        class="mt-1 text-xs font-bold text-info-ink">
                                         {{ $t('holiday.other_teachers') }}: {{ getOtherTeacherNames(holiday, selectedTeacherId) }}
                                     </p>
                                 </div>
@@ -856,7 +856,7 @@ function closeModal() {
                                                     </p>
                                                 </div>
                                                 <span
-                                                    class="shrink-0 text-[10px] font-black text-purple-700 bg-purple-50 border border-purple-100 rounded-lg px-2 py-1 whitespace-nowrap">
+                                                    class="shrink-0 text-[10px] font-black text-info-ink bg-info-soft border border-info-ink/30 rounded-lg px-2 py-1 whitespace-nowrap">
                                                     {{ formatSessionSchedule(session) }}
                                                 </span>
                                             </div>
@@ -881,7 +881,7 @@ function closeModal() {
                     <div v-else
                         class="text-center py-24 bg-surface-raised rounded-[3rem] border border-dashed border-line shadow-sm flex flex-col items-center duration-1000">
                         <div
-                            class="w-20 h-20 bg-amber-50 rounded-[2rem] flex items-center justify-center mb-6 shadow-inner">
+                            class="w-20 h-20 bg-warning-soft rounded-[2rem] flex items-center justify-center mb-6 shadow-inner">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-amber-400" fill="none"
                                 viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -912,7 +912,7 @@ function closeModal() {
                         </button>
                         <button type="button" @click="holidayForm.kind = 'teacher_leave'"
                             class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all"
-                            :class="holidayForm.kind === 'teacher_leave' ? 'bg-surface-raised text-amber-700 shadow-sm border border-line' : 'text-ink-muted hover:text-ink-muted'">
+                            :class="holidayForm.kind === 'teacher_leave' ? 'bg-surface-raised text-warning-ink shadow-sm border border-line' : 'text-ink-muted hover:text-ink-muted'">
                             {{ $t('holiday.kind_teacher_leave') }}
                         </button>
                     </div>
@@ -920,7 +920,7 @@ function closeModal() {
 
                 <div v-if="holidayForm.kind === 'teacher_leave'"
                     class="space-y-3">
-                    <label class="block text-[10px] font-black text-amber-700 uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-458-32597">
+                    <label class="block text-[10px] font-black text-warning-ink uppercase tracking-widest ml-1" for="edulog-holidaymanagementview-458-32597">
                         {{ $t('holiday.teacher_leave_teachers') }}</label>
 
                     <SearchableSelect v-model="holidayForm.teacherIds" :options="teacherOptions" :multiple="true"
@@ -928,7 +928,7 @@ function closeModal() {
                         font-size-class="text-sm font-bold text-ink-muted"  id="edulog-holidaymanagementview-458-32597"/>
 
                     <p
-                        class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-2">
+                        class="text-[11px] font-bold text-warning-ink bg-warning-soft border border-warning-ink/30 rounded-xl px-4 py-3 mt-2">
                         {{ $t('holiday.teacher_leave_hint') }}
                     </p>
                 </div>

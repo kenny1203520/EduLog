@@ -233,10 +233,10 @@ async function refreshData() {
                                     e.status === 'regular'
                                         ? 'bg-brand-soft text-brand-ink border-brand-100'
                                         : e.status === 'trial'
-                                            ? 'bg-blue-50 text-blue-600 border-blue-100'
+                                            ? 'bg-info-soft text-info-ink border-info-ink/30'
                                             : e.status === 'completed'
                                                 ? 'bg-surface-muted text-ink-muted border-line'
-                                                : 'bg-rose-50 text-rose-600 border-rose-100',
+                                                : 'bg-danger-soft text-danger-ink border-danger-ink/30',
                                 ]">
                                     {{ $t(`student.internal_courses.status_${e.status}`) }}
                                 </span>
@@ -256,7 +256,7 @@ async function refreshData() {
 
                         <div class="flex shrink-0 flex-wrap items-center justify-end gap-1 xl:pt-1">
                                 <button @click="openSuspensions(e.id)"
-                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-ink-muted transition-all hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-ink-muted transition-all hover:bg-danger-soft hover:text-danger-ink cursor-pointer"
                                     :title="$t('student.suspension.title')">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="2" stroke="currentColor" class="w-5 h-5">
@@ -274,7 +274,7 @@ async function refreshData() {
                                     </svg>
                                 </button>
                                 <button @click="confirmRemoveEnrollment(e.id)"
-                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-ink-muted transition-all hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-ink-muted transition-all hover:bg-danger-soft hover:text-danger-ink cursor-pointer"
                                     :title="$t('common.delete')">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="2" stroke="currentColor" class="w-5 h-5">
@@ -299,29 +299,29 @@ async function refreshData() {
                                     :href="safeExternalHref(e.externalLink) || undefined"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex min-h-11 w-full justify-center whitespace-normal text-center leading-tight px-3 py-2 bg-surface-raised border border-blue-100 text-blue-600 text-sm font-black rounded-xl hover:bg-blue-50 hover:border-blue-200 transition-all shadow-sm cursor-pointer active:scale-95 items-center gap-1.5">
+                                    class="inline-flex min-h-11 w-full justify-center whitespace-normal text-center leading-tight px-3 py-2 bg-surface-raised border border-info-ink/30 text-info-ink text-sm font-black rounded-xl hover:bg-info-soft hover:border-info-ink/30 transition-all shadow-sm cursor-pointer active:scale-95 items-center gap-1.5">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
                                     </svg>
                                     {{ $t("student.internal_courses.external_overview") }}
                                 </a>
                                 <button @click="openTransfer(e.id)"
-                                    class="inline-flex min-h-11 w-full items-center justify-center whitespace-normal text-center leading-tight px-3 py-2 bg-surface-raised border border-amber-100 text-amber-600 text-sm font-black rounded-xl hover:bg-amber-50 hover:border-amber-200 transition-all shadow-sm cursor-pointer active:scale-95">
+                                    class="inline-flex min-h-11 w-full items-center justify-center whitespace-normal text-center leading-tight px-3 py-2 bg-surface-raised border border-warning-ink/30 text-warning-ink text-sm font-black rounded-xl hover:bg-warning-soft hover:border-warning-ink/30 transition-all shadow-sm cursor-pointer active:scale-95">
                                     {{ $t("student.internal_courses.transfer_btn") }}
                                 </button>
                                 <button @click="openTransferHistory(e.id)"
-                                    class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-normal text-center leading-tight px-3 py-2 bg-surface-raised border border-sky-100 text-sky-600 text-sm font-black rounded-xl hover:bg-sky-50 hover:border-sky-200 transition-all shadow-sm cursor-pointer active:scale-95">
+                                    class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-normal text-center leading-tight px-3 py-2 bg-surface-raised border border-info-ink/30 text-info-ink text-sm font-black rounded-xl hover:bg-info-soft hover:border-info-ink/30 transition-all shadow-sm cursor-pointer active:scale-95">
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                     {{ $t("student.internal_courses.transfer_history_btn") }}
                                 </button>
                                 <button @click="openKodingCheck(e)"
-                                    class="inline-flex min-h-11 w-full items-center justify-center whitespace-normal text-center leading-tight px-3 py-2 bg-surface-raised border border-orange-100 text-orange-600 text-sm font-black rounded-xl hover:bg-orange-50 hover:border-orange-200 transition-all shadow-sm cursor-pointer active:scale-95">
+                                    class="inline-flex min-h-11 w-full items-center justify-center whitespace-normal text-center leading-tight px-3 py-2 bg-surface-raised border border-warning-ink/30 text-warning-ink text-sm font-black rounded-xl hover:bg-warning-soft hover:border-warning-ink/30 transition-all shadow-sm cursor-pointer active:scale-95">
                                     {{ $t("classroom.koding_check") }}
                                 </button>
                                 <button v-if="e.status === 'trial'" @click="openActivateTrial(e.id)"
-                                    class="inline-flex min-h-11 w-full items-center justify-center whitespace-normal text-center leading-tight px-3 py-2 bg-surface-raised border border-blue-100 text-blue-600 text-sm font-black rounded-xl hover:bg-blue-50 hover:border-blue-200 transition-all shadow-sm cursor-pointer active:scale-95">
+                                    class="inline-flex min-h-11 w-full items-center justify-center whitespace-normal text-center leading-tight px-3 py-2 bg-surface-raised border border-info-ink/30 text-info-ink text-sm font-black rounded-xl hover:bg-info-soft hover:border-info-ink/30 transition-all shadow-sm cursor-pointer active:scale-95">
                                     {{ $t("student.activate_trial_btn") }}
                                 </button>
                         </div>

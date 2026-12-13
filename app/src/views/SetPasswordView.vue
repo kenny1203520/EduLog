@@ -43,15 +43,15 @@ async function submit() {
           <label for="new-password" class="block text-sm font-bold text-ink-muted">{{ t('auth.new_password') }}</label>
           <PasswordInput id="new-password" v-model="password" required purpose="new" :minlength="8"
             input-class="min-h-11 w-full rounded-2xl border border-line bg-surface px-4 py-3 font-medium text-ink focus:border-brand-500 focus:bg-surface-raised focus:ring-4 focus:ring-brand-500/10" />
-          <p v-if="tooShort" class="text-xs font-semibold text-amber-700">{{ t('auth.password_min_length') }}</p>
+          <p v-if="tooShort" class="text-xs font-semibold text-warning-ink">{{ t('auth.password_min_length') }}</p>
         </div>
         <div class="space-y-2">
           <label for="confirm-password" class="block text-sm font-bold text-ink-muted">{{ t('auth.confirm_password') }}</label>
           <PasswordInput id="confirm-password" v-model="confirm" required purpose="new" :minlength="8"
             input-class="min-h-11 w-full rounded-2xl border border-line bg-surface px-4 py-3 font-medium text-ink focus:border-brand-500 focus:bg-surface-raised focus:ring-4 focus:ring-brand-500/10" />
-          <p v-if="mismatch" class="text-xs font-semibold text-amber-700">{{ t('auth.password_mismatch') }}</p>
+          <p v-if="mismatch" class="text-xs font-semibold text-warning-ink">{{ t('auth.password_mismatch') }}</p>
         </div>
-        <div v-if="errorKey" role="alert" class="rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700">
+        <div v-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-3 py-2 text-sm font-semibold text-danger-ink">
           {{ t(errorKey) }}
           <RouterLink v-if="errorKey === 'auth.set_password_expired'" to="/forgot-password" class="ml-1 underline">{{ t('auth.forgot_link') }}</RouterLink>
         </div>
