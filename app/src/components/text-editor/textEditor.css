@@ -1,6 +1,6 @@
 .text-editor-shell {
-    background: #fff;
-    border: 1px solid #d1d5db;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-line-strong);
     border-radius: var(--text-editor-radius);
     position: relative;
     transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
@@ -8,17 +8,17 @@
 }
 
 .text-editor-shell:focus-within {
-    border-color: #10b981;
-    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    border-color: var(--color-brand-ink);
+    box-shadow: 0 0 0 2px var(--color-brand-muted);
 }
 
 .text-editor-shell[data-disabled='true'] {
-    background: #f9fafb;
+    background: var(--color-surface-muted);
     opacity: 0.72;
 }
 
 .text-editor-shell[data-readonly='true'] {
-    background: #f9fafb;
+    background: var(--color-surface-muted);
 }
 
 .text-editor-body {
@@ -30,7 +30,7 @@
     background: transparent;
     border: 0;
     box-sizing: border-box;
-    color: #111827;
+    color: var(--color-ink);
     display: block;
     font-family: var(--text-editor-font-family);
     font-size: var(--text-editor-font-size);
@@ -74,28 +74,29 @@
 .text-editor-content .text-editor-tiptap ol { list-style: decimal; }
 
 .text-editor-content .text-editor-tiptap blockquote {
-    border-left: 3px solid #a7f3d0;
-    color: #4b5563;
+    border-left: 3px solid var(--color-success-line);
+    color: var(--color-ink-muted);
     margin: 0.75rem 0;
     padding-left: 0.75rem;
 }
 
 .text-editor-content .text-editor-tiptap a {
-    color: #047857;
+    color: var(--color-success-ink);
     text-decoration: underline;
 }
 
 .text-editor-content .text-editor-tiptap mark {
-    background: #fef08a;
+    background: var(--color-highlight);
+    color: var(--color-ink);
     border-radius: 0.2rem;
     padding: 0 0.08rem;
 }
 
 .text-editor-template-variable {
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
+    background: var(--color-success-soft);
+    border: 1px solid var(--color-success-line);
     border-radius: 0.3rem;
-    color: #047857;
+    color: var(--color-success-ink);
     display: inline-block;
     font-family: ui-monospace, monospace;
     font-size: 0.9em;
@@ -103,13 +104,13 @@
 }
 
 .text-editor-template-variable.ProseMirror-selectednode {
-    box-shadow: 0 0 0 2px #10b981;
+    box-shadow: 0 0 0 2px var(--color-brand-ink);
 }
 
 .text-editor-toolbar {
     align-items: center;
-    background: #f9fafb;
-    border-bottom: 1px solid #e5e7eb;
+    background: var(--color-surface-muted);
+    border-bottom: 1px solid var(--color-line);
     border-radius: var(--text-editor-radius) var(--text-editor-radius) 0 0;
     display: flex;
     flex-wrap: wrap;
@@ -118,10 +119,10 @@
 }
 
 .text-editor-toolbar button {
-    background: #fff;
-    border: 1px solid #e5e7eb;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-line-strong);
     border-radius: 0.35rem;
-    color: #374151;
+    color: var(--color-ink);
     cursor: pointer;
     font-size: 0.75rem;
     min-height: 1.75rem;
@@ -130,9 +131,9 @@
 
 .text-editor-toolbar button:hover:not(:disabled),
 .text-editor-toolbar button.active {
-    background: #ecfdf5;
-    border-color: #34d399;
-    color: #047857;
+    background: var(--color-success-soft);
+    border-color: var(--color-success-ink);
+    color: var(--color-success-ink);
 }
 
 .text-editor-toolbar button:disabled {
@@ -141,7 +142,7 @@
 }
 
 .text-editor-placeholder {
-    color: #9ca3af;
+    color: var(--color-ink-muted);
     font-size: var(--text-editor-font-size);
     left: 0;
     padding: var(--text-editor-padding);
@@ -162,7 +163,7 @@
 
 .text-editor-content .collaboration-carets__label {
     border-radius: 4px;
-    color: #fff;
+    color: #0f172a;
     font-size: 10px;
     font-weight: 600;
     left: -2px;

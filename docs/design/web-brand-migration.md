@@ -54,7 +54,12 @@ The visitor picks the theme: light, dark or auto (follow the device). It is `<ht
 
 The accessibility gate scans every route in light and dark, and `checkThemeSwitch` checks that a pinned theme beats the system and that the button repaints the page.
 
-Still raw: status hues (`red`, `rose`, `amber`, `blue`, `indigo`, `sky`, `purple`). Self-contained chips (`bg-amber-50 text-amber-700`) stay readable in dark mode, but status text placed straight on a surface is below 4.5:1 there. Move those to tokens next.
+Status colours have tokens: `success`, `warning`, `info` and `danger`, each as `-soft` (fill) and `-ink` (text, 4.5:1 on its own fill and on the page in both themes), plus `success-line` and `highlight`. Use them instead of `bg-green-50 text-green-700` and the like.
+
+Raw palette classes (`bg-white`, `bg-red-50`, `text-gray-700`) do not follow the theme, and axe cannot see the result (a white panel with dark text passes contrast on a dark page). Two guards:
+
+- `src/theme/rawPalette.spec.ts` counts them per file against `rawPalette.baseline.json`; a file may not gain any, and the baseline is rewritten (`UPDATE_RAW_PALETTE=1`) as files are migrated, one directory per pull request.
+- The accessibility gate opens each dialog fixture in dark and counts large boxes still painted light (`A11Y_DETAILS=light-surface-in-dark` lists them). Mark a deliberate light surface (a QR code, a paper preview) with `data-light-surface`.
 
 ## Legal templates
 
