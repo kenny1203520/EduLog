@@ -3,10 +3,12 @@
 /*
  * Brand tokens (phase 1 of the web brand migration).
  * brand-* is the Tailwind teal scale. Semantic tokens below are what pages
- * should style against; they switch to dark values only inside
- * [data-theme="auto"]. app/index.html puts it on <html>, so every page, the
- * canvas and anything teleported to <body> follow the OS scheme from the
- * first paint.
+ * should style against. <html data-theme> picks the values: "auto" (the
+ * default in app/index.html) follows the OS scheme, "light" and "dark" pin
+ * one. The attribute sits on <html>, so every page, the canvas and anything
+ * teleported to <body> follow it from the first paint; app/public/theme-init.js
+ * restores a pinned choice before that paint. Do not set data-theme on inner
+ * elements: it would override the visitor's choice.
  *
  * Measured contrast (WCAG 2.x relative luminance):
  *   light  ink/surface 17.00  ink-muted/surface 7.22  brand-ink/surface 5.21
@@ -73,13 +75,21 @@
         outline-offset: 2px;
     }
 
-    [data-theme="auto"] {
-        color-scheme: light dark;
+    [data-theme] {
         background-color: var(--color-surface);
         color: var(--color-ink);
     }
 
-    /* Screen only: printed pages keep the light values. */
+    /* Native controls, scrollbars and dialogs follow the same choice. */
+    [data-theme="auto"] { color-scheme: light dark; }
+    [data-theme="light"] { color-scheme: light; }
+    [data-theme="dark"] { color-scheme: dark; }
+
+    /*
+     * Dark values, screen only: printed pages keep the light values.
+     * "auto" applies them when the OS is dark; "dark" always applies them.
+     * The two lists must stay identical (theme.contract.spec.ts checks it).
+     */
     @media screen and (prefers-color-scheme: dark) {
         [data-theme="auto"] {
             --color-surface: #0b1615;
@@ -97,9 +107,26 @@
         }
     }
 
+    @media screen {
+        [data-theme="dark"] {
+            --color-surface: #0b1615;
+            --color-surface-raised: #13211f;
+            --color-surface-muted: #1c2c29;
+            --color-ink: #e7f0ee;
+            --color-ink-muted: #a7bab7;
+            --color-line: #24332f;
+            --color-line-strong: #6b807d;
+            --color-brand-ink: #5eead4;
+            --color-brand-soft: #123a36;
+            --color-brand-muted: #17504a;
+            --color-accent-ink: #fdba74;
+            --color-danger-ink: #fca5a5;
+        }
+    }
+
     @media (forced-colors: active) {
         :root,
-        [data-theme="auto"] {
+        [data-theme] {
             --color-surface: Canvas;
             --color-surface-raised: Canvas;
             --color-brand-soft: Canvas;

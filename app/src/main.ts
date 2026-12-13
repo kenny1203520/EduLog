@@ -12,6 +12,7 @@ import { setupDocumentHead } from './utils/documentHead'
 import { describeError, PERSISTENT_ERROR_KEYS, TOAST_TIMEOUTS } from './services/errors/describeError'
 import { showToast } from './services/feedback/toasts'
 import { usePreferencesStore } from './stores/usePreferencesStore'
+import { useThemeStore } from './stores/useThemeStore'
 import { preventIosInputZoom } from './lib/iosViewport'
 import { localDraftStore } from './services/report/LocalDraftStore'
 import { installTutorialSandboxIfActive } from './tutorial/sandbox/install'
@@ -33,6 +34,8 @@ app.use(i18n)
 // locale/i18n sync in usePreferencesStore's immediate watcher run
 // deterministically at startup instead of incidentally on first render.
 usePreferencesStore()
+// Applies the stored theme to <html> as soon as the app starts.
+useThemeStore()
 setupDocumentHead(router)
 
 // Last-resort net for errors that never went through useFeedback -- a

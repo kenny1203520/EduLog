@@ -317,6 +317,56 @@ async function checkLanguageSwitch(browser) {
 }
 
 /**
+ * The theme choice beats the operating system. A pinned theme is on <html> before
+ * the app starts (public/theme-init.js), and the header button steps through
+ * light, dark and auto, repainting each time.
+ */
+async function checkThemeSwitch(browser) {
+  const surface = { light: 'rgb(247, 250, 249)', dark: 'rgb(11, 22, 21)' }
+  const read = page => page.evaluate(() => {
+    const root = document.documentElement, style = getComputedStyle(root)
+    return { theme: root.dataset.theme, background: style.backgroundColor, scheme: document.querySelector('meta[name="color-scheme"]').content }
+  })
+  for (const { system, stored, theme, paint } of [
+    { system: 'light', stored: 'dark', theme: 'dark', paint: 'dark' },
+    { system: 'dark', stored: 'light', theme: 'light', paint: 'light' },
+    { system: 'dark', stored: null, theme: 'auto', paint: 'dark' },
+    { system: 'light', stored: 'sepia', theme: 'auto', paint: 'light' },
+  ]) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, colorScheme: system, locale: 'zh-TW', serviceWorkers: 'block' })
+    try {
+      if (stored) await context.addInitScript(value => localStorage.setItem('theme', value), stored)
+      const page = await context.newPage()
+      await mockApi(page, false)
+      await page.goto(origin + '/', { waitUntil: 'networkidle' })
+      const state = await read(page)
+      assert.equal(state.theme, theme, `stored ${stored}, system ${system}: <html data-theme>`)
+      assert.equal(state.background, surface[paint], `stored ${stored}, system ${system}: page colour`)
+    } finally { await context.close() }
+  }
+
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, colorScheme: 'light', locale: 'zh-TW', serviceWorkers: 'block' })
+  try {
+    const page = await context.newPage()
+    page.setDefaultTimeout(5000)
+    await mockApi(page, false)
+    await page.goto(origin + '/', { waitUntil: 'networkidle' })
+    for (const { label, theme, paint, scheme } of [
+      { label: '主題: 亮色', theme: 'light', paint: 'light', scheme: 'light' },
+      { label: '主題: 暗色', theme: 'dark', paint: 'dark', scheme: 'dark' },
+      { label: '主題: 自動', theme: 'auto', paint: 'light', scheme: 'light dark' },
+    ]) {
+      await page.getByRole('button', { name: /^主題/ }).click()
+      await page.getByRole('button', { name: label }).waitFor()
+      const state = await read(page)
+      assert.equal(state.theme, theme, `after choosing ${theme}: <html data-theme>`)
+      assert.equal(state.background, surface[paint], `after choosing ${theme}: page colour`)
+      assert.equal(state.scheme, scheme, `after choosing ${theme}: color-scheme meta`)
+    }
+  } finally { await context.close() }
+}
+
+/**
  * On a phone the sidebar is a drawer: closed, its links are out of the Tab
  * order; open, focus moves into it, stays there, and Escape closes it and
  * returns focus to the menu button.
@@ -477,6 +527,8 @@ try {
     console.log('mobile drawer: hidden links skipped, focus kept inside while open, Escape returns focus')
     await checkLanguageSwitch(browser)
     console.log('language switch: <html lang> and the title follow the chosen language')
+    await checkThemeSwitch(browser)
+    console.log('theme: a pinned choice beats the system before the first paint; the button steps light, dark, auto')
     console.log('toasts in a dialog: shown inside it, closable, focus moves to the next toast')
     console.log('tutorial in a dialog: card moves into the dialog and the target stays usable')
   } catch (error) { failures.push(`overlay checks: ${error.message}`) }

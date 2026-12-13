@@ -46,7 +46,7 @@ const CHECK = 'M4.5 12.8l6 6 9-13.5'
 </script>
 
 <template>
-    <div data-theme="auto" class="landing min-h-dvh bg-surface font-sans text-ink">
+    <div class="landing min-h-dvh bg-surface font-sans text-ink">
         <a href="#main-title" class="skip-link visually-hidden">{{ $t('site.skip_to_content') }}</a>
         <SiteHeader :sections="sections" />
 

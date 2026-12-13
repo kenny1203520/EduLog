@@ -63,7 +63,7 @@
       "lifetime": "Until the report is saved, at most 7 days."
     },
     "display_preferences": {
-      "purpose": "Remembers your language, font sizes, and editor settings.",
+      "purpose": "Remembers your language, color theme, font sizes, and editor settings.",
       "lifetime": "Until you clear this site's data or turn off preferences."
     },
     "time_zone": {
