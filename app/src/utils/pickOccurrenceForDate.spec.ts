@@ -3,8 +3,8 @@ import { pickOccurrenceForDate } from './pickOccurrenceForDate'
 
 const fmt = (d: Date) => d.toISOString().slice(0, 10)
 const day = (s: string) => new Date(`${s}T00:00:00Z`)
-const morning = { id: 'morning', classSessionId: 's-am', occurrenceDate: day('2026-12-12') }
-const afternoon = { id: 'afternoon', classSessionId: 's-pm', occurrenceDate: day('2026-12-12') }
+const morning = { id: 'morning', classSessionId: 's-am', occurrenceDate: day('2026-12-12'), effectiveStartTime: '10:00:00' }
+const afternoon = { id: 'afternoon', classSessionId: 's-pm', occurrenceDate: day('2026-12-12'), effectiveStartTime: '13:30:00' }
 const other = { id: 'other', classSessionId: 's-am', occurrenceDate: day('2026-12-19') }
 
 describe('pickOccurrenceForDate', () => {
@@ -21,6 +21,25 @@ describe('pickOccurrenceForDate', () => {
         })?.id).toBe('afternoon')
         expect(pickOccurrenceForDate([morning, afternoon], '2026-12-12', {
             reportOccurrenceIds: new Set(), formatDate: fmt,
+        })?.id).toBe('morning')
+    })
+
+    it('opens the lesson the source form names when both lessons of the day have reports', () => {
+        const reports = new Set(['morning', 'afternoon'])
+        expect(pickOccurrenceForDate([morning, afternoon], '2026-12-12', {
+            reportOccurrenceIds: reports, currentSessionId: 's-am', requestedOccurrenceId: 'afternoon', formatDate: fmt,
+        })?.id).toBe('afternoon')
+        expect(pickOccurrenceForDate([morning, afternoon], '2026-12-12', {
+            reportOccurrenceIds: reports, currentSessionId: 's-am', requestedSessionId: 's-pm', formatDate: fmt,
+        })?.id).toBe('afternoon')
+        expect(pickOccurrenceForDate([morning, afternoon], '2026-12-12', {
+            reportOccurrenceIds: reports, currentSessionId: 's-am', requestedStartTime: '13:30', formatDate: fmt,
+        })?.id).toBe('afternoon')
+    })
+
+    it('ignores a requested class or time that has no lesson that day', () => {
+        expect(pickOccurrenceForDate([morning, afternoon], '2026-12-12', {
+            reportOccurrenceIds: new Set(['morning']), requestedSessionId: 's-other', requestedStartTime: '18:00', formatDate: fmt,
         })?.id).toBe('morning')
     })
 

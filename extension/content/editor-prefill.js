@@ -9,7 +9,7 @@
   // UI wording goes through the shared phrasebook (zh-TW / zh-CN / en); data stays in params.
   const tx = (text, params = {}) => globalThis.edulogUi?.tx(text, params) ?? String(text).replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? ''))
   const adapter = globalThis.edulogSourceIntegration
-  let host = null, root = null, form = null, target = null, report = null, generation = 0, observer
+  let host = null, root = null, form = null, target = null, report = null, generation = 0, observer, lesson = {}, dayReports = []
   let nativeForm, modal, settingsUrl, capabilities = {}, saving = false, suspended = false
   let fieldRules=[]
   // The assistant mounts only for a verified EduLog connection; otherwise the native editor stays untouched.
@@ -140,10 +140,19 @@
   async function supplement(input,b){if(saving||b.disabled)return;const scope=generation;saving=true;b.disabled=true;status(tx('正在保存當次確認資訊…'));try{const data=await request('supplement',{input});if(scope!==generation||!host?.isConnected)return;form=data.form;saving=false;await lookup()}catch(e){if(scope===generation)status(e.message,true)}finally{saving=false;if(b.isConnected)b.disabled=false}}
   // Ready: one primary action that opens the EduLog editor beside this window. A single report already
   // saved for this date can also be reviewed here directly.
+  // A student can have two lessons on one day (two classes). The source form's lesson is the synced
+  // copy of its report, else the mapped class, else the class's start time; unidentified means none.
+  function thisLesson(day) {
+    if (day.length < 2) return day
+    for (const match of [item=>lesson.report&&item.id===lesson.report, item=>lesson.session&&item.class_session_id===lesson.session, item=>lesson.start&&String(item.start_time||'').slice(0,5)===lesson.start]) {
+      const found = day.filter(match); if (found.length) return found
+    }
+    return []
+  }
   function renderEditorStep(reports) {
     const box=root.querySelector('.editor-step');box.replaceChildren();box.hidden=!target
     if(!target)return
-    const sameDay=reports.filter(item=>item.enrollment_id===target.enrollmentId&&item.occurrence_date===form.date)
+    const sameDay=thisLesson(reports.filter(item=>item.enrollment_id===target.enrollmentId&&item.occurrence_date===form.date))
     const chip=make('span',sameDay.length?tx('EduLog 已有這天的報告。'):tx('EduLog 還沒有這天的報告；開啟後可在 EduLog 建立。'),'chip');chip.dataset.tone=sameDay.length?'ok':'neutral'
     const actions=make('div',undefined,'actions'),open=action(tx('在 EduLog 編輯（側邊欄）'),()=>void openEditor(open),'primary');open.dataset.openEditor='';actions.append(open)
     if(sameDay.length===1)actions.append(action(tx('直接回填這天的 EduLog 報告'),()=>void selectReport(sameDay[0])))
@@ -200,7 +209,7 @@
   // A row 回填 can write by itself: an enabled field with a value, and for options a valid site option.
   // An empty EduLog value never clears the site.
   const fillable=({field,proposed})=>!field.disabled&&Boolean(proposed)&&(field.type==='text'||field.options.some(option=>option.value===proposed&&!option.disabled))
-  const isMismatch=selected=>selected.template_only||!target||!form.date||Boolean(target.enrollmentId&&selected.enrollment_id!==target.enrollmentId)||(selected.student_id&&target.studentId&&selected.student_id!==target.studentId)||(form.date&&selected.occurrence_date!==form.date)
+  const isMismatch=selected=>selected.template_only||!target||!form.date||Boolean(target.enrollmentId&&selected.enrollment_id!==target.enrollmentId)||(selected.student_id&&target.studentId&&selected.student_id!==target.studentId)||(form.date&&selected.occurrence_date!==form.date)||(dayReports.length>1&&selected.occurrence_date===form.date&&!thisLesson(dayReports).some(item=>item.id===selected.id))
   // Review: only fields the report would change are listed, each as 原站 → EduLog. New content is
   // ticked; replacing content already on the site, internal notes and unmapped options start unticked,
   // so ticking such a row is the teacher's explicit confirmation.
@@ -369,7 +378,7 @@
       const result=await request('lookup',{formId:form.formId,fingerprint:form.fingerprint})
       if(serial!==generation||!host?.isConnected)return
       if(!result||!result.form||!Array.isArray(result.reports))throw new Error(tx('EduLog 助手未取得完整報告資料。請確認此頁網址與報告表單後重新核對。'))
-      form=result.form;target=result.target;settingsUrl=result.settingsUrl;capabilities=result.capabilities||{}
+      form=result.form;target=result.target;lesson=result.lesson||{};dayReports=(result.reports||[]).filter(item=>target&&item.enrollment_id===target.enrollmentId&&item.occurrence_date===form.date);settingsUrl=result.settingsUrl;capabilities=result.capabilities||{}
       root.querySelector('.target').textContent=targetLine()+(form.supplement?tx(' · 使用者確認'):'')
       moreUI()
       const dateStep=root.querySelector('.date-step');dateStep.replaceChildren();dateStep.hidden=Boolean(form.date);if(!form.date)dateStep.append(dateQuestion())

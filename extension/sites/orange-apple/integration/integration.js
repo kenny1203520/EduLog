@@ -65,6 +65,15 @@
       return /^\/dt_admissions\/\d+\/reports\/\d+$/.test(action) && (form.closest('.modal.show') || form.closest('#remote_modal') || /^\/dt_admissions\/\d+\/reports\/\d+\/edit$/.test(currentPath))
     }) || null
   }
+  // On a class page the class's own name ("… - 週六 第 1 時段 (13:30 ~ 15:30)") tells two
+  // lessons of one student on the same day apart; other pages give neither value.
+  function classSlot(doc) {
+    const classId = doc.location?.pathname?.match(/^\/courses\/dt\/(\d+)/)?.[1] || null
+    if (!classId) return { classId: null, start: null }
+    const names = [text(doc.querySelector('#page-body > .content h2, #page-body > .content h1')), ...links(doc).filter(a => a.path === `/courses/dt/${classId}`).map(a => text(a.node))]
+    const start = names.map(name => globalThis.edulogSiteModel?.classSchedule?.(name)?.start).find(Boolean) || null
+    return { classId, start }
+  }
   async function readForm(doc, targetForm = getForm(doc)) {
     const form = targetForm
     if (!form) throw new Error(tx('請先在原站開啟學生的「記錄」編輯視窗。'))
@@ -86,7 +95,8 @@
     const evidenceKey=JSON.stringify({evidence,ranges:context.ranges,history:context.history||null})
     let supplement=answers.get(action)
     if(supplement?.evidenceKey!==evidenceKey){answers.delete(action);supplement=null}
-    const target = { formId: forms.get(form), action, admissionId: ids[1], reportId: ids[2], title, date: supplement?.date || dateInfo.date, dateInfo:{...dateInfo,raw:evidence.filter(Boolean),basis:supplement?.date?'user_confirmed':dateInfo.basis}, supplement:supplement?{date:supplement.date||null,enrollmentId:supplement.enrollmentId||null,binding:supplement.binding||null,label:'使用者確認'}:null, fields: values }
+    const slot = classSlot(doc)
+    const target = { formId: forms.get(form), action, admissionId: ids[1], reportId: ids[2], title, sourceClassId: slot.classId, sourceStart: slot.start, date: supplement?.date || dateInfo.date, dateInfo:{...dateInfo,raw:evidence.filter(Boolean),basis:supplement?.date?'user_confirmed':dateInfo.basis}, supplement:supplement?{date:supplement.date||null,enrollmentId:supplement.enrollmentId||null,binding:supplement.binding||null,label:'使用者確認'}:null, fields: values }
     return { ...target, fingerprint: await digest(target), sourceReportUrl: `${ORIGIN}${action}/edit` }
   }
   async function supplementForm(doc,input) {
@@ -401,6 +411,9 @@
     const native=[...doc.querySelectorAll('form')].filter(f=>path(f.getAttribute('action'))===action)
     if(native.length!==1)throw new Error(tx('編輯頁未提供唯一且符合目標的原生報告表單。'))
     const saved=await readForm(doc,native[0])
+    // "…Lesson N" maps to the Nth lesson of the confirmed course, so the editor's
+    // select becomes the same stage field the history list produces.
+    saved.fields=saved.fields.map(f=>{if(f.key!=='lesson_id'||f.internal)return f;const label=f.options?.find(o=>o.value===f.value)?.label||'',n=lessonStage(label);return n===undefined?f:{...f,type:'stage',value:`lesson:${n}`,options:[{value:`lesson:${n}`,label,disabled:false}]}})
     const sourceReportClassId=reportSessionClass(doc)
     const ownDates=[...doc.querySelectorAll('[data-date],input[type=date]')].filter(n=>!n.closest('form')||n.closest('form')===native[0]).map(n=>n.getAttribute('data-date')||n.value)
     const storedDateEvidence=record.dateEvidence||{}
@@ -427,7 +440,7 @@
       delete data[field.key]
       const value=globalThis.edulogFieldMappings.canonical(field)
       if(value!==undefined&&!['lesson_id','progress_start','progress_end'].includes(field.key))data[field.key]=value
-      else if(field.value!==''&&!field.disabled)needs.push(`「${field.label}」需要確認欄位映射`)
+      else if(field.type!=='stage'&&field.value!==''&&!field.disabled)needs.push(`「${field.label}」需要確認欄位映射`)
     }
     const lesson=saved.fields.find(f=>f.key==='lesson_id'),sourceLessonLabel=lesson?.options.find(o=>o.value===lesson.value)?.label
     const raw=saved.fields.map(f=>({key:f.key,label:f.label,text:(f.options||[]).find(o=>o.value===f.value)?.label||f.value})).filter(f=>f.text!==''&&f.text!==undefined)
@@ -440,7 +453,7 @@
     const classFromPage=record.sourceClassBasis==='class-page'&&record.sourceClassId
     return {...record,source_id:match[2],date,dateInfo:{...dateInfo,basis:confirmedDate?'user_confirmed':dateInfo.basis},identityUnverified:false,sourceReadStatus:'complete',sourceFields:mergedFields,sourceFieldConflicts,
       sourceReportClassId,sourceClassId:classFromPage?record.sourceClassId:sourceReportClassId||null,sourceClassBasis:classFromPage?'class-page':sourceReportClassId?'report-page':null,
-      sourceLessonLabel,sourceLearningStatus,sourceLearningStatusRaw,sourceInternalNotes:internalNotes,data,needs:[...(!date?['完整上課日期待確認']:[]),...needs],
+      sourceLessonLabel,sourceLessonSequence:lessonStage(sourceLessonLabel||'')??record.sourceLessonSequence,sourceLearningStatus,sourceLearningStatusRaw,sourceInternalNotes:internalNotes,data,needs:[...(!date?['完整上課日期待確認']:[]),...needs],
       sourceEvidence:mergeEvidence(record.sourceEvidence||[],[{sourcePath:editPath,table:'已儲存報告欄位',row:1,capturedAt:new Date().toISOString(),fields:raw}])}
   }
   async function readHistory(sourcePath,input={}) {

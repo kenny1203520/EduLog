@@ -15,7 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Open the correct report from the extension side panel: when a date matches several occurrences of an enrollment, the one that already has a report is selected, so the "Create New Report?" prompt no longer appears for an empty bookable slot.
-- Fill the source "learning course" automatically: the source `Lesson N` option is matched to the EduLog lesson with sequence N instead of by name, and lesson/progress mapping memory no longer expires when the source adds or renames options.
+- Open the lesson the source form is about when a student has two lessons on one day: the side panel is told the synced report, the mapped class and the class's start time, and picks that lesson instead of the morning one. In the source dialog, 直接回填 is offered only for that lesson's report, and a report from the other lesson asks for confirmation.
+- Fill the source "learning course" automatically: the source `Lesson N` option is matched to the EduLog lesson with sequence N instead of by name.
+- Stop asking to confirm 課程／教材 for every `Lesson N` during sync: the report editor's lesson choice is read as lesson N of the confirmed course, so no per-lesson rule is needed.
+- Load remembered field mappings again: lesson and progress fields were sent with signatures the server rejects (`VALIDATION_FAILED`), which failed the whole batch, so attendance and other remembered rules were not applied and reports stayed as unbound history.
+- Show why a report's field-mapping read failed: the card now has a 「診斷」 section with the error code, the rejected fields and the request ID.
+- Run the roster's makeup decisions for students who are already known in EduLog but have no source student ID. When the student has several enrollments in other classes, the latest is preselected for the teacher to confirm.
+- Bind the source report of a makeup student into the makeup report of this class's lesson, instead of keeping it as enrollment history (migration `2000007`).
 - Make the Realtime container healthy: its health check passed the `Authorization` header with literal backslash-quotes, so curl received a broken header and Realtime answered 403 forever, which stopped the whole stack from starting.
 - Let `db-migrate` upgrade existing databases: it now connects as `supabase_admin` (setting `EDULOG_MIGRATE_USER`), the role that owns their objects. As `postgres` it failed with "must be owner of function".
 - Name the owner and the role to use when migrations cannot alter the objects, and explain what to do when a database is behind the v2.0.0-alpha.12 schema, instead of a bare psql error.

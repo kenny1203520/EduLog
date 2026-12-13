@@ -730,6 +730,27 @@ try {
   assert.deepEqual(await syncRpc('makeup',{job_id:syncJob.id,enrollment_id:missing,date:'2026-11-21'}),{report_id:null,reason:'NO_OCCURRENCE'})
   assert.equal((await syncRpc('makeup',{job_id:syncJob.id,enrollment_id:missing,date:'2026-11-20'})).report_id,marked.id,'an existing report is reused instead of creating a makeup')
   await assert.rejects(syncRpc('preview',{job_id:id(9599),days:[]}),/NOT_FOUND/)
+  // 2000007: a student from another class who joined this lesson as a makeup can have the
+  // source report bound into that makeup report instead of staying as unbound history.
+  await db.exec(readFileSync(new URL('../migrations/2000007_history_makeup_eligible.sql', import.meta.url),'utf8'))
+  const visitorSession=id(9540),visitor=id(9541)
+  await db.exec(`INSERT INTO public.class_sessions(id,name,classroom_id,course_ids,start_time,end_time,user_id,teaching_id) VALUES('${visitorSession}','Morning class','${room}',ARRAY['${course}'::uuid],'07:00','08:00','${actor}','${teaching}');
+    INSERT INTO public.students(id,name,user_id) VALUES('${id(9542)}','補課生','${actor}');
+    INSERT INTO public.enrollments(id,student_id,course_id,class_session_id,classroom_id,start_date,status,user_id) VALUES('${visitor}','${id(9542)}','${course}','${visitorSession}','${room}','2026-01-01','regular','${actor}');`)
+  // The harness roster function predates report-backed makeups; for this check the roster is the
+  // class's own enrollments plus enrollments with a report on the lesson, as the baseline counts them.
+  const harnessRoster=read('1000030_single_lesson_transfers.sql').match(/CREATE OR REPLACE FUNCTION public\.get_effective_occurrence_enrollment_ids[\s\S]*?\$\$;/)[0]
+  await db.exec(`DROP FUNCTION public.get_effective_occurrence_enrollment_ids(uuid);
+    CREATE FUNCTION public.get_effective_occurrence_enrollment_ids(p_occurrence_id uuid) RETURNS TABLE(enrollment_id uuid) LANGUAGE sql STABLE AS $$
+      SELECT e.id FROM public.enrollments e JOIN public.class_occurrences o ON o.class_session_id=e.class_session_id WHERE o.id=p_occurrence_id
+      UNION SELECT r.enrollment_id FROM public.occurrence_reports r WHERE r.class_occurrence_id=p_occurrence_id $$;`)
+  const eligible=async()=>(await db.query('SELECT public.history_occurrence_eligible($1,$2) AS ok',[visitor,syncOccurrence])).rows[0].ok
+  assert.equal(await eligible(),false,'another class lesson is not eligible without a makeup or transfer')
+  // The row create_makeup_report inserts (that function is outside this harness).
+  await db.exec(`INSERT INTO public.occurrence_reports(id,enrollment_id,class_occurrence_id,content) VALUES('${id(9543)}','${visitor}','${syncOccurrence}','')`)
+  assert.equal(await eligible(),true,'the makeup report makes the lesson eligible for history binding')
+  await db.exec(`DROP FUNCTION public.get_effective_occurrence_enrollment_ids(uuid); ${harnessRoster}`)
+  console.log('PASS: 2000007 makeup lessons accept the visiting student history')
   console.log('PASS: 1000190 attendance sync marks only pending missing students, restores system absences, keeps teacher values and skips stale previews')
   await db.exec(`UPDATE public.web_extension_tokens SET revoked_at=now() WHERE id='${token}'`)
   await assert.rejects(rpc('context',{}),/EXTENSION_AUTH_INVALID/)

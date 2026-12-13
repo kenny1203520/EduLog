@@ -118,6 +118,15 @@ export function installWorkspaceBroker(getStatus) {
     if(!manual && memory && (memory.student_id&&memory.student_id!==enrollment.student_id || memory.course_id&&memory.course_id!==enrollment.course_id))return null
     return {enrollmentId,studentId:enrollment.student_id,studentName:enrollment.student_name,courseId:enrollment.course_id,courseName:enrollment.course_name,classSessionId:enrollment.class_session_id,className:enrollment.class_name,userConfirmed:Boolean(manual)}
   }
+  // Which of the day's lessons the source form is about: the synced copy of this source report,
+  // else the EduLog class mapped to this source class, else the class's start time.
+  async function lessonHint(form,bound) {
+    const refs=[{source_kind:'report',source_id:form.reportId},...(form.sourceClassId?[{source_kind:'class_session',source_id:form.sourceClassId}]:[])]
+    let links=[]
+    try{const result=await api({operation:'resolve',body:{source_refs:refs,target_refs:[],memory_refs:[]},binding:{instance:bound.instance,userId:bound.userId}});links=result.error?[]:result.data?.source_links||[]}catch{}
+    const target=kind=>links.find(row=>row.source_kind===kind&&row.valid!==false&&row.target_id)?.target_id||null
+    return {report:target('report'),session:target('class_session'),start:/^\d{2}:\d{2}$/.test(form.sourceStart||'')?form.sourceStart:null}
+  }
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (message?.type === 'get-integration-work-summary' && sender.id === chrome.runtime.id && sender.url === chrome.runtime.getURL('popup/popup.html')) {
       void binding().then(async bound => {
@@ -196,7 +205,7 @@ export function installWorkspaceBroker(getStatus) {
           if(!form.date)fail('請先確認完整上課日期。')
           const base=frontendBase(bound.status.settingsUrl)
           if(!base)fail('EduLog 網址無法確認，請重新連線。')
-          const opened=await preparePanel({sourceTab:tab,base,enrollmentId:target.enrollmentId,date:form.date,formId:form.formId,binding:{instance:bound.instance,userId:bound.userId},label:[target.studentName,target.className,form.date].filter(Boolean).join(' · ')})
+          const opened=await preparePanel({sourceTab:tab,base,enrollmentId:target.enrollmentId,date:form.date,lesson:await lessonHint(form,bound),formId:form.formId,binding:{instance:bound.instance,userId:bound.userId},label:[target.studentName,target.className,form.date].filter(Boolean).join(' · ')})
           return {opened:true,access:opened.access}
         }
         if (operation === 'lookup') {
@@ -209,7 +218,8 @@ export function installWorkspaceBroker(getStatus) {
           if(!form.date){try{const reply=await chrome.tabs.sendMessage(tab.id,{type:'integration-resolve-date',expectedPath:new URL(tab.url).pathname});if(reply?.data?.formId!==form.formId)fail(reply?.error?.message||'來源表單已改變。');form=reply.data}catch(error){dateReadError=error.message}}
           const target=await inlineTarget(form,bound)
           const data=target&&form.date?await call({operation:'reports',query:{summary:'true',enrollment_id:target.enrollmentId,date_from:form.date,date_to:form.date,limit:50,...(bound.status.capabilities?.nearest_report_candidates?{sort:'nearest',anchor_date:form.date}:{})}}):{reports:[]}
-          return {connected:true,form,target,reports:data.reports||[],next_cursor:data.next_cursor||null,settingsUrl:bound.status.settingsUrl,capabilities:bound.status.capabilities,reason:!target?'尚無有效報名對應；可選擇既有學生與報名，或人工選取範本。':!form.date?form.dateInfo?.reason||dateReadError||'請確認完整上課日期。':''}
+          const reports=data.reports||[],lesson=target&&reports.filter(item=>item.occurrence_date===form.date).length>1?await lessonHint(form,bound):{}
+          return {connected:true,form,target,lesson,reports,next_cursor:data.next_cursor||null,settingsUrl:bound.status.settingsUrl,capabilities:bound.status.capabilities,reason:!target?'尚無有效報名對應；可選擇既有學生與報名，或人工選取範本。':!form.date?form.dateInfo?.reason||dateReadError||'請確認完整上課日期。':''}
         }
         if(operation==='candidates'){
           if(bound.status.capabilities?.nearest_report_candidates!==true)fail('目前連線未提供依目標日期排序的候選；請重新檢查連線後再試。','CAPABILITY_UNAVAILABLE')
@@ -245,11 +255,11 @@ export function installWorkspaceBroker(getStatus) {
           if(bound.status.capabilities?.field_mapping_memory!==true)fail('目前連線未提供跨裝置欄位映射記憶；本次核對仍可繼續。','CAPABILITY_UNAVAILABLE')
           const target=await inlineTarget(form,bound)
           if(!target)fail('請先確認有效報名，才能保存課程範圍的映射。')
-          const items=operation==='field-resolve'?form.fields.filter(f=>f.type!=='text'&&!f.internal&&['attendance_status','absence_reason','is_completed','class_participation','classroom_behavior','lesson_id','progress_start','progress_end'].includes(f.key)).map(f=>({field_key:f.key,options_signature:({lesson_id:'lesson-stage-v1',progress_start:'progress-letter-v1',progress_end:'progress-letter-v1'}[f.key]||JSON.stringify(f.options.map(o=>[String(o.value),o.label,Boolean(o.disabled)])))})):message.items
+          const items=operation==='field-resolve'?form.fields.filter(f=>f.type!=='text'&&!f.internal&&['attendance_status','absence_reason','is_completed','class_participation','classroom_behavior','lesson_id','progress_start','progress_end'].includes(f.key)).map(f=>({field_key:f.key,options_signature:JSON.stringify(f.options.map(o=>[String(o.value),o.label,Boolean(o.disabled)]))})):message.items
           if(!Array.isArray(items)||!items.length||items.length>50)fail('欄位映射格式不正確。')
           const safe=items.map(item=>{
             const field=form.fields.find(f=>f.key===item.field_key&&f.type!=='text')
-            const signature=field&&({lesson_id:'lesson-stage-v1',progress_start:'progress-letter-v1',progress_end:'progress-letter-v1'}[field.key]||JSON.stringify(field.options.map(o=>[String(o.value),o.label,Boolean(o.disabled)])))
+            const signature=field&&JSON.stringify(field.options.map(o=>[String(o.value),o.label,Boolean(o.disabled)]))
             if(!field||signature!==item.options_signature||operation==='field-confirm'&&item.action!=='clear'&&(field.disabled||!field.options.some(o=>o.value===item.source_value&&!o.disabled)))fail('原站欄位選項已變更，請重新核對。')
             return {field_key:field.key,options_signature:signature,...(field.key==='lesson_id'?{course_id:target.courseId}:{}),class_session_id:target.classSessionId,...(operation==='field-confirm'?{action:item.action,source_value:item.source_value,canonical_value:item.canonical_value,expected_revision:item.expected_revision}: {})}
           })

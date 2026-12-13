@@ -6,10 +6,8 @@
   // The source report form's absence-reason option values → the codes above.
   const sourceReasons = { busy_schoolwork:'busy_with_schoolwork', school_event:'school_event', family_matter:'family_matter', sick_injured:'sick_or_injured', no_reason:'reason_not_provided', abroad:'travel_abroad', celebration_funeral:'family_ceremony', school_activity:'school_activity', other:'other' }
   const empty = value =>value === '' || value === undefined || value === null
-  // Lesson and progress choices grow and get renamed on the source site; their rules stay valid as long
-  // as the remembered source value still exists, so they use a fixed signature instead of the option list.
-  const STABLE_SIGNATURES = { lesson_id:'lesson-stage-v1', progress_start:'progress-letter-v1', progress_end:'progress-letter-v1' }
-  const signature = field => STABLE_SIGNATURES[field.key] || JSON.stringify((field.options || []).map(o => [String(o.value),o.label,Boolean(o.disabled)]))
+  // The server stores the option list as JSON and checks remembered source values against it.
+  const signature = field => JSON.stringify((field.options || []).map(o => [String(o.value),o.label,Boolean(o.disabled)]))
   // "…Lesson 12" / "L12" → 12; the source's lesson number matches the EduLog lesson sequence.
   const stageNumber = label => { const m = String(label || '').match(/(?:Lesson|L)\s*(\d+)/i); return m ? Number(m[1]) : undefined }
   const sameStage = (option, report) => { const n = stageNumber(option?.label), seq = Number(report.lesson_sequence); return n !== undefined && Number.isInteger(seq) && n === seq }
@@ -105,6 +103,7 @@
   }
   // Keys the server accepts for field mapping memory. Other select fields (e.g. learning_status) are handled separately.
   const MAPPABLE_KEYS = new Set(['attendance_status','absence_reason','is_completed','class_participation','classroom_behavior','lesson_id','progress_start','progress_end'])
-  const mappable = field => Boolean(field) && field.type !== 'text' && !field.internal && MAPPABLE_KEYS.has(field.key)
-  globalThis.edulogFieldMappings = Object.freeze({ empty, signature, mappable, scalar, reportValue, lessonLabel, display, suggest, canonical, equal, attendance, reasons, learningStatus, splitClassNotes, composeClassNotes })
+  // A parsed lesson stage ("Lesson N") maps by sequence and needs no remembered rule.
+  const mappable = field => Boolean(field) && field.type !== 'text' && field.type !== 'stage' && !field.internal && MAPPABLE_KEYS.has(field.key)
+  globalThis.edulogFieldMappings = Object.freeze({ empty, signature, stageNumber, mappable, scalar, reportValue, lessonLabel, display, suggest, canonical, equal, attendance, reasons, learningStatus, splitClassNotes, composeClassNotes })
 })()

@@ -87,7 +87,12 @@ test('reverse fill matches the source lesson by number, independent of names and
  const report={lesson_id:'l12',lesson_name:'第 12 課：海底探險',lesson_sequence:12}
  assert.equal(m.suggest(field,report),'12')
  const renamed={...field,options:[...field.options,{value:'14',label:'新名稱 Lesson 14',disabled:false}].map(o=>({...o,label:o.label.replace('菁英_Python程式開發班','Python 班')}))}
- assert.equal(m.suggest(renamed,report),'12');assert.equal(m.signature(renamed),m.signature(field))
+ assert.equal(m.suggest(renamed,report),'12')
+ // The server only stores option-list signatures: a JSON array of [value,label,disabled] triples.
+ for(const f of [field,renamed,select('progress_start','A',[['A','A']])])assert.ok(JSON.parse(m.signature(f)).every(o=>Array.isArray(o)&&o.length===3&&typeof o[2]==='boolean'))
+ // A parsed "Lesson N" stage maps by sequence, so it is never sent to mapping memory.
+ assert.equal(m.mappable({key:'lesson_id',type:'stage',value:'lesson:6',options:[{value:'lesson:6',label:'Lesson 6',disabled:false}]}),false)
+ assert.equal(m.mappable(field),true)
  assert.equal(m.suggest({...field,options:field.options.slice(0,1)},report),'')
  assert.equal(m.suggest(field,{...report,lesson_sequence:undefined,lesson_name:'x'}),'')
  assert.equal(m.equal({...field,value:'12'},report),true);assert.equal(m.equal({...field,value:'11'},report),false)
