@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { SingleLessonTransferHistoryItem } from '@/services/enrollment/EnrollmentTransferQueryService'
@@ -187,7 +188,7 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
                         <article v-for="item in activeHistory" :key="item.id" class="relative overflow-hidden rounded-2xl border border-brand-200 bg-surface-raised shadow-sm">
                             <div class="absolute inset-y-0 left-0 w-1 bg-brand-500" />
                             <div class="p-4 pl-5 sm:p-5 sm:pl-6">
-                                <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><span class="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-black text-brand-ink">{{ $t('student.transfer_history.active') }}</span><span class="text-xs font-semibold text-ink-muted">{{ $t('student.transfer_history.created_at', { date: formatDateTime(item.created_at) }) }}</span></div>
+                                <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><StatusBadge tone="brand" size="sm">{{ $t('student.transfer_history.active') }}</StatusBadge><span class="text-xs font-semibold text-ink-muted">{{ $t('student.transfer_history.created_at', { date: formatDateTime(item.created_at) }) }}</span></div>
                                 <div class="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch">
                                     <div class="rounded-xl bg-surface p-3"><p class="text-[11px] font-black uppercase tracking-wider text-ink-muted">{{ $t('student.transfer_history.source') }}</p><p class="mt-1 font-bold text-ink">{{ occurrenceTitle(item, 'source') }}</p><p class="mt-1 text-sm text-ink-muted">{{ formatDate(occurrenceDate(item, 'source')) }} · {{ occurrenceTime(item, 'source') }}</p></div>
                                     <div class="flex items-center justify-center text-amber-500"><svg class="h-6 w-6 rotate-90 sm:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14m-5-5 5 5-5 5" /></svg></div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Pagination from '@/components/ui/Pagination.vue'
@@ -255,7 +256,7 @@ onMounted(() => {
                                 <p class="font-bold text-ink">{{ localizedAction(event.action) }}</p>
                                 <p class="mt-0.5 text-xs text-ink-muted">{{ domainLabel(event.domain) }}</p>
                             </td>
-                            <td class="px-3 py-3"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold" :class="event.outcome === 'success' ? 'bg-brand-soft text-brand-ink' : event.outcome === 'denied' ? 'bg-warning-soft text-warning-ink' : 'bg-danger-soft text-danger-ink'">{{ outcomeLabel(event.outcome) }}</span></td>
+                            <td class="px-3 py-3"><StatusBadge size="sm" :tone="event.outcome === 'success' ? 'brand' : event.outcome === 'denied' ? 'warning' : 'danger'">{{ outcomeLabel(event.outcome) }}</StatusBadge></td>
                             <td class="max-w-52 px-3 py-3"><p class="truncate font-medium text-ink">{{ actorName(event.actor_user_id) }}</p><p v-if="actorEmail(event.actor_user_id)" class="truncate text-xs text-ink-muted">{{ actorEmail(event.actor_user_id) }}</p></td>
                             <td class="px-3 py-3"><p class="font-medium text-ink" :title="event.resource || undefined">{{ localizedResource(event.resource) }}</p><p class="mt-0.5 max-w-44 truncate text-xs text-ink-muted">{{ valueOrDash(event.resource_id) }}</p></td>
                             <td class="whitespace-nowrap px-3 py-3 text-xs text-ink-muted">{{ eventDate(event.created_at) }}</td>

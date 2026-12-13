@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RoleService } from '@/services/rbac/RoleService'
@@ -218,7 +219,7 @@ onMounted(loadRoles)
                 <p class="text-xs text-ink-muted">{{ t('rbac.permissions.subtitle', 'Configure local policy and review inherited access.') }}</p>
             </div>
             <div class="flex items-center gap-3">
-                <span v-if="selectedRole?.is_protected" class="rounded-full bg-warning-soft px-3 py-1 text-xs font-bold text-warning-ink">{{ t('rbac.protected_read_only', 'Protected role · read only') }}</span>
+                <StatusBadge v-if="selectedRole?.is_protected" tone="warning" size="sm">{{ t('rbac.protected_read_only', 'Protected role · read only') }}</StatusBadge>
             </div>
         </div>
 

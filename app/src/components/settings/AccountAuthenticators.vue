@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, onMounted, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DATE, useDateFormat } from '@/composables/useDateFormat'
@@ -180,7 +181,7 @@ async function saveRename() {
                 <ul v-if="row.items.length" class="mt-3 space-y-2">
                     <li v-for="factor in row.items" :key="factor.id" class="flex flex-wrap items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm">
                         <span class="min-w-0 flex-1 truncate font-bold text-ink">{{ label(factor) }}</span>
-                        <span v-if="factor.status === 'unverified'" class="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-black text-warning-ink">{{ $t('auth.status_pending') }}</span>
+                        <StatusBadge v-if="factor.status === 'unverified'" tone="warning" size="sm">{{ $t('auth.status_pending') }}</StatusBadge>
                         <button v-if="factor.status === 'unverified'" type="button" :disabled="busy" :class="ui.ghost" @click="resuming = factor">{{ $t('auth.continue_verification') }}</button>
                         <button v-if="factor.status === 'verified'" type="button" :disabled="busy" :class="ui.ghost" :aria-label="$t('auth.rename_named', { name: label(factor) })"
                             @click="startRename('factor', factor.id, label(factor))">{{ $t('auth.rename') }}</button>

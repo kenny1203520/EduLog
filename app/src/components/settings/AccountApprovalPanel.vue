@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { AccountApprovalService, type GrantableRole, type PendingAccount } from '@/services/auth/AccountApprovalService'
@@ -127,7 +128,7 @@ onMounted(load)
         <section class="rounded-3xl border border-line bg-surface-raised p-6 shadow-sm" aria-labelledby="pending-accounts-title" :aria-busy="loading">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h3 id="pending-accounts-title" class="font-black text-ink">{{ t('rbac.account_approval.pending_title') }}</h3>
-                <span class="rounded-full bg-info-soft px-3 py-1 text-sm font-black text-info-ink">{{ t('rbac.account_approval.pending_count', { n: accounts.length }) }}</span>
+                <StatusBadge tone="info" size="md">{{ t('rbac.account_approval.pending_count', { n: accounts.length }) }}</StatusBadge>
             </div>
             <p class="mt-1 text-sm text-ink-muted">{{ t('rbac.account_approval.pending_description') }}</p>
 

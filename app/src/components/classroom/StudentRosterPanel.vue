@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge, { type StatusTone } from '@/components/ui/StatusBadge.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { QuickAttendanceStatus } from './QuickAttendancePanel.vue'
@@ -72,10 +73,10 @@ function progressToneClasses(tone: RosterProgressTone): string {
     return 'border-line bg-surface text-ink-muted'
 }
 
-function enrollmentToneClasses(tone: StudentRosterItem['enrollmentTone']): string {
-    if (tone === 'regular') return 'border-brand-100 bg-brand-soft text-brand-ink'
-    if (tone === 'trial') return 'border-warning-ink/30 bg-warning-soft text-warning-ink'
-    return 'border-line bg-surface text-ink-muted'
+function enrollmentTone(tone: StudentRosterItem['enrollmentTone']): StatusTone {
+    if (tone === 'regular') return 'brand'
+    if (tone === 'trial') return 'warning'
+    return 'neutral'
 }
 
 function attendanceToneClasses(status: QuickAttendanceStatus): string {
@@ -142,18 +143,18 @@ function requestAttendance(item: StudentRosterItem) {
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <h4 class="break-words text-base font-black text-ink sm:text-lg">{{ item.name }}</h4>
-                            <span class="rounded-full border px-2 py-0.5 text-[10px] font-black" :class="enrollmentToneClasses(item.enrollmentTone)">
+                            <StatusBadge :tone="enrollmentTone(item.enrollmentTone)" size="xs" outlined>
                                 {{ item.enrollmentStatus }}
-                            </span>
-                            <span v-if="item.transferInLabel" class="rounded-full border border-info-ink/30 bg-info-soft px-2 py-0.5 text-[10px] font-black text-info-ink">
+                            </StatusBadge>
+                            <StatusBadge v-if="item.transferInLabel" tone="info" size="xs" outlined>
                                 {{ item.transferInLabel }}
-                            </span>
-                            <span v-if="item.classTransferInLabel" class="rounded-full border border-info-ink/30 bg-info-soft px-2 py-0.5 text-[10px] font-black text-info-ink">
+                            </StatusBadge>
+                            <StatusBadge v-if="item.classTransferInLabel" tone="info" size="xs" outlined>
                                 {{ item.classTransferInLabel }}
-                            </span>
-                            <span v-else-if="item.isGuest" class="rounded-full border border-info-ink/30 bg-info-soft px-2 py-0.5 text-[10px] font-black text-info-ink">
+                            </StatusBadge>
+                            <StatusBadge v-else-if="item.isGuest" tone="info" size="xs" outlined>
                                 {{ t('common.rescheduled') }}
-                            </span>
+                            </StatusBadge>
                     </div>
                     <p class="mt-1 line-clamp-2 text-xs font-bold leading-5 text-ink-muted">{{ item.currentCourse }}</p>
                     </div>
@@ -167,10 +168,9 @@ function requestAttendance(item: StudentRosterItem) {
                             {{ item.isSavingAttendance ? t('common.saving') : item.attendanceLabel }}
                         </span>
                     </button>
-                    <span v-if="item.attendanceStatus === 'absent' && item.absenceReasonLabel"
-                        class="mt-2 inline-flex rounded-full border border-danger-ink/30 bg-danger-soft px-2 py-0.5 text-[10px] font-black text-danger-ink">
+                    <StatusBadge v-if="item.attendanceStatus === 'absent' && item.absenceReasonLabel" tone="danger" size="xs" outlined class="mt-2">
                         {{ item.absenceReasonLabel }}
-                    </span>
+                    </StatusBadge>
                 </div>
 
                 <CourseProgressGapHint :lessons="item.progressGaps || []" />
@@ -258,9 +258,9 @@ function requestAttendance(item: StudentRosterItem) {
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <p class="break-words font-black text-ink">{{ item.name }}</p>
-                                        <span class="rounded-full border px-2 py-0.5 text-[9px] font-black" :class="enrollmentToneClasses(item.enrollmentTone)">{{ item.enrollmentStatus }}</span>
-                                        <span v-if="item.transferInLabel" class="rounded-full border border-info-ink/30 bg-info-soft px-2 py-0.5 text-[9px] font-black text-info-ink">{{ item.transferInLabel }}</span>
-                                        <span v-if="item.classTransferInLabel" class="rounded-full border border-info-ink/30 bg-info-soft px-2 py-0.5 text-[9px] font-black text-info-ink">{{ item.classTransferInLabel }}</span>
+                                        <StatusBadge :tone="enrollmentTone(item.enrollmentTone)" size="xs" outlined>{{ item.enrollmentStatus }}</StatusBadge>
+                                        <StatusBadge v-if="item.transferInLabel" tone="info" size="xs" outlined>{{ item.transferInLabel }}</StatusBadge>
+                                        <StatusBadge v-if="item.classTransferInLabel" tone="info" size="xs" outlined>{{ item.classTransferInLabel }}</StatusBadge>
                                     </div>
                                     <p class="mt-1 line-clamp-2 text-xs font-bold leading-5 text-ink-muted">{{ item.currentCourse }}</p>
                                 </div>

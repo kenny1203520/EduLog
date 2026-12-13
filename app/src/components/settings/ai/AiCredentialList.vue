@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
@@ -337,9 +338,9 @@ const statusClass: Record<AiCredentialDTO['status'], string> = {
                                 <span class="font-bold text-ink">{{ model.display_name }}</span>
                                 <span class="ml-1 text-ink-muted">{{ model.model_id }}</span>
                                 <span v-if="!model.enabled" class="ml-2 rounded-full bg-line px-2 py-0.5 text-xs font-bold text-ink-muted" data-testid="model-disabled-badge">{{ t('ai.settings.model_disabled_badge') }}</span>
-                                <span v-if="site && defaultModelId === model.id" class="ml-2 rounded-full bg-brand-muted px-2 py-0.5 text-xs font-bold text-brand-ink">{{ t('ai.settings.default_badge') }}</span>
-                                <span v-if="isUnpriced(model)" class="ml-2 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-bold text-warning-ink">{{ t('ai.settings.unpriced') }}</span>
-                                <span v-else-if="isFree(model)" class="ml-2 rounded-full bg-info-soft px-2 py-0.5 text-xs font-bold text-info-ink">{{ t('ai.settings.free') }}</span>
+                                <StatusBadge v-if="site && defaultModelId === model.id" tone="brand" size="sm" class="ml-2">{{ t('ai.settings.default_badge') }}</StatusBadge>
+                                <StatusBadge v-if="isUnpriced(model)" tone="warning" size="sm" class="ml-2">{{ t('ai.settings.unpriced') }}</StatusBadge>
+                                <StatusBadge v-else-if="isFree(model)" tone="info" size="sm" class="ml-2">{{ t('ai.settings.free') }}</StatusBadge>
                                 <span v-if="model.supports_structured_output === false" class="ml-2 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-bold text-ink-muted" :title="t('ai.settings.compat_mode_hint')">{{ t('ai.settings.compat_mode') }}</span>
                                 <span v-if="site" class="ml-2 text-xs text-ink-muted">{{ t('ai.settings.model_meta', { weight: model.quota_weight, input: model.price_input_per_mtok ?? '—', output: model.price_output_per_mtok ?? '—' }) }}</span>
                             </span>

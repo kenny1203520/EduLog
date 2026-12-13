@@ -56,6 +56,8 @@ The accessibility gate scans every route in light and dark, and `checkThemeSwitc
 
 Status colours have tokens: `success`, `warning`, `info` and `danger`, each as `-soft` (fill) and `-ink` (text, 4.5:1 on its own fill and on the page in both themes), plus `success-line` and `highlight`. Use them instead of `bg-green-50 text-green-700` and the like.
 
+Status pills use `components/ui/StatusBadge.vue` (`tone`: brand, success, info, warning, danger, neutral; `size`: xs, sm, md; `outlined`), so every pill gets the same fill, ink and shape in both themes. Keep the status in the pill's text: colour alone must not carry it.
+
 Raw palette classes (`bg-white`, `bg-red-50`, `text-gray-700`) do not follow the theme, and axe cannot see the result (a white panel with dark text passes contrast on a dark page). Two guards:
 
 - `src/theme/rawPalette.spec.ts` counts them per file against `rawPalette.baseline.json`; a file may not gain any, and the baseline is rewritten (`UPDATE_RAW_PALETTE=1`) as files are migrated, one directory per pull request.

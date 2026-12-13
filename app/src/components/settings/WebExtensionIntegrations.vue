@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -161,7 +162,7 @@ onUnmounted(() => { mounted = false; generation++; controller?.abort(); clearTim
           <li v-for="token in activeTokens" :key="token.id" class="rounded-xl border border-line bg-surface-raised p-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="min-w-0"><h4 class="break-words font-semibold text-ink">{{ name(token) }}</h4><p v-if="device(token)" class="mt-1 text-sm text-ink-muted">{{ device(token) }}</p></div>
-              <span class="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-ink">{{ t('settings.extension.active') }}</span>
+              <StatusBadge tone="brand" size="sm">{{ t('settings.extension.active') }}</StatusBadge>
             </div>
             <p v-if="!token.installation_id" class="mt-2 text-sm text-warning-ink">{{ t('settings.extension.legacy_hint') }}</p>
             <p class="mt-2 text-xs text-ink-muted">{{ t('settings.extension.connection_number', { id: token.id.slice(0, 8) }) }}</p>
