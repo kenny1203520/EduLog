@@ -126,23 +126,23 @@ onUnmounted(() => { mounted = false; generation++; controller?.abort(); clearTim
       <p class="text-xs text-ink-muted">{{ updatedAt ? t('settings.extension.updated', { date: date(updatedAt) }) : '' }}</p>
       <button ref="refreshButton" type="button" class="secondary" :disabled="refreshing || busy" @click="load(true)">{{ t(refreshing ? 'settings.extension.refreshing' : 'settings.extension.refresh') }}</button>
     </div>
-    <div v-if="error" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">{{ error }}</div>
+    <div v-if="error" class="rounded-xl border border-danger-ink/30 bg-danger-soft p-4 text-sm text-danger-ink" role="alert">{{ error }}</div>
     <div v-if="notice" class="rounded-xl border border-brand-200 bg-brand-soft p-4 text-sm text-brand-ink" role="status" aria-live="polite">{{ notice }}</div>
     <p v-if="loading" role="status">{{ t('common.loading') }}</p>
     <template v-else>
-      <p v-if="pairExpired" class="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{{ t('settings.extension.pair_expired') }}</p>
-      <section v-if="pair && !pairExpired" class="rounded-2xl border border-blue-200 bg-blue-50 p-5" aria-labelledby="extension-pair-title">
+      <p v-if="pairExpired" class="rounded-xl bg-warning-soft p-4 text-sm text-warning-ink">{{ t('settings.extension.pair_expired') }}</p>
+      <section v-if="pair && !pairExpired" class="rounded-2xl border border-info-ink/30 bg-info-soft p-5" aria-labelledby="extension-pair-title">
         <h3 id="extension-pair-title" class="font-semibold text-ink">{{ t(pair.status === 'pending' ? 'settings.extension.pair_title' : 'settings.extension.waiting_claim') }}</h3>
         <p class="mt-2 text-sm leading-6 text-ink-muted">{{ t(pair.status === 'pending' ? 'settings.extension.pair_description' : 'settings.extension.approved') }}</p>
         <p v-if="device(pair)" class="mt-2 text-sm text-ink-muted">{{ device(pair) }}</p>
         <template v-if="pair.status === 'pending'">
-        <p class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="note">{{ t('settings.extension.code_warning') }}</p>
+        <p class="mt-3 rounded-xl border border-warning-ink/30 bg-warning-soft p-3 text-sm text-warning-ink" role="note">{{ t('settings.extension.code_warning') }}</p>
         <div v-if="pair.confirmation_code" class="mt-3">
           <p class="text-sm font-medium text-ink">{{ t('settings.extension.code_label') }}</p>
           <p class="pair-code" data-testid="pair-confirmation-code" aria-describedby="extension-pair-code-hint">{{ pair.confirmation_code.slice(0, 3) }} {{ pair.confirmation_code.slice(3) }}</p>
           <p id="extension-pair-code-hint" class="text-xs text-ink-muted">{{ t('settings.extension.code_hint') }}</p>
         </div>
-        <p v-else class="mt-3 text-sm text-red-800" role="alert">{{ t('settings.extension.code_missing') }}</p>
+        <p v-else class="mt-3 text-sm text-danger-ink" role="alert">{{ t('settings.extension.code_missing') }}</p>
         <form v-if="pair.confirmation_code" class="mt-4 space-y-2" @submit.prevent="approve">
           <label for="extension-pair-name" class="block text-sm font-medium">{{ t('settings.extension.name') }}</label>
           <input id="extension-pair-name" v-model="pairName" name="device_name" maxlength="80" required :disabled="busy" aria-describedby="extension-pair-name-hint" />
@@ -163,7 +163,7 @@ onUnmounted(() => { mounted = false; generation++; controller?.abort(); clearTim
               <div class="min-w-0"><h4 class="break-words font-semibold text-ink">{{ name(token) }}</h4><p v-if="device(token)" class="mt-1 text-sm text-ink-muted">{{ device(token) }}</p></div>
               <span class="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-ink">{{ t('settings.extension.active') }}</span>
             </div>
-            <p v-if="!token.installation_id" class="mt-2 text-sm text-amber-800">{{ t('settings.extension.legacy_hint') }}</p>
+            <p v-if="!token.installation_id" class="mt-2 text-sm text-warning-ink">{{ t('settings.extension.legacy_hint') }}</p>
             <p class="mt-2 text-xs text-ink-muted">{{ t('settings.extension.connection_number', { id: token.id.slice(0, 8) }) }}</p>
             <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-muted">
               <p>{{ t('settings.extension.created', { date: date(token.created_at) }) }}</p>

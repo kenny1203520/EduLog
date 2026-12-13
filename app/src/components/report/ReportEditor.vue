@@ -100,7 +100,7 @@
 
             <!-- Delete Button (not in the side panel: too easy to hit by mistake there) -->
             <button v-if="props.reportId && !props.compact" @click="handleDeleteReport" data-testid="report-delete"
-                class="text-sm font-medium text-red-500 hover:text-danger-ink flex items-center gap-1"
+                class="text-sm font-medium text-danger-ink hover:text-danger-ink flex items-center gap-1"
                 :title="$t('report.editor.delete_report')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">

@@ -116,7 +116,7 @@ async function copyToClipboard(text: string) {
 
         <!-- Error State -->
         <div v-if="studentStore.error"
-            class="bg-red-50 text-red-700 p-6 rounded-2xl border border-red-100">
+            class="bg-danger-soft text-danger-ink p-6 rounded-2xl border border-danger-ink/30">
             <div class="flex items-center gap-3">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">

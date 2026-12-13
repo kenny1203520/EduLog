@@ -24,7 +24,7 @@ function download() {
 
 <template>
     <div class="space-y-4">
-        <p role="status" class="rounded-2xl bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900">{{ $t('auth.save_recovery_codes') }}</p>
+        <p role="status" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm font-bold text-warning-ink">{{ $t('auth.save_recovery_codes') }}</p>
         <ul class="grid grid-cols-2 gap-2 rounded-2xl border border-line bg-surface p-4 font-mono text-sm sm:grid-cols-2" :aria-label="$t('auth.factor_recovery_code')">
             <li v-for="code in codes" :key="code" class="rounded-lg bg-surface-raised px-3 py-2 text-center tracking-wider text-ink shadow-sm"><code class="select-all">{{ code }}</code></li>
         </ul>

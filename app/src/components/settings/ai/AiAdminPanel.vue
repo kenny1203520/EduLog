@@ -101,10 +101,10 @@ onMounted(load)
             <!-- General -->
             <section v-if="section === 'general'" class="space-y-5 rounded-3xl border border-line bg-surface-raised p-6 shadow-sm">
                 <ul class="grid gap-2 text-sm sm:grid-cols-2">
-                    <li class="rounded-xl px-4 py-3 font-bold" :class="overview.deidentification_available ? 'bg-brand-soft text-brand-ink' : 'bg-red-50 text-red-800'">
+                    <li class="rounded-xl px-4 py-3 font-bold" :class="overview.deidentification_available ? 'bg-brand-soft text-brand-ink' : 'bg-danger-soft text-danger-ink'">
                         {{ overview.deidentification_available ? t('ai.settings.presidio_ok') : t('ai.settings.presidio_missing') }}
                     </li>
-                    <li class="rounded-xl px-4 py-3 font-bold" :class="overview.secret_storage_available ? 'bg-brand-soft text-brand-ink' : 'bg-red-50 text-red-800'">
+                    <li class="rounded-xl px-4 py-3 font-bold" :class="overview.secret_storage_available ? 'bg-brand-soft text-brand-ink' : 'bg-danger-soft text-danger-ink'">
                         {{ overview.secret_storage_available ? t('ai.settings.secret_ok') : t('ai.settings.storage_unavailable') }}
                     </li>
                 </ul>

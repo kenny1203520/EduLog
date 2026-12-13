@@ -64,8 +64,8 @@ const dotClass = computed(() => ({
 
 const badgeClass = computed(() => ({
     live: 'border-brand-200 bg-brand-soft text-brand-ink',
-    connecting: 'border-sky-200 bg-sky-50 text-sky-800',
-    warning: 'border-amber-200 bg-amber-50 text-amber-900',
+    connecting: 'border-info-ink/30 bg-info-soft text-info-ink',
+    warning: 'border-warning-ink/30 bg-warning-soft text-warning-ink',
     paused: 'border-line bg-surface text-ink-muted'
 }[props.tone]))
 

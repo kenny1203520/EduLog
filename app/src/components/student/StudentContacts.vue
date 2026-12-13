@@ -199,7 +199,7 @@ async function copyToClipboard(text: string) {
                             </svg>
                         </button>
                         <button v-if="canUpdate" @click="confirmDeleteContact(c.id!)"
-                            class="p-1.5 text-ink-muted hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            class="p-1.5 text-ink-muted hover:text-danger-ink hover:bg-danger-soft rounded-lg transition-colors cursor-pointer"
                             :title="$t('common.delete')">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-4 h-4">
@@ -283,7 +283,7 @@ async function copyToClipboard(text: string) {
                                     :placeholder="$t('student.contacts.email')"
                                     class="w-full border-line-strong rounded-xl px-4 py-3 text-base font-bold bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm"
                                     :class="{ 'border-red-500 focus:ring-red-500': contactEmailError }" id="edulog-studentcontacts-149-13872">
-                                <p v-if="contactEmailError" class="text-xs text-red-500 mt-1">{{ contactEmailError }}</p>
+                                <p v-if="contactEmailError" class="text-xs text-danger-ink mt-1">{{ contactEmailError }}</p>
                             </div>
                         </div>
                     </div>

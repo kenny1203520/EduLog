@@ -116,8 +116,8 @@ onMounted(() => load())
             </button>
         </div>
         <div v-else class="flex flex-wrap items-start gap-2 rounded-xl px-3 py-2"
-            :class="unsupportedReason === 'chatgpt_plan' ? 'bg-surface' : 'bg-amber-50'" role="status" aria-live="polite">
-            <div class="min-w-0 flex-1 text-xs leading-5" :class="unsupportedReason === 'chatgpt_plan' ? 'text-ink-muted' : 'text-amber-900'">
+            :class="unsupportedReason === 'chatgpt_plan' ? 'bg-surface' : 'bg-warning-soft'" role="status" aria-live="polite">
+            <div class="min-w-0 flex-1 text-xs leading-5" :class="unsupportedReason === 'chatgpt_plan' ? 'text-ink-muted' : 'text-warning-ink'">
                 <p class="font-bold">{{ reasonText }}</p>
                 <p v-if="unsupportedReason !== 'chatgpt_plan'">{{ t('ai.settings.picker_reason.manual_hint') }}</p>
                 <p v-if="reasonDetail" class="mt-1 break-words font-mono text-[11px] opacity-80">

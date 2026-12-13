@@ -307,7 +307,7 @@ const labelClass = 'mb-1 block text-sm font-bold text-ink-muted'
 
                     <div class="grid gap-4 md:grid-cols-2">
                         <label class="block">
-                            <span :class="labelClass">{{ t('teacher.name_label') }} <span class="text-rose-600" aria-hidden="true">*</span></span>
+                            <span :class="labelClass">{{ t('teacher.name_label') }} <span class="text-danger-ink" aria-hidden="true">*</span></span>
                             <input v-model="form.name" type="text" required maxlength="200" autocomplete="name" :class="inputClass" :placeholder="t('teacher.name_placeholder')" />
                         </label>
                         <template v-if="canEditSensitive">
@@ -367,7 +367,7 @@ const labelClass = 'mb-1 block text-sm font-bold text-ink-muted'
                                     <input v-model="credential.url" type="url" :class="inputClass" />
                                 </label>
                                 <div class="flex gap-2 md:col-span-2 md:justify-end">
-                                    <button type="button" class="min-h-11 rounded-xl border border-rose-200 px-4 text-sm font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-50" :disabled="credentialSaving" @click="deleteCredential(credential)">{{ t('common.delete') }}</button>
+                                    <button type="button" class="min-h-11 rounded-xl border border-danger-ink/30 px-4 text-sm font-bold text-danger-ink hover:bg-danger-soft disabled:opacity-50" :disabled="credentialSaving" @click="deleteCredential(credential)">{{ t('common.delete') }}</button>
                                     <button type="button" class="min-h-11 rounded-xl bg-brand-700 px-4 text-sm font-bold text-white hover:bg-brand-800 disabled:opacity-50" :disabled="credentialSaving" @click="updateCredential(credential)">{{ t('common.save') }}</button>
                                 </div>
                             </div>

@@ -131,7 +131,7 @@ onMounted(async () => {
 <template>
     <div class="space-y-5">
         <p class="text-sm text-ink-muted">{{ t('ai.settings.personal_description') }}</p>
-        <p v-if="!storageAvailable" role="alert" class="rounded-xl bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900">{{ t('ai.settings.storage_unavailable') }}</p>
+        <p v-if="!storageAvailable" role="alert" class="rounded-xl bg-warning-soft px-4 py-3 text-sm font-bold text-warning-ink">{{ t('ai.settings.storage_unavailable') }}</p>
 
         <div v-if="chatgptAvailable" class="rounded-2xl border border-brand-200 bg-brand-soft/50 p-5">
             <h3 class="font-black text-ink">{{ t('ai.settings.chatgpt_title') }}</h3>

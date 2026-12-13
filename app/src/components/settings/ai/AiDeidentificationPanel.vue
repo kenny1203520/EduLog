@@ -32,15 +32,15 @@ const saving = ref(false)
 /** Same colour per kind everywhere; each mark also carries a text label. */
 const KIND_CLASSES: Record<DeidSpanKind, string> = {
     student: 'bg-brand-muted text-brand-ink ring-brand-300',
-    teacher: 'bg-sky-100 text-sky-900 ring-sky-300',
-    school: 'bg-indigo-100 text-indigo-900 ring-indigo-300',
-    person: 'bg-amber-100 text-amber-900 ring-amber-300',
-    location: 'bg-lime-100 text-lime-900 ring-lime-300',
-    organization: 'bg-violet-100 text-violet-900 ring-violet-300',
-    phone: 'bg-rose-100 text-rose-900 ring-rose-300',
+    teacher: 'bg-info-soft text-info-ink ring-info-ink/30',
+    school: 'bg-info-soft text-info-ink ring-info-ink/30',
+    person: 'bg-warning-soft text-warning-ink ring-warning-ink/30',
+    location: 'bg-success-soft text-success-ink ring-success-line',
+    organization: 'bg-info-soft text-info-ink ring-info-ink/30',
+    phone: 'bg-danger-soft text-danger-ink ring-danger-ink/30',
     email: 'bg-pink-100 text-pink-900 ring-pink-300',
-    nationalId: 'bg-red-100 text-red-900 ring-red-300',
-    sensitive: 'bg-orange-100 text-orange-900 ring-orange-300',
+    nationalId: 'bg-danger-soft text-danger-ink ring-danger-ink/30',
+    sensitive: 'bg-warning-soft text-warning-ink ring-warning-ink/30',
 }
 
 /** Python-compatible examples (kept out of the locale files: `{n}` is message syntax there). */
@@ -292,7 +292,7 @@ onMounted(load)
                 <h3 id="deid-status-title" class="text-lg font-black text-ink">{{ t('aiDeid.status.title') }}</h3>
                 <p class="text-sm text-ink-muted">{{ t('aiDeid.intro') }}</p>
                 <p class="rounded-xl px-4 py-3 text-sm font-bold" data-test="deid-connection"
-                    :class="overview.connection === 'ok' ? 'bg-brand-soft text-brand-ink' : 'bg-red-50 text-red-800'">
+                    :class="overview.connection === 'ok' ? 'bg-brand-soft text-brand-ink' : 'bg-danger-soft text-danger-ink'">
                     {{ t(`aiDeid.status.${overview.connection}`) }}
                 </p>
                 <fieldset class="space-y-2">
@@ -359,7 +359,7 @@ onMounted(load)
                                 {{ t('aiDeid.rules.enabled') }}
                             </label>
                             <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-brand-ink hover:bg-brand-soft" @click="openRule(rule)">{{ t('aiDeid.rules.edit') }}</button>
-                            <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-50" :disabled="saving" @click="deleteRule(rule)">{{ t('aiDeid.rules.delete') }}</button>
+                            <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-danger-ink hover:bg-danger-soft disabled:opacity-50" :disabled="saving" @click="deleteRule(rule)">{{ t('aiDeid.rules.delete') }}</button>
                         </div>
                     </li>
                 </ul>
@@ -413,9 +413,9 @@ onMounted(load)
                 </form>
 
                 <div aria-live="polite" class="space-y-3" data-test="deid-test-result">
-                    <p v-if="testError" class="rounded-xl bg-red-50 px-4 py-3 text-sm font-bold text-red-800" role="alert">{{ testError }}</p>
+                    <p v-if="testError" class="rounded-xl bg-danger-soft px-4 py-3 text-sm font-bold text-danger-ink" role="alert">{{ testError }}</p>
                     <template v-if="testResult">
-                        <p v-if="testResult.ignored_exceptions.length" class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                        <p v-if="testResult.ignored_exceptions.length" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-ink">
                             {{ t('aiDeid.test.ignored', { words: testResult.ignored_exceptions.join('、') }) }}
                         </p>
                         <div class="grid gap-3 lg:grid-cols-2">
@@ -470,13 +470,13 @@ onMounted(load)
                         <label v-if="draft.kind === 'deny_list'" class="block text-sm font-bold text-ink-muted">{{ t('aiDeid.form.entries') }}
                             <textarea v-model="draft.entriesText" rows="6" required class="mt-1 w-full rounded-xl border border-line-strong p-3 text-sm" aria-describedby="deid-entries-hint"></textarea>
                             <span id="deid-entries-hint" class="mt-1 block text-xs font-normal text-ink-muted">{{ t('aiDeid.form.entries_hint') }}</span>
-                            <span v-for="message in formErrors.entries ?? []" :key="message" class="mt-1 block text-xs text-red-700" role="alert">{{ message }}</span>
+                            <span v-for="message in formErrors.entries ?? []" :key="message" class="mt-1 block text-xs text-danger-ink" role="alert">{{ message }}</span>
                         </label>
                         <div v-else>
                             <label class="block text-sm font-bold text-ink-muted" for="deid-pattern">{{ t('aiDeid.form.pattern') }}</label>
                             <input id="deid-pattern" v-model="draft.pattern" required maxlength="1000" spellcheck="false" class="mt-1 min-h-11 w-full rounded-xl border px-3 font-mono text-sm"
                                 :class="patternError || formErrors.pattern ? 'border-red-400' : 'border-line-strong'" aria-describedby="deid-pattern-hint deid-pattern-error" :aria-invalid="Boolean(patternError || formErrors.pattern)" />
-                            <p id="deid-pattern-error" aria-live="polite" class="text-xs text-red-700">
+                            <p id="deid-pattern-error" aria-live="polite" class="text-xs text-danger-ink">
                                 <span v-if="patternError" class="mt-1 block">{{ t('aiDeid.form.pattern_invalid', { message: patternError }) }}</span>
                                 <span v-for="message in formErrors.pattern ?? []" :key="message" class="mt-1 block">{{ t('aiDeid.form.pattern_invalid', { message }) }}</span>
                             </p>

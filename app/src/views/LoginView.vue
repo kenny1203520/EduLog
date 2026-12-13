@@ -121,7 +121,7 @@ async function handleLogin() {
 <template>
     <div
         class="relative isolate flex min-h-dvh items-center justify-center overflow-x-hidden overflow-y-auto bg-surface p-4 font-sans text-ink sm:p-6">
-        <div v-if="!isOnline" class="fixed left-3 right-3 top-3 z-30 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm font-bold text-amber-900 sm:left-auto sm:right-5 sm:max-w-md" role="status" aria-live="polite">{{ $t('common.offline_notice') }}</div>
+        <div v-if="!isOnline" class="fixed left-3 right-3 top-3 z-30 rounded-xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-center text-sm font-bold text-warning-ink sm:left-auto sm:right-5 sm:max-w-md" role="status" aria-live="polite">{{ $t('common.offline_notice') }}</div>
         <!-- Static decorative tint behind the card. -->
         <div class="pointer-events-none absolute -left-40 -top-40 -z-10 h-96 w-96 rounded-full bg-brand-soft blur-3xl" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-40 -right-40 -z-10 h-96 w-96 rounded-full bg-accent/10 blur-3xl" aria-hidden="true"></div>

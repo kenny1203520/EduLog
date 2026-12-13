@@ -25,14 +25,14 @@ const statusColor = computed(() => {
 })
 
 const statusBg = computed(() => {
-    if (isFull.value) return 'bg-rose-50'
-    if (percentage.value > 80) return 'bg-amber-50'
+    if (isFull.value) return 'bg-danger-soft'
+    if (percentage.value > 80) return 'bg-warning-soft'
     return 'bg-brand-soft'
 })
 
 const statusText = computed(() => {
-    if (isFull.value) return 'text-rose-700'
-    if (percentage.value > 80) return 'text-amber-700'
+    if (isFull.value) return 'text-danger-ink'
+    if (percentage.value > 80) return 'text-warning-ink'
     return 'text-brand-ink'
 })
 

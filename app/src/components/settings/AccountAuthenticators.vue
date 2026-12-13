@@ -180,7 +180,7 @@ async function saveRename() {
                 <ul v-if="row.items.length" class="mt-3 space-y-2">
                     <li v-for="factor in row.items" :key="factor.id" class="flex flex-wrap items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm">
                         <span class="min-w-0 flex-1 truncate font-bold text-ink">{{ label(factor) }}</span>
-                        <span v-if="factor.status === 'unverified'" class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-800">{{ $t('auth.status_pending') }}</span>
+                        <span v-if="factor.status === 'unverified'" class="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-black text-warning-ink">{{ $t('auth.status_pending') }}</span>
                         <button v-if="factor.status === 'unverified'" type="button" :disabled="busy" :class="ui.ghost" @click="resuming = factor">{{ $t('auth.continue_verification') }}</button>
                         <button v-if="factor.status === 'verified'" type="button" :disabled="busy" :class="ui.ghost" :aria-label="$t('auth.rename_named', { name: label(factor) })"
                             @click="startRename('factor', factor.id, label(factor))">{{ $t('auth.rename') }}</button>
@@ -211,7 +211,7 @@ async function saveRename() {
                     </li>
                 </ul>
                 <p v-if="!canCreatePasskey" class="mt-2 text-sm text-ink-muted">{{ $t('auth.webauthn_unavailable') }}</p>
-                <p v-if="passkeyProblem" role="alert" class="mt-2 text-sm font-bold text-rose-700">{{ $t(`auth.passkey_${passkeyProblem}`) }}</p>
+                <p v-if="passkeyProblem" role="alert" class="mt-2 text-sm font-bold text-danger-ink">{{ $t(`auth.passkey_${passkeyProblem}`) }}</p>
                 <template v-if="canCreatePasskey" #actions>
                     <button type="button" :disabled="busy" :class="passkeys.length ? ui.secondary : ui.primary" @click="addPasskey">{{ $t('auth.add_passkey') }}</button>
                 </template>

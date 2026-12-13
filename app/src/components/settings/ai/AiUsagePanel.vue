@@ -75,7 +75,7 @@ onMounted(() => { void loadUsage(); void loadLog() })
                 </label>
                 <button type="submit" class="min-h-11 rounded-xl bg-brand-700 px-4 text-sm font-black text-white">{{ t('ai.settings.usage_apply') }}</button>
             </form>
-            <p v-if="truncated" class="rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-900">{{ t('ai.settings.usage_truncated') }}</p>
+            <p v-if="truncated" class="rounded-xl bg-warning-soft px-4 py-2 text-sm text-warning-ink">{{ t('ai.settings.usage_truncated') }}</p>
 
             <dl v-if="report" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="rounded-2xl bg-surface p-4"><dt class="text-xs font-bold text-ink-muted">{{ t('ai.settings.usage_generations') }}</dt>
@@ -87,7 +87,7 @@ onMounted(() => { void loadUsage(); void loadLog() })
                 <div class="rounded-2xl bg-surface p-4"><dt class="text-xs font-bold text-ink-muted">{{ t('ai.settings.usage_cost') }}</dt>
                     <dd class="mt-1 text-2xl font-black tabular-nums text-ink">{{ money(report.totals.estCost) }}</dd>
                     <dd class="text-xs text-ink-muted">{{ t('ai.settings.usage_quota_charged', { n: report.totals.quotaCharged }) }}</dd>
-                    <dd v-if="report.totals.unpricedGenerations" class="mt-1 text-xs font-bold text-amber-800">{{ t('ai.settings.usage_unpriced', { n: report.totals.unpricedGenerations }) }}</dd></div>
+                    <dd v-if="report.totals.unpricedGenerations" class="mt-1 text-xs font-bold text-warning-ink">{{ t('ai.settings.usage_unpriced', { n: report.totals.unpricedGenerations }) }}</dd></div>
                 <div class="rounded-2xl bg-surface p-4"><dt class="text-xs font-bold text-ink-muted">{{ t('ai.settings.usage_adoption') }}</dt>
                     <dd class="mt-1 text-2xl font-black tabular-nums text-ink">{{ percent(report.totals.adoptionRate) }}</dd>
                     <dd class="text-xs text-ink-muted">{{ t('ai.settings.usage_similarity', { value: percent(report.totals.avgFinalSimilarity) }) }}</dd></div>
@@ -134,15 +134,15 @@ onMounted(() => { void loadUsage(); void loadLog() })
                             <span class="ml-2 text-ink-muted">{{ formatInstant(row.created_at) }}</span>
                         </span>
                         <span class="flex flex-wrap items-center gap-2 text-xs">
-                            <span class="rounded-full px-2 py-0.5 font-bold" :class="row.status === 'succeeded' ? 'bg-brand-soft text-brand-ink' : row.status === 'failed' ? 'bg-red-50 text-red-800' : row.status === 'running' ? 'bg-sky-50 text-sky-800' : 'bg-surface-muted text-ink-muted'">{{ t(`ai.settings.log_status_${row.status}`) }}</span>
+                            <span class="rounded-full px-2 py-0.5 font-bold" :class="row.status === 'succeeded' ? 'bg-brand-soft text-brand-ink' : row.status === 'failed' ? 'bg-danger-soft text-danger-ink' : row.status === 'running' ? 'bg-info-soft text-info-ink' : 'bg-surface-muted text-ink-muted'">{{ t(`ai.settings.log_status_${row.status}`) }}</span>
                             <span class="text-ink-muted">{{ row.provider }}/{{ row.model_id }}</span>
                             <span class="text-ink-muted">{{ t('ai.settings.log_adoptions', { n: row.adoption_count }) }}</span>
                         </span>
                     </button>
                     <div v-if="expanded === row.id" class="mt-2 space-y-2 rounded-xl bg-surface p-3 text-xs text-ink">
                         <p>{{ t('ai.settings.log_meta', { tin: row.tokens_in ?? '—', tout: row.tokens_out ?? '—', cost: money(row.est_cost), quota: row.quota_charged, ms: row.latency_ms ?? '—', prompt: Object.values(row.prompt_versions).join(', ') }) }}</p>
-                        <p v-if="row.error_code" class="font-bold text-red-700">{{ row.error_code }}</p>
-                        <p v-if="row.error_detail" class="break-words text-red-700">{{ t('ai.panel.provider_reason', { reason: errorDetailText(row) }) }}</p>
+                        <p v-if="row.error_code" class="font-bold text-danger-ink">{{ row.error_code }}</p>
+                        <p v-if="row.error_detail" class="break-words text-danger-ink">{{ t('ai.panel.provider_reason', { reason: errorDetailText(row) }) }}</p>
                         <p v-if="row.options?.output_mode === 'json_text'" class="text-ink-muted">{{ t('ai.settings.log_compat_mode') }}</p>
                         <details class="rounded-lg border border-line bg-surface-raised p-2">
                             <summary class="min-h-11 cursor-pointer content-center font-bold">{{ t('ai.settings.log_input') }}</summary>

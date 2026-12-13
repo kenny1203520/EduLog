@@ -13,7 +13,7 @@
                     <div class="space-y-3">
                         <div class="flex items-center justify-between gap-3">
                             <p class="text-sm font-bold text-ink-muted">{{ variableTitle }}</p>
-                            <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">{{ t('editor.template.variable_count', variableCount, { named: { count: variableCount } }) }}</span>
+                            <span class="rounded-full bg-info-soft px-3 py-1 text-xs font-semibold text-info-ink">{{ t('editor.template.variable_count', variableCount, { named: { count: variableCount } }) }}</span>
                         </div>
                         <slot name="variables" />
                     </div>
@@ -24,10 +24,10 @@
                             :key="field.id"
                             class="grid grid-cols-1 gap-3 lg:grid-cols-2"
                         >
-                            <div class="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 shadow-sm">
+                            <div class="rounded-2xl border border-info-ink/30 bg-info-soft/40 p-4 shadow-sm">
                                 <div class="mb-2 flex items-center justify-between gap-3">
-                                    <p class="block text-sm font-bold text-blue-900">{{ field.label }}</p>
-                                    <span class="rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-blue-700">{{ t('editor.template.editor') }}</span>
+                                    <p class="block text-sm font-bold text-info-ink">{{ field.label }}</p>
+                                    <span class="rounded-full bg-info-soft px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-info-ink">{{ t('editor.template.editor') }}</span>
                                 </div>
                                 <TextEditor
                                     :ref="(el) => setEditorRef(field.id, el)"
@@ -57,10 +57,10 @@
                     </div>
 
                     <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                        <div class="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 shadow-sm">
+                        <div class="rounded-2xl border border-info-ink/30 bg-info-soft/40 p-4 shadow-sm">
                             <div class="mb-2 flex items-center justify-between gap-3">
-                                <p class="block text-sm font-bold text-blue-900">{{ contentTitle }}</p>
-                                <span class="rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-blue-700">{{ t('editor.template.editor') }}</span>
+                                <p class="block text-sm font-bold text-info-ink">{{ contentTitle }}</p>
+                                <span class="rounded-full bg-info-soft px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-info-ink">{{ t('editor.template.editor') }}</span>
                             </div>
                             <TextEditor
                                 :ref="(el) => setEditorRef('template', el)"

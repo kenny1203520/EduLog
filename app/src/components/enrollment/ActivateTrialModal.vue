@@ -190,7 +190,7 @@ async function submitActivateTrial() {
     <AppDialog :open="isOpen" :title="$t('student.activate_trial_modal.title')" :description="$t('student.activate_trial_modal.subtitle')"
         size="lg" :dismissible="!isSubmitting" @close="emit('close')">
         <template #icon>
-            <div class="shrink-0 rounded-2xl bg-blue-50 p-3 text-blue-700">
+            <div class="shrink-0 rounded-2xl bg-info-soft p-3 text-info-ink">
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                 stroke="currentColor" class="w-6 h-6">
                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -237,8 +237,8 @@ async function submitActivateTrial() {
                 </div>
             </div>
 
-            <div class="bg-blue-50 rounded-2xl p-4 border border-blue-100">
-                <p class="text-[10px] font-bold text-blue-800 leading-relaxed uppercase tracking-wider">
+            <div class="bg-info-soft rounded-2xl p-4 border border-info-ink/30">
+                <p class="text-[10px] font-bold text-info-ink leading-relaxed uppercase tracking-wider">
                     {{ $t('student.activate_trial_modal.note') }}
                 </p>
             </div>

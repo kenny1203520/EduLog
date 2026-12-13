@@ -97,7 +97,7 @@
                                         <span class="w-1.5 h-1.5 rounded-full"
                                             :class="version.snapshot.attendance_status === 'present' ? 'bg-brand-500' : 'bg-rose-500'"></span>
                                         <p class="text-xs font-bold"
-                                            :class="version.snapshot.attendance_status === 'present' ? 'text-brand-ink' : 'text-rose-500'">
+                                            :class="version.snapshot.attendance_status === 'present' ? 'text-brand-ink' : 'text-danger-ink'">
                                             {{ version.snapshot.attendance_status === 'present' ?
                                                 $t('report.editor.present') : $t('report.editor.absent') +
                                                 `(${version.snapshot.absence_reason ?

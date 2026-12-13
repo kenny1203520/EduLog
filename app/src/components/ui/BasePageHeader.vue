@@ -24,7 +24,7 @@ defineProps<Props>()
       <div class="absolute inset-0 -top-24 -bottom-24 overflow-hidden -z-10 pointer-events-none">
         <div class="absolute inset-x-0 top-0 h-full bg-gradient-to-br from-brand-soft via-surface-raised to-cyan-50"></div>
         <div class="absolute -right-24 -top-12 h-96 w-96 rounded-full bg-brand-200/20 blur-3xl"></div>
-        <div class="absolute -left-24 top-24 h-72 w-72 rounded-full bg-cyan-200/20 blur-3xl"></div>
+        <div class="absolute -left-24 top-24 h-72 w-72 rounded-full bg-info-soft/20 blur-3xl"></div>
       </div>
     </template>
 

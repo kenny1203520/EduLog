@@ -117,7 +117,7 @@ async function refreshData() {
                                 :credentials="studentStore.currentStudent.credentials || []"
                                 :can-update="studentStore.currentStudent.capabilities.credentials.update" />
                             <section v-if="hiddenSections.length" data-testid="student-restricted-sections"
-                                class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+                                class="rounded-2xl border border-warning-ink/30 bg-warning-soft p-5 text-sm text-warning-ink">
                                 <h2 class="font-bold">{{ $t('student.restricted.title') }}</h2>
                                 <p class="mt-1">{{ $t('student.restricted.description', { sections: hiddenSections.join($t('student.restricted.separator')) }) }}</p>
                                 <dl v-if="!studentStore.currentStudent.capabilities.schools.read && studentStore.currentStudent.currentSchoolSummary" class="mt-4 space-y-1">

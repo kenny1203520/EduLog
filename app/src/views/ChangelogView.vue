@@ -16,8 +16,8 @@ const changelogEntries = computed(() => {
 function getChangeTypeClass(type: string) {
     switch (type.toLowerCase()) {
         case 'added': return 'bg-brand-muted text-brand-ink'
-        case 'changed': return 'bg-blue-100 text-blue-700'
-        case 'fixed': return 'bg-orange-100 text-orange-700'
+        case 'changed': return 'bg-info-soft text-info-ink'
+        case 'fixed': return 'bg-warning-soft text-warning-ink'
         default: return 'bg-surface-muted text-ink-muted'
     }
 }

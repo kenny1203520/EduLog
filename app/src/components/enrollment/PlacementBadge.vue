@@ -15,8 +15,8 @@ const props = withDefaults(defineProps<{
 
 const tone = computed(() => ({
     regular: 'border-brand-200 bg-brand-soft text-brand-ink',
-    makeup_in: 'border-purple-200 bg-purple-50 text-purple-800',
-    retained_after_transfer: 'border-amber-200 bg-amber-50 text-amber-900',
+    makeup_in: 'border-info-ink/30 bg-info-soft text-info-ink',
+    retained_after_transfer: 'border-warning-ink/30 bg-warning-soft text-warning-ink',
     outside: 'border-line bg-surface-muted text-ink-muted',
 }[props.placement]))
 </script>

@@ -43,7 +43,7 @@ async function revoke(id: string) {
     <h3 id="oauth-grants-heading" class="font-semibold">{{ t('oauthServer.grants_title') }}</h3>
     <p v-if="busy" role="status" class="text-sm text-ink-muted">{{ t('oauthServer.loading') }}</p>
     <div v-if="failed">
-      <p role="alert" class="text-sm text-red-700">{{ t('oauthServer.unavailable') }}</p>
+      <p role="alert" class="text-sm text-danger-ink">{{ t('oauthServer.unavailable') }}</p>
       <button type="button" class="btn-base" :disabled="busy" @click="load">{{ t('oauthServer.retry') }}</button>
     </div>
     <p v-if="grants.length === 0 && !failed && !busy" class="text-sm text-ink-muted">{{ t('oauthServer.grants_empty') }}</p>
@@ -57,9 +57,9 @@ async function revoke(id: string) {
         </div>
         <div v-if="confirmRevoke === grant.client.id" class="flex flex-wrap gap-2">
           <button type="button" class="btn-base" :disabled="busy" @click="confirmRevoke = undefined">{{ t('oauthServer.cancel') }}</button>
-          <button type="button" class="btn-base text-red-700" :disabled="busy" @click="revoke(grant.client.id)">{{ t('oauthServer.confirm_revoke') }}</button>
+          <button type="button" class="btn-base text-danger-ink" :disabled="busy" @click="revoke(grant.client.id)">{{ t('oauthServer.confirm_revoke') }}</button>
         </div>
-        <button v-else type="button" class="btn-base text-red-700" :disabled="busy" @click="confirmRevoke = grant.client.id">{{ t('oauthServer.revoke') }}</button>
+        <button v-else type="button" class="btn-base text-danger-ink" :disabled="busy" @click="confirmRevoke = grant.client.id">{{ t('oauthServer.revoke') }}</button>
       </li>
     </ul>
   </section>
