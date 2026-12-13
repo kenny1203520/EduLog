@@ -105,6 +105,14 @@
         "zh-TW": "繁體中文",
         "en": "英文"
     },
+    "theme": "主題",
+    "theme_hint": "選擇亮色或暗色外觀，或跟隨你的裝置設定。",
+    "themes": {
+        "auto": "自動",
+        "light": "亮色",
+        "dark": "暗色"
+    },
+    "theme_auto_hint": "跟隨裝置設定",
     "time_zone": "時區",
     "display_time_zone": "顯示時區",
     "languages": {

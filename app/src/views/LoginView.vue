@@ -6,6 +6,7 @@ import { useRoute } from 'vue-router'
 import { getSafePostLoginTarget } from '@/router/authRedirect'
 import { useI18n } from 'vue-i18n'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
+import ThemeSwitcher from '@/components/ui/ThemeSwitcher.vue'
 import PasswordInput from '@/components/ui/PasswordInput.vue'
 import { authService } from '@/services/auth/AuthService'
 import { providerLabel } from '@/utils/oauthProviders'
@@ -118,7 +119,7 @@ async function handleLogin() {
 
 
 <template>
-    <div data-theme="auto"
+    <div
         class="relative isolate flex min-h-dvh items-center justify-center overflow-x-hidden overflow-y-auto bg-surface p-4 font-sans text-ink sm:p-6">
         <div v-if="!isOnline" class="fixed left-3 right-3 top-3 z-30 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm font-bold text-amber-900 sm:left-auto sm:right-5 sm:max-w-md" role="status" aria-live="polite">{{ $t('common.offline_notice') }}</div>
         <!-- Static decorative tint behind the card. -->
@@ -131,8 +132,9 @@ async function handleLogin() {
                 class="mb-6 flex h-20 w-20 items-center justify-center overflow-hidden rounded-[1.75rem] border border-line bg-surface-raised shadow-lg transition-shadow duration-200 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-ink">
                 <img src="/pwa-192x192.png" :alt="$t('site.home_link')" width="80" height="80" class="h-full w-full object-cover" />
             </router-link>
-            <div class="mb-6">
+            <div class="mb-6 flex items-center gap-2">
                 <LanguageSwitcher align="left" />
+                <ThemeSwitcher variant="button" />
             </div>
 
             <h1 class="mb-2 text-center text-4xl font-extrabold tracking-tight text-balance">{{ $t('auth.login_title') }}</h1>

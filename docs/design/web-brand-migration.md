@@ -6,7 +6,7 @@ The public pages (Landing, Login, the legal pages, 404) and three shared compone
 
 All tokens live in `app/src/style.css` under `@theme`. Use the semantic tokens first, and the brand scale only for decoration.
 
-| Token | Use for | Light | Dark (`[data-theme="auto"]` only) |
+| Token | Use for | Light | Dark (`data-theme="dark"`, or `auto` on a dark system) |
 | --- | --- | --- | --- |
 | `surface` | page background | #F7FAF9 | #0B1615 |
 | `surface-raised` | cards, dialogs | #FFFFFF | #13211F |
@@ -45,7 +45,14 @@ Migrate one directory per pull request so each review stays small.
 
 ## Dark mode for the whole app
 
-Dark values apply where `data-theme="auto"` is set. `app/index.html` puts it on `<html>`, so every page follows the OS color scheme, and the `color-scheme` meta tag lets the browser paint the first frame in that scheme before any script runs (no light flash on a dark system). The accessibility gate scans every route in light and dark.
+The visitor picks the theme: light, dark or auto (follow the device). It is `<html data-theme>`; `app/index.html` starts it at `auto`, so every page follows the OS color scheme, and the `color-scheme` meta tag lets the browser paint the first frame in that scheme before any script runs (no light flash on a dark system). Do not set `data-theme` on inner elements: it would override the visitor's choice.
+
+- **Control:** `ThemeSwitcher.vue`. The three-option radio group is in Settings and the sidebar; a single button that steps light, dark, auto is in the site header and on the login page.
+- **Storage:** key `theme` in functional storage (`consent/storageRegistry.ts`), so it follows the visitor's cookie choice. `useThemeStore` applies it and follows changes from other tabs.
+- **First paint:** `app/public/theme-init.js` restores a pinned theme before the page paints. It is an external file because the CSP allows scripts from `'self'` only; `theme.contract.spec.ts` keeps it in step with `applyTheme()`.
+- **CSS:** the dark values are written twice in `style.css` (`auto` on a dark system, and pinned `dark`); the contract spec checks that the two lists are identical.
+
+The accessibility gate scans every route in light and dark, and `checkThemeSwitch` checks that a pinned theme beats the system and that the button repaints the page.
 
 Still raw: status hues (`red`, `rose`, `amber`, `blue`, `indigo`, `sky`, `purple`). Self-contained chips (`bg-amber-50 text-amber-700`) stay readable in dark mode, but status text placed straight on a surface is below 4.5:1 there. Move those to tokens next.
 

@@ -7,7 +7,7 @@ const auth = useAuthStore()
 </script>
 
 <template>
-    <div data-theme="auto" class="flex min-h-dvh flex-col bg-surface font-sans text-ink">
+    <div class="flex min-h-dvh flex-col bg-surface font-sans text-ink">
         <a href="#main-title" class="skip-link visually-hidden">{{ $t('site.skip_to_content') }}</a>
         <SiteHeader />
 

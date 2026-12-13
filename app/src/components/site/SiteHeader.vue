@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
+import ThemeSwitcher from '@/components/ui/ThemeSwitcher.vue'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useAccountIdentity } from '@/composables/useAccountIdentity'
 
@@ -104,6 +105,7 @@ onBeforeUnmount(() => observer?.disconnect())
             </nav>
 
             <div class="flex shrink-0 items-center gap-2 sm:gap-3" :class="sections.length ? '' : 'ms-auto'">
+                <ThemeSwitcher variant="button" />
                 <LanguageSwitcher align="right" />
                 <router-link v-if="auth.isAuthenticated" :to="{ name: 'dashboard' }"
                     :aria-label="$t('site.open_app_as', { name: accountDisplayName })"

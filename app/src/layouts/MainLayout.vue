@@ -5,6 +5,7 @@ import { useCapabilityStore } from '@/stores/useCapabilityStore'
 import { useRoute, useRouter } from 'vue-router'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
+import ThemeSwitcher from '@/components/ui/ThemeSwitcher.vue'
 import { useFeedback } from '@/composables/useFeedback'
 import { useAccountIdentity } from '@/composables/useAccountIdentity'
 import { inExtensionPanel } from '@/composables/useExtensionPanel'
@@ -206,6 +207,9 @@ async function handleLogout() {
             <!-- Language Switcher in Sidebar -->
             <div class="px-6 py-2">
                 <LanguageSwitcher full-width label-on-mobile align="left" />
+            </div>
+            <div class="px-6 py-2">
+                <ThemeSwitcher full-width />
             </div>
 
             <!-- Font Size Switcher in Sidebar -->

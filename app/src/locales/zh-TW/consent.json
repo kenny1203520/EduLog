@@ -63,7 +63,7 @@
       "lifetime": "直到報告儲存，最長 7 天。"
     },
     "display_preferences": {
-      "purpose": "記住你的語言、字體大小與編輯器設定。",
+      "purpose": "記住你的語言、色彩主題、字體大小與編輯器設定。",
       "lifetime": "直到你清除本站資料或關閉偏好設定。"
     },
     "time_zone": {

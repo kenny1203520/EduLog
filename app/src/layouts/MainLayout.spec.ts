@@ -18,7 +18,7 @@ vi.mock('/pwa-192x192.png', () => ({ default: '/pwa-192x192.png' }))
 import MainLayout from './MainLayout.vue'
 
 function render() {
-  return mount(MainLayout, { global: { mocks: { $t: (key: string) => key }, stubs: { 'router-view': { template: '<div data-testid="content" />' }, 'router-link': { template: '<a><slot /></a>' }, LanguageSwitcher: true } } })
+  return mount(MainLayout, { global: { mocks: { $t: (key: string) => key }, stubs: { 'router-view': { template: '<div data-testid="content" />' }, 'router-link': { template: '<a><slot /></a>' }, LanguageSwitcher: true, ThemeSwitcher: true } } })
 }
 
 describe('MainLayout', () => {

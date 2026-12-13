@@ -105,6 +105,14 @@
         "zh-TW": "Traditional Chinese",
         "en": "English"
     },
+    "theme": "Theme",
+    "theme_hint": "Choose a light or dark appearance, or follow your device.",
+    "themes": {
+        "auto": "Auto",
+        "light": "Light",
+        "dark": "Dark"
+    },
+    "theme_auto_hint": "Follows your device setting",
     "time_zone": "Time Zone",
     "display_time_zone": "Display Time Zone",
     "languages": {
