@@ -44,13 +44,15 @@ export const panelFailed = (tabId, message) => chrome.storage.session.set({ [pan
 // Records the fill channel for this source form (replacing the tab's previous one) and gives the
 // panel the editor address. Without access to the web app origin the framed app cannot use its
 // sign-in, so the panel asks for that permission first.
-export async function preparePanel({ sourceTab, base, enrollmentId, date, formId, binding, label }) {
+export async function preparePanel({ sourceTab, base, enrollmentId, date, lesson = {}, formId, binding, label }) {
   const stored = await channels()
   const previous = Object.entries(stored).find(([, entry]) => entry.sourceTabId === sourceTab.id)
   const id = hex(16)
   const url = new URL(`${base}/dashboard/reports/${encodeURIComponent(enrollmentId)}`)
   url.searchParams.set('date', date)
   url.searchParams.set('source_fill', id)
+  // A student can have two lessons on one day; these tell the editor which one the source form is.
+  for (const key of ['report', 'session', 'start']) if (lesson[key]) url.searchParams.set(key, lesson[key])
   if (previous) delete stored[previous[0]]
   stored[id] = { sourceTabId: sourceTab.id, sourcePath: new URL(sourceTab.url).pathname, formId, enrollmentId, date, instance: binding.instance, userId: binding.userId, at: Date.now() }
   const kept = Object.entries(stored).sort((a, b) => b[1].at - a[1].at).slice(0, MAX_CHANNELS)

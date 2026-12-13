@@ -111,7 +111,8 @@ export function attachImportFields(parent, record, hooks) {
           const message = make('p', field.disabled ? '原站連動停用，目前不適用；不匯入此欄位。' : '選擇只適用於本份報告；確認記憶後才會跨裝置沿用。')
           row.append(label, message); controls.append(row)
           select.addEventListener('change', () => { if (!current()) return; const target=live();if (select.value === '') delete target.fieldChoices.fields[field.key]; else target.fieldChoices.fields[field.key] = { value: JSON.parse(select.value), sourceValue: field.value, signature: globalThis.edulogFieldMappings.signature(field) }; hooks.changed() })
-          globalThis.edulogFieldMappingUI.attach(row, field, value === undefined ? {} : { [field.key]: value }, live().fieldRules || [], {
+          // A parsed "Lesson N" maps by lesson sequence; there is no source option to remember.
+          if (field.type !== 'stage') globalThis.edulogFieldMappingUI.attach(row, field, value === undefined ? {} : { [field.key]: value }, live().fieldRules || [], {
             enabled: hooks.capable(), sourceValue: field.value, lessons: hooks.lessons().filter(l => l.course_id === courseId), isCurrent: current,
             scopeLabel: field.key==='lesson_id'?(hooks.courseName?.(courseId)||'此課程'):'所有學生與報告',
             confirm: item => hooks.api('field-confirm', { source_origin: 'https://corp.orangeapple.co', adapter_version: 'orange-apple-v1', items: [{ ...item, ...(field.key==='lesson_id'?{course_id:courseId}:{}) }] }),
@@ -120,7 +121,13 @@ export function attachImportFields(parent, record, hooks) {
         }
       }
       editor.replaceChildren(query, more); build(); status.textContent = '已讀取映射；請核對未知選項。教材候選按需查詢。'
-    } catch (e) { if (current()) status.textContent = `讀取未完成：${e.message}` }
+    } catch (e) {
+      if (!current()) return
+      status.textContent = `讀取未完成：${e.message}`
+      // The card's own catch is where the server detail would otherwise be lost.
+      const lines = [e.code, ...Object.entries(e.fields || {}).map(([key, value]) => `${key}：${[value].flat().join('；')}`), e.requestId && `請求編號：${e.requestId}`].filter(Boolean)
+      if (lines.length) { const diagnosis = make('details'), pre = make('pre', lines.join('\n')); diagnosis.className = 'field-review-diagnostic'; diagnosis.append(make('summary', '診斷'), pre); status.append(diagnosis) }
+    }
     finally { busy = false; if (load.isConnected) { load.disabled = false; load.textContent = '重新核對欄位映射' } }
   })
 }

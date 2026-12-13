@@ -678,6 +678,15 @@ const requestedDate = computed(() => {
     return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null
 })
 const requestedDateMissing = ref(false)
+// Which of the day's lessons the source form is (a student can have two on one day).
+const queryText = (key: string, pattern: RegExp) => {
+    const value = Array.isArray(route.query[key]) ? route.query[key][0] : route.query[key]
+    return typeof value === 'string' && pattern.test(value) ? value : null
+}
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const requestedReportId = computed(() => queryText('report', UUID_PATTERN))
+const requestedSessionId = computed(() => queryText('session', UUID_PATTERN))
+const requestedStartTime = computed(() => queryText('start', /^\d{2}:\d{2}$/))
 const sourceFill = useSourceFill(computed(() => sourceFillChannel(route.query.source_fill)))
 const sourceFillAvailable = computed(() => Boolean(sourceFillChannel(route.query.source_fill)) && sourceFill.bridgeReady.value)
 // In the extension side panel the page shows only the lesson switcher and the editor, and opens
@@ -1320,6 +1329,7 @@ async function loadOccurrences() {
             // Collect all session IDs: Current + Historical
             // This ensures we see schedule gaps for previous classes too (if reports exist)
             const relevantSessionIds = new Set<string>([enrollment.classSessionId])
+            if (requestedSessionId.value) relevantSessionIds.add(requestedSessionId.value)
             historicalOccurrences.forEach(occ => {
                 if (occ.classSessionId) relevantSessionIds.add(occ.classSessionId)
             })
@@ -1459,6 +1469,9 @@ async function loadOccurrences() {
                 reportOccurrenceIds: new Set(allReports.value.map(r => r.class_occurrence_id).filter(Boolean)),
                 transferTargetIds: new Set(effectiveTransferTargets.value.filter(t => t.is_effective_target).map(t => t.target_occurrence_id)),
                 currentSessionId: enrollment.classSessionId,
+                requestedOccurrenceId: allReports.value.find(r => r.id === requestedReportId.value)?.class_occurrence_id ?? null,
+                requestedSessionId: requestedSessionId.value,
+                requestedStartTime: requestedStartTime.value,
                 formatDate: DateUtils.formatLocalDate,
             })
             : undefined

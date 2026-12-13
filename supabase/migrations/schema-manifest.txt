@@ -2402,7 +2402,7 @@ routine public.has_api_permission(uuid,text,uuid,uuid) kind=f volatility=s secur
 routine public.has_system_permission(uuid,text) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=010690d2ce3d67db8478c6aaf61137b6
 routine public.has_teaching_permission(uuid,text,uuid,uuid,uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=3f939c4d07bcf48326f7624325939561
 routine public.has_teaching_permission_any_scope(uuid,text) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=084aeccc48bfd75ed141de27507fb2f7
-routine public.history_occurrence_eligible(uuid,uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=a8ef3dd6a18da5fd412a606194b83356
+routine public.history_occurrence_eligible(uuid,uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=d344daa5c67ebb022ca076821a91be54
 routine public.is_current_teacher_profile(uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=5a98d7667364935417be9b7c10c40bef
 routine public.koding_comparison_candidates() kind=f volatility=s security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=adb09e08c028dd5419ca9401ed1ccb38
 routine public.list_account_approver_emails() kind=f volatility=s security_definer=t leakproof=f strict=f returns=TABLE(email text) config=search_path=pg_catalog, public body=0511ee623b4afdcc368177578ba30193
