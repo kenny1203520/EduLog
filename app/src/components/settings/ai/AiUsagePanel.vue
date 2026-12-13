@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Pagination from '@/components/ui/Pagination.vue'
@@ -134,7 +135,7 @@ onMounted(() => { void loadUsage(); void loadLog() })
                             <span class="ml-2 text-ink-muted">{{ formatInstant(row.created_at) }}</span>
                         </span>
                         <span class="flex flex-wrap items-center gap-2 text-xs">
-                            <span class="rounded-full px-2 py-0.5 font-bold" :class="row.status === 'succeeded' ? 'bg-brand-soft text-brand-ink' : row.status === 'failed' ? 'bg-danger-soft text-danger-ink' : row.status === 'running' ? 'bg-info-soft text-info-ink' : 'bg-surface-muted text-ink-muted'">{{ t(`ai.settings.log_status_${row.status}`) }}</span>
+                            <StatusBadge :tone="row.status === 'succeeded' ? 'brand' : row.status === 'failed' ? 'danger' : row.status === 'running' ? 'info' : 'neutral'">{{ t(`ai.settings.log_status_${row.status}`) }}</StatusBadge>
                             <span class="text-ink-muted">{{ row.provider }}/{{ row.model_id }}</span>
                             <span class="text-ink-muted">{{ t('ai.settings.log_adoptions', { n: row.adoption_count }) }}</span>
                         </span>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import RichTextViewer from '@/components/text-editor/RichTextViewer.vue'
@@ -48,9 +49,9 @@ const hasBio = computed(() => Boolean(props.teacher.bio_document || props.teache
                 <h2 id="teacher-detail-name" class="truncate text-lg font-black text-ink">{{ teacher.name }}</h2>
                 <div class="mt-1 flex flex-wrap gap-1.5">
                     <span v-if="archived" class="rounded-full bg-surface-muted px-2 py-0.5 text-xs font-bold text-ink-muted">{{ t('teacher.directory.archived_badge') }}</span>
-                    <span class="rounded-full px-2 py-0.5 text-xs font-bold" :class="teacher.user_id ? 'bg-brand-soft text-brand-ink' : 'bg-warning-soft text-warning-ink'">
+                    <StatusBadge size="sm" :tone="teacher.user_id ? 'brand' : 'warning'">
                         {{ teacher.user_id ? t('teacher.directory.linked') : t('teacher.directory.unlinked') }}
-                    </span>
+                    </StatusBadge>
                 </div>
             </div>
             <button type="button" class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600 lg:flex"

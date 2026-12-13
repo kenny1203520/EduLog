@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { confirmAction } from '@/composables/useConfirm'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -316,7 +317,7 @@ watch(assignmentPageSize, () => { assignmentPage.value = 1; void loadAssignments
                 <section v-if="selectedUser" class="mt-4 rounded-2xl border border-brand-100 bg-brand-soft/50 p-4" :aria-busy="saving">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0"><h4 class="font-black text-ink">{{ selectedUser.display_name?.trim() || selectedUser.email }}</h4><p class="text-sm text-ink-muted">{{ selectedUser.email }}</p></div>
-                        <span class="rounded-full px-3 py-1 text-sm font-black" :class="currentStatus === 'disabled' ? 'bg-danger-soft text-danger-ink' : 'bg-brand-muted text-brand-ink'">{{ t('rbac.system_ui.current_status') }}: {{ t(`rbac.system_ui.${currentStatus}`) }}</span>
+                        <StatusBadge size="md" :tone="currentStatus === 'disabled' ? 'danger' : 'brand'">{{ t('rbac.system_ui.current_status') }}: {{ t(`rbac.system_ui.${currentStatus}`) }}</StatusBadge>
                     </div>
                     <div v-if="currentStatus === 'disabled'" class="mt-3 grid gap-2 rounded-xl bg-surface-raised/80 p-3 text-sm sm:grid-cols-2">
                         <p><span class="font-bold text-ink-muted">{{ t('rbac.system_ui.disabled_at') }}: </span>{{ DateUtils.displayDate(selectedUser.disabled_at ?? undefined, preferences.locale, preferences.timeZone) }}</p>

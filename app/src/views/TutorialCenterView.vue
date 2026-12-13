@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BasePageHeader from '@/components/ui/BasePageHeader.vue'
@@ -57,7 +58,7 @@ onMounted(() => {
                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
                 {{ t('tour.center.status_done') }}
               </span>
-              <span v-else-if="tutorial.statusOf(lesson.id) === 'started'" class="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-bold text-warning-ink">{{ t('tour.center.status_started') }}</span>
+              <StatusBadge v-else-if="tutorial.statusOf(lesson.id) === 'started'" tone="warning" size="sm">{{ t('tour.center.status_started') }}</StatusBadge>
             </div>
             <p class="mt-1 text-sm text-ink-muted">{{ t(lesson.summaryKey) }}</p>
             <p class="mt-1 text-xs tabular-nums text-ink-muted">{{ t('tour.center.meta', { minutes: lesson.minutes, steps: lesson.steps.length }) }}</p>

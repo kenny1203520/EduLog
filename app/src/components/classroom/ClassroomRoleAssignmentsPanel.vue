@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { useFeedback } from '@/composables/useFeedback'
 import { confirmAction } from '@/composables/useConfirm'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -335,7 +336,7 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer) })
                             <p v-if="assignment.user?.email && assignment.user?.display_name" class="truncate text-xs text-ink-muted">{{ assignment.user.email }}</p>
                             <div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
                                 <span class="rounded-full bg-surface-muted px-2.5 py-1 font-bold text-ink-muted">{{ assignmentRoleLabel(assignment) }}</span>
-                                <span class="rounded-full px-2.5 py-1 font-bold" :class="assignmentStatus(assignment) === 'active' ? 'bg-brand-soft text-brand-ink' : assignmentStatus(assignment) === 'scheduled' ? 'bg-info-soft text-info-ink' : 'bg-surface-muted text-ink-muted'">{{ statusLabel(assignmentStatus(assignment)) }}</span>
+                                <StatusBadge :tone="assignmentStatus(assignment) === 'active' ? 'brand' : assignmentStatus(assignment) === 'scheduled' ? 'info' : 'neutral'">{{ statusLabel(assignmentStatus(assignment)) }}</StatusBadge>
                             </div>
                             <p class="mt-1 text-xs text-ink-muted">{{ t('classroom.role_assignments.validity', { from: formatDate(assignment.effective_from), to: assignment.effective_to ? formatDate(assignment.effective_to) : t('classroom.role_assignments.no_end_date') }) }}</p>
                         </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { confirmAction } from '@/composables/useConfirm'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -341,7 +342,7 @@ onMounted(load)
             <section class="rounded-2xl border border-brand-100 bg-brand-soft/50 p-4 sm:p-5" :aria-busy="rootLoading">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h4 class="font-black text-ink">{{ t('rbac.platform_teaching_assignments.root_title') }}</h4>
-                    <span class="rounded-full bg-brand-muted px-3 py-1 text-xs font-bold text-brand-ink">{{ t('rbac.platform_teaching_assignments.root_badge') }}</span>
+                    <StatusBadge tone="brand" size="sm">{{ t('rbac.platform_teaching_assignments.root_badge') }}</StatusBadge>
                 </div>
                 <p class="mt-1 text-sm text-ink-muted">{{ t('rbac.platform_teaching_assignments.root_hint') }}</p>
                 <div v-if="rootCanManage" class="mt-4 grid gap-3 lg:grid-cols-[minmax(12rem,1fr)_minmax(12rem,1fr)_auto]">

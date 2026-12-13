@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { useI18n } from 'vue-i18n'
 import { roleDisplayName } from '@/utils/roleDisplay'
 import type { TeacherAttendanceRow } from '@/composables/session/useOccurrenceTeachers'
@@ -39,9 +40,9 @@ function requestAttendanceChange(teacherId: string | undefined, current: string,
                 </p>
                 <p v-if="isHoliday" class="mt-3 text-sm font-bold text-ink-muted">{{ $t('holiday.kind_closure') }}</p>
                 <div v-else class="mt-3 flex flex-wrap gap-2 text-[11px] font-bold">
-                    <span class="rounded-full bg-brand-soft px-3 py-1 text-brand-ink">{{ $t('classroom.teacher_attendance_present_count', { count: counts.present }) }}</span>
-                    <span class="rounded-full bg-danger-soft px-3 py-1 text-danger-ink">{{ $t('classroom.teacher_attendance_absent_count', { count: counts.absent }) }}</span>
-                    <span v-if="counts.onLeave" class="rounded-full bg-warning-soft px-3 py-1 text-warning-ink">{{ $t('classroom.teacher_attendance_leave_count', { count: counts.onLeave }) }}</span>
+                    <StatusBadge tone="brand">{{ $t('classroom.teacher_attendance_present_count', { count: counts.present }) }}</StatusBadge>
+                    <StatusBadge tone="danger">{{ $t('classroom.teacher_attendance_absent_count', { count: counts.absent }) }}</StatusBadge>
+                    <StatusBadge v-if="counts.onLeave" tone="warning">{{ $t('classroom.teacher_attendance_leave_count', { count: counts.onLeave }) }}</StatusBadge>
                 </div>
             </div>
 

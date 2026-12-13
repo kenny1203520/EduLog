@@ -13,7 +13,7 @@
                     <div class="space-y-3">
                         <div class="flex items-center justify-between gap-3">
                             <p class="text-sm font-bold text-ink-muted">{{ variableTitle }}</p>
-                            <span class="rounded-full bg-info-soft px-3 py-1 text-xs font-semibold text-info-ink">{{ t('editor.template.variable_count', variableCount, { named: { count: variableCount } }) }}</span>
+                            <StatusBadge tone="info" size="sm">{{ t('editor.template.variable_count', variableCount, { named: { count: variableCount } }) }}</StatusBadge>
                         </div>
                         <slot name="variables" />
                     </div>
@@ -27,7 +27,7 @@
                             <div class="rounded-2xl border border-info-ink/30 bg-info-soft/40 p-4 shadow-sm">
                                 <div class="mb-2 flex items-center justify-between gap-3">
                                     <p class="block text-sm font-bold text-info-ink">{{ field.label }}</p>
-                                    <span class="rounded-full bg-info-soft px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-info-ink">{{ t('editor.template.editor') }}</span>
+                                    <StatusBadge tone="info" size="sm" class="uppercase tracking-wide">{{ t('editor.template.editor') }}</StatusBadge>
                                 </div>
                                 <TextEditor
                                     :ref="(el) => setEditorRef(field.id, el)"
@@ -45,7 +45,7 @@
                                 <div class="mb-3 shrink-0">
                                     <div class="mb-1 flex items-center justify-between gap-3">
                                         <p class="text-sm font-bold text-brand-ink">{{ field.label }}</p>
-                                        <span class="rounded-full bg-brand-muted px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-ink">{{ t('editor.template.preview') }}</span>
+                                        <StatusBadge tone="brand" size="sm" class="uppercase tracking-wide">{{ t('editor.template.preview') }}</StatusBadge>
                                     </div>
                                     <p class="text-xs text-brand-ink/80">{{ previewHint }}</p>
                                 </div>
@@ -60,7 +60,7 @@
                         <div class="rounded-2xl border border-info-ink/30 bg-info-soft/40 p-4 shadow-sm">
                             <div class="mb-2 flex items-center justify-between gap-3">
                                 <p class="block text-sm font-bold text-info-ink">{{ contentTitle }}</p>
-                                <span class="rounded-full bg-info-soft px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-info-ink">{{ t('editor.template.editor') }}</span>
+                                <StatusBadge tone="info" size="sm" class="uppercase tracking-wide">{{ t('editor.template.editor') }}</StatusBadge>
                             </div>
                             <TextEditor
                                 :ref="(el) => setEditorRef('template', el)"
@@ -78,7 +78,7 @@
                             <div class="mb-3 shrink-0">
                                 <div class="mb-1 flex items-center justify-between gap-3">
                                     <p class="text-sm font-bold text-brand-ink">{{ previewTitle }}</p>
-                                    <span class="rounded-full bg-brand-muted px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-ink">{{ t('editor.template.preview') }}</span>
+                                    <StatusBadge tone="brand" size="sm" class="uppercase tracking-wide">{{ t('editor.template.preview') }}</StatusBadge>
                                 </div>
                                 <p class="text-xs text-brand-ink/80">{{ previewHint }}</p>
                             </div>
@@ -138,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppDialog from '@/components/ui/AppDialog.vue'
