@@ -68,11 +68,11 @@ const triggerText = computed(() => selectedOption.value ? selectedOption.value.l
 const themeClasses = computed(() => {
     const themes = {
         indigo: {
-            text: 'text-indigo-600',
+            text: 'text-info-ink',
             ring: 'focus:ring-indigo-500/10',
-            bg: 'bg-indigo-50',
-            border: 'border-indigo-50',
-            hoverText: 'hover:text-indigo-600'
+            bg: 'bg-info-soft',
+            border: 'border-info-ink/30',
+            hoverText: 'hover:text-info-ink'
         },
         emerald: {
             text: 'text-brand-ink',
@@ -82,11 +82,11 @@ const themeClasses = computed(() => {
             hoverText: 'hover:text-brand-ink'
         },
         amber: {
-            text: 'text-amber-700',
+            text: 'text-warning-ink',
             ring: 'focus:ring-amber-500/10',
-            bg: 'bg-amber-50',
-            border: 'border-amber-50',
-            hoverText: 'hover:text-amber-600'
+            bg: 'bg-warning-soft',
+            border: 'border-warning-ink/30',
+            hoverText: 'hover:text-warning-ink'
         },
         gray: {
             text: 'text-ink',
@@ -96,11 +96,11 @@ const themeClasses = computed(() => {
             hoverText: 'hover:text-ink'
         },
         red: {
-            text: 'text-red-600',
+            text: 'text-danger-ink',
             ring: 'focus:ring-red-500/10',
-            bg: 'bg-red-50',
-            border: 'border-red-50',
-            hoverText: 'hover:text-red-600'
+            bg: 'bg-danger-soft',
+            border: 'border-danger-ink/30',
+            hoverText: 'hover:text-danger-ink'
         }
     }
     return themes[props.theme]

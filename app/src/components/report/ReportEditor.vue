@@ -41,7 +41,7 @@
         <div class="flex items-center gap-4">
             <!-- Reference Panel Toggle -->
             <button @click="showReferencePanel = !showReferencePanel"
-                class="text-sm font-medium text-ink-muted hover:text-indigo-600 flex items-center gap-1"
+                class="text-sm font-medium text-ink-muted hover:text-info-ink flex items-center gap-1"
                 :title="$t('report.reference_panel.title')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -53,7 +53,7 @@
 
 
             <button @click="showVersionHistoryModal = true"
-                class="text-sm font-medium text-ink-muted hover:text-blue-600 flex items-center gap-1"
+                class="text-sm font-medium text-ink-muted hover:text-info-ink flex items-center gap-1"
                 :title="$t('report.editor.version_history_title')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -76,7 +76,7 @@
 
             <!-- Save Status Indicator -->
             <div class="flex items-center gap-2 text-sm ml-auto">
-                <span v-if="isSaving" class="text-blue-600 flex items-center gap-1">
+                <span v-if="isSaving" class="text-info-ink flex items-center gap-1">
                     <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                         <path class="opacity-75" fill="currentColor"
@@ -90,17 +90,17 @@
                 <span v-else-if="lastSaved" class="text-ink-muted">
                     {{ getLastSavedString() }}
                 </span>
-                <span v-else-if="hasUnsavedChanges" class="text-amber-600">
+                <span v-else-if="hasUnsavedChanges" class="text-warning-ink">
                     {{ $t('report.editor.unsaved_changes') }}
                 </span>
-                <span v-else class="text-green-600">
+                <span v-else class="text-success-ink">
                     {{ $t('report.editor.all_saved') }}
                 </span>
             </div>
 
             <!-- Delete Button (not in the side panel: too easy to hit by mistake there) -->
             <button v-if="props.reportId && !props.compact" @click="handleDeleteReport" data-testid="report-delete"
-                class="text-sm font-medium text-red-500 hover:text-red-700 flex items-center gap-1"
+                class="text-sm font-medium text-red-500 hover:text-danger-ink flex items-center gap-1"
                 :title="$t('report.editor.delete_report')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -130,7 +130,7 @@
                         </label>
                         <button type="button" @click="copyCourseInfo"
                             :disabled="!courseCopySelections.length || courseCopyLoading || props.loading"
-                            class="min-h-6 min-w-6 p-1 text-ink-muted hover:text-indigo-600 transition-colors disabled:opacity-50"
+                            class="min-h-6 min-w-6 p-1 text-ink-muted hover:text-info-ink transition-colors disabled:opacity-50"
                             :title="$t(courseCopySelections.length ? 'report.editor.copy_course_info' : 'report.editor.copy_course_select_lesson')"
                             :aria-label="$t('report.editor.copy_course_info')">
                             <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="h-4 w-4" fill="none"
@@ -142,7 +142,7 @@
                         <span role="status" class="text-xs font-bold text-brand-ink">{{
                             justCopiedCourse ? $t('report.editor.copy_success_simple') : '' }}</span>
                         <button @click="openCourseCopyTemplateModal"
-                            class="p-1 text-ink-muted hover:text-indigo-600 transition-colors"
+                            class="p-1 text-ink-muted hover:text-info-ink transition-colors"
                             :title="$t('report.editor.copy_course_template_settings')">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
@@ -154,7 +154,7 @@
                     <!-- Enrollment External Link Button -->
                     <a v-if="safeExternalHref(initialEnrollmentExternalLink)" :href="safeExternalHref(initialEnrollmentExternalLink) || undefined" target="_blank" rel="noopener noreferrer"
                         :title="$t('report.editor.view_external_report')" :aria-label="$t('report.editor.view_external_report')"
-                        class="text-xs flex items-center gap-1 text-blue-600 hover:text-blue-800 font-bold bg-blue-50 px-2 py-1 rounded-lg border border-blue-100 hover:border-blue-300 transition-colors">
+                        class="text-xs flex items-center gap-1 text-info-ink hover:text-info-ink font-bold bg-info-soft px-2 py-1 rounded-lg border border-info-ink/30 hover:border-info-ink/30 transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -226,7 +226,7 @@
             :show-absence-error="showAbsenceError" />
 
         <!-- Progress Letter (for lesson chapter record) -->
-        <div v-if="false" class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+        <div v-if="false" class="bg-warning-soft border border-warning-ink/30 rounded-lg p-4 mb-6">
             <label class="block text-sm font-medium text-ink-muted mb-3" for="edulog-reporteditor-308-22308">
                 {{ $t('report.editor.progress_label') }}
             </label>
@@ -234,7 +234,7 @@
             <div class="mb-4">
                 <label class="flex items-center gap-2 cursor-pointer w-fit">
                     <input data-collab-field="completion" type="checkbox" v-model="isCompleted"
-                        class="w-5 h-5 text-amber-600 border-line-strong rounded focus:ring-amber-500"  id="edulog-reporteditor-308-22308"/>
+                        class="w-5 h-5 text-warning-ink border-line-strong rounded focus:ring-amber-500"  id="edulog-reporteditor-308-22308"/>
                     <span class="text-sm font-medium text-ink-muted">{{ $t('report.editor.lesson_completed') }}</span>
                 </label>
             </div>
@@ -258,7 +258,7 @@
             </div>
 
             <!-- Progress Display -->
-            <div v-if="progressStart || progressEnd" class="mt-2 text-sm text-amber-700">
+            <div v-if="progressStart || progressEnd" class="mt-2 text-sm text-warning-ink">
                 <span v-if="progressStart && progressEnd">
                     {{ $t('report.editor.progress_range_display', { start: progressStart, end: progressEnd }) }}
                 </span>
@@ -356,7 +356,7 @@
         <!-- Class Notes -->
         <div class="mb-6">
             <div class="block text-sm font-medium text-ink-muted mb-2 flex items-center gap-2">
-                <svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="w-5 h-5 text-info-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
@@ -470,7 +470,7 @@
         </div>
 
         <!-- Error Display -->
-        <div v-if="saveError" class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+        <div v-if="saveError" class="mt-4 p-3 bg-danger-soft border border-danger-ink/30 rounded-lg text-danger-ink text-sm">
             <strong>{{ $t('report.editor.error') }}:</strong> {{ saveErrorMessage || saveError }}
         </div>
 

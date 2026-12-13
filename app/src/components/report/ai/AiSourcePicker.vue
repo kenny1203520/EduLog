@@ -74,9 +74,9 @@ function onKeydown(event: KeyboardEvent) {
                         <span class="mt-1 flex flex-wrap gap-1.5 text-xs font-semibold">
                             <span class="rounded-full bg-surface-muted px-2 py-0.5 text-ink-muted">{{ source.credential_label }}</span>
                             <span v-if="source.credential_scope === 'site'" class="rounded-full bg-brand-muted px-2 py-0.5 text-brand-ink">{{ $t('ai.panel.costs', { n: source.quota_weight }) }}</span>
-                            <span v-else class="rounded-full bg-sky-100 px-2 py-0.5 text-sky-900">{{ $t('ai.panel.personal_no_quota_short') }}</span>
+                            <span v-else class="rounded-full bg-info-soft px-2 py-0.5 text-info-ink">{{ $t('ai.panel.personal_no_quota_short') }}</span>
                             <span v-if="source.compat_mode" class="rounded-full bg-line px-2 py-0.5 text-ink">{{ $t('ai.settings.compat_mode') }}</span>
-                            <span v-if="unaffordable(source)" class="rounded-full bg-amber-100 px-2 py-0.5 text-amber-900">{{ $t('ai.panel.not_enough_quota') }}</span>
+                            <span v-if="unaffordable(source)" class="rounded-full bg-warning-soft px-2 py-0.5 text-warning-ink">{{ $t('ai.panel.not_enough_quota') }}</span>
                         </span>
                     </span>
                 </div>

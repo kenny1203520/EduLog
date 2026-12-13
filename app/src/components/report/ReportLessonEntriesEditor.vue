@@ -1,5 +1,5 @@
 <template>
-    <section class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4" :aria-labelledby="`${editorId}-title`">
+    <section class="mb-6 rounded-xl border border-warning-ink/30 bg-warning-soft p-4" :aria-labelledby="`${editorId}-title`">
         <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h3 :id="`${editorId}-title`" class="text-sm font-semibold text-ink">
@@ -10,7 +10,7 @@
             <button
                 type="button"
                 :disabled="disabled"
-                class="inline-flex min-h-11 items-center rounded-lg border border-amber-300 bg-surface-raised px-3 text-sm font-semibold text-amber-800 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                class="inline-flex min-h-11 items-center rounded-lg border border-warning-ink/30 bg-surface-raised px-3 text-sm font-semibold text-warning-ink hover:bg-warning-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
                 @click="addEntry"
             >
                 {{ $t('report.editor.lesson_entries.add') }}
@@ -20,21 +20,21 @@
         <p v-if="optionsLoading" class="mb-3 text-sm text-ink-muted" role="status">
             {{ $t('report.editor.lesson_entries.loading') }}
         </p>
-        <div v-if="optionsError" class="mb-3 rounded-md border border-red-200 bg-surface-raised p-3 text-sm text-red-700" role="alert">
+        <div v-if="optionsError" class="mb-3 rounded-md border border-danger-ink/30 bg-surface-raised p-3 text-sm text-danger-ink" role="alert">
             <span>{{ optionsError }}</span>
             <button type="button" class="ml-2 min-h-11 px-2 font-semibold underline focus-visible:outline focus-visible:outline-2" @click="$emit('retry-options')">
                 {{ $t('report.editor.progress_check.retry') }}
             </button>
         </div>
 
-        <div v-if="!displayedEntries.length" class="rounded-lg border border-dashed border-amber-300 bg-surface-raised/70 p-4 text-sm text-ink-muted">
+        <div v-if="!displayedEntries.length" class="rounded-lg border border-dashed border-warning-ink/30 bg-surface-raised/70 p-4 text-sm text-ink-muted">
             {{ $t('report.editor.lesson_entries.empty') }}
         </div>
 
         <fieldset
             v-for="(entry, index) in displayedEntries"
             :key="entry.id"
-            class="mb-3 min-w-0 rounded-lg border border-amber-200 bg-surface-raised p-3 last:mb-0"
+            class="mb-3 min-w-0 rounded-lg border border-warning-ink/30 bg-surface-raised p-3 last:mb-0"
         >
             <legend class="max-w-full px-1 text-sm font-semibold text-ink">
                 {{ $t('report.editor.lesson_entries.entry_heading', { index: index + 1 }) }}
@@ -83,7 +83,7 @@
                             {{ $t('report.editor.progress_check.lesson', { sequence: lesson.sequence, title: lesson.title }) }}
                         </option>
                     </select>
-                    <p v-if="isEntryIncomplete(entry)" :id="fieldId(entry.id, 'required')" class="mt-1 text-xs font-medium text-red-700" role="status">
+                    <p v-if="isEntryIncomplete(entry)" :id="fieldId(entry.id, 'required')" class="mt-1 text-xs font-medium text-danger-ink" role="status">
                         {{ $t('report.editor.lesson_entries.select_lesson_required') }}
                     </p>
                 </div>
@@ -152,7 +152,7 @@
                 <button
                     type="button"
                     :disabled="disabled"
-                    class="min-h-11 rounded-md px-3 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    class="min-h-11 rounded-md px-3 text-sm font-medium text-danger-ink hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                     @click="removeEntry(entry.id)"
                 >
                     {{ $t('report.editor.lesson_entries.remove', { index: index + 1 }) }}

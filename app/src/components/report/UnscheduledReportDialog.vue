@@ -158,7 +158,7 @@ const labelClass = 'block text-sm font-bold text-ink-muted'
                 <input v-model="form.external_link" type="url" inputmode="url" maxlength="2048" :class="inputClass">
             </label>
             <a v-if="sourceHref" :href="sourceHref" target="_blank" rel="noopener noreferrer"
-                class="inline-flex min-h-11 items-center rounded-xl border border-blue-100 bg-blue-50 px-4 text-sm font-bold text-blue-700 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+                class="inline-flex min-h-11 items-center rounded-xl border border-info-ink/30 bg-info-soft px-4 text-sm font-bold text-info-ink hover:bg-info-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
                 {{ t('report.unscheduled.view_source') }}
             </a>
         </form>

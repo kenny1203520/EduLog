@@ -23,7 +23,7 @@
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
             </button>
             <button v-if="selected" type="button" :aria-label="$t('report.panel.koding_check')" :title="$t('report.panel.koding_check')"
-                class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-orange-600 transition-colors duration-200 hover:bg-orange-50"
+                class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-warning-ink transition-colors duration-200 hover:bg-warning-soft"
                 data-testid="panel-koding-check" @click="emit('koding-check')">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L8.25 12l1.5-5M14.25 7l1.5 5-1.5 5M4.5 12h15" /></svg>
             </button>
