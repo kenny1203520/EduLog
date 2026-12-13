@@ -4,6 +4,8 @@
 //      and compares the violations with `app-a11y-baseline.json`: a new rule or
 //      more affected nodes fails, and so does a drop that was not written back,
 //      so the baseline only ever shrinks;
+//      In dark it also counts large boxes still painted light (axe cannot see
+//      them); A11Y_DETAILS=light-surface-in-dark lists them;
 //   2. checks modal keyboard behaviour on a fixture: named dialog, focus kept
 //      inside on Tab, Escape closes, focus returns to the opener.
 // Usage: npm run build --prefix app && node scripts/release/app-a11y-browser.mjs [--update-baseline]
@@ -142,7 +144,7 @@ const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
   if (path === '/__fixture/') {
     res.writeHead(200, { 'content-type': 'text/html' })
-    res.end(`<!doctype html><html lang="en"><title>Dialog fixture</title>${fixtureStyles}<div id="app"></div><script type="module" src="/__fixture/${fixtureEntry.fileName}"></script>`)
+    res.end(`<!doctype html><html lang="en" data-theme="auto"><title>Dialog fixture</title>${fixtureStyles}<div id="app"></div><script type="module" src="/__fixture/${fixtureEntry.fileName}"></script>`)
     return
   }
   const asset = fixtureAssets.get(path)
@@ -187,6 +189,34 @@ function mockApi(page, signedIn) {
   })
 }
 
+/**
+ * axe measures contrast, so a white panel with dark text passes on a dark page.
+ * In dark mode, list large visible boxes that are still painted light. Images,
+ * canvases and anything marked data-light-surface (a QR code, a paper preview)
+ * are exempt on purpose.
+ */
+function findLightSurfaces(page) {
+  return page.evaluate(() => {
+    const area = innerWidth * innerHeight, found = []
+    const channel = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
+    for (const el of document.body.querySelectorAll('*')) {
+      if (el.closest('img, canvas, video, svg, [data-light-surface]')) continue
+      const rect = el.getBoundingClientRect()
+      if (rect.width * rect.height < area * 0.04) continue
+      const style = getComputedStyle(el)
+      if (style.visibility === 'hidden' || style.display === 'none') continue
+      const match = style.backgroundColor.match(/rgba?\(([^)]+)\)/)
+      if (!match) continue
+      const [r, g, b, a = 1] = match[1].split(/[ ,/]+/).filter(Boolean).map(Number)
+      if (a < 0.5) continue
+      if (0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b) > 0.6) {
+        found.push(el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + '.' + [...el.classList].slice(0, 3).join('.') + ' ' + style.backgroundColor)
+      }
+    }
+    return found
+  })
+}
+
 async function scan(browser, route, scheme, signedIn) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: scheme, locale: 'zh-TW', serviceWorkers: 'block' })
   const page = await context.newPage()
@@ -202,7 +232,15 @@ async function scan(browser, route, scheme, signedIn) {
     for (const violation of violations.filter(v => details.includes(v.id))) {
       for (const node of violation.nodes) console.log(`${route} ${violation.id}: ${node.target.join(' ')} ${node.html.slice(0, 160)}`)
     }
-    return Object.fromEntries(violations.map(v => [`${v.id} (${v.impact})`, v.nodes.length]).sort())
+    const result = Object.fromEntries(violations.map(v => [`${v.id} (${v.impact})`, v.nodes.length]).sort())
+    if (scheme === 'dark') {
+      const light = await findLightSurfaces(page)
+      if (light.length) {
+        result['light-surface-in-dark (check)'] = light.length
+        if (details.includes('light-surface-in-dark')) for (const line of light) console.log(`${route} light-surface-in-dark: ${line}`)
+      }
+    }
+    return result
   } finally {
     await context.close()
   }
@@ -213,6 +251,25 @@ const pageDialogs = {
   StudentsPageAddDialog: { path: '/dashboard/students', opener: '[data-tour="students.create"]' },
   HolidaysPageAddDialog: { path: '/dashboard/holidays', opener: '[data-tour="holidays.add"]' },
   LanguagePicker: { path: '/dashboard/about', opener: '#app-sidebar button[aria-haspopup="dialog"]' },
+}
+
+/** The same fixtures, opened in dark: the dialogs hold real components with sample data, which the empty mocked routes do not. */
+async function scanDialogInDark(browser, name) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, colorScheme: 'dark', locale: 'zh-TW', serviceWorkers: 'block' })
+  const page = await context.newPage()
+  try {
+    await mockApi(page, true)
+    const onPage = pageDialogs[name]
+    await page.goto(origin + (onPage?.path ?? '/__fixture/'), onPage ? { waitUntil: 'networkidle' } : undefined)
+    await page.locator(onPage?.opener ?? `[data-opener="${name}"]`).first().click()
+    await page.waitForTimeout(250)
+    if (screenshotDir) await page.screenshot({ path: join(screenshotDir, `${name}-dark.png`) })
+    const light = await findLightSurfaces(page)
+    if (((process.env.A11Y_DETAILS ?? '').split(',')).includes('light-surface-in-dark')) for (const line of light) console.log(`dialog ${name} light-surface-in-dark: ${line}`)
+    return light.length ? { 'light-surface-in-dark (check)': light.length } : {}
+  } finally {
+    await context.close()
+  }
 }
 
 async function checkDialog(browser, name) {
@@ -486,6 +543,7 @@ const checkTutorialInAiPanel = browser => checkTutorialStepInDialog(browser, {
   },
 })
 
+const dialogNames = ['AppDialog', 'ConfirmModal', 'MenusInDialog', 'EnrollStudentModal', 'ActivateTrialModal', 'TransferModal', 'MakeupStudentModal', 'TeacherAssignmentModal', 'SingleLessonTransferHistoryModal', 'ReportVersionHistoryModal', 'StudentSuspensions', 'TeacherAccountLinkDialog', 'ClassroomManagementPanel', 'ReportReferencePanel', 'AiReportPanel']
 const browser = await chromium.launch()
 const failures = []
 try {
@@ -497,6 +555,9 @@ try {
         console.log(`axe ${route} [${scheme}]: ${Object.keys(results[`${route} [${scheme}]`]).length} rule(s)`)
       }
     }
+  }
+  for (const name of [...dialogNames, ...Object.keys(pageDialogs)]) {
+    try { results[`dialog ${name} [dark]`] = await scanDialogInDark(browser, name) } catch (error) { failures.push(`dialog ${name} in dark: ${error.message}`) }
   }
   if (updateBaseline) {
     writeFileSync(baselinePath, JSON.stringify(results, null, 2) + '\n')
@@ -533,7 +594,7 @@ try {
     console.log('tutorial in a dialog: card moves into the dialog and the target stays usable')
   } catch (error) { failures.push(`overlay checks: ${error.message}`) }
 
-  for (const name of ['AppDialog', 'ConfirmModal', 'MenusInDialog', 'EnrollStudentModal', 'ActivateTrialModal', 'TransferModal', 'MakeupStudentModal', 'TeacherAssignmentModal', 'SingleLessonTransferHistoryModal', 'ReportVersionHistoryModal', 'StudentSuspensions', 'TeacherAccountLinkDialog', 'ClassroomManagementPanel', 'ReportReferencePanel', 'AiReportPanel', ...Object.keys(pageDialogs)]) {
+  for (const name of [...dialogNames, ...Object.keys(pageDialogs)]) {
     let error = null
     try { await checkDialog(browser, name) } catch (caught) { error = caught }
     if (knownDialogFailures.has(name)) {

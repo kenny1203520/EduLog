@@ -53,6 +53,16 @@
     --color-brand-muted: #ccfbf1;
     --color-accent-ink: #c2410c;
     --color-danger-ink: #b91c1c;
+    /* Status colours. -ink is text on its own -soft fill and on the page surface: 4.5:1 or better in both themes. */
+    --color-success-ink: #047857;
+    --color-success-soft: #ecfdf5;
+    --color-success-line: #a7f3d0;
+    --color-warning-ink: #92400e;
+    --color-warning-soft: #fffbeb;
+    --color-info-ink: #1d4ed8;
+    --color-info-soft: #eff6ff;
+    --color-danger-soft: #fef2f2;
+    --color-highlight: #fef08a;
 }
 
 @layer base {
@@ -104,6 +114,15 @@
             --color-brand-muted: #17504a;
             --color-accent-ink: #fdba74;
             --color-danger-ink: #fca5a5;
+            --color-success-ink: #6ee7b7;
+            --color-success-soft: #0f2e24;
+            --color-success-line: #1f5c48;
+            --color-warning-ink: #fcd34d;
+            --color-warning-soft: #33260b;
+            --color-info-ink: #93c5fd;
+            --color-info-soft: #12284a;
+            --color-danger-soft: #3a1517;
+            --color-highlight: #5a4a0a;
         }
     }
 
@@ -121,6 +140,15 @@
             --color-brand-muted: #17504a;
             --color-accent-ink: #fdba74;
             --color-danger-ink: #fca5a5;
+            --color-success-ink: #6ee7b7;
+            --color-success-soft: #0f2e24;
+            --color-success-line: #1f5c48;
+            --color-warning-ink: #fcd34d;
+            --color-warning-soft: #33260b;
+            --color-info-ink: #93c5fd;
+            --color-info-soft: #12284a;
+            --color-danger-soft: #3a1517;
+            --color-highlight: #5a4a0a;
         }
     }
 
@@ -139,6 +167,15 @@
             --color-brand-ink: LinkText;
             --color-accent-ink: CanvasText;
             --color-danger-ink: CanvasText;
+            --color-success-ink: CanvasText;
+            --color-success-soft: Canvas;
+            --color-success-line: Canvas;
+            --color-warning-ink: CanvasText;
+            --color-warning-soft: Canvas;
+            --color-info-ink: CanvasText;
+            --color-info-soft: Canvas;
+            --color-danger-soft: Canvas;
+            --color-highlight: Mark;
             --color-accent: ButtonText;
             --color-accent-hover: Highlight;
         }
