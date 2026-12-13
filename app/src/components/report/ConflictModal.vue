@@ -11,330 +11,330 @@
         </template>
 
         <div class="py-1">
-            <!-- Strategy Selection -->
-            <div class="mb-10">
-                <label class="block text-[10px] font-black text-ink-muted uppercase tracking-widest mb-6 ml-1" for="edulog-conflictmodal-30-1717">
-                    {{ $t('report.conflict.strategies_label') }}
-                </label>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <label v-for="strategy in strategyOptions" :key="strategy.value"
-                        class="relative flex flex-col p-6 border-2 rounded-[1.5rem] cursor-pointer transition-all duration-300 group select-none"
-                        :class="selectedStrategy === strategy.value
-                            ? 'border-brand-500 bg-brand-soft/30 ring-4 ring-brand-500/5'
-                            : 'border-line bg-surface/50 hover:bg-surface-raised hover:border-brand-100'">
-                        <input type="radio" :value="strategy.value" v-model="selectedStrategy"
-                            class="absolute top-6 right-6 text-brand-ink focus:ring-0 w-5 h-5 border-line-strong"  id="edulog-conflictmodal-30-1717"/>
-                        <div class="pr-8">
-                            <div
-                                class="font-black text-ink mb-2 group-hover:text-brand-ink transition-colors uppercase tracking-tight">
-                                {{ strategy.label }}</div>
-                            <div class="text-xs font-bold text-ink-muted leading-relaxed">{{ strategy.description }}
-                            </div>
-                        </div>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Comparison Section -->
-            <!-- Field Difference Table -->
-            <div v-if="hasFieldDifferences" class="mb-10">
-                <p class="block text-[10px] font-black text-ink-muted uppercase tracking-widest mb-4 ml-1">
-                    {{ $t('report.conflict.field_differences') }}
-                </p>
-                <div class="bg-surface border border-line rounded-[1.5rem] overflow-hidden">
-                    <table class="w-full text-left text-sm">
-                        <thead
-                            class="bg-surface-muted/50 text-[10px] font-black text-ink-muted uppercase tracking-widest">
-                            <tr>
-                                <th class="px-6 py-4">{{ $t('report.conflict.field') }}</th>
-                                <th class="px-6 py-4 text-rose-500">{{ $t('report.conflict.server_value') }}</th>
-                                <th class="px-6 py-4 text-brand-ink">{{ $t('report.conflict.local_value') }}</th>
-                                <th v-if="selectedStrategy === 'manual'" class="px-6 py-4">{{
-                                    $t('report.conflict.merged_content') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-line">
-                            <tr v-for="diff in fieldDifferences" :key="diff.field"
-                                class="hover:bg-surface-raised transition-colors">
-                                <td class="px-6 py-4 font-bold text-ink-muted">{{ diff.label }}</td>
-                                <td :class="[
-                                    (selectedStrategy === 'keep-server') || (selectedStrategy === 'manual' && (mergedReport as any)[diff.field] === (serverReport as any)[diff.field])
-                                        ? 'bg-brand-soft' : 'bg-danger-soft'
-                                ]" class="px-6 py-4 text-ink-muted font-mono text-xs">
-                                    {{diff.field == 'lesson_id' ? "Lesson " + availableLessons?.find((l: any) =>
-                                        l.id === diff.serverRaw)?.sequence + " " + availableLessons?.find((l: any) =>
-                                            l.id === diff.serverRaw)?.title : diff.server}}
-                                    <button v-if="selectedStrategy === 'manual'"
-                                        @click="setMergedValue(diff.field, diff.serverRaw)"
-                                        class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
-                                        {{ $t('report.conflict.use_this') || 'Use This' }}
-                                    </button>
-                                </td>
-                                <td :class="[
-                                    (selectedStrategy === 'keep-local') || (selectedStrategy === 'manual' && (mergedReport as any)[diff.field] === (localReport as any)[diff.field])
-                                        ? 'bg-brand-soft' : 'bg-danger-soft'
-                                ]" class="px-6 py-4 text-ink-muted font-mono text-xs">
-                                    {{diff.field == 'lesson_id' ? "Lesson " + availableLessons?.find((l: any) =>
-                                        l.id === diff.localRaw)?.sequence + " " + availableLessons?.find((l: any) =>
-                                            l.id === diff.localRaw)?.title : diff.local
-                                    }}
-                                    <button v-if="selectedStrategy === 'manual'"
-                                        @click="setMergedValue(diff.field, diff.localRaw)"
-                                        class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
-                                        {{ $t('report.conflict.use_this') || 'Use This' }}
-                                    </button>
-                                </td>
-                                <td v-if="selectedStrategy === 'manual'" class="px-6 py-4">
-                                    {{diff.field == 'lesson_id' ? "Lesson " + availableLessons?.find((l: any) =>
-                                        l.id === mergedReport.lesson_id)?.sequence + " " + availableLessons?.find((l:
-                                            any) => l.id === mergedReport.lesson_id)?.title : getMergedValue(diff.field)
-                                    }}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- MERGE SECTIONS -->
-
-            <!-- 1. Contact Notes -->
-            <div v-if="(serverReport?.contact_notes || localReport?.contact_notes) && (serverReport?.contact_notes != localReport?.contact_notes)"
-                class="flex flex-col">
-                <h3 class="flex items-center gap-2 text-sm font-black text-ink uppercase tracking-widest mb-6">
-                    <span class="w-2 h-8 bg-blue-500 rounded-full"></span>
-                    {{ $t('report.fields.contact_notes') }}
-                </h3>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-6">
-                    <!-- Server Contact Notes -->
-                    <div class="flex flex-col">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[10px] font-black text-rose-500 uppercase tracking-widest ml-1">{{
-                                $t('report.conflict.server_version') }}</span>
-                            <button
-                                @click="selectRichField('contact_notes', 'server')"
-                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
-                                {{ $t('report.conflict.use_this') || 'Use This' }}
-                            </button>
-                        </div>
-                        <div :class="[
-                            (selectedStrategy === 'keep-server' || (selectedStrategy === 'manual' && mergedReport.contact_notes === serverReport?.contact_notes))
-                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
-                        ]"
-                            class="p-6 border rounded-[2rem] h-40 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar relative">
-                            <div v-if="serverReport?.contact_notes !== localReport?.contact_notes"
-                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></div>
-                            <div class="whitespace-pre-wrap">
-                                <template v-for="(chunk, idx) in contactNotesDiff" :key="idx">
-                                    <span v-if="chunk.type !== 'added'"
-                                        :class="chunk.type === 'removed' ? 'bg-danger-soft text-danger-ink line-through' : ''">
-                                        {{ chunk.value }}
-                                    </span>
-                                </template>
-                                <span v-if="!serverReport?.contact_notes" class="text-ink-muted italic">{{
-                                    $t('report.conflict.empty') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Local Contact Notes -->
-                    <div class="flex flex-col">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1">{{
-                                $t('report.conflict.local_version') }}</span>
-                            <button
-                                @click="selectRichField('contact_notes', 'local')"
-                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
-                                {{ $t('report.conflict.use_this') || 'Use This' }}
-                            </button>
-                        </div>
-                        <div :class="[
-                            (selectedStrategy === 'keep-local' || (selectedStrategy === 'manual' && mergedReport.contact_notes === localReport?.contact_notes))
-                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
-                        ]"
-                            class="p-6 border rounded-[2rem] h-40 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar">
-                            <div class="whitespace-pre-wrap">
-                                <template v-for="(chunk, idx) in contactNotesDiff" :key="idx">
-                                    <span v-if="chunk.type !== 'removed'"
-                                        :class="chunk.type === 'added' ? 'bg-brand-muted text-brand-ink' : ''">
-                                        {{ chunk.value }}
-                                    </span>
-                                </template>
-                                <span v-if="!localReport?.contact_notes" class="text-ink-muted italic">{{
-                                    $t('report.conflict.empty') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <p v-if="selectedStrategy === 'manual'"
-                    class="flex items-center gap-2 text-[10px] font-black text-brand-ink uppercase tracking-widest mb-4 ml-1">
-                    {{ $t('report.conflict.merged_content') }}
-                </p>
-                <TextEditor v-if="selectedStrategy === 'manual'" v-model="mergedContactNotes"
-                    :aria-label="$t('report.conflict.merged_content')" preset="merge" :min-height="160" />
-            </div>
-
-            <hr v-if="(serverReport?.class_notes || localReport?.class_notes) && (serverReport?.class_notes != localReport?.class_notes)"
-                class="border-line my-12 md:my-16" />
-
-            <!-- 2. Class Notes -->
-            <div v-if="(serverReport?.class_notes || localReport?.class_notes) && (serverReport?.class_notes != localReport?.class_notes)"
-                class="flex flex-col">
-                <h3 class="flex items-center gap-2 text-sm font-black text-ink uppercase tracking-widest mb-6">
-                    <span class="w-2 h-8 bg-purple-500 rounded-full"></span>
-                    {{ $t('report.fields.class_notes') }}
-                </h3>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-6">
-                    <!-- Server Class Notes -->
-                    <div class="flex flex-col">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[10px] font-black text-rose-500 uppercase tracking-widest ml-1">{{
-                                $t('report.conflict.server_version') }}</span>
-                            <button
-                                @click="selectRichField('class_notes', 'server')"
-                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
-                                {{ $t('report.conflict.use_this') || 'Use This' }}
-                            </button>
-                        </div>
-                        <div :class="[
-                            (selectedStrategy === 'keep-server' || (selectedStrategy === 'manual' && mergedReport.class_notes === serverReport?.class_notes))
-                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
-                        ]"
-                            class="p-6 border rounded-[2rem] h-40 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar relative">
-                            <div v-if="serverReport?.class_notes !== localReport?.class_notes"
-                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></div>
-                            <div class="whitespace-pre-wrap">
-                                <template v-for="(chunk, idx) in classNotesDiff" :key="idx">
-                                    <span v-if="chunk.type !== 'added'"
-                                        :class="chunk.type === 'removed' ? 'bg-danger-soft text-danger-ink line-through' : ''">
-                                        {{ chunk.value }}
-                                    </span>
-                                </template>
-                                <span v-if="!serverReport?.class_notes" class="text-ink-muted italic">{{
-                                    $t('report.conflict.empty') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Local Class Notes -->
-                    <div class="flex flex-col">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1">{{
-                                $t('report.conflict.local_version') }}</span>
-                            <button
-                                @click="selectRichField('class_notes', 'local')"
-                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
-                                {{ $t('report.conflict.use_this') || 'Use This' }}
-                            </button>
-                        </div>
-                        <div :class="[
-                            (selectedStrategy === 'keep-local' || (selectedStrategy === 'manual' && mergedReport.class_notes === localReport?.class_notes))
-                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
-                        ]"
-                            class="p-6 border rounded-[2rem] h-40 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar">
-                            <div class="whitespace-pre-wrap">
-                                <template v-for="(chunk, idx) in classNotesDiff" :key="idx">
-                                    <span v-if="chunk.type !== 'removed'"
-                                        :class="chunk.type === 'added' ? 'bg-brand-muted text-brand-ink' : ''">
-                                        {{ chunk.value }}
-                                    </span>
-                                </template>
-                                <span v-if="!localReport?.class_notes" class="text-ink-muted italic">{{
-                                    $t('report.conflict.empty') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <p v-if="selectedStrategy === 'manual'"
-                    class="flex items-center gap-2 text-[10px] font-black text-brand-ink uppercase tracking-widest mb-4 ml-1">
-                    {{ $t('report.conflict.merged_content') }}
-                </p>
-                <TextEditor v-if="selectedStrategy === 'manual'" v-model="mergedClassNotes"
-                    :aria-label="$t('report.conflict.merged_content')" preset="merge" :min-height="160" />
-            </div>
-
-            <hr v-if="(serverReport?.content || localReport?.content) && (serverReport?.content != localReport?.content)"
-                class="border-line my-12 md:my-16" />
-
-            <!-- 3. Learning Report (Content) -->
-            <div v-if="(serverReport?.content || localReport?.content) && (serverReport?.content != localReport?.content)"
-                class="flex flex-col mt-8 md:mt-12">
-                <h3 class="flex items-center gap-2 text-sm font-black text-ink uppercase tracking-widest mb-6">
-                    <span class="w-2 h-8 bg-brand-500 rounded-full"></span>
-                    {{ $t('report.fields.content') || 'Learning Report' }}
-                </h3>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-6">
-                    <!-- Server Content -->
-                    <div class="flex flex-col">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[10px] font-black text-rose-500 uppercase tracking-widest ml-1">{{
-                                $t('report.conflict.server_version') }}</span>
-                            <button
-                                @click="selectRichField('content', 'server')"
-                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
-                                {{ $t('report.conflict.use_this') || 'Use This' }}
-                            </button>
-                        </div>
-                        <div :class="[
-                            (selectedStrategy === 'keep-server' || (selectedStrategy === 'manual' && mergedReport.content === serverReport?.content))
-                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
-                        ]"
-                            class="p-6 border rounded-[2rem] h-60 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar relative group">
-                            <div v-if="serverReport?.version !== localReport?.version"
-                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></div>
-                            <div class="whitespace-pre-wrap">
-                                <template v-for="(chunk, idx) in contentDiff" :key="idx">
-                                    <span v-if="chunk.type !== 'added'"
-                                        :class="chunk.type === 'removed' ? 'bg-danger-soft text-danger-ink line-through' : ''">
-                                        {{ chunk.value }}
-                                    </span>
-                                </template>
-                                <span v-if="!serverReport?.content" class="text-ink-muted italic">{{
-                                    $t('report.conflict.empty') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Local Content -->
-                    <div class="flex flex-col">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1">{{
-                                $t('report.conflict.local_version') }}</span>
-                            <button
-                                @click="selectRichField('content', 'local')"
-                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
-                                {{ $t('report.conflict.use_this') || 'Use This' }}
-                            </button>
-                        </div>
-                        <div :class="[
-                            (selectedStrategy === 'keep-local' || (selectedStrategy === 'manual' && mergedReport.content === localReport?.content))
-                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
-                        ]"
-                            class="p-6 border rounded-[2rem] h-60 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar">
-                            <div class="whitespace-pre-wrap">
-                                <template v-for="(chunk, idx) in contentDiff" :key="idx">
-                                    <span v-if="chunk.type !== 'removed'"
-                                        :class="chunk.type === 'added' ? 'bg-brand-muted text-brand-ink' : ''">
-                                        {{ chunk.value }}
-                                    </span>
-                                </template>
-                                <span v-if="!localReport?.content" class="text-ink-muted italic">{{
-                                    $t('report.conflict.empty') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <p v-if="selectedStrategy === 'manual'"
-                    class="flex items-center gap-2 text-[10px] font-black text-brand-ink uppercase tracking-widest mb-4 ml-1">
-                    {{ $t('report.conflict.merged_content') }}
-                </p>
-                <TextEditor v-if="selectedStrategy === 'manual'" v-model="mergedContent"
-                    preset="merge" :min-height="240"
-                    :aria-label="$t('report.conflict.merged_content')"
-                    :placeholder="$t('report.conflict.merge_placeholder')" />
+            <!-- Strategy Selection -->
+            <div class="mb-10">
+                <label class="block text-[10px] font-black text-ink-muted uppercase tracking-widest mb-6 ml-1" for="edulog-conflictmodal-30-1717">
+                    {{ $t('report.conflict.strategies_label') }}
+                </label>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <label v-for="strategy in strategyOptions" :key="strategy.value"
+                        class="relative flex flex-col p-6 border-2 rounded-[1.5rem] cursor-pointer transition-all duration-300 group select-none"
+                        :class="selectedStrategy === strategy.value
+                            ? 'border-brand-500 bg-brand-soft/30 ring-4 ring-brand-500/5'
+                            : 'border-line bg-surface/50 hover:bg-surface-raised hover:border-brand-100'">
+                        <input type="radio" :value="strategy.value" v-model="selectedStrategy"
+                            class="absolute top-6 right-6 text-brand-ink focus:ring-0 w-5 h-5 border-line-strong"  id="edulog-conflictmodal-30-1717"/>
+                        <div class="pr-8">
+                            <div
+                                class="font-black text-ink mb-2 group-hover:text-brand-ink transition-colors uppercase tracking-tight">
+                                {{ strategy.label }}</div>
+                            <div class="text-xs font-bold text-ink-muted leading-relaxed">{{ strategy.description }}
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Comparison Section -->
+            <!-- Field Difference Table -->
+            <div v-if="hasFieldDifferences" class="mb-10">
+                <p class="block text-[10px] font-black text-ink-muted uppercase tracking-widest mb-4 ml-1">
+                    {{ $t('report.conflict.field_differences') }}
+                </p>
+                <div class="bg-surface border border-line rounded-[1.5rem] overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead
+                            class="bg-surface-muted/50 text-[10px] font-black text-ink-muted uppercase tracking-widest">
+                            <tr>
+                                <th class="px-6 py-4">{{ $t('report.conflict.field') }}</th>
+                                <th class="px-6 py-4 text-danger-ink">{{ $t('report.conflict.server_value') }}</th>
+                                <th class="px-6 py-4 text-brand-ink">{{ $t('report.conflict.local_value') }}</th>
+                                <th v-if="selectedStrategy === 'manual'" class="px-6 py-4">{{
+                                    $t('report.conflict.merged_content') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            <tr v-for="diff in fieldDifferences" :key="diff.field"
+                                class="hover:bg-surface-raised transition-colors">
+                                <td class="px-6 py-4 font-bold text-ink-muted">{{ diff.label }}</td>
+                                <td :class="[
+                                    (selectedStrategy === 'keep-server') || (selectedStrategy === 'manual' && (mergedReport as any)[diff.field] === (serverReport as any)[diff.field])
+                                        ? 'bg-brand-soft' : 'bg-danger-soft'
+                                ]" class="px-6 py-4 text-ink-muted font-mono text-xs">
+                                    {{diff.field == 'lesson_id' ? "Lesson " + availableLessons?.find((l: any) =>
+                                        l.id === diff.serverRaw)?.sequence + " " + availableLessons?.find((l: any) =>
+                                            l.id === diff.serverRaw)?.title : diff.server}}
+                                    <button v-if="selectedStrategy === 'manual'"
+                                        @click="setMergedValue(diff.field, diff.serverRaw)"
+                                        class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
+                                        {{ $t('report.conflict.use_this') || 'Use This' }}
+                                    </button>
+                                </td>
+                                <td :class="[
+                                    (selectedStrategy === 'keep-local') || (selectedStrategy === 'manual' && (mergedReport as any)[diff.field] === (localReport as any)[diff.field])
+                                        ? 'bg-brand-soft' : 'bg-danger-soft'
+                                ]" class="px-6 py-4 text-ink-muted font-mono text-xs">
+                                    {{diff.field == 'lesson_id' ? "Lesson " + availableLessons?.find((l: any) =>
+                                        l.id === diff.localRaw)?.sequence + " " + availableLessons?.find((l: any) =>
+                                            l.id === diff.localRaw)?.title : diff.local
+                                    }}
+                                    <button v-if="selectedStrategy === 'manual'"
+                                        @click="setMergedValue(diff.field, diff.localRaw)"
+                                        class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
+                                        {{ $t('report.conflict.use_this') || 'Use This' }}
+                                    </button>
+                                </td>
+                                <td v-if="selectedStrategy === 'manual'" class="px-6 py-4">
+                                    {{diff.field == 'lesson_id' ? "Lesson " + availableLessons?.find((l: any) =>
+                                        l.id === mergedReport.lesson_id)?.sequence + " " + availableLessons?.find((l:
+                                            any) => l.id === mergedReport.lesson_id)?.title : getMergedValue(diff.field)
+                                    }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- MERGE SECTIONS -->
+
+            <!-- 1. Contact Notes -->
+            <div v-if="(serverReport?.contact_notes || localReport?.contact_notes) && (serverReport?.contact_notes != localReport?.contact_notes)"
+                class="flex flex-col">
+                <h3 class="flex items-center gap-2 text-sm font-black text-ink uppercase tracking-widest mb-6">
+                    <span class="w-2 h-8 bg-blue-500 rounded-full"></span>
+                    {{ $t('report.fields.contact_notes') }}
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-6">
+                    <!-- Server Contact Notes -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-black text-danger-ink uppercase tracking-widest ml-1">{{
+                                $t('report.conflict.server_version') }}</span>
+                            <button
+                                @click="selectRichField('contact_notes', 'server')"
+                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
+                                {{ $t('report.conflict.use_this') || 'Use This' }}
+                            </button>
+                        </div>
+                        <div :class="[
+                            (selectedStrategy === 'keep-server' || (selectedStrategy === 'manual' && mergedReport.contact_notes === serverReport?.contact_notes))
+                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
+                        ]"
+                            class="p-6 border rounded-[2rem] h-40 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar relative">
+                            <div v-if="serverReport?.contact_notes !== localReport?.contact_notes"
+                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></div>
+                            <div class="whitespace-pre-wrap">
+                                <template v-for="(chunk, idx) in contactNotesDiff" :key="idx">
+                                    <span v-if="chunk.type !== 'added'"
+                                        :class="chunk.type === 'removed' ? 'bg-danger-soft text-danger-ink line-through' : ''">
+                                        {{ chunk.value }}
+                                    </span>
+                                </template>
+                                <span v-if="!serverReport?.contact_notes" class="text-ink-muted italic">{{
+                                    $t('report.conflict.empty') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Local Contact Notes -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1">{{
+                                $t('report.conflict.local_version') }}</span>
+                            <button
+                                @click="selectRichField('contact_notes', 'local')"
+                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
+                                {{ $t('report.conflict.use_this') || 'Use This' }}
+                            </button>
+                        </div>
+                        <div :class="[
+                            (selectedStrategy === 'keep-local' || (selectedStrategy === 'manual' && mergedReport.contact_notes === localReport?.contact_notes))
+                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
+                        ]"
+                            class="p-6 border rounded-[2rem] h-40 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar">
+                            <div class="whitespace-pre-wrap">
+                                <template v-for="(chunk, idx) in contactNotesDiff" :key="idx">
+                                    <span v-if="chunk.type !== 'removed'"
+                                        :class="chunk.type === 'added' ? 'bg-brand-muted text-brand-ink' : ''">
+                                        {{ chunk.value }}
+                                    </span>
+                                </template>
+                                <span v-if="!localReport?.contact_notes" class="text-ink-muted italic">{{
+                                    $t('report.conflict.empty') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p v-if="selectedStrategy === 'manual'"
+                    class="flex items-center gap-2 text-[10px] font-black text-brand-ink uppercase tracking-widest mb-4 ml-1">
+                    {{ $t('report.conflict.merged_content') }}
+                </p>
+                <TextEditor v-if="selectedStrategy === 'manual'" v-model="mergedContactNotes"
+                    :aria-label="$t('report.conflict.merged_content')" preset="merge" :min-height="160" />
+            </div>
+
+            <hr v-if="(serverReport?.class_notes || localReport?.class_notes) && (serverReport?.class_notes != localReport?.class_notes)"
+                class="border-line my-12 md:my-16" />
+
+            <!-- 2. Class Notes -->
+            <div v-if="(serverReport?.class_notes || localReport?.class_notes) && (serverReport?.class_notes != localReport?.class_notes)"
+                class="flex flex-col">
+                <h3 class="flex items-center gap-2 text-sm font-black text-ink uppercase tracking-widest mb-6">
+                    <span class="w-2 h-8 bg-purple-500 rounded-full"></span>
+                    {{ $t('report.fields.class_notes') }}
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-6">
+                    <!-- Server Class Notes -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-black text-danger-ink uppercase tracking-widest ml-1">{{
+                                $t('report.conflict.server_version') }}</span>
+                            <button
+                                @click="selectRichField('class_notes', 'server')"
+                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
+                                {{ $t('report.conflict.use_this') || 'Use This' }}
+                            </button>
+                        </div>
+                        <div :class="[
+                            (selectedStrategy === 'keep-server' || (selectedStrategy === 'manual' && mergedReport.class_notes === serverReport?.class_notes))
+                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
+                        ]"
+                            class="p-6 border rounded-[2rem] h-40 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar relative">
+                            <div v-if="serverReport?.class_notes !== localReport?.class_notes"
+                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></div>
+                            <div class="whitespace-pre-wrap">
+                                <template v-for="(chunk, idx) in classNotesDiff" :key="idx">
+                                    <span v-if="chunk.type !== 'added'"
+                                        :class="chunk.type === 'removed' ? 'bg-danger-soft text-danger-ink line-through' : ''">
+                                        {{ chunk.value }}
+                                    </span>
+                                </template>
+                                <span v-if="!serverReport?.class_notes" class="text-ink-muted italic">{{
+                                    $t('report.conflict.empty') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Local Class Notes -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1">{{
+                                $t('report.conflict.local_version') }}</span>
+                            <button
+                                @click="selectRichField('class_notes', 'local')"
+                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
+                                {{ $t('report.conflict.use_this') || 'Use This' }}
+                            </button>
+                        </div>
+                        <div :class="[
+                            (selectedStrategy === 'keep-local' || (selectedStrategy === 'manual' && mergedReport.class_notes === localReport?.class_notes))
+                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
+                        ]"
+                            class="p-6 border rounded-[2rem] h-40 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar">
+                            <div class="whitespace-pre-wrap">
+                                <template v-for="(chunk, idx) in classNotesDiff" :key="idx">
+                                    <span v-if="chunk.type !== 'removed'"
+                                        :class="chunk.type === 'added' ? 'bg-brand-muted text-brand-ink' : ''">
+                                        {{ chunk.value }}
+                                    </span>
+                                </template>
+                                <span v-if="!localReport?.class_notes" class="text-ink-muted italic">{{
+                                    $t('report.conflict.empty') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p v-if="selectedStrategy === 'manual'"
+                    class="flex items-center gap-2 text-[10px] font-black text-brand-ink uppercase tracking-widest mb-4 ml-1">
+                    {{ $t('report.conflict.merged_content') }}
+                </p>
+                <TextEditor v-if="selectedStrategy === 'manual'" v-model="mergedClassNotes"
+                    :aria-label="$t('report.conflict.merged_content')" preset="merge" :min-height="160" />
+            </div>
+
+            <hr v-if="(serverReport?.content || localReport?.content) && (serverReport?.content != localReport?.content)"
+                class="border-line my-12 md:my-16" />
+
+            <!-- 3. Learning Report (Content) -->
+            <div v-if="(serverReport?.content || localReport?.content) && (serverReport?.content != localReport?.content)"
+                class="flex flex-col mt-8 md:mt-12">
+                <h3 class="flex items-center gap-2 text-sm font-black text-ink uppercase tracking-widest mb-6">
+                    <span class="w-2 h-8 bg-brand-500 rounded-full"></span>
+                    {{ $t('report.fields.content') || 'Learning Report' }}
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-6">
+                    <!-- Server Content -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-black text-danger-ink uppercase tracking-widest ml-1">{{
+                                $t('report.conflict.server_version') }}</span>
+                            <button
+                                @click="selectRichField('content', 'server')"
+                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
+                                {{ $t('report.conflict.use_this') || 'Use This' }}
+                            </button>
+                        </div>
+                        <div :class="[
+                            (selectedStrategy === 'keep-server' || (selectedStrategy === 'manual' && mergedReport.content === serverReport?.content))
+                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
+                        ]"
+                            class="p-6 border rounded-[2rem] h-60 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar relative group">
+                            <div v-if="serverReport?.version !== localReport?.version"
+                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></div>
+                            <div class="whitespace-pre-wrap">
+                                <template v-for="(chunk, idx) in contentDiff" :key="idx">
+                                    <span v-if="chunk.type !== 'added'"
+                                        :class="chunk.type === 'removed' ? 'bg-danger-soft text-danger-ink line-through' : ''">
+                                        {{ chunk.value }}
+                                    </span>
+                                </template>
+                                <span v-if="!serverReport?.content" class="text-ink-muted italic">{{
+                                    $t('report.conflict.empty') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Local Content -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-black text-brand-ink uppercase tracking-widest ml-1">{{
+                                $t('report.conflict.local_version') }}</span>
+                            <button
+                                @click="selectRichField('content', 'local')"
+                                class="text-[10px] font-bold text-brand-ink hover:text-brand-ink uppercase tracking-widest bg-brand-soft px-3 py-1 rounded-lg hover:bg-brand-muted transition-colors">
+                                {{ $t('report.conflict.use_this') || 'Use This' }}
+                            </button>
+                        </div>
+                        <div :class="[
+                            (selectedStrategy === 'keep-local' || (selectedStrategy === 'manual' && mergedReport.content === localReport?.content))
+                                ? 'bg-brand-soft border-brand-200' : 'bg-surface border-line'
+                        ]"
+                            class="p-6 border rounded-[2rem] h-60 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar">
+                            <div class="whitespace-pre-wrap">
+                                <template v-for="(chunk, idx) in contentDiff" :key="idx">
+                                    <span v-if="chunk.type !== 'removed'"
+                                        :class="chunk.type === 'added' ? 'bg-brand-muted text-brand-ink' : ''">
+                                        {{ chunk.value }}
+                                    </span>
+                                </template>
+                                <span v-if="!localReport?.content" class="text-ink-muted italic">{{
+                                    $t('report.conflict.empty') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p v-if="selectedStrategy === 'manual'"
+                    class="flex items-center gap-2 text-[10px] font-black text-brand-ink uppercase tracking-widest mb-4 ml-1">
+                    {{ $t('report.conflict.merged_content') }}
+                </p>
+                <TextEditor v-if="selectedStrategy === 'manual'" v-model="mergedContent"
+                    preset="merge" :min-height="240"
+                    :aria-label="$t('report.conflict.merged_content')"
+                    :placeholder="$t('report.conflict.merge_placeholder')" />
             </div>
         </div>
 

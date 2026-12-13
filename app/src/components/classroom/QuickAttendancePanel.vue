@@ -100,9 +100,9 @@ function statusClass(status: QuickAttendanceStatus, active: boolean): string {
                     <p class="truncate text-[10px] font-black uppercase tracking-wider text-ink-muted">{{ t('classroom.attendance_pending_count') }}</p>
                     <p class="mt-1 text-2xl font-black text-ink-muted">{{ counts.pending }}</p>
                 </div>
-                <div class="min-w-0 rounded-2xl border border-red-100 bg-red-50 px-3 py-3 sm:px-4">
-                    <p class="truncate text-[10px] font-black uppercase tracking-wider text-red-700">{{ t('classroom.attendance_absent_count') }}</p>
-                    <p class="mt-1 text-2xl font-black text-red-700">{{ counts.absent }}</p>
+                <div class="min-w-0 rounded-2xl border border-danger-ink/30 bg-danger-soft px-3 py-3 sm:px-4">
+                    <p class="truncate text-[10px] font-black uppercase tracking-wider text-danger-ink">{{ t('classroom.attendance_absent_count') }}</p>
+                    <p class="mt-1 text-2xl font-black text-danger-ink">{{ counts.absent }}</p>
                 </div>
             </div>
         </header>
@@ -150,7 +150,7 @@ function statusClass(status: QuickAttendanceStatus, active: boolean): string {
                             </button>
                             <p class="mt-1 break-words text-xs font-bold text-ink-muted">{{ student.currentCourse }}</p>
                             <CourseProgressGapHint :lessons="student.progressGaps || []" />
-                            <p class="mt-1 text-xs font-bold" :class="student.status === 'present' ? 'text-brand-ink' : student.status === 'absent' ? 'text-red-600' : 'text-ink-muted'">
+                            <p class="mt-1 text-xs font-bold" :class="student.status === 'present' ? 'text-brand-ink' : student.status === 'absent' ? 'text-danger-ink' : 'text-ink-muted'">
                                 {{ student.disabled ? student.disabledReason : t(`attendance.${student.status}`) + ' · ' + (student.isSaving ? t('common.saving') : t('classroom.attendance_saved')) }}
                             </p>
                         </div>

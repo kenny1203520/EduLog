@@ -40,8 +40,8 @@ function requestAttendanceChange(teacherId: string | undefined, current: string,
                 <p v-if="isHoliday" class="mt-3 text-sm font-bold text-ink-muted">{{ $t('holiday.kind_closure') }}</p>
                 <div v-else class="mt-3 flex flex-wrap gap-2 text-[11px] font-bold">
                     <span class="rounded-full bg-brand-soft px-3 py-1 text-brand-ink">{{ $t('classroom.teacher_attendance_present_count', { count: counts.present }) }}</span>
-                    <span class="rounded-full bg-rose-50 px-3 py-1 text-rose-700">{{ $t('classroom.teacher_attendance_absent_count', { count: counts.absent }) }}</span>
-                    <span v-if="counts.onLeave" class="rounded-full bg-amber-50 px-3 py-1 text-amber-700">{{ $t('classroom.teacher_attendance_leave_count', { count: counts.onLeave }) }}</span>
+                    <span class="rounded-full bg-danger-soft px-3 py-1 text-danger-ink">{{ $t('classroom.teacher_attendance_absent_count', { count: counts.absent }) }}</span>
+                    <span v-if="counts.onLeave" class="rounded-full bg-warning-soft px-3 py-1 text-warning-ink">{{ $t('classroom.teacher_attendance_leave_count', { count: counts.onLeave }) }}</span>
                 </div>
             </div>
 
@@ -67,9 +67,9 @@ function requestAttendanceChange(teacherId: string | undefined, current: string,
         <div v-else-if="rows.length > 0" class="mt-2 divide-y divide-line rounded-2xl border border-line bg-surface/70">
             <div v-for="{ teacher, onLeave, present, canEdit, pending } in rows" :key="teacher.id"
                 class="flex min-w-0 items-center gap-3 px-4 py-3 transition-colors"
-                :class="!isHoliday && (onLeave ? 'bg-amber-50/70' : (present ? 'bg-brand-soft/50' : ''))">
+                :class="!isHoliday && (onLeave ? 'bg-warning-soft/70' : (present ? 'bg-brand-soft/50' : ''))">
                 <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold"
-                    :class="isHoliday ? 'bg-line text-ink-muted' : (onLeave ? 'bg-amber-100 text-amber-700' : (present ? 'bg-brand-muted text-brand-ink' : 'bg-line text-ink-muted'))">
+                    :class="isHoliday ? 'bg-line text-ink-muted' : (onLeave ? 'bg-warning-soft text-warning-ink' : (present ? 'bg-brand-muted text-brand-ink' : 'bg-line text-ink-muted'))">
                     {{ teacher.name.charAt(0) }}
                 </div>
                 <div class="min-w-0 flex-1 pr-2">
@@ -79,7 +79,7 @@ function requestAttendanceChange(teacherId: string | undefined, current: string,
                     </div>
                 </div>
                 <span v-if="!isHoliday" class="shrink-0 rounded-full px-3 py-1 text-[10px] font-black"
-                    :class="onLeave ? 'bg-amber-100 text-amber-800' : (present ? 'bg-brand-muted text-brand-ink' : 'bg-line text-ink-muted')">
+                    :class="onLeave ? 'bg-warning-soft text-warning-ink' : (present ? 'bg-brand-muted text-brand-ink' : 'bg-line text-ink-muted')">
                     {{ onLeave ? $t('classroom.teacher_on_leave') : (present ? $t('attendance.present') : (pending ? $t('classroom.teacher_attendance_pending') : $t('attendance.absent'))) }}
                 </span>
                 <select v-if="!isHoliday" class="rounded border px-2 py-1"
