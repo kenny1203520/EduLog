@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { AUTO_ABSENT_REASON, isOverridableAttendance, planAutoAttendance } from '../../workspace/attendance-rules.js'
+import { AUTO_ABSENT_REASON, isOverridableAttendance, planAutoAttendance, writableAttendance } from '../../workspace/attendance-rules.js'
 import { planHistory } from '../../workspace/history-sync.js'
 
 const record=(data)=>({kind:'report',enrollment_source_id:'301',source_id:'401',historyKey:'report:401',sourceClassId:'11',date:'2026-10-04',sourceFields:[],data})
@@ -34,7 +34,7 @@ test('a teacher-entered status that differs stays a conflict',()=>{
   assert.equal(item.includedFields.includes('attendance_status'),false,'the teacher value is never sent for writing')
 })
 
-test('auto attendance days come only from a complete grid with every in-class student mapped',()=>{
+test('auto attendance days come from a complete grid; a day with an unmapped student is partial',()=>{
   const sessionRoster={
     '2026-10-10':{'301':{state:'in-class',report_id:'1'},'302':{state:'not-in-class'},'303':{state:'holiday'}},
     '2026-10-17':{'301':{state:'in-class',report_id:'2'},'304':{state:'in-class',report_id:'3'}},
@@ -42,7 +42,13 @@ test('auto attendance days come only from a complete grid with every in-class st
   }
   const targets=new Map([['301',{id:'e1'}],['302',{id:'e2'}],['303',{id:'e3'}],['305',{id:null,isNew:true}]])
   const {days,skipped}=planAutoAttendance({sessionRoster,rosterComplete:true,targets,sourceStatus:()=> 'present'})
-  assert.deepEqual(days,[{date:'2026-10-10',keep:[{enrollment_id:'e1',source_status:'present'}],skip_enrollment_ids:['e3']}])
+  assert.deepEqual(days,[{date:'2026-10-10',keep:[{enrollment_id:'e1',source_status:'present'}],skip_enrollment_ids:['e3']},{date:'2026-10-17',keep:[{enrollment_id:'e1',source_status:'present'}],skip_enrollment_ids:[],partial:true}])
   assert.deepEqual(skipped.map(s=>[s.date,s.reason]),[['2026-10-17','unmapped'],['2026-10-24','no-class']])
   assert.deepEqual(planAutoAttendance({sessionRoster,rosterComplete:false,targets}).days,[])
+})
+
+test('a partial day keeps source attendance but never an inferred absence',()=>{
+  const items=[{action:'present',date:'2026-10-17',can_write:true},{action:'absent',date:'2026-10-17',can_write:true},{action:'absent',date:'2026-10-10',can_write:true},{action:'present',date:'2026-10-10',can_write:false}]
+  const kept=writableAttendance(items,[{date:'2026-10-10'},{date:'2026-10-17',partial:true}])
+  assert.deepEqual(kept.map(item=>[item.action,item.date]),[['present','2026-10-17'],['absent','2026-10-10']])
 })

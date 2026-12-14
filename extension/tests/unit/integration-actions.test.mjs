@@ -10,6 +10,7 @@ function adapter(html, pathname = '/courses/dt/11') {
   dom.window.eval(readFileSync(new URL('../../shared/source-date.js', import.meta.url), 'utf8'))
   dom.window.eval(readFileSync(new URL('../../shared/field-mappings.js', import.meta.url), 'utf8'))
   dom.window.eval(readFileSync(new URL('../../sites/orange-apple/core/lexicon.js', import.meta.url), 'utf8'))
+  dom.window.eval(readFileSync(new URL('../../sites/orange-apple/core/model.js', import.meta.url), 'utf8'))
   dom.window.eval(readFileSync(new URL('../../sites/orange-apple/integration/integration.js', import.meta.url), 'utf8'))
   return { dom, doc: dom.window.document, api: dom.window.edulogSourceIntegration }
 }
@@ -227,5 +228,14 @@ test('a student history row with only a 設為不出席 button gets that report 
   const [row]=api.extractHistory(doc,'301').filter(r=>r.kind==='report')
   assert.equal(row.source_id,'402');assert.equal(row.data.external_link,'https://corp.orangeapple.co/dt_admissions/301/reports/402/edit')
   assert.equal(row.sourceReportIdFromAttendanceAction,true);assert.equal(row.sourceClassId,undefined)
+  dom.window.close()
+})
+
+test('the class report grid carries the source attendance from each cell icon',()=>{
+  const {api,doc,dom}=adapter(readFileSync(new URL('../fixtures/real-class.html', import.meta.url),'utf8'),'/courses/dt/101'),snapshot=api.extractClass(doc,'/courses/dt/101')
+  const week=snapshot.sessionRoster['2026-10-17']
+  assert.equal(week['9003'].attendance,'absent','red person icon')
+  assert.equal(week['9002'].attendance,'present','green person icon')
+  assert.equal(week['9001'].attendance,undefined,'grey icon is not a source value')
   dom.window.close()
 })

@@ -67,9 +67,11 @@ test('stale preview fields require a fresh per-field decision and change the com
  const selected=record({data:{content:'來源內容'},historyFieldDecisions:{content:'source'},historyOverwrite:['content'],staleReviewFields:['content']}),[selectedPlan]=plan([selected],[],[route]),confirmed={...selected,historyConflictConfirmed:true,historyConflictSignature:selectedPlan.conflictSignature}
  assert.equal(plan([confirmed],[],[route])[0].category,'bind')
 })
-test('history-only still validates source identity and unresolved field mappings',()=>{
+test('an unrecognized learning status holds only the internal notes; an identity conflict holds the report',()=>{
   const [item]=plan([record({historyOnly:true,sourceLearningStatusRaw:'unrecognized marker'})])
-  assert.equal(item.category,'needs');assert.equal(item.issues[0].code,'mapping')
+  assert.equal(item.category,'history');assert.equal(item.includedFields.includes('class_notes'),false);assert.match(item.pendingMapping[0],/學習狀態/)
+  const [identity]=plan([record({historyOnly:true,sourceStudentIdentityConflict:true})])
+  assert.equal(identity.category,'needs');assert.equal(identity.issues[0].code,'mapping')
 })
 test('history-only decisions compare against saved history and confirm with the same current signature',()=>{
  const existing={id:'saved-history',report_date:'2026-10-04',source_admission_id:'301',source_key:'report:401',content:'old text',version:4}
@@ -188,9 +190,10 @@ test('a remapped enrollment can reconfirm only the original source-bound report'
  assert.equal(confirmed.occurrence.report.id,'bound-report')
  assert.equal(confirmed.reconfirmedTarget,true)
 })
-test('list/editor disagreements wait for explicit confirmation before course-report binding',()=>{
+test('a list/editor disagreement holds only that field until it is confirmed',()=>{
  const conflict={key:'content',label:'學習表現',listValue:'舊列表',editValue:'已儲存內容'}
- assert.equal(plan([record({sourceFieldConflicts:[conflict]})])[0].category,'needs')
+ const [held]=plan([record({sourceFieldConflicts:[conflict]})])
+ assert.equal(held.category,'bind');assert.equal(held.includedFields.includes('content'),false);assert.equal(Object.hasOwn(held.data,'content'),false);assert.ok(held.includedFields.includes('class_participation'))
  const [confirmed]=plan([record({sourceFieldConflicts:[conflict],sourceConflictAcknowledged:true})])
  assert.equal(confirmed.category,'bind');assert.equal(confirmed.data.content,'')
 })
@@ -271,4 +274,13 @@ test('an untouched report does not overwrite a field the last sync left out',()=
  const [item]=plan([record({data:{...record().data,content:'new',is_completed:true}})],[],[{...occurrence,report:synced}])
  assert.ok(item.autoOverwrite.includes('content'));assert.equal(item.autoOverwrite.includes('is_completed'),false)
  assert.equal(item.includedFields.includes('is_completed'),false);assert.deepEqual(item.pendingConflicts,['is_completed'])
+})
+
+test('a lesson the EduLog course lacks holds the lesson, completion and progress; the rest is written',()=>{
+ const source=record({sourceFields:[{key:'lesson_id',label:'課程／教材',type:'stage',value:'lesson:11',options:[{value:'lesson:11',label:'Lesson 11'}]},{key:'content',label:'評語',type:'text',value:'今天完成迷宮'}],data:{is_completed:true,progress_letter:'B-D',class_participation:4,classroom_behavior:3.5,content:'今天完成迷宮',contact_notes:'請複習'}})
+ const [item]=plan([source],[],[occurrence],{...options,lessons:[{id:'l10',course_id:'course',sequence:10}]})
+ assert.equal(item.category,'bind')
+ for(const field of ['lesson_id','is_completed','progress_letter'])assert.equal(item.includedFields.includes(field),false,field)
+ for(const field of ['content','contact_notes','class_participation','classroom_behavior'])assert.ok(item.includedFields.includes(field),field)
+ assert.ok(item.pendingMapping.some(message=>message.includes('序號 11')))
 })

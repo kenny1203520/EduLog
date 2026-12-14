@@ -51,3 +51,14 @@ test('a source student missing from this class: here as is, one elsewhere is a m
   assert.equal(enrollmentDecision([],{...ctx,canCreate:false}),null)
   assert.equal(enrollmentDecision([e('a','here'),e('b','here')],ctx),null)
 })
+
+test('a regular same-course enrollment in another class is a makeup, whenever it was chosen',async()=>{
+  const {makeupEnrollment}=await import('../../workspace/mapping-core.js')
+  const at={courseId:'c',sessionId:'here'},e=extra=>({id:'e',status:'regular',course_id:'c',class_session_id:'there',...extra})
+  assert.equal(makeupEnrollment(e(),at),true)
+  assert.equal(makeupEnrollment(e({class_session_id:'here'}),at),false,'own class')
+  assert.equal(makeupEnrollment(e({course_id:'other'}),at),false,'another course')
+  assert.equal(makeupEnrollment(e({status:'trial'}),at),false,'not regular')
+  assert.equal(makeupEnrollment(e({class_session_id:null}),at),false,'classless')
+  assert.equal(makeupEnrollment(undefined,at),false)
+})

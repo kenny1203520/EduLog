@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the workspace class list and the source-tab choices current: they follow browser tabs opening, closing and changing, and the sync times refresh when the workspace regains focus, after an import completes and every minute while it is visible.
 
 ### Fixed
+- Set 待點名 students to 出席 when the source class marks them present: the class report grid's attendance icon is now read, so attendance no longer depends on each report having been read; a day with an unmapped source student still updates attendance and only skips inferred absences.
+- Add students from another class as 補課 on every sync: the chosen enrollment (a regular enrollment of the same course in another class) decides it, so remembered or manually chosen mappings no longer skip the makeup. Attendance is checked again after makeups and bindings, so a makeup student who was present is set to 出席.
+- Apply makeups and attendance from 確認並同步 even when there is nothing new to import.
+- Write the other report fields when one cannot be mapped: an unmatched lesson (with its completion and section progress), an unrecognized learning status or a field the list and editor pages disagree on now waits on its own, and the result screen names it. A student identity conflict still holds the whole report.
 - Run the workspace's automatic makeup and absence decisions: the extension kept only a fixed list of server capabilities, so `makeup_reports` and `attendance_autosync` never reached the workspace and no student was added as 補課 or marked 不出席. Every capability the server reports is now passed through.
 - Write source report contents into EduLog fields that are blank: a field that is empty in EduLog (or attendance that is 待點名 or the system's automatic absence) takes the source value without a review. A field that differs no longer holds back the whole report; only that field waits for a decision, and the result screen names it.
 - Fill blank EduLog fields on a re-sync even when the teacher edited other fields, and never overwrite a field an earlier sync left out because it differed.
