@@ -737,7 +737,7 @@ try {
   await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,absence_reason=$2,version=version+1 WHERE id=$3',['absent',absentPreview.reason,marked.id])
   const presentDay={date:'2026-11-20',keep:[{enrollment_id:inClass,source_status:'present'},{enrollment_id:missing,source_status:'present'},{enrollment_id:teacherSet,source_status:'present'}],skip_enrollment_ids:[skipped]}
   const presentPreview=await syncRpc('preview',{job_id:syncJob.id,days:[presentDay]})
-  assert.deepEqual(presentPreview.items.map(item=>[item.action,item.enrollment_id]).sort(),[['present',inClass],['present',missing]].sort(),'pending and system absences take the source; the teacher absence is not offered')
+  assert.deepEqual(presentPreview.items.map(item=>[item.action,item.enrollment_id]).sort((a,b)=>a[1].localeCompare(b[1])),[['present',inClass],['present',missing]].sort((a,b)=>a[1].localeCompare(b[1])),'pending and system absences take the source; the teacher absence is not offered')
   const presentApplied=await syncRpc('apply',{job_id:syncJob.id,items:presentPreview.items})
   assert.equal(presentApplied.applied.length,2)
   for(const enrollment of [inClass,missing])assert.deepEqual({...(await db.query('SELECT attendance_status,absence_reason FROM public.occurrence_reports WHERE enrollment_id=$1 AND class_occurrence_id=$2',[enrollment,syncOccurrence])).rows[0]},{attendance_status:'present',absence_reason:null})
