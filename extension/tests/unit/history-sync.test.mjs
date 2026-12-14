@@ -6,6 +6,8 @@ const record=(extra={})=>({kind:'report',enrollment_source_id:'301',source_id:'4
 const target=new Map([['301',{id:'enrollment',courseId:'course',name:'測試學生'}]])
 const occurrence={id:'sunday-occurrence',class_session_id:'sunday-session',class_name:'週日班',occurrence_date:'2026-10-04',can_write:true}
 const options={dateFrom:'1900-01-01',dateTo:'9999-12-31',sourceClassSessions:new Map([['11','sunday-session']])}
+// A complete EduLog report: no blank field, so only real differences are reviewed.
+const full=report=>({is_completed:false,class_participation:0,classroom_behavior:4.5,external_link:'https://corp.orangeapple.co/dt_admissions/301/reports/401/edit',...report})
 const plan=(records,archive=[],routes=[occurrence],settings=options)=>planHistory(records,target,new Map([['enrollment',archive]]),new Map([['enrollment',routes]]),settings)
 test('transfer date routes to the effective Sunday occurrence without enrollment or occurrence writes',()=>{
  const [item]=plan([record()]);assert.equal(item.category,'bind');assert.equal(item.occurrence.class_session_id,'sunday-session');assert.equal(item.data.is_completed,false);assert.equal(item.data.class_participation,0);assert.equal(item.data.classroom_behavior,4.5);assert.equal(item.data.class_session_id,undefined)
@@ -36,7 +38,7 @@ test('class comes from the class page or report page, never from guesses; cross-
  const [bound]=plan([record({sourceClassId:null})],[],[{...occurrence,report:{id:'report',version:2,source_report_id:'401',source_synced_version:2,source_synced_fields:{}}}]);assert.equal(bound.category,'bind','an existing reportId binding identifies the lesson by itself')
 })
 test('re-sync overwrites an untouched EduLog report and asks only when both sides changed',()=>{
- const synced={id:'report',version:3,source_report_id:'401',source_synced_version:3,source_synced_fields:{content:'old'},content:'old',is_completed:false,class_participation:0,classroom_behavior:4.5}
+ const synced=full({id:'report',version:3,source_report_id:'401',source_synced_version:3,source_synced_fields:{content:'old'},content:'old'})
  const [untouched]=plan([record({data:{...record().data,content:'new'}})],[],[{...occurrence,report:synced}])
  assert.equal(untouched.category,'bind');assert.deepEqual(untouched.conflicts,[]);assert.ok(untouched.autoOverwrite.includes('content'))
  const edited={...synced,version:4,content:'EduLog edit'}
@@ -53,14 +55,14 @@ test('multiple legal occurrences and nonempty content conflicts require explicit
  const two=[occurrence,{...occurrence,id:'other'}]
  assert.equal(plan([record()],[],two)[0].category,'needs')
  assert.equal(plan([record({historyOnly:true})],[],two)[0].category,'history')
- const conflict={...occurrence,report:{id:'report',version:3,content:'existing',is_completed:true}}
+ const conflict={...occurrence,report:full({id:'report',version:3,content:'existing',is_completed:true})}
  const initial=plan([record()],[],[conflict])[0];assert.equal(initial.category,'needs')
  const confirmedRecord=record({historyConflictConfirmed:true,historyConflictSignature:initial.conflictSignature,historyOverwrite:['content']})
  const [confirmed]=plan([confirmedRecord],[],[conflict]);assert.equal(confirmed.category,'bind');assert.deepEqual(confirmed.conflicts,['is_completed','content']);assert.equal(bindingStillMatches(confirmed,{report_version:3}),true)
  const changedTarget=plan([confirmedRecord],[],[{...conflict,report:{...conflict.report,version:4}}])[0];assert.equal(changedTarget.category,'needs');assert.match(changedTarget.reason,/核對/)
 })
 test('stale preview fields require a fresh per-field decision and change the comparison signature',()=>{
- const route={...occurrence,report:{id:'report',version:4,content:'EduLog 現值',is_completed:false}},stale=record({data:{content:'來源內容'},staleReviewFields:['content'],historyFieldDecisions:{},historyOverwrite:[]})
+ const route={...occurrence,report:full({id:'report',version:4,content:'EduLog 現值',is_completed:false})},stale=record({data:{content:'來源內容'},staleReviewFields:['content'],historyFieldDecisions:{},historyOverwrite:[]})
  const [pending]=plan([stale],[],[route]);assert.equal(pending.category,'needs');assert.deepEqual(pending.staleReviewFields,['content']);assert.ok(pending.issues.some(issue=>issue.fieldKey==='content'&&/預覽失效/.test(issue.message)))
  const selected=record({data:{content:'來源內容'},historyFieldDecisions:{content:'source'},historyOverwrite:['content'],staleReviewFields:['content']}),[selectedPlan]=plan([selected],[],[route]),confirmed={...selected,historyConflictConfirmed:true,historyConflictSignature:selectedPlan.conflictSignature}
  assert.equal(plan([confirmed],[],[route])[0].category,'bind')
@@ -76,13 +78,13 @@ test('history-only decisions compare against saved history and confirm with the 
 })
 test('changed linked reports can be reviewed against their existing occurrence without changing the link',()=>{
  const existing={id:'saved-history',report_date:'2026-10-04',source_admission_id:'301',source_key:'report:401',linked_report_id:'report',content:'old text',version:4}
- const linkedOccurrence={...occurrence,report:{id:'report',version:3,content:'older text'}}
+ const linkedOccurrence={...occurrence,report:full({id:'report',version:3,content:'older text'})}
  const [pending]=plan([record({data:{content:'new text'}})],[existing],[linkedOccurrence]);assert.equal(pending.category,'needs');assert.equal(pending.boundExisting,true);assert.equal(pending.occurrence,undefined);assert.deepEqual(pending.conflicts,['content'])
  const [confirmed]=plan([record({data:{content:'new text'},historyConflictConfirmed:true,historyConflictSignature:pending.conflictSignature,historyOverwrite:['content']})],[existing],[linkedOccurrence]);assert.equal(confirmed.category,'bind');assert.equal(confirmed.occurrence.id,occurrence.id)
 })
 test('a changed already-bound history cannot be saved history-only and must reconcile its original occurrence',()=>{
  const existing={id:'saved-history',report_date:'2026-10-04',source_admission_id:'301',source_key:'report:401',linked_report_id:'report',content:'old history',version:4}
- const linked={...occurrence,report:{id:'report',version:3,content:'old lesson'}}
+ const linked={...occurrence,report:full({id:'report',version:3,content:'old lesson'})}
  const recordWithChoice=record({historyOnly:true,data:{content:'new text'}})
  const [blocked]=plan([recordWithChoice],[existing],[linked]);assert.equal(blocked.category,'needs');assert.equal(blocked.issues[0].id,'bound-history-reconcile');assert.equal(blocked.comparisonReport.id,'report')
  recordWithChoice.historyOnly=false
@@ -95,7 +97,7 @@ test('mixed text uses the exact source and chosen EduLog signature for the paylo
  const [item]=plan([r],[],[report]);assert.equal(item.category,'bind');assert.equal(item.data.content,'old\nkeep\nnew');assert.equal(item.sourceData.content,'keep\nnew')
 })
 test('mixed empty text blocks history and occurrence payloads until the exact clear result is confirmed',()=>{
- const report={...occurrence,report:{id:'report',version:3,content:'keep this'}}
+ const report={...occurrence,report:full({id:'report',version:3,content:'keep this'})}
  const merge={signature:mergeSignature('', 'keep this'),text:''}
  const pendingRecord=record({data:{content:''},historyMerge:{content:merge},historyFieldDecisions:{content:'mixed'},historyOverwrite:['content']})
  const [pending]=plan([pendingRecord],[],[report]);assert.equal(pending.category,'needs');assert.equal(pending.mergeClearNeeds.includes('content'),true);assert.equal(pending.issues[0].code,'merge-clear')
@@ -111,11 +113,12 @@ test('unread, changed linked and conflicting duplicate data cannot be silently i
  assert.equal(plan([record()],[linked])[0].category,'needs','unread bound report is not a verified no-op')
  assert.equal(plan([record()],[linked],[{...occurrence,report:{id:'report',is_completed:false,class_participation:0,classroom_behavior:4.5,content:''}}])[0].category,'linked')
  const changedLinked={...occurrence,report:{id:'report',version:3,content:''}}
- assert.equal(plan([record({data:{content:'changed'}})],[linked],[changedLinked])[0].category,'needs')
+ const [filled]=plan([record({data:{content:'changed'}})],[linked],[changedLinked])
+ assert.equal(filled.category,'bind','a blank EduLog field takes the source value');assert.ok(filled.includedFields.includes('content'));assert.equal(filled.pendingConflicts,undefined)
 })
 
 test('matching source and history still expose a changed bound lesson for a fresh decision',()=>{
- const source=record(),[original]=plan([source]),history={...original.data,id:'archive',version:3,linked_report_id:'report'},route={...occurrence,report:{...source.data,id:'report',version:5,content:'new EduLog text'}}
+ const source=record(),[original]=plan([source]),history={...original.data,id:'archive',version:3,linked_report_id:'report'},route={...occurrence,report:full({...source.data,id:'report',version:5,content:'new EduLog text'})}
  const [pending]=plan([source],[history],[route]);assert.equal(pending.category,'needs');assert.equal(pending.comparisonReport,route.report);assert.ok(pending.conflicts.includes('content'))
  source.historyFieldDecisions={content:'keep'};source.historyConflictConfirmed=true;source.historyConflictSignature=plan([source],[history],[route])[0].conflictSignature
  const [reviewed]=plan([source],[history],[route]);assert.equal(reviewed.category,'bind');assert.equal(reviewed.record.historyFieldDecisions.content,'keep');assert.equal(reviewed.record.historyOverwrite?.includes('content')||false,false);assert.equal(reviewed.occurrence.id,route.id)
@@ -123,7 +126,7 @@ test('matching source and history still expose a changed bound lesson for a fres
 })
 
 test('company history preview compares the mapped enrollment lesson entry, not the report primary projection',()=>{
- const report={...occurrence,id:'shared-occurrence',report:{id:'shared-report',version:8,primary_lesson_entry_id:'entry-a',lesson_id:'lesson-a',is_completed:true,progress_letter:'C',lesson_entries:[
+ const report={...occurrence,id:'shared-occurrence',report:{class_participation:0,classroom_behavior:4.5,content:'本週內容',external_link:'https://corp.orangeapple.co/dt_admissions/301/reports/401/edit',id:'shared-report',version:8,primary_lesson_entry_id:'entry-a',lesson_id:'lesson-a',is_completed:true,progress_letter:'C',lesson_entries:[
   {id:'entry-a',enrollment_id:'enrollment-a',course_id:'course-a',lesson_id:'lesson-a',is_completed:true,progress_letter:'C'},
   {id:'entry-b',enrollment_id:'enrollment',course_id:'course',lesson_id:'lesson-b',is_completed:false,progress_letter:'B'}
  ]}}
@@ -243,4 +246,29 @@ test('the source report link fills a blank EduLog link and is reviewed only when
  assert.equal(same.conflicts.includes('external_link'),false)
  const [other]=plan([record()],[],[{...occurrence,report:{id:'report',version:1,external_link:'https://example.test/own-report',is_completed:false,class_participation:0,classroom_behavior:4.5}}])
  assert.equal(other.category,'needs');assert.ok(other.conflicts.includes('external_link'))
+})
+
+test('EduLog blanks and pending attendance take the source without a review',()=>{
+ const [item]=plan([record({data:{...record().data,content:'今天完成迷宮',attendance_status:'present'}})],[],[{...occurrence,report:full({id:'report',version:2,content:'',attendance_status:'pending'})}])
+ assert.equal(item.category,'bind');assert.equal(item.pendingConflicts,undefined)
+ assert.ok(item.includedFields.includes('content'));assert.ok(item.autoOverwrite.includes('attendance_status'))
+})
+test('a differing field waits for a decision while the blank fields of the same report are written',()=>{
+ const [item]=plan([record({data:{...record().data,is_completed:true,content:'今天完成迷宮'}})],[],[{...occurrence,report:full({id:'report',version:2,content:null,is_completed:false})}])
+ assert.equal(item.category,'bind');assert.deepEqual(item.pendingConflicts,['is_completed'])
+ assert.ok(item.includedFields.includes('content'));assert.equal(item.includedFields.includes('is_completed'),false)
+ assert.equal(item.autoOverwrite?.includes('is_completed')||false,false)
+ const [onlyDiffers]=plan([record({data:{...record().data,is_completed:true}})],[],[{...occurrence,report:full({id:'report',version:2,content:'',is_completed:false})}])
+ assert.equal(onlyDiffers.category,'needs','nothing blank to fill keeps the whole report for review');assert.deepEqual(onlyDiffers.conflicts,['is_completed'])
+})
+test('re-sync fills fields EduLog still leaves blank and keeps EduLog edits',()=>{
+ const synced=full({id:'report',version:4,source_report_id:'401',source_synced_version:3,source_synced_fields:{content:'old'},content:'EduLog edit',contact_notes:null})
+ const [item]=plan([record({data:{...record().data,content:'old',contact_notes:'請家長協助複習'}})],[],[{...occurrence,report:synced}])
+ assert.equal(item.category,'bind');assert.deepEqual(item.includedFields,['contact_notes']);assert.deepEqual(item.conflicts,[])
+})
+test('an untouched report does not overwrite a field the last sync left out',()=>{
+ const synced=full({id:'report',version:3,source_report_id:'401',source_synced_version:3,source_synced_fields:{content:'old'},content:'old',is_completed:false})
+ const [item]=plan([record({data:{...record().data,content:'new',is_completed:true}})],[],[{...occurrence,report:synced}])
+ assert.ok(item.autoOverwrite.includes('content'));assert.equal(item.autoOverwrite.includes('is_completed'),false)
+ assert.equal(item.includedFields.includes('is_completed'),false);assert.deepEqual(item.pendingConflicts,['is_completed'])
 })

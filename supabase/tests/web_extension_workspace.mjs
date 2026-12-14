@@ -730,6 +730,26 @@ try {
   assert.deepEqual(await syncRpc('makeup',{job_id:syncJob.id,enrollment_id:missing,date:'2026-11-21'}),{report_id:null,reason:'NO_OCCURRENCE'})
   assert.equal((await syncRpc('makeup',{job_id:syncJob.id,enrollment_id:missing,date:'2026-11-20'})).report_id,marked.id,'an existing report is reused instead of creating a makeup')
   await assert.rejects(syncRpc('preview',{job_id:id(9599),days:[]}),/NOT_FOUND/)
+  // 2000008: a kept student the source marks present moves from pending, or the system's own
+  // absence, to present; a teacher's absence stays; a report already present counts as done.
+  await db.exec(readFileSync(new URL('../migrations/2000008_attendance_sync_present.sql', import.meta.url),'utf8'))
+  await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,absence_reason=$2,version=version+1 WHERE id=$3',['absent','生病',teacherReport])
+  await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,absence_reason=$2,version=version+1 WHERE id=$3',['absent',absentPreview.reason,marked.id])
+  const presentDay={date:'2026-11-20',keep:[{enrollment_id:inClass,source_status:'present'},{enrollment_id:missing,source_status:'present'},{enrollment_id:teacherSet,source_status:'present'}],skip_enrollment_ids:[skipped]}
+  const presentPreview=await syncRpc('preview',{job_id:syncJob.id,days:[presentDay]})
+  assert.deepEqual(presentPreview.items.map(item=>[item.action,item.enrollment_id]).sort((a,b)=>a[1].localeCompare(b[1])),[['present',inClass],['present',missing]].sort((a,b)=>a[1].localeCompare(b[1])),'pending and system absences take the source; the teacher absence is not offered')
+  const presentApplied=await syncRpc('apply',{job_id:syncJob.id,items:presentPreview.items})
+  assert.equal(presentApplied.applied.length,2)
+  for(const enrollment of [inClass,missing])assert.deepEqual({...(await db.query('SELECT attendance_status,absence_reason FROM public.occurrence_reports WHERE enrollment_id=$1 AND class_occurrence_id=$2',[enrollment,syncOccurrence])).rows[0]},{attendance_status:'present',absence_reason:null})
+  assert.equal((await db.query('SELECT absence_reason FROM public.occurrence_reports WHERE id=$1',[teacherReport])).rows[0].absence_reason,'生病','a teacher absence is never replaced')
+  await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,absence_reason=NULL,version=version+1 WHERE enrollment_id=$2 AND class_occurrence_id=$3',['pending',inClass,syncOccurrence])
+  const stalePresent=await syncRpc('preview',{job_id:syncJob.id,days:[{...presentDay,keep:[presentDay.keep[0]]}]})
+  await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,absence_reason=$2,version=version+1 WHERE enrollment_id=$3 AND class_occurrence_id=$4',['absent','請假',inClass,syncOccurrence])
+  assert.deepEqual((await syncRpc('apply',{job_id:syncJob.id,items:stalePresent.items})).skipped.map(item=>item.reason),['PREVIEW_STALE'],'a teacher value set after the preview is kept')
+  await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,version=version+1 WHERE enrollment_id=$2 AND class_occurrence_id=$3',['present',inClass,syncOccurrence])
+  const alreadyPresent=await syncRpc('apply',{job_id:syncJob.id,items:stalePresent.items})
+  assert.deepEqual([alreadyPresent.applied.length,alreadyPresent.skipped.length],[1,0],'a report the same sync already bound as present is done, not stale')
+  console.log('PASS: 2000008 attendance sync sets present for pending students and keeps teacher values')
   // 2000007: a student from another class who joined this lesson as a makeup can have the
   // source report bound into that makeup report instead of staying as unbound history.
   await db.exec(readFileSync(new URL('../migrations/2000007_history_makeup_eligible.sql', import.meta.url),'utf8'))

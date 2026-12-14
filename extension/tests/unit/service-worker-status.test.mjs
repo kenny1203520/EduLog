@@ -35,12 +35,20 @@ test('verified server capabilities reach the workspace without enabling unsuppor
   assert.equal(upgraded.capabilities.per_occurrence_report_routing,true)
   assert.equal(upgraded.capabilities.field_mapping_memory,true)
   const legacy=await worker().send()
-  assert.equal(legacy.capabilities.student_enrollment_catalog,false)
-  assert.equal(legacy.capabilities.enrollment_reconciliation,false)
-  assert.equal(legacy.capabilities.transferred_occurrence_import,false)
+  assert.notEqual(legacy.capabilities.student_enrollment_catalog,true)
+  assert.notEqual(legacy.capabilities.enrollment_reconciliation,true)
+  assert.notEqual(legacy.capabilities.transferred_occurrence_import,true)
   const malformed=await worker({student_enrollment_catalog:'true',enrollment_reconciliation:1}).send()
   assert.equal(malformed.capabilities.student_enrollment_catalog,false)
   assert.equal(malformed.capabilities.enrollment_reconciliation,false)
+})
+
+test('every server capability reaches the workspace, including ones added after this list was written',async()=>{
+  const status=await worker({attendance_autosync:true,makeup_reports:true,attendance_evidence:true,work_record_metadata:'yes'}).send()
+  assert.equal(status.capabilities.attendance_autosync,true)
+  assert.equal(status.capabilities.makeup_reports,true)
+  assert.equal(status.capabilities.attendance_evidence,true)
+  assert.equal(status.capabilities.work_record_metadata,false)
 })
 
 test('a pending pairing counts only while it is unexpired and carries a confirmation code',async()=>{
