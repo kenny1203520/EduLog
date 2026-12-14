@@ -176,7 +176,7 @@ async function handleLogout() {
         <!-- Sidebar -->
         <aside v-if="!panel" id="app-sidebar" ref="sidebar" :inert="navHidden || undefined"
             :role="drawerModal ? 'dialog' : undefined" :aria-modal="drawerModal || undefined" :aria-label="drawerModal ? $t('nav.menu') : undefined"
-            class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col transform border-r border-line bg-surface-raised transition-all duration-300 lg:static lg:max-w-none lg:transform-none"
+            class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col transform border-r border-line bg-surface-raised transition-all duration-300 lg:static lg:z-auto lg:max-w-none lg:transform-none"
             :class="[
                 isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
                     isDesktopSidebarOpen ? 'lg:w-64' : 'lg:w-0 lg:overflow-hidden'
