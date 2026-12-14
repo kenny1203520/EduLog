@@ -700,6 +700,7 @@ function prepareRows() {
       const binding={historyId:targetId,itemKey:item.key,expectedFields:Object.fromEntries(teachingFields.filter(f=>Object.hasOwn(item.data,f)).map(f=>[f,item.data[f]])),occurrence:item.occurrence,body:{key:crypto.randomUUID(),class_occurrence_id:item.occurrence.id,overwrite:historyRow.overwrite,include_internal:work.includeInternalNotes,include_fields:item.includedFields||[]},status:'pending',atomic:true}
        historyRow.history_reconciliation={key:binding.body.key,class_occurrence_id:item.occurrence.id,...(item.occurrence.report?.id?{report_id:item.occurrence.report.id}:{}),...(item.reconfirmedTarget?{reconfirm_occurrence:true}:{}),...(item.lessonSyncTarget&&item.includedFields?.some(field=>['lesson_id','is_completed','progress_letter'].includes(field))?{lesson_entry:{enrollment_id:item.lessonSyncTarget.enrollment_id,course_id:item.lessonSyncTarget.course_id,lesson_id:item.lessonSyncTarget.lesson_id,entry_id:item.lessonSyncTarget.entry_id}}:{}),overwrite:binding.body.overwrite,include_internal:work.includeInternalNotes,include_fields:item.includedFields||[]}
       historyBindings.push(binding)
+      if(item.pendingConflicts?.length)needs.push(`${item.target?.name||'來源報名 #'+item.record.enrollment_source_id} · ${item.record.date}：已先寫入空白欄位與出席；${item.pendingConflicts.map(key=>syncFields.find(([field])=>field===key)?.[1]||key).join('、')}與 EduLog 不同，已保留 EduLog，下次同步可逐欄選擇。`)
     }
   }
   work.historyBindings=historyBindings
@@ -1092,6 +1093,10 @@ function renderImportOutcome() {
   const archived=work.historySummary?.saved||0
   if(archived)host.append(node('p',`已確認保存歷史 ${archived}${work.historySummary?.unknownSaved?' 份以上，部分舊工作成果待伺服器核對':' 份'}；其中 ${bindings.filter(b=>b.status==='done').length} 份已綁定課次。`))
   if(issueCounts.pending)host.append(node('p', `另有 ${issueCounts.pending} 項未匯入或需處理；批次完成不代表來源資料已全部同步。`, 'hint'))
+  const autoApplied=[work.makeupDone?.length?`補課報告 ${work.makeupDone.length} 份`:'',work.autoAttendanceSummary?.applied?`出缺席 ${work.autoAttendanceSummary.applied} 項`:''].filter(Boolean)
+  if(autoApplied.length)host.append(node('p',`自動判定已套用：${autoApplied.join(' · ')}。`))
+  // Makeup, attendance and partly written reports explain themselves here, not only as counts.
+  if(work.needs?.length){const notes=node('details',undefined,'outcome-notes');notes.append(node('summary',`查看 ${work.needs.length} 則同步說明`));for(const text of work.needs)notes.append(node('p',text));host.append(notes)}
   if(work.metadataSyncError)host.append(node('p',`跨裝置輪次關聯尚未保存：${work.metadataSyncError}。此裝置的工作草稿仍可使用。`,'notice warning'))
   const skippedHistory=issueCounts.skipped
   if(skippedHistory)host.append(node('p',`歷史報告明確略過 ${skippedHistory} 筆；未建立這些報告。`,'hint'))
@@ -1250,7 +1255,7 @@ async function previewAutoDecisions() {
 function renderAutoDecisions(host) {
   const decisions=work.autoDecisions;if(!decisions)return
   const entries=[...decisions.makeups.map(item=>({key:autoDecisionKey('makeup',item.enrollment_id,item.date),text:`${item.date} · ${item.name} · 以補課產生本班報告（不轉班）`})),
-    ...decisions.attendance.map(item=>({key:autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id),text:`${item.date} · ${item.student_name||'學生'} · ${item.action==='absent'?`待點名 → 不出席（${AUTO_ABSENT_REASON}）`:'原站名單已有此學生：自動不出席 → 待點名'}`}))]
+    ...decisions.attendance.map(item=>({key:autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id),text:`${item.date} · ${item.student_name||'學生'} · ${item.action==='absent'?`待點名 → 不出席（${AUTO_ABSENT_REASON}）`:item.action==='present'?'待點名 → 出席（原站）':'原站名單已有此學生：自動不出席 → 待點名'}`}))]
   if(!entries.length&&!decisions.skippedDays.length&&!decisions.error)return
   const section=node('section',undefined,'auto-decisions'),cancelled=new Set(decisions.cancelled)
   section.setAttribute('aria-label','自動判定');section.append(node('h4',`自動判定 · ${entries.length} 項`),node('p','依原站課次表逐日比對名單。取消勾選的項目不會寫入；確認同步後才會套用。','hint'))

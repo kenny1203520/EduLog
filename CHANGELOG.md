@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the workspace class list and the source-tab choices current: they follow browser tabs opening, closing and changing, and the sync times refresh when the workspace regains focus, after an import completes and every minute while it is visible.
 
 ### Fixed
+- Run the workspace's automatic makeup and absence decisions: the extension kept only a fixed list of server capabilities, so `makeup_reports` and `attendance_autosync` never reached the workspace and no student was added as 補課 or marked 不出席. Every capability the server reports is now passed through.
+- Write source report contents into EduLog fields that are blank: a field that is empty in EduLog (or attendance that is 待點名 or the system's automatic absence) takes the source value without a review. A field that differs no longer holds back the whole report; only that field waits for a decision, and the result screen names it.
+- Fill blank EduLog fields on a re-sync even when the teacher edited other fields, and never overwrite a field an earlier sync left out because it differed.
+- Set 出席 from the source: automatic attendance moves a student the source marks present from 待點名 (or the system's automatic absence) to 出席 (migration `2000008`). A teacher's own attendance is never changed.
+- Show what the sync did on the result screen: makeup and attendance counts, and every note about makeups, attendance or partly written reports.
 - Open the correct report from the extension side panel: when a date matches several occurrences of an enrollment, the one that already has a report is selected, so the "Create New Report?" prompt no longer appears for an empty bookable slot.
 - Open the lesson the source form is about when a student has two lessons on one day: the side panel is told the synced report, the mapped class and the class's start time, and picks that lesson instead of the morning one. In the source dialog, 直接回填 is offered only for that lesson's report, and a report from the other lesson asks for confirmation.
 - Fill the source "learning course" automatically: the source `Lesson N` option is matched to the EduLog lesson with sequence N instead of by name.

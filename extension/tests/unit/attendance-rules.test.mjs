@@ -30,7 +30,8 @@ test('a student back on the source roster replaces the automatic absence and cle
 
 test('a teacher-entered status that differs stays a conflict',()=>{
   const item=plan({attendance_status:'present'},{id:'r',version:2,attendance_status:'absent',absence_reason:'生病'})
-  assert.equal(item.category,'needs');assert.ok(item.conflicts.includes('attendance_status'))
+  assert.ok([...(item.pendingConflicts||[]),...item.conflicts].includes('attendance_status'))
+  assert.equal(item.includedFields.includes('attendance_status'),false,'the teacher value is never sent for writing')
 })
 
 test('auto attendance days come only from a complete grid with every in-class student mapped',()=>{
