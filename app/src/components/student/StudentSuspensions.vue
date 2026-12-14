@@ -74,7 +74,7 @@
                 <div v-else class="space-y-4">
                     <div v-for="suspension in suspensions" :key="suspension.id"
                         class="flex items-center justify-between p-6 bg-surface-raised border border-line rounded-[1.5rem] hover:shadow-lg transition-all relative group"
-                        :class="{ 'border-l-8 border-l-rose-500 shadow-sm shadow-rose-50': suspension.isActive }">
+                        :class="{ 'border-l-8 border-l-danger-ink shadow-sm': suspension.isActive }">
                         <!-- Edit Mode -->
                         <div v-if="editingId === suspension.id" class="flex-1 flex flex-col gap-6">
                             <div class="grid grid-cols-2 gap-4">

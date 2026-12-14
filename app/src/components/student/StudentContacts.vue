@@ -282,7 +282,7 @@ async function copyToClipboard(text: string) {
                                 <input v-model="newContact.email" type="email" @blur="contactEmailTouched = true"
                                     :placeholder="$t('student.contacts.email')"
                                     class="w-full border-line-strong rounded-xl px-4 py-3 text-base font-bold bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm"
-                                    :class="{ 'border-red-500 focus:ring-red-500': contactEmailError }" id="edulog-studentcontacts-149-13872">
+                                    :class="{ 'border-danger-ink focus:ring-danger-ink': contactEmailError }" id="edulog-studentcontacts-149-13872">
                                 <p v-if="contactEmailError" class="text-xs text-danger-ink mt-1">{{ contactEmailError }}</p>
                             </div>
                         </div>

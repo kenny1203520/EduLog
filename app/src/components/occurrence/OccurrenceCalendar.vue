@@ -8,7 +8,7 @@
             <template #day="{ day }">
                 <!-- Class-day mode: one corner dot for report completion -->
                 <template v-if="props.markClassDays">
-                    <span v-if="completionFor(day.date)" class="absolute right-1 top-1 h-2 w-2 rounded-full ring-2 ring-white"
+                    <span v-if="completionFor(day.date)" class="absolute right-1 top-1 h-2 w-2 rounded-full ring-2 ring-surface-raised"
                         :class="completionDotClass(completionFor(day.date)!)"
                         :title="$t(`classroom.calendar.completion_${completionFor(day.date)}`)">
                         <span class="sr-only">{{ $t(`classroom.calendar.completion_${completionFor(day.date)}`) }}</span>
@@ -78,9 +78,9 @@
         <ul v-if="props.markClassDays" class="mt-3 flex flex-wrap gap-x-4 gap-y-2 px-1 text-[11px] font-bold text-ink-muted"
             :aria-label="$t('classroom.calendar.legend')">
             <li class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-brand-200 bg-brand-muted" aria-hidden="true" />{{ $t('classroom.calendar.held') }}</li>
-            <li class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-sky-400 bg-info-soft" aria-hidden="true" />{{ $t('classroom.calendar.upcoming') }}</li>
+            <li class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-info-ink/40 bg-info-soft" aria-hidden="true" />{{ $t('classroom.calendar.upcoming') }}</li>
             <li class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-line bg-surface-muted" aria-hidden="true" />{{ $t('classroom.calendar.cancelled') }}</li>
-            <li class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true" /><span class="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" /><span class="h-2 w-2 rounded-full bg-red-500" aria-hidden="true" />{{ $t('classroom.calendar.completion') }}</li>
+            <li class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true" /><span class="h-2 w-2 rounded-full bg-warning-ink" aria-hidden="true" /><span class="h-2 w-2 rounded-full bg-danger-ink" aria-hidden="true" />{{ $t('classroom.calendar.completion') }}</li>
             <li class="flex items-center gap-1.5"><span class="inline-flex h-3 items-center rounded bg-info-soft px-1 text-[9px] font-black text-info-ink" aria-hidden="true">1</span>{{ $t('classroom.calendar.joined') }}</li>
         </ul>
     </div>
@@ -153,7 +153,7 @@ function isNonClassDay(date: Date) {
 function classDayTone(date: Date): string | null {
     switch (classDayKind(date)) {
         case 'held': return 'bg-brand-muted border-brand-200'
-        case 'upcoming': return 'bg-info-soft border-sky-400'
+        case 'upcoming': return 'bg-info-soft border-info-ink/40'
         case 'cancelled': return 'bg-surface-muted border-line line-through'
         default: return null
     }
@@ -178,7 +178,7 @@ function joinLabelFor(date: Date): string {
 }
 
 function completionDotClass(level: ReportCompletionLevel) {
-    return level === 'complete' ? 'bg-brand-500' : level === 'partial' ? 'bg-amber-500' : 'bg-red-500'
+    return level === 'complete' ? 'bg-brand-500' : level === 'partial' ? 'bg-warning-ink' : 'bg-danger-ink'
 }
 
 function handleSelectDate(date: Date) {
@@ -199,7 +199,7 @@ function getOccurrenceIndicatorClass(occurrence: ClassOccurrence) {
             return 'bg-brand-500'
         case 'absent':
         case 'excused':
-            return 'bg-red-500'
+            return 'bg-danger-ink'
         case 'cancelled':
         case 'rescheduled':
         case 'scheduled':
@@ -209,7 +209,7 @@ function getOccurrenceIndicatorClass(occurrence: ClassOccurrence) {
         default:
             return 'bg-line-strong'
         case 'pending':
-            return 'bg-amber-500'
+            return 'bg-warning-ink'
     }
 }
 

@@ -36,10 +36,10 @@ const { t } = useI18n()
 const choices: DashboardScheduleSelection[] = ['inherit', 'all', 'assigned', 'hidden']
 
 const selectedClass: Record<DashboardScheduleSelection, string> = {
-    inherit: 'bg-gray-700 text-white',
+    inherit: 'bg-neutral-fill text-white',
     all: 'bg-brand-700 text-white',
-    assigned: 'bg-amber-700 text-white',
-    hidden: 'bg-red-600 text-white'
+    assigned: 'bg-warning-fill text-white',
+    hidden: 'bg-danger-fill text-white'
 }
 
 const resultClass: Record<DashboardScheduleMode, string> = {

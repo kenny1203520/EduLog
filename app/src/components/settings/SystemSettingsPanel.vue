@@ -281,7 +281,7 @@ watch(assignmentPageSize, () => { assignmentPage.value = 1; void loadAssignments
             <nav class="mt-5 flex flex-wrap gap-2" role="group" :aria-label="t('rbac.system_sections.label')">
                 <button v-for="section in visibleSections" :key="section" type="button" :aria-pressed="activeSection === section" class="min-h-11 rounded-xl px-4 py-2 text-sm font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" :class="activeSection === section ? 'bg-brand-700 text-white' : 'bg-surface-muted text-ink-muted'" @click="selectSection(section)">
                     {{ t(`rbac.system_sections.${section}`) }}
-                    <span v-if="section === 'account_approval' && pendingAccounts.count.value > 0" class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-xs font-black text-white" :aria-label="t('rbac.account_approval.pending_count', { n: pendingAccounts.count.value })">{{ pendingAccounts.count.value }}</span>
+                    <span v-if="section === 'account_approval' && pendingAccounts.count.value > 0" class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-danger-fill px-1.5 text-xs font-black text-white" :aria-label="t('rbac.account_approval.pending_count', { n: pendingAccounts.count.value })">{{ pendingAccounts.count.value }}</span>
                 </button>
             </nav>
         </div>

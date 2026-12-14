@@ -43,13 +43,13 @@ function getChangeTypeClass(type: string) {
         </BasePageHeader>
 
         <!-- Timeline -->
-        <div class="relative space-y-12 before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-gray-200 before:to-transparent">
+        <div class="relative space-y-12 before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-line before:to-transparent">
             
             <div v-for="(entry, index) in changelogEntries" :key="index" 
                 class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
                 
                 <!-- Icon -->
-                <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-surface-raised shadow-md text-brand-ink z-10 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                <div class="flex items-center justify-center w-10 h-10 rounded-full border border-surface-raised bg-surface-raised shadow-md text-brand-ink z-10 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
                     <div class="w-3 h-3 bg-brand-500 rounded-full animate-pulse"></div>
                 </div>
 

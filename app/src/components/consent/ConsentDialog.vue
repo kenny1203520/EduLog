@@ -162,18 +162,18 @@ function onClose() {
 .consent-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgb(15 23 42 / 0);
+  background-color: transparent;
   transition-property: background-color, display, overlay;
   transition-duration: 0.2s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 }
 .consent-dialog[open]::backdrop {
-  background-color: rgb(15 23 42 / 0.5);
+  background-color: color-mix(in srgb, var(--color-scrim) 50%, transparent);
 }
 @starting-style {
   .consent-dialog[open]::backdrop {
-    background-color: rgb(15 23 42 / 0);
+    background-color: transparent;
   }
 }
 </style>

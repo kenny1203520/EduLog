@@ -105,7 +105,7 @@
 
                     <!-- Action Arrow -->
                     <span
-                        class="w-10 h-10 rounded-full bg-surface-raised border border-warning-ink/30 flex items-center justify-center text-amber-300 group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500 transition-all shadow-sm">
+                        class="w-10 h-10 rounded-full bg-surface-raised border border-warning-ink/30 flex items-center justify-center text-warning-ink group-hover:bg-warning-fill-hover group-hover:text-white group-hover:border-warning-fill transition-all shadow-sm">
                         <svg xmlns="http://www.w3.org/2000/svg"
                             class="h-5 w-5 transform group-hover:translate-x-0.5 transition-transform" fill="none"
                             viewBox="0 0 24 24" stroke="currentColor">
@@ -325,7 +325,7 @@
                         </div>
 
                         <a v-if="safeExternalHref(displayReport.externalLink)" :href="safeExternalHref(displayReport.externalLink) || undefined" target="_blank" rel="noopener noreferrer" @click.stop
-                            class="inline-flex w-fit items-center gap-2 rounded-lg border border-info-ink/30 bg-info-soft px-3 py-2 text-xs font-bold text-info-ink hover:bg-info-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">
+                            class="inline-flex w-fit items-center gap-2 rounded-lg border border-info-ink/30 bg-info-soft px-3 py-2 text-xs font-bold text-info-ink hover:bg-info-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-info-ink">
                             {{ $t('report.editor.view_report_link') }}
                         </a>
                         <SourceReportLink :identity="displayReport.sourceIdentity" />
@@ -365,7 +365,7 @@
                                 <span class="font-bold text-ink">{{ displayReport.classroomBehavior && displayReport.classroomBehavior > 0 ? displayReport.classroomBehavior : $t('report.editor.unrated') }}</span>
                             </div>
                             <div v-if="displayReport.classroomBehavior && displayReport.classroomBehavior > 0" class="h-1.5 bg-surface-muted rounded-full overflow-hidden">
-                                <div class="h-full bg-indigo-500"
+                                <div class="h-full bg-brand-ink"
                                     :style="{ width: (displayReport.classroomBehavior * 20) + '%' }"></div>
                             </div>
                         </div>
@@ -468,7 +468,7 @@
                     <ul class="space-y-2">
                         <li v-for="row in unscheduledReports.rows.value" :key="row.id">
                             <button type="button" @click="openUnscheduled(row.id)"
-                                class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-left text-sm hover:border-info-ink/30 hover:bg-info-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600">
+                                class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-left text-sm hover:border-info-ink/30 hover:bg-info-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink">
                                 <span class="font-bold text-ink">{{ formatDate(row.report_date) }}</span>
                                 <span class="min-w-0 truncate text-ink-muted">{{ row.lesson_name || row.content || $t('common.none') }}</span>
                             </button>
@@ -606,13 +606,13 @@
 
                 <div v-else-if="selectedOccurrence && isMissingTransferredOccurrence(selectedOccurrence.id)"
                     class="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-warning-ink/30 bg-warning-soft p-8 text-center">
-                    <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-raised text-amber-500 shadow-sm">
+                    <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-raised text-warning-ink shadow-sm">
                         <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M7.5 3h9l3 3v15H4.5V6l3-3Z" /></svg>
                     </div>
                     <h3 class="text-xl font-black text-warning-ink">{{ $t('report.transferred_report_missing') }}</h3>
                     <p class="mt-2 max-w-md text-sm leading-relaxed text-warning-ink">{{ $t('report.transferred_report_missing_hint') }}</p>
                     <button type="button" :disabled="isCreatingReport" @click="repairMissingTransferredReport"
-                        class="mt-6 inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60">
+                        class="mt-6 inline-flex items-center gap-2 rounded-xl bg-warning-fill px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-warning-fill-hover disabled:cursor-not-allowed disabled:opacity-60">
                         <svg v-if="isCreatingReport" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
                         {{ $t('report.repair_transferred_report') }}
                     </button>

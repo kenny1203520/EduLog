@@ -264,7 +264,7 @@ onMounted(async () => {
                     <span class="text-sm font-bold text-brand-ink">{{ t('teacher.selected_count', { count: checkedIds.size }) }}</span>
                     <div class="flex gap-2">
                         <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-ink-muted hover:bg-surface-raised" @click="checkedIds = new Set()">{{ t('teacher.clear_selection') }}</button>
-                        <button type="button" class="min-h-11 rounded-xl bg-rose-600 px-4 text-sm font-bold text-white hover:bg-rose-700" @click="pending = { kind: 'bulk-delete' }">{{ t('teacher.bulk_delete') }}</button>
+                        <button type="button" class="min-h-11 rounded-xl bg-danger-fill px-4 text-sm font-bold text-white hover:bg-danger-fill-hover" @click="pending = { kind: 'bulk-delete' }">{{ t('teacher.bulk_delete') }}</button>
                     </div>
                 </div>
 

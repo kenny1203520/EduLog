@@ -10,7 +10,7 @@
             <button
                 type="button"
                 :disabled="disabled"
-                class="inline-flex min-h-11 items-center rounded-lg border border-warning-ink/30 bg-surface-raised px-3 text-sm font-semibold text-warning-ink hover:bg-warning-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                class="inline-flex min-h-11 items-center rounded-lg border border-warning-ink/30 bg-surface-raised px-3 text-sm font-semibold text-warning-ink hover:bg-warning-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning-ink disabled:cursor-not-allowed disabled:opacity-50"
                 @click="addEntry"
             >
                 {{ $t('report.editor.lesson_entries.add') }}
@@ -54,7 +54,7 @@
                         :aria-invalid="isEntryIncomplete(entry)"
                         :aria-describedby="isEntryIncomplete(entry) ? fieldId(entry.id, 'required') : undefined"
                         :disabled="disabled || optionsLoading"
-                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-surface-muted"
+                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning-ink disabled:bg-surface-muted"
                         @change="changeEnrollment(entry, ($event.target as HTMLSelectElement).value)"
                     >
                         <option value="" disabled>{{ $t('report.editor.lesson_entries.select_course') }}</option>
@@ -75,7 +75,7 @@
                         :aria-invalid="isEntryIncomplete(entry)"
                         :aria-describedby="isEntryIncomplete(entry) ? fieldId(entry.id, 'required') : undefined"
                         :disabled="disabled || !lessonsFor(entry).length"
-                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-surface-muted"
+                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning-ink disabled:bg-surface-muted"
                         @change="changeLesson(entry, ($event.target as HTMLSelectElement).value)"
                     >
                         <option value="">{{ $t('report.editor.select_lesson') }}</option>
@@ -99,7 +99,7 @@
                         :name="fieldId(entry.id, 'start')"
                         :value="progressStart(entry)"
                         :disabled="disabled"
-                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-surface-muted"
+                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning-ink disabled:bg-surface-muted"
                         @change="changeProgress(entry, 'start', ($event.target as HTMLSelectElement).value)"
                     >
                         <option value="">{{ $t('report.editor.select_progress') }}</option>
@@ -115,7 +115,7 @@
                         :name="fieldId(entry.id, 'end')"
                         :value="progressEnd(entry)"
                         :disabled="disabled"
-                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:bg-surface-muted"
+                        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning-ink disabled:bg-surface-muted"
                         @change="changeProgress(entry, 'end', ($event.target as HTMLSelectElement).value)"
                     >
                         <option value="">{{ $t('report.editor.select_progress') }}</option>
@@ -129,7 +129,7 @@
                         :name="fieldId(entry.id, 'completed')"
                         :checked="entry.is_completed"
                         :disabled="disabled"
-                        class="h-5 w-5 rounded border-line-strong accent-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+                        class="h-5 w-5 rounded border-line-strong accent-warning-fill focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning-ink"
                         @change="updateEntry(entry.id, { is_completed: ($event.target as HTMLInputElement).checked })"
                     >
                     <span>{{ $t('report.editor.lesson_completed') }}</span>
@@ -152,7 +152,7 @@
                 <button
                     type="button"
                     :disabled="disabled"
-                    class="min-h-11 rounded-md px-3 text-sm font-medium text-danger-ink hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    class="min-h-11 rounded-md px-3 text-sm font-medium text-danger-ink hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-ink disabled:cursor-not-allowed disabled:opacity-50"
                     @click="removeEntry(entry.id)"
                 >
                     {{ $t('report.editor.lesson_entries.remove', { index: index + 1 }) }}

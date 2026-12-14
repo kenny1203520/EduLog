@@ -173,7 +173,7 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
             <div v-else-if="error" class="mx-auto max-w-md rounded-2xl border border-danger-ink/30 bg-danger-soft p-6 text-center">
                 <p class="font-bold text-danger-ink">{{ $t('student.transfer_history.load_error') }}</p>
                 <p class="mt-1 break-words text-sm text-danger-ink">{{ error }}</p>
-                <button type="button" class="mt-4 rounded-xl bg-rose-600 px-4 py-2 text-sm font-black text-white hover:bg-rose-700" @click="loadHistory">{{ $t('student.transfer_history.retry') }}</button>
+                <button type="button" class="mt-4 rounded-xl bg-danger-fill px-4 py-2 text-sm font-black text-white hover:bg-danger-fill-hover" @click="loadHistory">{{ $t('student.transfer_history.retry') }}</button>
             </div>
 
             <div v-else-if="history.length === 0" class="flex flex-col items-center justify-center py-16 text-center text-ink-muted">
@@ -191,7 +191,7 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
                                 <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><StatusBadge tone="brand" size="sm">{{ $t('student.transfer_history.active') }}</StatusBadge><span class="text-xs font-semibold text-ink-muted">{{ $t('student.transfer_history.created_at', { date: formatDateTime(item.created_at) }) }}</span></div>
                                 <div class="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch">
                                     <div class="rounded-xl bg-surface p-3"><p class="text-[11px] font-black uppercase tracking-wider text-ink-muted">{{ $t('student.transfer_history.source') }}</p><p class="mt-1 font-bold text-ink">{{ occurrenceTitle(item, 'source') }}</p><p class="mt-1 text-sm text-ink-muted">{{ formatDate(occurrenceDate(item, 'source')) }} · {{ occurrenceTime(item, 'source') }}</p></div>
-                                    <div class="flex items-center justify-center text-amber-500"><svg class="h-6 w-6 rotate-90 sm:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14m-5-5 5 5-5 5" /></svg></div>
+                                    <div class="flex items-center justify-center text-warning-ink"><svg class="h-6 w-6 rotate-90 sm:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14m-5-5 5 5-5 5" /></svg></div>
                                     <div class="rounded-xl bg-brand-soft/70 p-3"><p class="text-[11px] font-black uppercase tracking-wider text-brand-ink">{{ $t('student.transfer_history.target') }}</p><p class="mt-1 font-bold text-ink">{{ occurrenceTitle(item, 'target') }}</p><p class="mt-1 text-sm text-ink-muted">{{ formatDate(occurrenceDate(item, 'target')) }} · {{ occurrenceTime(item, 'target') }}</p></div>
                                 </div>
                                 <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
@@ -200,13 +200,13 @@ watch(() => [props.isOpen, props.enrollmentId], ([isOpen]) => {
                                     <template v-else>
                                         <span class="text-xs font-bold text-warning-ink">{{ $t('student.transfer_history.report_missing') }}</span>
                                         <button type="button" :disabled="repairingTransferId === item.id" @click="repairTargetReport(item)"
-                                            class="rounded-xl bg-amber-700 px-3 py-2 text-xs font-black text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:opacity-60">
+                                            class="rounded-xl bg-warning-fill px-3 py-2 text-xs font-black text-white transition hover:bg-warning-fill-hover disabled:cursor-not-allowed disabled:opacity-60">
                                             {{ repairingTransferId === item.id ? $t('student.transfer_history.repairing') : $t('student.transfer_history.repair_report') }}
                                         </button>
                                     </template>
                                     </template>
                                     <button type="button" :disabled="isCancelling" @click="requestCancel(item)"
-                                        class="cursor-pointer rounded-xl border border-danger-ink/30 bg-surface-raised px-3 py-2 text-xs font-black text-danger-ink transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-60">
+                                        class="cursor-pointer rounded-xl border border-danger-ink/30 bg-surface-raised px-3 py-2 text-xs font-black text-danger-ink transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink disabled:cursor-not-allowed disabled:opacity-60">
                                         {{ $t('student.transfer_history.cancel_transfer') }}
                                     </button>
                                 </div>

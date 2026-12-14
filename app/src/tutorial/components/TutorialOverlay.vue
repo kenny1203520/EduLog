@@ -287,13 +287,13 @@ function restart() {
 
 <style scoped>
 .tutorial-layer { position: fixed; inset: 0; z-index: 140; pointer-events: none; }
-.tutorial-blocker { position: fixed; background: rgb(15 23 42 / 0.55); pointer-events: auto; }
+.tutorial-blocker { position: fixed; background: color-mix(in srgb, var(--color-scrim) 55%, transparent); pointer-events: auto; }
 .tutorial-shield { position: fixed; pointer-events: auto; cursor: default; }
 .tutorial-ring {
   position: fixed;
   anchor-name: --tutorial-target;
   border-radius: 0.75rem;
-  box-shadow: 0 0 0 3px rgb(52 211 153), 0 0 0 6px rgb(255 255 255 / 0.85);
+  box-shadow: 0 0 0 3px var(--color-brand-400), 0 0 0 6px color-mix(in srgb, var(--color-surface-raised) 85%, transparent);
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -301,7 +301,7 @@ function restart() {
   .tutorial-card { transition: opacity 160ms ease, translate 160ms ease; }
 }
 @keyframes tutorial-pulse {
-  50% { box-shadow: 0 0 0 3px rgb(16 185 129), 0 0 0 9px rgb(16 185 129 / 0.25); }
+  50% { box-shadow: 0 0 0 3px var(--color-brand-500), 0 0 0 9px color-mix(in srgb, var(--color-brand-500) 25%, transparent); }
 }
 
 .tutorial-card {
@@ -314,10 +314,10 @@ function restart() {
   margin-inline: auto;
   max-height: min(60dvh, 28rem);
   overflow: auto;
-  border: 1px solid rgb(226 232 240);
+  border: 1px solid var(--color-line);
   border-radius: 1rem;
-  background: white;
-  color: rgb(15 23 42);
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
   padding: 1rem 1.25rem;
   box-shadow: 0 20px 45px -12px rgb(15 23 42 / 0.35);
 }
@@ -334,9 +334,9 @@ function restart() {
     }
   }
 }
-.tutorial-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; font-size: 0.8125rem; font-weight: 600; color: rgb(4 120 87); }
-.tutorial-card__minimize { margin-left: auto; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: 0.5rem; font-weight: 700; color: rgb(71 85 105); }
-.tutorial-card__minimize:hover { background: rgb(241 245 249); }
+.tutorial-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--color-success-ink); }
+.tutorial-card__minimize { margin-left: auto; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: 0.5rem; font-weight: 700; color: var(--color-ink-muted); }
+.tutorial-card__minimize:hover { background: var(--color-surface-muted); }
 .tutorial-card--compact {
   inset: 0.75rem 0.75rem auto 0.75rem;
   display: flex;
@@ -346,17 +346,17 @@ function restart() {
 }
 .tutorial-card__title--compact { margin-top: 0; flex: 1; min-width: 0; font-size: 1rem; }
 .tutorial-card__title { margin-top: 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.35; outline: none; }
-.tutorial-card__body { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.6; color: rgb(51 65 85); }
-.tutorial-card__hint { margin-top: 0.75rem; border-radius: 0.5rem; background: rgb(254 243 199); padding: 0.5rem 0.75rem; font-size: 0.8125rem; color: rgb(120 53 15); }
-.tutorial-card__waiting { margin-top: 0.75rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: rgb(4 120 87); }
+.tutorial-card__body { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.6; color: var(--color-ink-muted); }
+.tutorial-card__hint { margin-top: 0.75rem; border-radius: 0.5rem; background: var(--color-warning-soft); padding: 0.5rem 0.75rem; font-size: 0.8125rem; color: var(--color-warning-ink); }
+.tutorial-card__waiting { margin-top: 0.75rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--color-success-ink); }
 .tutorial-card__actions { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .tutorial-button { min-height: 2.75rem; border-radius: 0.75rem; padding: 0 1rem; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
-.tutorial-button:focus-visible { outline: 2px solid rgb(5 150 105); outline-offset: 2px; }
-.tutorial-button--primary { background: rgb(5 150 105); color: white; }
-.tutorial-button--primary:hover { background: rgb(4 120 87); }
-.tutorial-button--secondary { border: 1px solid rgb(203 213 225); background: white; color: rgb(30 41 59); }
-.tutorial-button--secondary:hover { background: rgb(241 245 249); }
-.tutorial-button--ghost { color: rgb(71 85 105); padding: 0 0.5rem; }
-.tutorial-button--ghost:hover { color: rgb(15 23 42); text-decoration: underline; }
+.tutorial-button:focus-visible { outline: 2px solid var(--color-brand-ink); outline-offset: 2px; }
+.tutorial-button--primary { background: var(--color-brand-700); color: white; }
+.tutorial-button--primary:hover { background: var(--color-brand-800); }
+.tutorial-button--secondary { border: 1px solid var(--color-line-strong); background: var(--color-surface-raised); color: var(--color-ink); }
+.tutorial-button--secondary:hover { background: var(--color-surface-muted); }
+.tutorial-button--ghost { color: var(--color-ink-muted); padding: 0 0.5rem; }
+.tutorial-button--ghost:hover { color: var(--color-ink); text-decoration: underline; }
 @media (min-width: 768px) { .tutorial-button { min-height: 2.25rem; } }
 </style>

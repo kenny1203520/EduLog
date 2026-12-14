@@ -21,7 +21,7 @@
                     <!-- Stats Badge -->
                     <div
                         class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-surface rounded-xl border border-line shadow-inner">
-                        <div class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
+                        <div class="w-2 h-2 rounded-full bg-warning-ink animate-pulse"></div>
                         <span class="text-xs font-black text-ink-muted uppercase tracking-widest">
                             {{ totalReports }} {{ t('common.items') }}</span>
                     </div>
@@ -243,7 +243,7 @@
                 <div v-if="selectedReport" class="flex-1 flex flex-col max-w-7xl mx-auto w-full h-full min-h-0">
                     <!-- Context Banner -->
                     <div
-                        class="bg-surface-raised p-3 sm:p-3 lg:p-3 rounded-[2.5rem] shadow-xl shadow-gray-200/40 border border-line/50 mb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shrink-0 overflow-hidden relative group">
+                        class="bg-surface-raised p-3 sm:p-3 lg:p-3 rounded-[2.5rem] shadow-xl border border-line/50 mb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shrink-0 overflow-hidden relative group">
 
                         <!-- Background Decoration -->
                         <div
@@ -325,7 +325,7 @@
 
                     <!-- Scrollable Editor Area -->
                     <div
-                        class="flex-1 overflow-y-auto rounded-[3rem] bg-surface-raised shadow-2xl shadow-gray-200/50 border border-line/50 relative min-h-0 custom-scrollbar">
+                        class="flex-1 overflow-y-auto rounded-[3rem] bg-surface-raised shadow-2xl border border-line/50 relative min-h-0 custom-scrollbar">
                         <ReportEditor :key="selectedReport.id + '-' + editorRefreshKey" :report-id="selectedReport.id"
                             :enrollment-id="selectedReport.enrollmentId" :class-occurrence-id="selectedReport.occurrenceId"
                             :initial-content="selectedReport.content"
@@ -380,7 +380,7 @@
                 <div v-else
                     class="flex-1 flex flex-col items-center justify-center text-ink-muted bg-gradient-to-b from-surface to-surface-raised p-8">
                     <div
-                        class="w-32 h-32 bg-surface-raised rounded-[3rem] shadow-2xl shadow-gray-200/50 flex items-center justify-center mb-8 border border-line relative group">
+                        class="w-32 h-32 bg-surface-raised rounded-[3rem] shadow-2xl flex items-center justify-center mb-8 border border-line relative group">
                         <div
                             class="absolute inset-0 bg-brand-soft rounded-[3rem] scale-0 group-hover:scale-100 transition-transform duration-500">
                         </div>
@@ -671,7 +671,7 @@ onMounted(async () => {
 <style scoped>
 .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgba(0, 0, 0, 0.1) transparent;
+    scrollbar-color: color-mix(in srgb, var(--color-ink) 15%, transparent) transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -683,11 +683,11 @@ onMounted(async () => {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.1);
+    background: color-mix(in srgb, var(--color-ink) 15%, transparent);
     border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.2);
+    background: color-mix(in srgb, var(--color-ink) 30%, transparent);
 }
 </style>

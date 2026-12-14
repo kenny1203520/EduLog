@@ -106,7 +106,7 @@ function onPreviewToggle(event: Event) {
                 <span class="text-sm font-semibold text-ink">{{ $t('ai.panel.focus_label') }}</span>
                 <textarea v-model="focus" rows="3" maxlength="4000"
                     class="mt-1 w-full rounded-lg border px-3 py-2 text-base text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
-                    :class="thinContext ? 'border-amber-400 bg-warning-soft' : 'border-line-strong'"
+                    :class="thinContext ? 'border-warning-ink/40 bg-warning-soft' : 'border-line-strong'"
                     :placeholder="$t('ai.panel.focus_placeholder')" :aria-label="$t('ai.panel.focus_placeholder')"></textarea>
             </label>
             <details v-if="keptSuggestions?.length" class="rounded-lg border border-line-strong bg-surface-muted p-3" data-testid="ai-kept-suggestions">

@@ -293,7 +293,7 @@ const statusClass: Record<AiCredentialDTO['status'], string> = {
                 <label class="sr-only" :for="`replace-${credential.id}`">{{ credential.provider === 'ollama' ? t('ai.settings.api_key_optional') : t('ai.settings.replace_key') }}</label>
                 <input :id="`replace-${credential.id}`" v-model="replacing[credential.id]" type="password" autocomplete="off" maxlength="4096"
                     class="min-h-11 min-w-0 flex-1 rounded-xl border border-line-strong px-3 text-sm" :placeholder="credential.provider === 'ollama' ? t('ai.settings.api_key_optional') : t('ai.settings.replace_key')" />
-                <button type="submit" class="min-h-11 rounded-xl bg-gray-800 px-3 text-sm font-bold text-white disabled:opacity-50" :disabled="!replacing[credential.id] || busy !== null">{{ t('ai.settings.save') }}</button>
+                <button type="submit" class="min-h-11 rounded-xl bg-neutral-fill px-3 text-sm font-bold text-white disabled:opacity-50" :disabled="!replacing[credential.id] || busy !== null">{{ t('ai.settings.save') }}</button>
                 <button v-if="credential.provider === 'ollama' && credential.auth_type === 'api_key'" type="button" class="min-h-11 rounded-xl border border-line px-3 text-sm font-bold text-ink-muted disabled:opacity-50" :disabled="busy !== null" @click="removeOllamaToken(credential)">{{ t('ai.settings.remove_token') }}</button>
             </form>
             <form v-if="credential.provider === 'ollama' && !site" class="mt-2 flex flex-wrap gap-2" @submit.prevent="saveBaseUrl(credential)">

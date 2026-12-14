@@ -140,7 +140,7 @@ async function handleLogout() {
         <div v-if="idle.warning.value" class="fixed inset-x-3 top-3 z-50 mx-auto max-w-lg rounded-2xl border border-warning-ink/30 bg-warning-soft p-4 text-warning-ink shadow-xl" role="alertdialog" aria-live="assertive" aria-labelledby="idle-warning-title" aria-describedby="idle-warning-body" data-testid="idle-warning">
             <p id="idle-warning-title" class="font-bold">{{ $t('auth.idle_warning_title') }}</p>
             <p id="idle-warning-body" class="mt-1 text-sm">{{ $t('auth.idle_warning_body', { minutes: idleMinutes, seconds: idleSeconds }) }}</p>
-            <button type="button" class="mt-3 min-h-11 rounded-xl bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-700" @click="idle.staySignedIn()">{{ $t('auth.idle_stay') }}</button>
+            <button type="button" class="mt-3 min-h-11 rounded-xl bg-warning-fill px-4 py-2 text-sm font-bold text-white hover:bg-warning-fill-hover focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-warning-ink" @click="idle.staySignedIn()">{{ $t('auth.idle_stay') }}</button>
         </div>
         <!-- Mobile Header -->
         <div v-if="!panel"
@@ -339,7 +339,7 @@ async function handleLogout() {
                                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                         {{ $t('nav.settings') }}
-                        <span v-if="pendingAccounts.count.value > 0" class="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-xs font-black text-white" data-testid="pending-accounts-badge">
+                        <span v-if="pendingAccounts.count.value > 0" class="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-danger-fill px-1.5 text-xs font-black text-white" data-testid="pending-accounts-badge">
                             {{ pendingAccounts.count.value }}<span class="sr-only">{{ $t('rbac.account_approval.pending_badge') }}</span>
                         </span>
                     </div>
@@ -380,7 +380,7 @@ async function handleLogout() {
                 <div v-if="accountMenuOpen" class="absolute bottom-full left-3 right-3 z-50 mb-2 rounded-2xl border border-line bg-surface-raised p-2 shadow-xl" role="group" :aria-label="$t('nav.account_menu')">
                     <router-link to="/dashboard/settings?tab=personal" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-ink-muted hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" @click="accountMenuOpen = false; isSidebarOpen = false">{{ $t('nav.account_settings') }}</router-link>
                     <router-link to="/dashboard/tutorials" class="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-ink-muted hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" @click="accountMenuOpen = false; isSidebarOpen = false">{{ $t('tour.center.title') }}</router-link>
-                    <button type="button" @click="handleLogout" :disabled="logoutBusy" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600 disabled:opacity-50">
+                    <button type="button" @click="handleLogout" :disabled="logoutBusy" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-danger-ink disabled:opacity-50">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

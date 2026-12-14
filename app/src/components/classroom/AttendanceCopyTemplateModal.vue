@@ -78,7 +78,7 @@ const editorModal = ref<InstanceType<typeof CopyTemplateEditorModal> | null>(nul
                             :placeholder="$t('classroom.copy_template_load_from')" theme="amber"  id="edulog-sessiondetailsview-623-50547"/>
                     </div>
                     <button @click="emit('load-selected')"
-                        class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-amber-600"
+                        class="rounded-xl bg-warning-fill px-4 py-2 text-sm font-bold text-white transition hover:bg-warning-fill-hover"
                         :disabled="!loadKey">
                         {{ $t('classroom.copy_template_load_action') }}
                     </button>
