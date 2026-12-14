@@ -142,6 +142,21 @@
                     </svg>
                     <span>{{ $t('report.hide_scheduled_reports') }}</span>
                 </button>
+                <button type="button" data-testid="report-list-select-toggle"
+                    @click="selection.active.value ? selection.exit() : selection.start()"
+                    :aria-pressed="selection.active.value"
+                    :disabled="!selection.active.value && selection.deletableIds.value.length === 0"
+                    class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium border rounded-lg transition shadow-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
+                    :class="selection.active.value
+                        ? 'bg-brand-soft text-brand-ink border-brand-200 hover:bg-brand-muted'
+                        : 'bg-surface-raised text-ink-muted border-line hover:bg-surface'">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4z" />
+                    </svg>
+                    <span>{{ selection.active.value ? $t('report.list_selection.done') : $t('report.list_selection.select') }}</span>
+                </button>
             </div>
             <div v-else></div>
 
@@ -194,7 +209,7 @@
 
         <!-- LIST VIEW -->
         <div v-else-if="viewMode === 'list' && !panel"
-            class="bg-surface-raised rounded-2xl shadow-sm border border-line overflow-hidden">
+            class="bg-surface-raised rounded-2xl shadow-sm border border-line overflow-clip">
             <div v-if="listLoading" class="p-12 flex justify-center">
                 <svg class="animate-spin h-8 w-8 text-brand-ink" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
@@ -209,10 +224,27 @@
             </div>
             <div v-else class="divide-y divide-line">
                 <div v-for="displayReport in allReportDisplay" :key="displayReport.id ?? `occurrence:${displayReport.occurrenceId}`"
-                    class="p-6 hover:bg-surface flex flex-col md:flex-row gap-4 md:gap-6 cursor-pointer group relative"
-                    :class="{ 'bg-surface/50 opacity-80': !displayReport.id }"
-                    :data-testid="displayReport.unscheduledId ? 'unscheduled-report-row' : undefined"
+                    class="p-6 flex flex-col md:flex-row gap-4 md:gap-6 group relative transition-colors"
+                    :class="{
+                        'bg-surface/50 opacity-80': !displayReport.id,
+                        'bg-brand-soft hover:bg-brand-soft': selection.active.value && displayReport.id && selection.isSelected(displayReport.id),
+                        'hover:bg-surface cursor-pointer': !selection.active.value || selection.isDeletable(displayReport),
+                        'cursor-default': selection.active.value && !selection.isDeletable(displayReport)
+                    }"
+                    :data-testid="displayReport.unscheduledId ? 'unscheduled-report-row' : 'report-row'"
                     @click="handleListRowClick(displayReport)">
+
+                    <!-- Selection checkbox (selection mode, existing reports only) -->
+                    <div v-if="selection.active.value" class="shrink-0 flex md:self-center">
+                        <input v-if="selection.isDeletable(displayReport)" type="checkbox"
+                            data-testid="report-select-checkbox"
+                            :checked="selection.isSelected(displayReport.id)"
+                            :aria-label="$t('report.list_selection.checkbox_label', { date: formatDate(displayReport.date), lesson: displayReport.lessonTitle || '-' })"
+                            @click.stop
+                            @change="selection.toggle(displayReport.id)"
+                            class="h-5 w-5 cursor-pointer rounded border-line accent-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" />
+                        <span v-else class="h-5 w-5" aria-hidden="true"></span>
+                    </div>
 
                     <!-- Placeholder Indicator -->
                     <div v-if="!displayReport.id"
@@ -269,7 +301,21 @@
                                     :placement="reportPlacements.get(displayReport.id)!.placement"
                                     :class-name="reportPlacements.get(displayReport.id)!.class_session_name" />
                             </div>
-                            <div class="text-xs text-ink-muted font-mono">{{ $t('common.version') }}: {{ displayReport.version }}</div>
+                            <div class="flex shrink-0 items-center gap-2">
+                                <div class="text-xs text-ink-muted font-mono">{{ $t('common.version') }}: {{ displayReport.version }}</div>
+                                <button v-if="!selection.active.value && selection.isDeletable(displayReport)" type="button"
+                                    data-testid="report-row-delete"
+                                    :aria-label="$t('report.list_selection.delete_one_label', { date: formatDate(displayReport.date) })"
+                                    :title="$t('report.list_selection.delete_one')"
+                                    @click.stop="requestDelete([displayReport.id])"
+                                    class="-my-2 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-ink">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Main Content Summary -->
@@ -325,6 +371,30 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Selection action bar -->
+            <div v-if="selection.active.value" role="toolbar" data-testid="report-selection-bar"
+                :aria-label="$t('report.list_selection.toolbar_label')"
+                class="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-line bg-surface-raised/95 px-4 py-3 shadow-[0_-4px_12px_rgba(15,23,42,0.08)] backdrop-blur sm:px-6">
+                <p class="mr-auto text-sm font-bold text-ink" aria-live="polite">
+                    {{ $t('report.list_selection.selected_count', { count: selection.selected.value.size }) }}
+                </p>
+                <button type="button" data-testid="report-select-all" @click="selection.toggleAll()"
+                    :disabled="selection.deletableIds.value.length === 0"
+                    class="min-h-11 cursor-pointer rounded-lg border border-line bg-surface-raised px-4 py-2 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50">
+                    {{ selection.allSelected.value ? $t('report.list_selection.deselect_all') : $t('report.list_selection.select_all') }}
+                </button>
+                <button type="button" data-testid="report-delete-selected"
+                    @click="requestDelete([...selection.selected.value])"
+                    :disabled="selection.selected.value.size === 0 || selection.deleting.value"
+                    class="min-h-11 cursor-pointer rounded-lg border border-danger-ink/40 bg-danger-soft px-4 py-2 text-sm font-semibold text-danger-ink transition-colors hover:border-danger-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-ink disabled:cursor-not-allowed disabled:opacity-50">
+                    {{ $t('report.list_selection.delete_selected', { count: selection.selected.value.size }) }}
+                </button>
+                <button type="button" @click="selection.exit()"
+                    class="min-h-11 cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                    {{ $t('report.list_selection.done') }}
+                </button>
             </div>
         </div>
 
@@ -581,6 +651,12 @@
             :confirm-text="$t('common.continue')" :is-loading="isCreatingReport" @confirm="handleConfirmCreate"
             @close="handleCancelCreate" />
 
+        <ConfirmModal :is-open="pendingDeleteIds !== null" is-dangerous
+            :title="$t('report.list_selection.confirm_title', { count: pendingDeleteIds?.length ?? 0 })"
+            :message="$t('report.list_selection.confirm_message', { count: pendingDeleteIds?.length ?? 0 })"
+            :confirm-text="$t('report.list_selection.confirm_action')" :is-loading="selection.deleting.value"
+            @confirm="confirmDelete" @close="cancelDelete" />
+
         <UnscheduledReportDialog :report="openUnscheduledReport" :reports="unscheduledReports" :lessons="courseLessons"
             @close="openUnscheduledId = null" @assigned="onUnscheduledAssigned" />
 
@@ -594,6 +670,7 @@
 import { pickOccurrenceForDate } from '@/utils/pickOccurrenceForDate'
 import UnscheduledReportDialog from '@/components/report/UnscheduledReportDialog.vue'
 import { useUnscheduledReports } from '@/composables/useUnscheduledReports'
+import { useReportListSelection } from '@/composables/report/useReportListSelection'
 import { computed, ref, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -1205,7 +1282,52 @@ async function handleIncompleteClick(item: any) {
     }
 }
 
+// List selection: pick existing reports and delete one or many.
+const selection = useReportListSelection(allReportDisplay)
+const pendingDeleteIds = ref<string[] | null>(null)
+
+watch(viewMode, mode => { if (mode !== 'list') selection.exit() })
+
+function onSelectionKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && selection.active.value && pendingDeleteIds.value === null) selection.exit()
+}
+window.addEventListener('keydown', onSelectionKeydown)
+onBeforeUnmount(() => window.removeEventListener('keydown', onSelectionKeydown))
+
+function requestDelete(ids: string[]) {
+    if (ids.length > 0) pendingDeleteIds.value = ids
+}
+
+function cancelDelete() {
+    if (!selection.deleting.value) pendingDeleteIds.value = null
+}
+
+async function confirmDelete() {
+    const ids = pendingDeleteIds.value
+    if (!ids || selection.deleting.value) return
+    const { deleted, failed } = await selection.deleteReports(ids)
+    pendingDeleteIds.value = null
+    if (selectedReport.value?.id && deleted.includes(selectedReport.value.id)) {
+        selectedReport.value = null
+        selectedOccurrence.value = null
+    }
+    if (failed.length === 0) {
+        feedback.success('report.list_selection.delete_success', { count: deleted.length })
+        selection.exit()
+    } else {
+        errorKey('report.list_selection.delete_partial', { deleted: deleted.length, failed: failed.length })
+    }
+    if (deleted.length > 0) {
+        await loadOccurrences()
+        await switchToListView()
+    }
+}
+
 function handleListRowClick(displayReport: any) {
+    if (selection.active.value) {
+        if (selection.isDeletable(displayReport)) selection.toggle(displayReport.id)
+        return
+    }
     if (displayReport.unscheduledId) {
         openUnscheduled(displayReport.unscheduledId)
         return
