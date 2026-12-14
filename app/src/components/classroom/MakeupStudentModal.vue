@@ -37,7 +37,7 @@ defineExpose({
         size="lg" :dismissible="!busy" @close="emit('close')">
         <div class="space-y-5 py-1">
             <div v-if="submitError" ref="makeupSubmitErrorElement" role="alert" tabindex="-1"
-                class="rounded-xl border border-danger-ink/30 bg-danger-soft px-4 py-3 text-sm font-medium leading-6 text-danger-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                class="rounded-xl border border-danger-ink/30 bg-danger-soft px-4 py-3 text-sm font-medium leading-6 text-danger-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink">
                 {{ submitError }}
             </div>
 

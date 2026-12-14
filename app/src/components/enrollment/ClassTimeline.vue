@@ -31,12 +31,12 @@ const selectedReportId = ref<string | null>(null)
 
 // Background, border and text per class slot; text keeps 4.5:1 on its background.
 const CLASS_TONES = [
-    { bar: 'bg-info-soft text-info-ink', dot: 'bg-sky-600', border: 'border-sky-400' },
-    { bar: 'bg-brand-200 text-brand-ink', dot: 'bg-brand-700', border: 'border-brand-400' },
-    { bar: 'bg-info-soft text-info-ink', dot: 'bg-violet-600', border: 'border-violet-400' },
-    { bar: 'bg-warning-soft text-warning-ink', dot: 'bg-orange-600', border: 'border-orange-400' },
-    { bar: 'bg-brand-200 text-brand-ink', dot: 'bg-brand-700', border: 'border-brand-400' },
-    { bar: 'bg-pink-200 text-pink-950', dot: 'bg-pink-600', border: 'border-pink-400' },
+    { bar: 'bg-info-soft text-info-ink', dot: 'bg-info-fill', border: 'border-info-ink/40' },
+    { bar: 'bg-brand-muted text-brand-ink', dot: 'bg-brand-700', border: 'border-brand-400' },
+    { bar: 'bg-cat-1-soft text-cat-1-ink', dot: 'bg-cat-1-ink', border: 'border-cat-1-ink/40' },
+    { bar: 'bg-warning-soft text-warning-ink', dot: 'bg-warning-ink', border: 'border-warning-ink/40' },
+    { bar: 'bg-brand-muted text-brand-ink', dot: 'bg-brand-700', border: 'border-brand-400' },
+    { bar: 'bg-cat-2-soft text-cat-2-ink', dot: 'bg-cat-2-ink', border: 'border-cat-2-ink/40' },
 ]
 
 const today = computed(() => DateUtils.todayString(props.timeZone || preferences.timeZone))
@@ -93,7 +93,7 @@ defineExpose({ reload: load })
 <template>
     <div class="rounded-2xl border border-line bg-surface-raised">
         <button type="button" @click="toggle" :aria-expanded="isOpen" :aria-controls="`class-timeline-${enrollmentId}`"
-            class="flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl px-4 py-2 text-left text-sm font-black text-ink-muted transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 cursor-pointer">
+            class="flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl px-4 py-2 text-left text-sm font-black text-ink-muted transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-ink cursor-pointer">
             <span class="flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-4 w-4 text-info-ink" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h10.5m-10.5 5.25h6.75" />
@@ -119,7 +119,7 @@ defineExpose({ reload: load })
                 <div v-else class="hidden sm:block">
                     <div class="relative h-8 overflow-hidden rounded-lg bg-surface-muted">
                         <div v-for="segment in layout.segments" :key="`${segment.class_session_id}-${segment.effective_from}`"
-                            class="absolute inset-y-0 flex items-center overflow-hidden border-r-2 border-white px-2 text-xs font-black"
+                            class="absolute inset-y-0 flex items-center overflow-hidden border-r-2 border-surface-raised px-2 text-xs font-black"
                             :class="CLASS_TONES[segment.colorIndex]!.bar"
                             :style="{ left: `${segment.left}%`, width: `${segment.width}%` }"
                             :title="`${segment.class_session_name || ''} · ${formatDate(segment.effective_from)} – ${segment.effective_to ? formatDate(segment.effective_to) : $t('student.class_timeline.ongoing')}`">
@@ -134,15 +134,15 @@ defineExpose({ reload: load })
                     </div>
                     <div class="relative h-6" role="group" :aria-label="$t('student.class_timeline.reports')">
                         <button v-for="point in layout.reports" :key="point.item.id" type="button"
-                            class="absolute top-1 flex h-4 w-4 -translate-x-1/2 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 cursor-pointer"
-                            :class="selectedReportId === point.item.id ? 'ring-2 ring-gray-900' : ''"
+                            class="absolute top-1 flex h-4 w-4 -translate-x-1/2 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-ink cursor-pointer"
+                            :class="selectedReportId === point.item.id ? 'ring-2 ring-ink' : ''"
                             :style="{ left: `${point.left}%` }"
                             :aria-label="reportLabel(point.item)" :title="reportLabel(point.item)"
                             @click="selectedReportId = selectedReportId === point.item.id ? null : point.item.id">
                             <span v-if="point.item.placement === 'regular'" class="h-2.5 w-2.5 rounded-full"
                                 :class="[toneFor(point.item.class_session_id).dot, point.item.is_blank ? 'opacity-40' : '']"></span>
                             <svg v-else-if="point.item.placement === 'makeup_in'" viewBox="0 0 12 12" class="h-3 w-3 text-info-ink"><path d="M6 1 11 11H1Z" fill="currentColor" /></svg>
-                            <span v-else-if="point.item.placement === 'retained_after_transfer'" class="h-2.5 w-2.5 bg-amber-600"></span>
+                            <span v-else-if="point.item.placement === 'retained_after_transfer'" class="h-2.5 w-2.5 bg-warning-fill"></span>
                             <svg v-else viewBox="0 0 12 12" class="h-3 w-3 text-ink-muted"><path d="M2 2 10 10M10 2 2 10" stroke="currentColor" stroke-width="2" /></svg>
                         </button>
                     </div>
@@ -157,7 +157,7 @@ defineExpose({ reload: load })
                             <PlacementBadge :placement="selectedReport.placement" :class-name="selectedReport.class_session_name" />
                             <span v-if="selectedReport.is_blank" class="text-xs font-bold text-ink-muted">{{ $t('student.class_timeline.blank_report') }}</span>
                             <router-link :to="{ name: 'lesson-reports', params: { enrollmentId } }"
-                                class="ml-auto inline-flex min-h-11 items-center rounded-xl px-3 text-xs font-black text-info-ink hover:bg-info-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
+                                class="ml-auto inline-flex min-h-11 items-center rounded-xl px-3 text-xs font-black text-info-ink hover:bg-info-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-ink">
                                 {{ $t('student.class_timeline.open_reports') }}
                             </router-link>
                         </div>
@@ -167,7 +167,7 @@ defineExpose({ reload: load })
                     <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold text-ink-muted" :aria-label="$t('student.class_timeline.legend')">
                         <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-ink-muted" aria-hidden="true"></span>{{ $t('student.class_timeline.placement_regular') }}</li>
                         <li class="flex items-center gap-1.5"><svg viewBox="0 0 12 12" class="h-3 w-3 text-info-ink" aria-hidden="true"><path d="M6 1 11 11H1Z" fill="currentColor" /></svg>{{ $t('student.class_timeline.placement_makeup_in') }}</li>
-                        <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 bg-amber-600" aria-hidden="true"></span>{{ $t('student.class_timeline.placement_retained_after_transfer') }}</li>
+                        <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 bg-warning-fill" aria-hidden="true"></span>{{ $t('student.class_timeline.placement_retained_after_transfer') }}</li>
                         <li class="flex items-center gap-1.5"><svg viewBox="0 0 12 12" class="h-3 w-3 text-ink-muted" aria-hidden="true"><path d="M2 2 10 10M10 2 2 10" stroke="currentColor" stroke-width="2" /></svg>{{ $t('student.class_timeline.placement_outside') }}</li>
                         <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rotate-45 bg-ink" aria-hidden="true"></span>{{ $t('student.class_timeline.transfer_marker') }}</li>
                         <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-ink-muted opacity-40" aria-hidden="true"></span>{{ $t('student.class_timeline.blank_report') }}</li>

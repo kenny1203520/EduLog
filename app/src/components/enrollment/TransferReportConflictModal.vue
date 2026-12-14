@@ -163,7 +163,7 @@ async function copyId(value: string) {
 
             <template v-else>
                 <div class="flex flex-wrap gap-2">
-                    <button type="button" class="rounded-xl bg-amber-600 px-4 py-2 text-xs font-black text-white"
+                    <button type="button" class="rounded-xl bg-warning-fill px-4 py-2 text-xs font-black text-white"
                         @click="selectAll('source')">
                         {{ t('student.transfer_conflict.use_all_source') }}
                     </button>
@@ -181,7 +181,7 @@ async function copyId(value: string) {
                         </h3>
                         <div class="grid gap-0 sm:grid-cols-2">
                             <label class="cursor-pointer border-b border-line p-4 sm:border-b-0 sm:border-r"
-                                :class="selections[row.field] === 'source' ? 'bg-warning-soft ring-2 ring-inset ring-amber-400' : ''">
+                                :class="selections[row.field] === 'source' ? 'bg-warning-soft ring-2 ring-inset ring-warning-ink' : ''">
                                 <span class="flex items-center gap-2 text-xs font-black text-warning-ink">
                                     <input v-model="selections[row.field]" type="radio" :name="row.field" value="source">
                                     {{ t('student.transfer_conflict.source_report') }}
@@ -190,11 +190,11 @@ async function copyId(value: string) {
                                     <RichTextViewer v-if="row.source.kind === 'rich'" :content="row.source.content"
                                         :font-scale="preferences.editorFontScale" />
                                     <a v-else-if="row.source.kind === 'link'" :href="row.source.href" target="_blank" rel="noopener noreferrer"
-                                        class="block break-words font-bold text-info-ink underline decoration-blue-300 underline-offset-4">
+                                        class="block break-words font-bold text-info-ink underline decoration-info-ink/40 underline-offset-4">
                                         {{ row.source.text }}<span v-if="row.source.detail" class="block text-xs font-medium text-ink-muted">{{ row.source.detail }}</span>
                                     </a>
                                     <div v-else-if="row.source.kind === 'rating'" class="flex items-center gap-2">
-                                        <span class="text-amber-400" :aria-label="row.source.text">
+                                        <span class="text-warning-ink" :aria-label="row.source.text">
                                             <span v-for="star in 5" :key="star" :class="star <= row.source.rating ? '' : 'text-line-strong'">★</span>
                                         </span>
                                         <span class="text-sm font-black text-ink-muted">{{ row.source.text }}</span>
@@ -215,11 +215,11 @@ async function copyId(value: string) {
                                     <RichTextViewer v-if="row.target.kind === 'rich'" :content="row.target.content"
                                         :font-scale="preferences.editorFontScale" />
                                     <a v-else-if="row.target.kind === 'link'" :href="row.target.href" target="_blank" rel="noopener noreferrer"
-                                        class="block break-words font-bold text-info-ink underline decoration-blue-300 underline-offset-4">
+                                        class="block break-words font-bold text-info-ink underline decoration-info-ink/40 underline-offset-4">
                                         {{ row.target.text }}<span v-if="row.target.detail" class="block text-xs font-medium text-ink-muted">{{ row.target.detail }}</span>
                                     </a>
                                     <div v-else-if="row.target.kind === 'rating'" class="flex items-center gap-2">
-                                        <span class="text-amber-400" :aria-label="row.target.text">
+                                        <span class="text-warning-ink" :aria-label="row.target.text">
                                             <span v-for="star in 5" :key="star" :class="star <= row.target.rating ? '' : 'text-line-strong'">★</span>
                                         </span>
                                         <span class="text-sm font-black text-ink-muted">{{ row.target.text }}</span>
@@ -260,11 +260,11 @@ async function copyId(value: string) {
 
         <template #footer>
             <button type="button" :disabled="isResolving" @click="emit('cancel')"
-                class="min-h-11 flex-1 cursor-pointer rounded-2xl px-5 py-4 font-black text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 disabled:cursor-not-allowed disabled:opacity-50">
+                class="min-h-11 flex-1 cursor-pointer rounded-2xl px-5 py-4 font-black text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning-ink disabled:cursor-not-allowed disabled:opacity-50">
                 {{ t('student.transfer_conflict.cancel_transfer') }}
             </button>
             <button type="button" :disabled="isResolving" :aria-busy="isResolving || undefined" @click="emit('resolve', selections)"
-                class="min-h-11 flex-1 cursor-pointer rounded-2xl bg-amber-700 px-5 py-4 font-black text-white transition-colors hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                class="min-h-11 flex-1 cursor-pointer rounded-2xl bg-warning-fill px-5 py-4 font-black text-white transition-colors hover:bg-warning-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
                 {{ isResolving ? t('common.loading') : t('student.transfer_conflict.confirm') }}
             </button>
         </template>

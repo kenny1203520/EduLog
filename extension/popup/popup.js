@@ -1,6 +1,7 @@
 globalThis.edulogUi?.bind(document)
 globalThis.edulogUiLegacy?.watch(document.body)
 const localeHost=document.getElementById('popup-language');if(localeHost&&globalThis.edulogUi)localeHost.append(globalThis.edulogUi.languageSelect())
+const themeHost=document.getElementById('popup-theme');if(themeHost&&globalThis.edulogTheme)themeHost.append(globalThis.edulogTheme.themeSelect())
 const bridge = globalThis.edulogRuntime
 const presentation = globalThis.edulogConnectionUi
 const ui = id => document.getElementById(id)

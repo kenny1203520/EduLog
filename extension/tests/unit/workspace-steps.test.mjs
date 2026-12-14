@@ -145,7 +145,7 @@ test('work log groups unfinished and finished work with one primary action per r
 
 test('the workspace has one token-only stylesheet with the role type scale', async () => {
   const html = readFileSync(new URL('../../workspace/workspace.html', import.meta.url), 'utf8')
-  assert.deepEqual([...html.matchAll(/<link[^>]+href="([^"]+)"/g)].map(match => match[1]), ['../styles/edulog-tokens.css', '../styles/ui-tokens.css', './workspace.css'])
+  assert.deepEqual([...html.matchAll(/<link[^>]+href="([^"]+)"/g)].map(match => match[1]), ['../styles/edulog-tokens.css', '../styles/edulog-tokens-dark.css', '../styles/ui-tokens.css', './workspace.css'])
   assert.doesNotMatch(html, /prefill-view|data-flow="prefill"/)
   const css = readFileSync(new URL('../../workspace/workspace.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b(?![\w-])/i, 'no hard-coded colours')

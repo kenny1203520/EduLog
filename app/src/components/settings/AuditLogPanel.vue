@@ -236,7 +236,7 @@ onMounted(() => {
             <p v-if="loading" class="py-8 text-center text-sm text-ink-muted" role="status">{{ t('common.loading') }}</p>
             <div v-else-if="loadError" class="mt-4 rounded-xl border border-danger-ink/30 bg-danger-soft px-4 py-8 text-center">
                 <p class="text-sm font-semibold text-danger-ink" role="alert">{{ t('rbac.audit_load_failed') }}</p>
-                <button type="button" class="mt-3 min-h-10 rounded-lg border border-danger-ink/30 bg-surface-raised px-4 text-sm font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600" @click="loadEvents">{{ t('rbac.audit_retry') }}</button>
+                <button type="button" class="mt-3 min-h-10 rounded-lg border border-danger-ink/30 bg-surface-raised px-4 text-sm font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-danger-ink" @click="loadEvents">{{ t('rbac.audit_retry') }}</button>
             </div>
             <div v-else class="mt-4 overflow-x-auto rounded-xl border border-line">
                 <table class="min-w-[760px] w-full text-left text-sm">
@@ -269,7 +269,7 @@ onMounted(() => {
             <Pagination v-if="!loading && totalItems > 0" :model-value="pagination.page" :per-page="pagination.perPage" :total-items="totalItems" @update:model-value="pagination.page = $event" @update:per-page="pagination.perPage = $event" />
         </div>
 
-        <dialog ref="detailDialog" class="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[min(88dvh,48rem)] w-full max-w-none translate-y-0 overflow-y-auto overscroll-contain rounded-t-2xl rounded-b-none p-0 pb-[env(safe-area-inset-bottom)] shadow-2xl backdrop:bg-slate-950/50 sm:inset-0 sm:m-auto sm:max-h-[90dvh] sm:w-[min(46rem,calc(100vw-2rem))] sm:rounded-2xl sm:pb-0" aria-labelledby="audit-detail-title" @close="selectedEvent = null" @click.self="closeDetails">
+        <dialog ref="detailDialog" class="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[min(88dvh,48rem)] w-full max-w-none translate-y-0 overflow-y-auto overscroll-contain rounded-t-2xl rounded-b-none p-0 pb-[env(safe-area-inset-bottom)] shadow-2xl backdrop:bg-scrim/50 sm:inset-0 sm:m-auto sm:max-h-[90dvh] sm:w-[min(46rem,calc(100vw-2rem))] sm:rounded-2xl sm:pb-0" aria-labelledby="audit-detail-title" @close="selectedEvent = null" @click.self="closeDetails">
             <article v-if="selectedEvent" class="bg-surface-raised">
                 <header class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface-raised px-5 py-4 sm:px-6">
                     <div class="min-w-0">

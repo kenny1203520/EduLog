@@ -21,7 +21,7 @@
                                     {{ $t('report.reference_panel.title') }}
                                 </h2>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="w-1 h-1 rounded-full bg-indigo-500 animate-pulse"></span>
+                                    <span class="w-1 h-1 rounded-full bg-brand-ink animate-pulse"></span>
                                     <p class="text-[9px] font-black text-info-ink uppercase tracking-[0.2em]">{{
                                         activeTab === 'peer' ? $t('report.reference_panel.peer_reports') :
                                             $t('report.reference_panel.student_history') }}</p>
@@ -47,7 +47,7 @@
                             :class="activeTab === 'peer' ? 'text-info-ink' : 'text-ink-muted hover:text-ink'">
                             {{ $t('report.reference_panel.peer_reports') }}
                             <div v-if="activeTab === 'peer'"
-                                class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-indigo-600 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
+                                class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-brand-700 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
                             </div>
                         </button>
                         <button type="button" :aria-pressed="activeTab === 'history'" @click="switchTab('history')"
@@ -55,7 +55,7 @@
                             :class="activeTab === 'history' ? 'text-info-ink' : 'text-ink-muted hover:text-ink'">
                             {{ $t('report.reference_panel.student_history') }}
                             <div v-if="activeTab === 'history'"
-                                class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-indigo-600 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
+                                class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-brand-700 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
                             </div>
                         </button>
                     </div>
@@ -71,7 +71,7 @@
                     <div v-else class="relative group">
                         <input ref="searchInput" v-model="searchQuery" type="text" maxlength="200"
                             :placeholder="$t('report.reference_panel.search_placeholder')"
-                            class="w-full pl-10 pr-4 py-2.5 sm:pl-12 sm:py-3.5 bg-surface-raised border border-line-strong rounded-xl sm:rounded-2xl text-xs sm:text-sm font-medium focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 shadow-sm transition-all placeholder:text-ink-muted"
+                            class="w-full pl-10 pr-4 py-2.5 sm:pl-12 sm:py-3.5 bg-surface-raised border border-line-strong rounded-xl sm:rounded-2xl text-xs sm:text-sm font-medium focus:ring-4 focus:ring-brand-ink/10 focus:border-brand-ink shadow-sm transition-all placeholder:text-ink-muted"
                             @keyup.enter="applyFilters"  :aria-label="$t('report.reference_panel.search_placeholder')"/>
                         <svg xmlns="http://www.w3.org/2000/svg"
                             class="h-4 w-4 sm:h-5 sm:w-5 text-ink-muted absolute left-3.5 sm:left-4.5 top-3 sm:top-4 transition-colors group-focus-within:text-info-ink"
@@ -86,7 +86,7 @@
                             {{ $t('report.reference_panel.lesson_selector') }}
                         </label>
                         <select v-if="lessonChoices.length > 1" :id="selectorId" v-model="selectedEntryId"
-                            class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">
+                            class="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-3 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
                             <option v-for="choice in lessonChoices" :key="choice.entryId" :value="choice.entryId">
                                 {{ formatChoice(choice) }}
                             </option>
@@ -125,7 +125,7 @@
                             <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-info-ink/30 animate-pulse">
                             </div>
                             <div
-                                class="absolute inset-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full border-t-4 border-indigo-600 animate-spin">
+                                class="absolute inset-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full border-t-4 border-brand-ink animate-spin">
                             </div>
                         </div>
                         <span
@@ -137,7 +137,7 @@
                         class="flex flex-col items-center justify-center py-20 sm:py-32 gap-4 text-center bg-danger-soft/60 rounded-[2rem] sm:rounded-[2.5rem] border-2 border-dashed border-danger-ink/30">
                         <p class="text-xs sm:text-sm font-bold text-danger-ink">{{ loadError }}</p>
                         <button type="button" @click="refreshData"
-                            class="px-4 py-2 rounded-md bg-indigo-600 text-white text-xs sm:text-sm font-medium hover:bg-indigo-700 transition-colors">
+                            class="px-4 py-2 rounded-md bg-brand-700 text-white text-xs sm:text-sm font-medium hover:bg-brand-800 transition-colors">
                             {{ $t('common.refresh') }}
                         </button>
                     </div>
@@ -154,10 +154,10 @@
                     </div>
 
                     <div v-else v-for="report in reports" :key="report.id"
-                        class="group bg-surface-raised rounded-[1.5rem] sm:rounded-[2rem] border border-line shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 hover:border-info-ink/30 transition-all duration-500 overflow-hidden">
+                        class="group bg-surface-raised rounded-[1.5rem] sm:rounded-[2rem] border border-line shadow-sm hover:shadow-2xl hover:border-info-ink/30 transition-all duration-500 overflow-hidden">
                         <!-- Card Header Section -->
                         <div
-                            class="px-5 py-4 sm:px-7 sm:py-6 border-b border-line flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-5 bg-gradient-to-br from-surface-raised to-indigo-50/20">
+                            class="px-5 py-4 sm:px-7 sm:py-6 border-b border-line flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-5 bg-gradient-to-br from-surface-raised to-cat-4-soft/20">
                             <div class="flex-1 min-w-0">
                                 <h4
                                     class="text-base sm:text-lg font-black text-ink truncate tracking-tight group-hover:text-info-ink transition-colors duration-300">
@@ -166,7 +166,7 @@
                                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2 sm:mt-2.5">
                                     <div
                                         class="flex items-center gap-1 sm:gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 bg-surface-raised rounded-full border border-line shadow-sm">
-                                        <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-indigo-500" fill="none"
+                                        <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-brand-ink" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                                 d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v12a2 2 0 002 2z" />
@@ -194,7 +194,7 @@
                                 </div>
                             </div>
                             <button type="button" :disabled="!report.content?.trim()" @click="copyContent(report.content)"
-                                class="shrink-0 enabled:cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 w-full sm:w-auto px-5 py-2.5 sm:px-6 sm:py-3 bg-gray-900 text-white rounded-[1rem] sm:rounded-[1.25rem] text-[10px] sm:text-[11px] font-black shadow-lg sm:shadow-xl shadow-gray-200 hover:bg-indigo-600 hover:shadow-indigo-200 transition-all active:scale-95 flex items-center justify-center gap-2"
+                                class="shrink-0 enabled:cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 w-full sm:w-auto px-5 py-2.5 sm:px-6 sm:py-3 bg-neutral-fill text-white rounded-[1rem] sm:rounded-[1.25rem] text-[10px] sm:text-[11px] font-black shadow-lg sm:shadow-xl hover:bg-brand-800 transition-all active:scale-95 flex items-center justify-center gap-2"
                                 :title="$t('report.reference_panel.copy_content')">
                                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">
@@ -312,7 +312,7 @@
                             <div v-if="shouldShowToggle(report.content, 'content')"
                                 :class="isExpanded(report.id, 'content') ? 'mt-6 sm:mt-8 flex justify-center' : 'absolute bottom-0 left-0 right-0 p-6 sm:p-8 flex justify-center bg-gradient-to-t from-surface-raised via-surface-raised/98 to-transparent pt-16 sm:pt-24'">
                                 <button @click="toggleExpanded(report.id, 'content')"
-                                    class="px-6 py-2.5 sm:px-7 sm:py-3 bg-surface border border-line rounded-[1rem] sm:rounded-[1.25rem] shadow-sm text-[10px] sm:text-[11px] font-black text-ink-muted hover:bg-gray-900 hover:text-white hover:border-gray-900 transition-all duration-300 active:scale-95 flex items-center gap-2 sm:gap-2.5">
+                                    class="px-6 py-2.5 sm:px-7 sm:py-3 bg-surface border border-line rounded-[1rem] sm:rounded-[1.25rem] shadow-sm text-[10px] sm:text-[11px] font-black text-ink-muted hover:bg-neutral-fill-hover hover:text-white hover:border-neutral-fill transition-all duration-300 active:scale-95 flex items-center gap-2 sm:gap-2.5">
                                     {{ isExpanded(report.id, 'content') ? $t('common.show_less') :
                                         $t('common.show_more') }}
                                     <svg class="w-3.5 h-3.5 sm:w-4 h-4 transition-transform duration-300"
@@ -326,7 +326,7 @@
 
                             <!-- Micro-ID -->
                             <div
-                                class="absolute bottom-2 right-4 text-[9px] sm:text-[10px] font-black text-indigo-100 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none tracking-widest select-none">
+                                class="absolute bottom-2 right-4 text-[9px] sm:text-[10px] font-black text-line opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none tracking-widest select-none">
                                 REF#{{ report.id.substring(0, 8).toUpperCase() }}
                             </div>
                         </div>
@@ -382,7 +382,7 @@
 
                     <!-- Secondary Close Button (Mobile Only) -->
                     <button type="button" @click="$emit('close')"
-                        class="sm:hidden w-full py-3.5 bg-gray-900 text-white rounded-xl font-black text-xs hover:bg-indigo-600 shadow-xl shadow-gray-300 transition-all active:scale-95 flex items-center justify-center gap-2">
+                        class="sm:hidden w-full py-3.5 bg-neutral-fill text-white rounded-xl font-black text-xs hover:bg-brand-800 shadow-xl transition-all active:scale-95 flex items-center justify-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"

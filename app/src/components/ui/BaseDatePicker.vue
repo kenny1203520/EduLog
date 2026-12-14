@@ -41,8 +41,8 @@ const themeClasses = computed(() => {
     const themes = {
         amber: {
             text: 'text-warning-ink',
-            ring: 'focus:ring-amber-500/10',
-            border: 'focus:border-amber-500'
+            ring: 'focus:ring-warning-ink/10',
+            border: 'focus:border-warning-ink'
         },
         emerald: {
             text: 'text-brand-ink',
@@ -51,8 +51,8 @@ const themeClasses = computed(() => {
         },
         indigo: {
             text: 'text-info-ink',
-            ring: 'focus:ring-indigo-500/10',
-            border: 'focus:border-indigo-500'
+            ring: 'focus:ring-brand-ink/10',
+            border: 'focus:border-brand-ink'
         },
         gray: {
             text: 'text-ink-muted',

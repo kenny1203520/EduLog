@@ -113,7 +113,7 @@ const {
         <div v-else class="session-workspace w-full">
             <div v-if="occurrenceLoadError" class="flex flex-col items-center justify-center rounded-3xl border border-danger-ink/30 bg-surface-raised px-6 py-20 text-center shadow-sm">
                 <p class="font-black text-danger-ink">{{ occurrenceLoadError }}</p>
-                <button type="button" class="mt-5 rounded-xl bg-red-600 px-5 py-3 text-sm font-black text-white hover:bg-red-700" @click="loadData">
+                <button type="button" class="mt-5 rounded-xl bg-danger-fill px-5 py-3 text-sm font-black text-white hover:bg-danger-fill-hover" @click="loadData">
                     {{ $t('classroom.retry_occurrence_load') }}
                 </button>
             </div>
@@ -189,7 +189,7 @@ const {
                     </div>
                     <div v-if="todayOccurrence && progressGapCheckFailed" class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-bold text-warning-ink" role="alert" aria-busy="false">
                         <span>{{ $t('classroom.progress_gap_check_failed') }}</span>
-                        <button type="button" class="min-h-11 rounded-lg border border-amber-400 bg-surface-raised px-4 py-2 text-xs font-black text-warning-ink transition hover:bg-warning-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700" @click="retryStudentProgressGaps">
+                        <button type="button" class="min-h-11 rounded-lg border border-warning-ink/40 bg-surface-raised px-4 py-2 text-xs font-black text-warning-ink transition hover:bg-warning-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning-ink" @click="retryStudentProgressGaps">
                             {{ $t('classroom.progress_gap_retry') }}
                         </button>
                     </div>
@@ -218,7 +218,7 @@ const {
                                     $t('classroom.total_students') }}</h4>
                                 <p class="text-5xl font-black tracking-tighter">{{ allRosterEnrollments.length }}</p>
                             </div>
-                            <div class="bg-surface-raised/20 p-4 rounded-3xl">
+                            <div class="bg-current/20 p-4 rounded-3xl">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -272,7 +272,7 @@ const {
                     <div class="session-report-editor sticky top-20 min-h-0 bg-surface-raised rounded-[2.5rem] border border-brand-100 shadow-xl shadow-brand-50/50 flex flex-col overflow-hidden">
                         <!-- Header: Fixed at top of sticky box -->
                         <div
-                            class="flex items-center justify-between p-6 pb-4 shrink-0 bg-surface-raised z-20 border-b border-line shadow-sm shadow-gray-50/20">
+                            class="flex items-center justify-between p-6 pb-4 shrink-0 bg-surface-raised z-20 border-b border-line shadow-sm">
                             <div class="flex items-center gap-4 min-w-0">
                                 <!-- Avatar and Name -->
                                 <div

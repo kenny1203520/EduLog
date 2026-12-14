@@ -254,7 +254,7 @@ const labelClass = 'mb-1 block text-sm font-bold text-ink-muted'
 </script>
 
 <template>
-    <dialog ref="dialog" class="teacher-form-dialog m-auto w-[min(100vw-1rem,56rem)] max-h-[calc(100dvh-1rem)] rounded-2xl bg-surface-raised p-0 text-ink shadow-2xl backdrop:bg-slate-950/50"
+    <dialog ref="dialog" class="teacher-form-dialog m-auto w-[min(100vw-1rem,56rem)] max-h-[calc(100dvh-1rem)] rounded-2xl bg-surface-raised p-0 text-ink shadow-2xl backdrop:bg-scrim/50"
         :aria-labelledby="titleId" @close="emit('close')">
         <form class="flex max-h-[calc(100dvh-1rem)] flex-col" novalidate @submit.prevent="save">
             <header class="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
@@ -286,7 +286,7 @@ const labelClass = 'mb-1 block text-sm font-bold text-ink-muted'
                                     <input v-model="userQuery" type="search" :class="inputClass" :placeholder="t('teacher.user_search_placeholder')"
                                         autocomplete="off" @keydown.enter.prevent="searchUsers" />
                                 </label>
-                                <button type="button" class="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+                                <button type="button" class="min-h-11 rounded-xl bg-neutral-fill px-4 text-sm font-bold text-white hover:bg-neutral-fill-hover disabled:opacity-60"
                                     :disabled="userSearching" @click="searchUsers">{{ userSearching ? t('teacher.user_search_loading') : t('teacher.user_search_button') }}</button>
                             </div>
                             <label class="inline-flex min-h-11 items-center gap-2 text-sm text-ink-muted">
@@ -399,7 +399,7 @@ const labelClass = 'mb-1 block text-sm font-bold text-ink-muted'
                                 </label>
                                 <div class="flex gap-2 md:col-span-2 md:justify-end">
                                     <button type="button" class="min-h-11 rounded-xl border border-line px-4 text-sm font-bold text-ink-muted hover:bg-surface" :disabled="credentialSaving" @click="addCredentialOpen = false; newCredential = emptyCredential()">{{ t('common.cancel') }}</button>
-                                    <button type="button" class="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50" :disabled="credentialSaving" @click="addCredential">{{ t('teacher.credentials_add') }}</button>
+                                    <button type="button" class="min-h-11 rounded-xl bg-neutral-fill px-4 text-sm font-bold text-white hover:bg-neutral-fill-hover disabled:opacity-50" :disabled="credentialSaving" @click="addCredential">{{ t('teacher.credentials_add') }}</button>
                                 </div>
                             </div>
                         </template>

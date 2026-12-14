@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EduLog</title><link rel="stylesheet" href="../styles/edulog-tokens.css"><link rel="stylesheet" href="./popup.css"></head><body>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EduLog</title><link rel="stylesheet" href="../styles/edulog-tokens.css"><link rel="stylesheet" href="../styles/edulog-tokens-dark.css"><script src="../shared/theme.js"></script><link rel="stylesheet" href="./popup.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
@@ -38,6 +38,7 @@
 <div class="popup-body">
 <div class="field"><span class="lbl">網站主題</span><label class="switch" for="ui-enabled"><span>EduLog 清晰主題</span><input id="ui-enabled" type="checkbox" checked></label><p id="ui-status" class="hint" role="status" aria-live="polite"></p></div>
 <div class="field"><span class="lbl">語言</span><div id="popup-language"></div></div>
+<div class="field"><span class="lbl" data-i18n="ui.colorTheme">色彩主題</span><div id="popup-theme"></div></div>
 <div id="server-section" class="field"><span class="lbl">EduLog 伺服器</span><dl><div id="server-row" hidden><dt class="sr-only">連線網址</dt><dd id="server-value"></dd></div><div id="verified-row" hidden><dt>最近驗證</dt><dd id="verified-value"></dd></div><div id="device-row" hidden><dt>連線名稱</dt><dd id="device-value"></dd></div></dl><p id="settings-hint" class="hint" hidden>伺服器未提供整合設定連結。</p><div class="actions"><button id="open-settings" class="btn btn-secondary btn-sm" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>開啟整合設定</button><button id="change" class="btn btn-ghost btn-sm" type="button" hidden>變更伺服器</button></div></div>
 </div>
 </section>

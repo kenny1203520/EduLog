@@ -60,8 +60,55 @@ Status pills use `components/ui/StatusBadge.vue` (`tone`: brand, success, info, 
 
 Raw palette classes (`bg-white`, `bg-red-50`, `text-gray-700`) do not follow the theme, and axe cannot see the result (a white panel with dark text passes contrast on a dark page). Two guards:
 
-- `src/theme/rawPalette.spec.ts` counts them per file against `rawPalette.baseline.json`; a file may not gain any, and the baseline is rewritten (`UPDATE_RAW_PALETTE=1`) as files are migrated, one directory per pull request.
+- `src/theme/rawPalette.spec.ts` fails on any raw palette class in a `.vue` or `.css` file under `app/src` (`text-white` on a solid fill is allowed). Use the mapping below.
 - The accessibility gate opens each dialog fixture in dark and counts large boxes still painted light (`A11Y_DETAILS=light-surface-in-dark` lists them). Mark a deliberate light surface (a QR code, a paper preview) with `data-light-surface`.
+
+## Raw class to token mapping
+
+Every raw palette class in `app/src` was replaced on 2026-12-14. Use this table for new code.
+
+| Raw class | Token |
+| --- | --- |
+| `bg-white` | `bg-surface-raised` |
+| `bg-gray-50`, `bg-slate-50` | `bg-surface` |
+| `bg-gray-100` | `bg-surface-muted` |
+| `hover:bg-gray-*` (on a light control) | `hover:bg-surface-muted` |
+| `text-gray-900`, `text-gray-800` | `text-ink` |
+| `text-gray-700` … `text-gray-400` | `text-ink-muted` |
+| `border-gray-100`, `border-gray-200` | `border-line` |
+| `border-gray-300` and darker (control boundaries) | `border-line-strong` |
+| `bg-{red,green,amber,blue}-50/100` | `bg-{danger,success,warning,info}-soft` |
+| `text-{red,green,amber,blue}-*` | `text-{danger,success,warning,info}-ink` |
+| `border-{red,amber,blue}-200…400` | `border-{danger,warning,info}-ink/30` (or `/40`) |
+| `bg-{red,rose,amber,blue,sky}-600/700` with `text-white` | `bg-{danger,warning,info}-fill`, hover `-fill-hover` |
+| small status dots and bars (`bg-red-500`, `bg-amber-500`) | `bg-{danger,warning,info}-ink` |
+| `bg-gray-700…900`, `bg-slate-600…900` with `text-white` | `bg-neutral-fill`, hover `bg-neutral-fill-hover` |
+| `backdrop:bg-slate-950/50` | `backdrop:bg-scrim/50` |
+| `ring-*` / `outline-*` focus colours | the status ink of the control (`ring-danger-ink`, `ring-warning-ink`, `ring-info-ink`), otherwise `ring-brand-ink` |
+| `bg-indigo-600` buttons | `bg-brand-700`, hover `bg-brand-800` |
+| purple / violet, pink, cyan, indigo as categories | `cat-1` … `cat-4` (`-ink`, `-soft`) |
+| `border-white` on a card | `border-surface-raised` |
+| `bg-white/20`, `border-white/20` on a dark fill | `bg-current/20`, `border-current/20` |
+| `ring-white` focus ring on a dark fill | `ring-current` |
+| `shadow-gray-200` and other coloured shadows | dropped (the default shadow works in both themes) |
+| `text-white` on a solid fill | kept |
+| hex or `rgb()` in a `<style>` block | `var(--color-*)`, or `color-mix(in srgb, var(--color-*) N%, transparent)` for a translucent one |
+
+Fill and category tokens:
+
+| Token | Use for | Light | Dark |
+| --- | --- | --- | --- |
+| `danger-fill` / `-hover` | solid destructive buttons, error toasts, white text | #B91C1C / #991B1B | same |
+| `warning-fill` / `-hover` | solid warning buttons, white text | #B45309 / #92400E | same |
+| `info-fill` / `-hover` | solid info buttons, selected toggles, white text | #1D4ED8 / #1E40AF | same |
+| `neutral-fill` / `-hover` | tooltips, code, dark secondary buttons, white text | #334155 / #1E293B | #475569 / #334155 |
+| `scrim` | dialog backdrops, with an opacity | #020617 | same |
+| `cat-1` (violet) | categories, `-ink` text / `-soft` fill | #6D28D9 / #F5F3FF | #C4B5FD / #2A1F4A |
+| `cat-2` (pink) | | #BE185D / #FDF2F8 | #F9A8D4 / #3D1529 |
+| `cat-3` (cyan) | | #0E7490 / #ECFEFF | #67E8F9 / #0F3440 |
+| `cat-4` (indigo) | | #4338CA / #EEF2FF | #A5B4FC / #1E2250 |
+
+`cat-N-ink` is at least 5.1:1 on its own `-soft`, on `surface` and on `surface-raised` in both themes; the measured ratios are at the top of `style.css`.
 
 ## Legal templates
 

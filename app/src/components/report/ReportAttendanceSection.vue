@@ -63,7 +63,7 @@ const absenceReasonOptions = computed(() => [
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="radio" value="absent" v-model="attendanceStatus"
                     :disabled="disabled || isSystemManagedAbsence"
-                    class="w-4 h-4 text-danger-ink border-line-strong focus:ring-red-500" />
+                    class="w-4 h-4 text-danger-ink border-line-strong focus:ring-danger-ink" />
                 <span class="text-sm font-medium text-ink-muted">{{ $t('attendance.absent') }}</span>
             </label>
         </div>

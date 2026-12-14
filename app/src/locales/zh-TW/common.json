@@ -113,6 +113,9 @@
         "dark": "暗色"
     },
     "theme_auto_hint": "跟隨裝置設定",
+    "theme_not_remembered": "此選擇只在本次瀏覽有效。",
+    "theme_remember_action": "允許在此裝置記住偏好",
+    "theme_managed_by_extension": "側邊欄的主題由 EduLog 擴充功能設定。",
     "time_zone": "時區",
     "display_time_zone": "顯示時區",
     "languages": {

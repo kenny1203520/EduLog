@@ -124,7 +124,7 @@ function formatReportDate(date: string | Date | undefined): string {
 <template>
     <div class="space-y-8 duration-700">
         <!-- Hero Header -->
-        <div class="relative overflow-hidden bg-gray-900 rounded-[2.5rem] p-8 lg:p-10 text-white shadow-2xl">
+        <div class="relative overflow-hidden bg-neutral-fill rounded-[2.5rem] p-8 lg:p-10 text-white shadow-2xl">
             <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-700/20 blur-[100px] rounded-full"></div>
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div class="max-w-xl">
@@ -132,7 +132,7 @@ function formatReportDate(date: string | Date | undefined): string {
                         {{ $t('dashboard.greeting') }},<br>
                         <span class="text-brand-400">{{ $t('dashboard.app_name') }}</span>
                     </h1>
-                    <p class="text-lg text-gray-300 font-bold italic">
+                    <p class="text-lg text-white/80 font-bold italic">
                         {{ $t('dashboard.tagline') }}
                     </p>
                 </div>
@@ -142,7 +142,7 @@ function formatReportDate(date: string | Date | undefined): string {
                 </div>
                 <div class="flex gap-4 shrink-0 mt-4 md:mt-0">
                     <router-link :to="{ name: 'students' }"
-                        class="bg-surface-raised/10 backdrop-blur-sm text-white border border-white/20 px-6 py-3 rounded-2xl font-black hover:bg-surface-raised hover:text-ink transition-all shadow-xl active:scale-95">
+                        class="bg-current/10 backdrop-blur-sm text-white border border-current/20 px-6 py-3 rounded-2xl font-black hover:bg-surface-raised hover:text-ink transition-all shadow-xl active:scale-95">
                         {{ $t('dashboard.manage_students_btn') }}
                     </router-link>
                     <router-link :to="{ name: 'courses' }"
@@ -192,7 +192,7 @@ function formatReportDate(date: string | Date | undefined): string {
                             </h2>
                             <div class="flex items-center gap-4 text-ink-muted font-bold">
                                 <div
-                                    class="flex items-center gap-1.5 bg-surface-raised/60 px-3 py-1.5 rounded-xl border border-white">
+                                    class="flex items-center gap-1.5 bg-surface-raised/60 px-3 py-1.5 rounded-xl border border-surface-raised">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-brand-ink" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -202,7 +202,7 @@ function formatReportDate(date: string | Date | undefined): string {
                                         nextClass.effectiveEndTime?.slice(0, 5) }}
                                 </div>
                                 <div v-if="nextClass.classroomName"
-                                    class="flex items-center gap-1.5 bg-surface-raised/60 px-3 py-1.5 rounded-xl border border-white">
+                                    class="flex items-center gap-1.5 bg-surface-raised/60 px-3 py-1.5 rounded-xl border border-surface-raised">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-warning-ink" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -215,7 +215,7 @@ function formatReportDate(date: string | Date | undefined): string {
                             </div>
                         </div>
                         <router-link :to="{ name: 'session-details', params: { id: nextClass.classSessionId } }" data-tour="dashboard.open-class"
-                            class="bg-gray-900 text-white px-6 py-4 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-gray-800 transition-all active:scale-95 shrink-0 shadow-lg">
+                            class="bg-neutral-fill text-white px-6 py-4 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-neutral-fill-hover transition-all active:scale-95 shrink-0 shadow-lg">
                             {{ $t('dashboard.schedule.open_session') }}
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
@@ -380,7 +380,7 @@ function formatReportDate(date: string | Date | undefined): string {
                     class="bg-surface-raised rounded-[2.5rem] border border-line shadow-sm p-6">
                     <div class="flex items-center justify-between mb-6">
                         <h3 class="text-lg font-black text-ink tracking-tight flex items-center gap-2">
-                            <span class="flex h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+                            <span class="flex h-2.5 w-2.5 rounded-full bg-warning-ink"></span>
                             {{ $t('dashboard.action_needed') }}
                         </h3>
                     </div>
@@ -389,7 +389,7 @@ function formatReportDate(date: string | Date | undefined): string {
                         <div v-for="report in pendingReports.slice(0, 3)" :key="report.id"
                             class="relative bg-surface/50 p-4 rounded-2xl border border-line hover:bg-surface-raised hover:shadow-md hover:border-warning-ink/30 transition-all cursor-pointer group">
                             <router-link v-if="report.enrollmentId" :to="{ name: 'lesson-reports', params: { enrollmentId: report.enrollmentId } }"
-                                class="absolute inset-0 z-10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                                class="absolute inset-0 z-10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-warning-ink focus:ring-offset-2"
                                 :aria-label="report.studentName">
                                 <span class="absolute right-3 top-3 rounded-lg bg-surface-raised/90 p-1 text-warning-ink shadow-sm" aria-hidden="true">
                                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>

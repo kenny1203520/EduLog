@@ -105,9 +105,9 @@
             </div>
 
             <!-- Tooltip Preview -->
-            <div v-if="showVariableTooltip" class="fixed z-[71] rounded-lg bg-gray-900 px-3 py-2 text-sm text-white shadow-xl" :style="tooltipStyle">
+            <div v-if="showVariableTooltip" class="fixed z-[71] rounded-lg bg-neutral-fill px-3 py-2 text-sm text-white shadow-xl" :style="tooltipStyle">
                 <div class="font-mono text-xs">{{ tooltipContent }}</div>
-                <div class="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 transform bg-gray-900"></div>
+                <div class="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 transform bg-neutral-fill"></div>
             </div>
 
             <div v-if="isLoading" class="absolute inset-0 z-10 flex items-center justify-center rounded-3xl bg-surface-raised/70 backdrop-blur-[1px]">

@@ -485,7 +485,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                     class="flex items-center justify-between gap-3 rounded-2xl border border-warning-ink/30 bg-warning-soft/60 px-4 py-3">
                     <span class="font-bold text-ink">{{ DateUtils.displayDateWithWeekday(report.occurrenceDate, preferences.locale) }}</span>
                     <router-link v-if="fromEnrollmentId" :to="{ name: 'lesson-reports', params: { enrollmentId: fromEnrollmentId } }"
-                        class="min-h-[44px] inline-flex items-center rounded-xl px-3 text-xs font-black text-warning-ink transition-colors hover:bg-warning-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        class="min-h-[44px] inline-flex items-center rounded-xl px-3 text-xs font-black text-warning-ink transition-colors hover:bg-warning-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning-ink"
                         @click="closeModal">
                         {{ $t('student.transfer_modal.retained_open') }}
                     </router-link>
@@ -644,7 +644,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
                     <textarea id="transfer-note" v-model="transferForm.note" rows="2" :maxlength="NOTE_MAX_LENGTH"
                         :placeholder="$t('student.transfer_modal.note_placeholder')"
                         aria-describedby="transfer-note-count"
-                        class="w-full rounded-2xl border border-line-strong bg-surface-raised px-4 py-3 text-base text-ink placeholder:text-ink-muted focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-warning-ink/30"></textarea>
+                        class="w-full rounded-2xl border border-line-strong bg-surface-raised px-4 py-3 text-base text-ink placeholder:text-ink-muted focus:border-warning-ink focus:outline-none focus:ring-2 focus:ring-warning-ink/30"></textarea>
                     <p id="transfer-note-count" class="text-right text-xs font-bold text-ink-muted tabular-nums">
                         {{ transferForm.note.length }} / {{ NOTE_MAX_LENGTH }}
                     </p>
@@ -662,16 +662,16 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
 
         <template #footer>
             <button v-if="classSummary" type="button" @click="closeModal"
-                class="min-h-11 flex-1 cursor-pointer rounded-2xl bg-amber-700 px-4 py-4 text-sm font-black uppercase tracking-widest text-white transition-colors hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 sm:px-8 sm:text-base">
+                class="min-h-11 flex-1 cursor-pointer rounded-2xl bg-warning-fill px-4 py-4 text-sm font-black uppercase tracking-widest text-white transition-colors hover:bg-warning-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning-ink focus-visible:ring-offset-2 sm:px-8 sm:text-base">
                 {{ $t('student.transfer_modal.retained_done') }}
             </button>
             <template v-else>
                 <button type="button" :disabled="isSubmitting" @click="closeModal"
-                    class="min-h-11 flex-1 cursor-pointer rounded-2xl px-4 py-4 text-sm font-black uppercase tracking-widest text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
+                    class="min-h-11 flex-1 cursor-pointer rounded-2xl px-4 py-4 text-sm font-black uppercase tracking-widest text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning-ink disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
                     {{ $t('common.cancel') }}
                 </button>
                 <button type="button" :disabled="isSubmitting" :aria-busy="isSubmitting || undefined" @click="submitTransfer()"
-                    class="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-3 rounded-2xl bg-amber-700 px-4 py-4 text-sm font-black uppercase tracking-widest text-white shadow-xl shadow-amber-100 transition-all hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
+                    class="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-3 rounded-2xl bg-warning-fill px-4 py-4 text-sm font-black uppercase tracking-widest text-white shadow-xl transition-all hover:bg-warning-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning-ink focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
                     <svg v-if="isSubmitting" class="h-5 w-5 animate-spin text-white" viewBox="0 0 24 24" aria-hidden="true">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
@@ -692,7 +692,7 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
 <style scoped>
 .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgb(217 119 6 / 0.45) transparent;
+    scrollbar-color: color-mix(in srgb, var(--color-warning-ink) 45%, transparent) transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -704,13 +704,13 @@ async function resolveTransferConflict(selections: TransferReportFieldSelections
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background-color: rgb(217 119 6 / 0.35);
+    background-color: color-mix(in srgb, var(--color-warning-ink) 35%, transparent);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(217 119 6 / 0.55);
+    background-color: color-mix(in srgb, var(--color-warning-ink) 55%, transparent);
 }
 </style>

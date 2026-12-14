@@ -102,7 +102,7 @@
             <div v-if="(serverReport?.contact_notes || localReport?.contact_notes) && (serverReport?.contact_notes != localReport?.contact_notes)"
                 class="flex flex-col">
                 <h3 class="flex items-center gap-2 text-sm font-black text-ink uppercase tracking-widest mb-6">
-                    <span class="w-2 h-8 bg-blue-500 rounded-full"></span>
+                    <span class="w-2 h-8 bg-info-ink rounded-full"></span>
                     {{ $t('report.fields.contact_notes') }}
                 </h3>
 
@@ -124,7 +124,7 @@
                         ]"
                             class="p-6 border rounded-[2rem] h-40 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar relative">
                             <div v-if="serverReport?.contact_notes !== localReport?.contact_notes"
-                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></div>
+                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-danger-ink animate-pulse"></div>
                             <div class="whitespace-pre-wrap">
                                 <template v-for="(chunk, idx) in contactNotesDiff" :key="idx">
                                     <span v-if="chunk.type !== 'added'"
@@ -182,7 +182,7 @@
             <div v-if="(serverReport?.class_notes || localReport?.class_notes) && (serverReport?.class_notes != localReport?.class_notes)"
                 class="flex flex-col">
                 <h3 class="flex items-center gap-2 text-sm font-black text-ink uppercase tracking-widest mb-6">
-                    <span class="w-2 h-8 bg-purple-500 rounded-full"></span>
+                    <span class="w-2 h-8 bg-cat-1-ink rounded-full"></span>
                     {{ $t('report.fields.class_notes') }}
                 </h3>
 
@@ -204,7 +204,7 @@
                         ]"
                             class="p-6 border rounded-[2rem] h-40 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar relative">
                             <div v-if="serverReport?.class_notes !== localReport?.class_notes"
-                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></div>
+                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-danger-ink animate-pulse"></div>
                             <div class="whitespace-pre-wrap">
                                 <template v-for="(chunk, idx) in classNotesDiff" :key="idx">
                                     <span v-if="chunk.type !== 'added'"
@@ -284,7 +284,7 @@
                         ]"
                             class="p-6 border rounded-[2rem] h-60 overflow-y-auto font-mono text-sm leading-relaxed text-ink-muted shadow-inner custom-scrollbar relative group">
                             <div v-if="serverReport?.version !== localReport?.version"
-                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></div>
+                                class="absolute top-4 right-4 w-2 h-2 rounded-full bg-danger-ink animate-pulse"></div>
                             <div class="whitespace-pre-wrap">
                                 <template v-for="(chunk, idx) in contentDiff" :key="idx">
                                     <span v-if="chunk.type !== 'added'"
@@ -601,11 +601,11 @@ function resolve() {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
+    background: var(--color-line);
     border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #cbd5e1;
+    background: var(--color-line-strong);
 }
 </style>

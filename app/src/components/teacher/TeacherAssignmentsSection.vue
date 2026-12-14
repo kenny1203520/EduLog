@@ -195,7 +195,7 @@ defineExpose({ reload: load, activeCount: computed(() => activeAssignments.value
                     </p>
                 </div>
                 <button v-if="item.can_manage && statusOf(item) !== 'ended'" type="button"
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-danger-ink"
                     :aria-label="`${t('teacher.directory.assignment_remove')}：${item.class_session_name}`" :title="t('teacher.directory.assignment_remove')"
                     @click="removing = item">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>

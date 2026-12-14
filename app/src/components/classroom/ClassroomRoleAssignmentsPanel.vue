@@ -343,7 +343,7 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer) })
                     </div>
                     <div v-if="canManage && canListUsers" class="flex shrink-0 gap-2 sm:pl-3">
                         <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-sm font-bold text-ink-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:opacity-50" :disabled="saving" @click="openEditForm(assignment)">{{ t('common.edit') }}</button>
-                        <button type="button" class="min-h-11 rounded-xl border border-danger-ink/30 px-3 text-sm font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50" :disabled="saving" @click="revokeAssignment(assignment)">{{ t('classroom.role_assignments.revoke') }}</button>
+                        <button type="button" class="min-h-11 rounded-xl border border-danger-ink/30 px-3 text-sm font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink disabled:opacity-50" :disabled="saving" @click="revokeAssignment(assignment)">{{ t('classroom.role_assignments.revoke') }}</button>
                     </div>
                 </li>
             </ul>

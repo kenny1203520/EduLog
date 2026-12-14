@@ -3,17 +3,25 @@ import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Theme } from '@/theme/theme'
 import { useThemeStore } from '@/stores/useThemeStore'
+import { useConsentStore } from '@/consent/useConsentStore'
 
 /**
  * Light, dark or follow the device. "group" shows all three as radio buttons
  * (native radios: arrow keys move between them and every option is announced);
  * "button" is one icon button that steps through them, for crowded headers.
+ *
+ * A pinned choice is only kept on this device once functional storage is allowed;
+ * until then the group says so and offers the consent settings. In the extension's
+ * side panel the extension sets the theme, so there is nothing to choose here.
  */
 const props = withDefaults(defineProps<{ variant?: 'group' | 'button'; showLabels?: boolean; fullWidth?: boolean }>(), {
     variant: 'group', showLabels: false, fullWidth: false
 })
 const { t } = useI18n()
 const store = useThemeStore()
+const consent = useConsentStore()
+/** Pinned this visit but not kept: functional storage is not allowed (yet). */
+const notRemembered = computed(() => store.theme !== 'auto' && !consent.functional)
 const groupName = `theme-${useId()}`
 const OPTIONS: readonly Theme[] = ['light', 'dark', 'auto']
 const label = (value: Theme) => t(`common.themes.${value}`)
@@ -22,7 +30,9 @@ const buttonLabel = computed(() => `${t('common.theme')}: ${label(store.theme)}`
 </script>
 
 <template>
-    <fieldset v-if="props.variant === 'group'" class="m-0 min-w-0 border-0 p-0" :class="props.fullWidth ? 'w-full' : 'inline-block'">
+    <p v-if="store.managedByExtension" :class="props.variant === 'group' ? 'text-xs text-ink-muted' : 'sr-only'">{{ t('common.theme_managed_by_extension') }}</p>
+
+    <fieldset v-else-if="props.variant === 'group'" class="m-0 min-w-0 border-0 p-0" :class="props.fullWidth ? 'w-full' : 'inline-block'">
         <legend :class="props.showLabels ? 'mb-2 text-sm font-bold text-ink' : 'sr-only'">{{ t('common.theme') }}</legend>
         <div class="flex gap-1 rounded-xl border border-line bg-surface-muted p-1">
             <label v-for="option in OPTIONS" :key="option" class="relative min-w-0 flex-1 cursor-pointer">
@@ -39,6 +49,11 @@ const buttonLabel = computed(() => `${t('common.theme')}: ${label(store.theme)}`
             </label>
         </div>
         <p v-if="props.showLabels" class="mt-2 text-xs text-ink-muted">{{ t('common.theme_hint') }}</p>
+        <p v-if="notRemembered" class="mt-2 text-xs text-ink-muted" role="status">
+            {{ t('common.theme_not_remembered') }}
+            <button type="button" class="inline-flex min-h-6 items-center font-bold text-brand-ink underline underline-offset-2 hover:no-underline"
+                @click="consent.openSettings()">{{ t('common.theme_remember_action') }}</button>
+        </p>
     </fieldset>
 
     <span v-else class="inline-flex">

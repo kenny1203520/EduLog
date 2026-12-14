@@ -18,6 +18,13 @@
  *          ink-muted/surface-raised 8.18  line-strong/surface-raised 3.96
  *          ink-muted/surface-muted 7.18  brand-ink/brand-muted 6.22
  *   white on accent 5.18, on accent-hover 7.31, on brand-700 5.47
+ *   white on danger-fill 6.47 (hover 8.31), warning-fill 5.02 (7.09),
+ *          info-fill 6.70 (8.72), neutral-fill 10.35 light / 7.58 dark
+ *   cat-N-ink on cat-N-soft / surface / surface-raised:
+ *   light  cat-1 6.48/6.77/7.10  cat-2 5.53/5.75/6.04
+ *          cat-3 5.15/5.10/5.36  cat-4 7.07/7.53/7.90
+ *   dark   cat-1 8.16/9.98/8.99  cat-2 8.66/10.16/9.15
+ *          cat-3 9.14/12.71/11.45  cat-4 7.53/9.24/8.33
  *   white on brand-600 is only 3.74: never put small white text on it.
  */
 @theme {
@@ -38,6 +45,20 @@
     /* Orange call to action. White text only. */
     --color-accent: #c2410c;
     --color-accent-hover: #9a3412;
+
+    /*
+     * Solid status fills for white text (filled buttons, toasts, selected
+     * toggles, small dots). The same in both themes, like accent; neutral-fill
+     * (below) lightens in dark so it still stands out from the page.
+     */
+    --color-danger-fill: #b91c1c;
+    --color-danger-fill-hover: #991b1b;
+    --color-warning-fill: #b45309;
+    --color-warning-fill-hover: #92400e;
+    --color-info-fill: #1d4ed8;
+    --color-info-fill-hover: #1e40af;
+    /* Dialog backdrop; pair with an opacity (backdrop:bg-scrim/50). */
+    --color-scrim: #020617;
 
     /* Semantic, light values. */
     --color-surface: #f7faf9;
@@ -63,12 +84,24 @@
     --color-info-soft: #eff6ff;
     --color-danger-soft: #fef2f2;
     --color-highlight: #fef08a;
+    /* Dark neutral fill for white text (tooltips, code, selected toggles, secondary solid buttons). */
+    --color-neutral-fill: #334155;
+    --color-neutral-fill-hover: #1e293b;
+    /* Categorical colours (class slots, kinds) where status meaning would mislead. */
+    --color-cat-1-ink: #6d28d9;
+    --color-cat-1-soft: #f5f3ff;
+    --color-cat-2-ink: #be185d;
+    --color-cat-2-soft: #fdf2f8;
+    --color-cat-3-ink: #0e7490;
+    --color-cat-3-soft: #ecfeff;
+    --color-cat-4-ink: #4338ca;
+    --color-cat-4-soft: #eef2ff;
 }
 
 @layer base {
     /*
      * Tailwind's preflight sets every border to 0, so a colour class such as
-     * border-gray-300 on its own draws nothing. Give text fields a visible
+     * a border colour class on its own draws nothing. Give text fields a visible
      * boundary (line-strong is 4.76:1 on white); a utility class still sets
      * its own width or colour.
      */
@@ -123,6 +156,16 @@
             --color-info-soft: #12284a;
             --color-danger-soft: #3a1517;
             --color-highlight: #5a4a0a;
+            --color-neutral-fill: #475569;
+            --color-neutral-fill-hover: #334155;
+            --color-cat-1-ink: #c4b5fd;
+            --color-cat-1-soft: #2a1f4a;
+            --color-cat-2-ink: #f9a8d4;
+            --color-cat-2-soft: #3d1529;
+            --color-cat-3-ink: #67e8f9;
+            --color-cat-3-soft: #0f3440;
+            --color-cat-4-ink: #a5b4fc;
+            --color-cat-4-soft: #1e2250;
         }
     }
 
@@ -149,6 +192,16 @@
             --color-info-soft: #12284a;
             --color-danger-soft: #3a1517;
             --color-highlight: #5a4a0a;
+            --color-neutral-fill: #475569;
+            --color-neutral-fill-hover: #334155;
+            --color-cat-1-ink: #c4b5fd;
+            --color-cat-1-soft: #2a1f4a;
+            --color-cat-2-ink: #f9a8d4;
+            --color-cat-2-soft: #3d1529;
+            --color-cat-3-ink: #67e8f9;
+            --color-cat-3-soft: #0f3440;
+            --color-cat-4-ink: #a5b4fc;
+            --color-cat-4-soft: #1e2250;
         }
     }
 
@@ -176,6 +229,22 @@
             --color-info-soft: Canvas;
             --color-danger-soft: Canvas;
             --color-highlight: Mark;
+            --color-cat-1-ink: CanvasText;
+            --color-cat-1-soft: Canvas;
+            --color-cat-2-ink: CanvasText;
+            --color-cat-2-soft: Canvas;
+            --color-cat-3-ink: CanvasText;
+            --color-cat-3-soft: Canvas;
+            --color-cat-4-ink: CanvasText;
+            --color-cat-4-soft: Canvas;
+            --color-danger-fill: ButtonText;
+            --color-danger-fill-hover: Highlight;
+            --color-warning-fill: ButtonText;
+            --color-warning-fill-hover: Highlight;
+            --color-info-fill: ButtonText;
+            --color-info-fill-hover: Highlight;
+            --color-neutral-fill: ButtonText;
+            --color-neutral-fill-hover: Highlight;
             --color-accent: ButtonText;
             --color-accent-hover: Highlight;
         }

@@ -57,8 +57,8 @@ const popoverId = `realtime-status-${useId()}`
 
 const dotClass = computed(() => ({
     live: 'bg-brand-500',
-    connecting: 'bg-sky-500 motion-safe:animate-pulse',
-    warning: 'bg-amber-500 motion-safe:animate-pulse',
+    connecting: 'bg-info-ink motion-safe:animate-pulse',
+    warning: 'bg-warning-ink motion-safe:animate-pulse',
     paused: 'bg-line-strong'
 }[props.tone]))
 
