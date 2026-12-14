@@ -22,7 +22,7 @@
                 <label :for="linkInputId" class="block text-sm font-bold text-ink-muted">{{ t('editor.toolbar.link_url_prompt') }}</label>
                 <input :id="linkInputId" v-model="linkHref" data-autofocus type="url" inputmode="url" autocomplete="url" spellcheck="false"
                     class="mt-1 min-h-11 w-full rounded-lg border px-3 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30"
-                    :class="linkInvalid ? 'border-red-500' : 'border-line-strong'"
+                    :class="linkInvalid ? 'border-danger-ink' : 'border-line-strong'"
                     :aria-invalid="linkInvalid || undefined" :aria-describedby="linkInvalid ? linkErrorId : undefined" />
                 <p v-if="linkInvalid" :id="linkErrorId" class="mt-1 text-sm text-danger-ink" role="alert">{{ t('editor.toolbar.link_url_invalid') }}</p>
             </form>

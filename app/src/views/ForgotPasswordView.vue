@@ -25,7 +25,7 @@ async function submit() {
 
 <template>
   <main class="flex min-h-dvh items-center justify-center bg-gradient-to-br from-brand-soft to-brand-100 p-4 sm:p-6">
-    <section class="w-full max-w-md rounded-3xl border border-white bg-surface-raised/90 p-8 shadow-xl ring-1 ring-brand-100" aria-labelledby="forgot-title">
+    <section class="w-full max-w-md rounded-3xl border border-surface-raised bg-surface-raised/90 p-8 shadow-xl ring-1 ring-brand-100" aria-labelledby="forgot-title">
       <h1 id="forgot-title" class="text-2xl font-black text-ink">{{ t('auth.forgot_title') }}</h1>
       <p class="mt-2 text-sm text-ink-muted">{{ t('auth.forgot_description') }}</p>
 

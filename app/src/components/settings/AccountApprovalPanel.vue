@@ -172,7 +172,7 @@ onMounted(load)
                             <input :id="`reject-reason-${account.id}`" v-model="rejectReason" maxlength="500" class="min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 text-sm" />
                         </label>
                         <button type="button" class="min-h-11 rounded-xl px-4 font-bold text-ink-muted hover:bg-surface-muted" @click="rejecting = null">{{ t('common.cancel') }}</button>
-                        <button type="button" :disabled="busy !== null || rejectReason.trim().length < 3" class="min-h-11 rounded-xl bg-rose-600 px-4 font-black text-white hover:bg-rose-700 disabled:opacity-40" @click="reject(account)">
+                        <button type="button" :disabled="busy !== null || rejectReason.trim().length < 3" class="min-h-11 rounded-xl bg-danger-fill px-4 font-black text-white hover:bg-danger-fill-hover disabled:opacity-40" @click="reject(account)">
                             {{ busy === `reject:${account.id}` ? t('common.processing') : t('rbac.account_approval.confirm_reject') }}
                         </button>
                     </div>

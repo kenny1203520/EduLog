@@ -59,7 +59,7 @@ const panelUi = usePanelUiState()
                         <span class="font-semibold">{{ $t('report.editor.progress_check.shared_comment') }}：</span>{{ previous.report.shared_content }}
                     </p>
                 </div>
-                <button v-if="previous.report.can_open_report !== false" type="button" class="min-h-9 shrink-0 rounded-lg border border-warning-ink/30 bg-surface-raised px-3 font-semibold text-warning-ink hover:bg-warning-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700"
+                <button v-if="previous.report.can_open_report !== false" type="button" class="min-h-9 shrink-0 rounded-lg border border-warning-ink/30 bg-surface-raised px-3 font-semibold text-warning-ink hover:bg-warning-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-warning-ink"
                     @click="emit('view-previous')">{{ $t('report.editor.progress_check.view_report') }}</button>
             </div>
         </div>

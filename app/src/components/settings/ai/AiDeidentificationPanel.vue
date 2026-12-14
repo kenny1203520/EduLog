@@ -38,7 +38,7 @@ const KIND_CLASSES: Record<DeidSpanKind, string> = {
     location: 'bg-success-soft text-success-ink ring-success-line',
     organization: 'bg-info-soft text-info-ink ring-info-ink/30',
     phone: 'bg-danger-soft text-danger-ink ring-danger-ink/30',
-    email: 'bg-pink-100 text-pink-900 ring-pink-300',
+    email: 'bg-cat-2-soft text-cat-2-ink ring-cat-2-ink/30',
     nationalId: 'bg-danger-soft text-danger-ink ring-danger-ink/30',
     sensitive: 'bg-warning-soft text-warning-ink ring-warning-ink/30',
 }
@@ -324,7 +324,7 @@ onMounted(load)
                         </div>
                         <p class="mt-3 block text-xs font-bold text-ink-muted">{{ t('aiDeid.status.restart_command') }}</p>
                         <div class="mt-1 flex flex-wrap items-stretch gap-2">
-                            <code id="deid-restart" class="min-w-0 flex-1 break-all rounded-xl bg-gray-900 px-3 py-2 font-mono text-xs leading-relaxed text-gray-100">{{ restartCommand }}</code>
+                            <code id="deid-restart" class="min-w-0 flex-1 break-all rounded-xl bg-neutral-fill px-3 py-2 font-mono text-xs leading-relaxed text-white">{{ restartCommand }}</code>
                             <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-sm font-bold text-ink-muted hover:bg-surface" @click="copyCommand">{{ t('aiDeid.status.copy') }}</button>
                         </div>
                     </template>
@@ -475,7 +475,7 @@ onMounted(load)
                         <div v-else>
                             <label class="block text-sm font-bold text-ink-muted" for="deid-pattern">{{ t('aiDeid.form.pattern') }}</label>
                             <input id="deid-pattern" v-model="draft.pattern" required maxlength="1000" spellcheck="false" class="mt-1 min-h-11 w-full rounded-xl border px-3 font-mono text-sm"
-                                :class="patternError || formErrors.pattern ? 'border-red-400' : 'border-line-strong'" aria-describedby="deid-pattern-hint deid-pattern-error" :aria-invalid="Boolean(patternError || formErrors.pattern)" />
+                                :class="patternError || formErrors.pattern ? 'border-danger-ink' : 'border-line-strong'" aria-describedby="deid-pattern-hint deid-pattern-error" :aria-invalid="Boolean(patternError || formErrors.pattern)" />
                             <p id="deid-pattern-error" aria-live="polite" class="text-xs text-danger-ink">
                                 <span v-if="patternError" class="mt-1 block">{{ t('aiDeid.form.pattern_invalid', { message: patternError }) }}</span>
                                 <span v-for="message in formErrors.pattern ?? []" :key="message" class="mt-1 block">{{ t('aiDeid.form.pattern_invalid', { message }) }}</span>

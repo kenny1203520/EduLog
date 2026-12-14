@@ -532,10 +532,10 @@ function closeModal() {
 
         <!-- System Message -->
         <div class="p-4 rounded-r-lg border-l-4"
-            :class="activeTab === 'teacherLeaves' ? 'bg-warning-soft border-amber-400' : 'bg-info-soft border-blue-400'">
+            :class="activeTab === 'teacherLeaves' ? 'bg-warning-soft border-warning-ink/40' : 'bg-info-soft border-info-ink/40'">
             <div class="flex">
                 <div class="flex-shrink-0">
-                    <svg class="h-5 w-5" :class="activeTab === 'teacherLeaves' ? 'text-amber-500' : 'text-blue-400'"
+                    <svg class="h-5 w-5" :class="activeTab === 'teacherLeaves' ? 'text-warning-ink' : 'text-info-ink'"
                         xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd"
                             d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
@@ -666,8 +666,8 @@ function closeModal() {
                     </div>
 
                     <div class="absolute bottom-0 left-0 right-0 h-1.5" :class="[
-                        holiday.classSessionIds.length > 0 ? 'bg-purple-500/20' :
-                            holiday.classroomIds.length > 0 ? 'bg-blue-500/20' : 'bg-brand-500/20'
+                        holiday.classSessionIds.length > 0 ? 'bg-cat-1-ink/20' :
+                            holiday.classroomIds.length > 0 ? 'bg-info-ink/20' : 'bg-brand-500/20'
                     ]"></div>
                 </div>
             </div>
@@ -882,7 +882,7 @@ function closeModal() {
                         class="text-center py-24 bg-surface-raised rounded-[3rem] border border-dashed border-line shadow-sm flex flex-col items-center duration-1000">
                         <div
                             class="w-20 h-20 bg-warning-soft rounded-[2rem] flex items-center justify-center mb-6 shadow-inner">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-amber-400" fill="none"
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-warning-ink" fill="none"
                                 viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                     d="M8 7V3m8 4V3m-9 8h10M7 21h10a2 2 0 002-2V7H5v12a2 2 0 002 2z" />

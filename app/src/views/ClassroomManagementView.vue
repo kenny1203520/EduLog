@@ -1441,7 +1441,7 @@ function clearTeacherSelection() {
                             </label>
                             <input v-else type="date" v-model="rule.occurrence_date"
                                 :aria-label="$t('classroom.copy_template_variable_labels.occurrence_date')"
-                                class="border-line-strong rounded-lg focus:ring-purple-500 focus:border-purple-500">
+                                class="border-line-strong rounded-lg focus:ring-brand-ink focus:border-brand-ink">
                             <input type="time" v-model="rule.start_time"
                                 :aria-label="$t('classroom.start_time')" class="border-line-strong rounded-lg focus:ring-brand-500 focus:border-brand-500">
                             <input type="time" v-model="rule.end_time"
@@ -1506,11 +1506,11 @@ function clearTeacherSelection() {
                         $t('classroom.copy.teaching_schedule') }}</p>
                     <p v-if="teacherRolePermissionError" role="alert" class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-danger-soft px-3 py-2 text-xs font-semibold text-danger-ink">
                         <span>{{ $t('rbac.teacher_assignment_permission_check_failed') }}</span>
-                        <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" @click="retryTeacherRoleCatalog">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
+                        <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink" @click="retryTeacherRoleCatalog">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
                     </p>
                     <p v-if="teacherAssignmentsLoadError" role="alert" class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-danger-soft px-3 py-2 text-xs font-semibold text-danger-ink">
                         <span>{{ $t('rbac.teacher_assignment_list_load_failed') }}</span>
-                        <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" @click="retrySessionTeacherAssignments">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
+                        <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink" @click="retrySessionTeacherAssignments">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
                     </p>
                     <p v-else-if="teacherRoleManageAllowed === null" role="status" aria-live="polite" class="mb-3 text-xs text-ink-muted">{{ $t('rbac.teacher_assignment_permission_loading') }}</p>
                     <p v-else-if="teacherRoleManageAllowed === false" role="status" class="mb-3 rounded-xl bg-warning-soft px-3 py-2 text-xs font-semibold text-warning-ink">{{ $t('rbac.teacher_assignment_manage_required') }}</p>
@@ -1556,7 +1556,7 @@ function clearTeacherSelection() {
                             </div>
                             <div v-if="teacherRoleCatalogError" role="alert" class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-danger-ink">
                                 <span>{{ $t('rbac.teacher_assignment_role_catalog_failed') }}</span>
-                                <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" @click="retryTeacherRoleCatalog">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
+                                <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink" @click="retryTeacherRoleCatalog">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
                             </div>
                             <p v-else-if="entry.config.teacher_id && !linkedTeacherUserId(entry.config.teacher_id)" role="status" class="text-xs leading-5 text-warning-ink">{{ $t('rbac.teacher_assignment_unlinked') }}</p>
                             <template v-else>

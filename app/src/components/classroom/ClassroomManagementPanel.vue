@@ -296,7 +296,7 @@ watch(() => props.roomId, () => {
         :dismissible="!savingSessionPolicy" @close="showUnsavedDialog = false; pendingAction = null">
         <template #footer>
             <button type="button" data-autofocus class="min-h-11 rounded-xl px-4 py-2 font-bold text-ink-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700" @click="showUnsavedDialog = false; pendingAction = null">{{ $t('common.cancel') }}</button>
-            <button type="button" class="min-h-11 rounded-xl px-4 py-2 font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600" @click="discardAndContinue">{{ $t('common.discard') }}</button>
+            <button type="button" class="min-h-11 rounded-xl px-4 py-2 font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink" @click="discardAndContinue">{{ $t('common.discard') }}</button>
             <button v-if="canManageRbac" type="button" :disabled="savingSessionPolicy" class="min-h-11 rounded-xl bg-brand-700 px-4 py-2 font-black text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 disabled:opacity-40" @click="saveSessionPolicy(true)">{{ $t('common.save') }}</button>
         </template>
     </AppDialog>

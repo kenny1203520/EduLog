@@ -63,7 +63,7 @@ const courseTemplateModal = ref<InstanceType<typeof CopyTemplateEditorModal> | n
                             :options="loadOptions" theme="amber"  id="edulog-reporteditor-593-41796"/>
                     </div>
                     <button @click="emit('load-selected')"
-                        class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-amber-600"
+                        class="rounded-xl bg-warning-fill px-4 py-2 text-sm font-bold text-white transition hover:bg-warning-fill-hover"
                         :disabled="!loadKey">
                         {{ $t('report.editor.copy_course_template_load_action') }}
                     </button>

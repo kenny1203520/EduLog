@@ -66,7 +66,7 @@
     <span class="text-sm font-black text-ink-muted min-w-[3rem] text-center bg-surface-muted rounded-md px-1.5 py-1" v-if="showValue" aria-live="polite">
       {{ modelValue === null ? t('report.editor.unrated') : modelValue }}
     </span>
-    <button v-if="clearable && modelValue !== null" type="button" class="min-h-8 rounded-md px-2 text-xs font-bold text-ink-muted underline decoration-gray-300 underline-offset-2 hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700" @click="updateRating(null)">
+    <button v-if="clearable && modelValue !== null" type="button" class="min-h-8 rounded-md px-2 text-xs font-bold text-ink-muted underline decoration-line-strong underline-offset-2 hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700" @click="updateRating(null)">
       {{ t('report.editor.clear_rating') }}
     </button>
   </div>
@@ -100,7 +100,7 @@ const hoverValue = ref<number | null>(null)
 function getStarClass(value: number) {
   const current = hoverValue.value !== null ? hoverValue.value : props.modelValue
   if (current !== null && current >= value) {
-    return 'text-amber-400'
+    return 'text-warning-ink'
   }
   return 'text-line-strong'
 }

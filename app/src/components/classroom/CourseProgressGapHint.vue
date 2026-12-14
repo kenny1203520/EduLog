@@ -16,7 +16,7 @@ const extraCount = computed(() => Math.max(0, props.lessons.length - 1))
 
 <template>
     <details v-if="lessons.length" class="progress-gap-hint mt-1 min-w-0 max-w-full">
-        <summary class="flex min-h-11 w-fit max-w-full cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-1.5 py-1 text-left text-xs font-semibold text-warning-ink transition-colors hover:bg-warning-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+        <summary class="flex min-h-11 w-fit max-w-full cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-1.5 py-1 text-left text-xs font-semibold text-warning-ink transition-colors hover:bg-warning-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning-ink focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
             <span class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-bold text-warning-ink">
                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.3 3.86 1.82 18.5A2 2 0 0 0 3.55 21h16.9a2 2 0 0 0 1.73-2.5L13.7 3.86a2 2 0 0 0-3.4 0Z" />

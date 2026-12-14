@@ -98,7 +98,7 @@ const hasBio = computed(() => Boolean(props.teacher.bio_document || props.teache
             </section>
 
             <div v-if="canDelete" class="border-t border-line pt-4">
-                <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-danger-ink transition-colors hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600"
+                <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-danger-ink transition-colors hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-danger-ink"
                     @click="emit('delete')">{{ t('teacher.directory.delete_permanent') }}</button>
             </div>
         </div>

@@ -103,7 +103,7 @@ function update(roleId: string, effect: PolicySelection) {
                 <button v-for="effect in choices" :key="effect" type="button"
                     class="min-w-0 flex-1 rounded-lg px-2.5 py-2 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
                     :class="modelValue[role.id] === effect
-                        ? effect === 'allow' ? 'bg-brand-700 text-white' : effect === 'deny' ? 'bg-red-600 text-white' : 'bg-gray-700 text-white'
+                        ? effect === 'allow' ? 'bg-brand-700 text-white' : effect === 'deny' ? 'bg-danger-fill text-white' : 'bg-neutral-fill text-white'
                         : 'text-ink-muted hover:bg-surface-muted'"
                     :aria-pressed="modelValue[role.id] === effect" :disabled="disabled || role.is_protected"
                     @click="update(role.id, effect)">

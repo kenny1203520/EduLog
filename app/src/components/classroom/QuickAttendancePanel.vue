@@ -56,8 +56,8 @@ function requestAttendance(student: QuickAttendanceStudent, status: QuickAttenda
 function statusClass(status: QuickAttendanceStatus, active: boolean): string {
     if (!active) return 'border-line bg-surface-raised text-ink-muted hover:border-line-strong hover:bg-surface'
     if (status === 'present') return 'border-brand-600 bg-brand-700 text-white'
-    if (status === 'absent') return 'border-red-600 bg-red-600 text-white'
-    return 'border-gray-700 bg-gray-700 text-white'
+    if (status === 'absent') return 'border-danger-fill bg-danger-fill text-white'
+    return 'border-neutral-fill bg-neutral-fill text-white'
 }
 </script>
 
@@ -111,7 +111,7 @@ function statusClass(status: QuickAttendanceStatus, active: boolean): string {
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" class="rounded-xl border px-4 py-2 text-xs font-black transition"
-                        :class="allVisibleSelected ? 'border-gray-900 bg-gray-900 text-white' : 'border-line bg-surface-raised text-ink-muted hover:bg-surface'"
+                        :class="allVisibleSelected ? 'border-neutral-fill bg-neutral-fill text-white' : 'border-line bg-surface-raised text-ink-muted hover:bg-surface'"
                         :disabled="selectableStudents.length === 0" @click="emit('toggle-select-all')">
                         {{ allVisibleSelected ? t('common.deselect_all') : t('common.select_all') }}
                     </button>

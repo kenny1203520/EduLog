@@ -35,7 +35,7 @@ async function submit() {
 
 <template>
   <main class="flex min-h-dvh items-center justify-center bg-gradient-to-br from-brand-soft to-brand-100 p-4 sm:p-6">
-    <section class="w-full max-w-md rounded-3xl border border-white bg-surface-raised/90 p-8 shadow-xl ring-1 ring-brand-100" aria-labelledby="set-password-title">
+    <section class="w-full max-w-md rounded-3xl border border-surface-raised bg-surface-raised/90 p-8 shadow-xl ring-1 ring-brand-100" aria-labelledby="set-password-title">
       <h1 id="set-password-title" class="text-2xl font-black text-ink">{{ t('auth.set_password_title') }}</h1>
       <p class="mt-2 text-sm text-ink-muted">{{ t('auth.set_password_description', { email: authStore.user?.email ?? '' }) }}</p>
       <form class="mt-6 space-y-4" @submit.prevent="submit">

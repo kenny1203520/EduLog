@@ -146,7 +146,7 @@ onMounted(async () => {
             <div class="rounded-2xl border border-line p-5">
                 <h3 class="font-black text-ink">{{ t('ai.settings.openrouter_title') }}</h3>
                 <p class="mt-1 text-sm text-ink-muted">{{ t('ai.settings.openrouter_description') }}</p>
-                <button type="button" data-testid="connect-openrouter" class="mt-4 min-h-11 rounded-xl bg-gray-900 px-4 text-sm font-black text-white hover:bg-gray-800 disabled:opacity-50"
+                <button type="button" data-testid="connect-openrouter" class="mt-4 min-h-11 rounded-xl bg-neutral-fill px-4 text-sm font-black text-white hover:bg-neutral-fill-hover disabled:opacity-50"
                     :disabled="connecting || !storageAvailable" @click="connectOpenRouter">
                     {{ connecting ? t('ai.settings.redirecting') : t('ai.settings.openrouter_connect') }}
                 </button>

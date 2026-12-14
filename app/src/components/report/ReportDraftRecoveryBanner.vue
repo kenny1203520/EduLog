@@ -20,7 +20,7 @@ const emit = defineEmits<{
                 : $t('report.editor.draft_recovery.restore_prompt', { time }) }}
         </span>
         <button type="button" data-testid="report-draft-restore" @click="emit('restore')"
-            class="rounded-md bg-amber-600 px-3 py-1 font-medium text-white hover:bg-amber-700">
+            class="rounded-md bg-warning-fill px-3 py-1 font-medium text-white hover:bg-warning-fill-hover">
             {{ $t('report.editor.draft_recovery.restore') }}
         </button>
         <button type="button" data-testid="report-draft-discard" @click="emit('discard')"

@@ -69,7 +69,7 @@ const themeClasses = computed(() => {
     const themes = {
         indigo: {
             text: 'text-info-ink',
-            ring: 'focus:ring-indigo-500/10',
+            ring: 'focus:ring-brand-ink/10',
             bg: 'bg-info-soft',
             border: 'border-info-ink/30',
             hoverText: 'hover:text-info-ink'
@@ -83,21 +83,21 @@ const themeClasses = computed(() => {
         },
         amber: {
             text: 'text-warning-ink',
-            ring: 'focus:ring-amber-500/10',
+            ring: 'focus:ring-warning-ink/10',
             bg: 'bg-warning-soft',
             border: 'border-warning-ink/30',
             hoverText: 'hover:text-warning-ink'
         },
         gray: {
             text: 'text-ink',
-            ring: 'focus:ring-gray-500/10',
+            ring: 'focus:ring-brand-ink/10',
             bg: 'bg-surface-muted',
             border: 'border-line',
             hoverText: 'hover:text-ink'
         },
         red: {
             text: 'text-danger-ink',
-            ring: 'focus:ring-red-500/10',
+            ring: 'focus:ring-danger-ink/10',
             bg: 'bg-danger-soft',
             border: 'border-danger-ink/30',
             hoverText: 'hover:text-danger-ink'
