@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 import { resetPreferenceStorageForTests } from '@/consent/preferenceStorage'
@@ -6,7 +6,12 @@ import { CONSENT_STORAGE_KEY } from '@/consent/storageRegistry'
 import { legalVersion } from '@/config/siteConfig'
 import { useThemeStore } from './useThemeStore'
 
+const panel = vi.hoisted(() => ({ origin: null as string | null }))
+vi.mock('@/composables/useExtensionPanel', () => ({ extensionPanelOrigin: () => panel.origin, inExtensionPanel: () => panel.origin !== null }))
+
 function reset(consent?: { functional: boolean }) {
+    panel.origin = null
+    window.history.replaceState(null, '', '/')
     localStorage.clear()
     if (consent) localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify({ version: legalVersion(), functional: consent.functional, decidedAt: '2026-12-13T00:00:00.000Z' }))
     resetPreferenceStorageForTests()
@@ -70,5 +75,39 @@ describe('useThemeStore', () => {
         window.dispatchEvent(new StorageEvent('storage', { key: 'theme', newValue: null }))
         await nextTick()
         expect(store.theme).toBe('auto')
+    })
+})
+
+describe('useThemeStore in the extension side panel', () => {
+    const EXTENSION = 'chrome-extension://' + 'a'.repeat(32)
+    beforeEach(() => {
+        reset({ functional: true })
+        localStorage.setItem('theme', 'light')
+        panel.origin = EXTENSION
+    })
+
+    it('applies the theme the panel sent and stores nothing', async () => {
+        window.history.replaceState(null, '', '/reports?panel_theme=dark')
+        const store = useThemeStore()
+        expect(store.managedByExtension).toBe(true)
+        expect(store.theme).toBe('dark')
+        await nextTick()
+        expect(localStorage.getItem('theme')).toBe('light')
+    })
+
+    it('follows a change from the panel page only', async () => {
+        window.history.replaceState(null, '', '/reports?panel_theme=auto')
+        const store = useThemeStore()
+        window.dispatchEvent(new MessageEvent('message', { data: { type: 'edulog:theme', theme: 'dark' }, origin: 'https://evil.example', source: window.parent }))
+        expect(store.theme).toBe('auto')
+        window.dispatchEvent(new MessageEvent('message', { data: { type: 'edulog:theme', theme: 'dark' }, origin: EXTENSION, source: window.parent }))
+        expect(store.theme).toBe('dark')
+        window.dispatchEvent(new StorageEvent('storage', { key: 'theme', newValue: 'light' }))
+        expect(store.theme).toBe('dark')
+    })
+
+    it('falls back to the stored choice when an older extension sends none', () => {
+        expect(useThemeStore().managedByExtension).toBe(false)
+        expect(useThemeStore().theme).toBe('light')
     })
 })

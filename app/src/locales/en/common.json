@@ -113,6 +113,9 @@
         "dark": "Dark"
     },
     "theme_auto_hint": "Follows your device setting",
+    "theme_not_remembered": "This choice lasts for this visit only.",
+    "theme_remember_action": "Remember preferences on this device",
+    "theme_managed_by_extension": "In the side panel, the theme follows the EduLog extension setting.",
     "time_zone": "Time Zone",
     "display_time_zone": "Display Time Zone",
     "languages": {

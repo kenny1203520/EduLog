@@ -3,9 +3,10 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { resetPreferenceStorageForTests } from '@/consent/preferenceStorage'
 import { useThemeStore } from '@/stores/useThemeStore'
+import { useConsentStore } from '@/consent/useConsentStore'
 import ThemeSwitcher from './ThemeSwitcher.vue'
 
-const labels: Record<string, string> = { 'common.theme': 'Theme', 'common.themes.auto': 'Auto', 'common.themes.light': 'Light', 'common.themes.dark': 'Dark', 'common.theme_hint': 'Hint' }
+const labels: Record<string, string> = { 'common.theme': 'Theme', 'common.themes.auto': 'Auto', 'common.themes.light': 'Light', 'common.themes.dark': 'Dark', 'common.theme_hint': 'Hint', 'common.theme_not_remembered': 'Not kept', 'common.theme_remember_action': 'Remember', 'common.theme_managed_by_extension': 'Set by extension' }
 const mountSwitcher = (props = {}) => mount(ThemeSwitcher, { props, global: { mocks: { $t: (key: string) => labels[key] ?? key }, config: { globalProperties: {} } } })
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => labels[key] ?? key }) }))
@@ -66,5 +67,18 @@ describe('ThemeSwitcher', () => {
         await button.trigger('click')
         expect(useThemeStore().theme).toBe('auto')
         expect(wrapper.find('[aria-live="polite"]').text()).toBe('Theme: Auto')
+    })
+
+    it('says a pinned choice is not kept until preferences may be stored, and opens the settings', async () => {
+        const wrapper = mountSwitcher()
+        expect(wrapper.text()).not.toContain('Not kept')
+        await wrapper.find('input[value="dark"]').setValue(true)
+        expect(wrapper.text()).toContain('Not kept')
+        await wrapper.find('button').trigger('click')
+        expect(useConsentStore().settingsOpen).toBe(true)
+        useConsentStore().acceptAll()
+        await wrapper.vm.$nextTick()
+        expect(wrapper.text()).not.toContain('Not kept')
+        expect(localStorage.getItem('theme')).toBe('dark')
     })
 })

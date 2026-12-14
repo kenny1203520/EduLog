@@ -1,0 +1,102 @@
+/* Dark values for EduLog's own extension pages (popup, side panel, workspace). Never listed in
+   manifest content_scripts: provider pages keep the light tokens. shared/theme.js sets
+   <html data-edulog-theme> to auto, light or dark; "auto" follows the OS. Surfaces match the web
+   app's dark theme so the side panel header and the framed editor read as one surface.
+   The two blocks must stay identical (tests/unit/theme.test.mjs checks it, and that every colour
+   token in edulog-tokens.css has a dark value).
+   In dark, --edulog-primary is a light blue used both as text and as a fill, so
+   --edulog-text-on-primary turns dark: 8.0:1 on --edulog-primary, 9.6:1 on --edulog-primary-bright.
+   Text on --edulog-surface: strong 14.1, text 12.9, secondary 10.6, muted 8.1, subtle 5.6,
+   primary 7.6, status texts 7.4+. */
+:root[data-edulog-theme="dark"] {
+  color-scheme:dark;
+  --edulog-canvas:#0b1615;
+  --edulog-surface:#13211f;
+  --edulog-surface-subtle:#0f1c1b;
+  --edulog-surface-muted:#1c2c29;
+  --edulog-surface-disabled:#24332f;
+  --edulog-text-strong:#e7f0ee;
+  --edulog-text:#d8e4e1;
+  --edulog-text-secondary:#c2d1ce;
+  --edulog-text-muted:#a7bab7;
+  --edulog-text-subtle:#8a9e9b;
+  --edulog-text-on-primary:#0b1615;
+  --edulog-border-soft:#1c2c29;
+  --edulog-border:#24332f;
+  --edulog-border-strong:#34463f;
+  --edulog-border-input:#6b807d;
+  --edulog-primary:#7fb2fb;
+  --edulog-primary-bright:#93c5fd;
+  --edulog-primary-soft:#14263f;
+  --edulog-primary-soft-strong:#1b3358;
+  --edulog-primary-border:#2c4c7c;
+  --edulog-focus-ring:#93c5fd;
+  --edulog-status-ok:#34d399;
+  --edulog-status-ok-soft:#0f2e24;
+  --edulog-status-ok-text:#6ee7b7;
+  --edulog-status-warn:#fbbf24;
+  --edulog-status-warn-soft:#33260b;
+  --edulog-status-warn-text:#fcd34d;
+  --edulog-status-notice:#fb923c;
+  --edulog-status-notice-soft:#3a1e0c;
+  --edulog-status-notice-text:#fdba74;
+  --edulog-status-danger:#f87171;
+  --edulog-status-danger-soft:#3a1517;
+  --edulog-status-danger-text:#fca5a5;
+  --edulog-status-info:#60a5fa;
+  --edulog-status-info-soft:#12284a;
+  --edulog-status-info-text:#93c5fd;
+  --edulog-status-neutral:#6b807d;
+  --edulog-status-neutral-soft:#1c2c29;
+  --edulog-status-neutral-text:#a7bab7;
+  --edulog-shadow-bar:0 2px 8px #00000052;
+  --edulog-shadow-popover:0 12px 32px #00000080;
+  --edulog-shadow-modal:0 24px 48px #00000099;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-edulog-theme="auto"] {
+    color-scheme:dark;
+    --edulog-canvas:#0b1615;
+    --edulog-surface:#13211f;
+    --edulog-surface-subtle:#0f1c1b;
+    --edulog-surface-muted:#1c2c29;
+    --edulog-surface-disabled:#24332f;
+    --edulog-text-strong:#e7f0ee;
+    --edulog-text:#d8e4e1;
+    --edulog-text-secondary:#c2d1ce;
+    --edulog-text-muted:#a7bab7;
+    --edulog-text-subtle:#8a9e9b;
+    --edulog-text-on-primary:#0b1615;
+    --edulog-border-soft:#1c2c29;
+    --edulog-border:#24332f;
+    --edulog-border-strong:#34463f;
+    --edulog-border-input:#6b807d;
+    --edulog-primary:#7fb2fb;
+    --edulog-primary-bright:#93c5fd;
+    --edulog-primary-soft:#14263f;
+    --edulog-primary-soft-strong:#1b3358;
+    --edulog-primary-border:#2c4c7c;
+    --edulog-focus-ring:#93c5fd;
+    --edulog-status-ok:#34d399;
+    --edulog-status-ok-soft:#0f2e24;
+    --edulog-status-ok-text:#6ee7b7;
+    --edulog-status-warn:#fbbf24;
+    --edulog-status-warn-soft:#33260b;
+    --edulog-status-warn-text:#fcd34d;
+    --edulog-status-notice:#fb923c;
+    --edulog-status-notice-soft:#3a1e0c;
+    --edulog-status-notice-text:#fdba74;
+    --edulog-status-danger:#f87171;
+    --edulog-status-danger-soft:#3a1517;
+    --edulog-status-danger-text:#fca5a5;
+    --edulog-status-info:#60a5fa;
+    --edulog-status-info-soft:#12284a;
+    --edulog-status-info-text:#93c5fd;
+    --edulog-status-neutral:#6b807d;
+    --edulog-status-neutral-soft:#1c2c29;
+    --edulog-status-neutral-text:#a7bab7;
+    --edulog-shadow-bar:0 2px 8px #00000052;
+    --edulog-shadow-popover:0 12px 32px #00000080;
+    --edulog-shadow-modal:0 24px 48px #00000099;
+  }
+}
