@@ -114,6 +114,11 @@ const roomsLoading = ref(true)
 const roomsLoaded = ref(false)
 const sessionsLoading = ref(false)
 const sessionsLoaded = ref(false)
+// A failed sessions request must not look like "no sessions": the skeleton
+// ends either way, so the failure needs its own state and a retry.
+const sessionsError = ref(false)
+const coursesLoaded = ref(false)
+const allRoomsLoaded = ref(false)
 let roomsRequestSequence = 0
 let sessionsRequestSequence = 0
 const showRoomsSkeleton = computed(() => roomsLoading.value && (!roomsLoaded.value || classrooms.value.length === 0))
@@ -431,6 +436,7 @@ watch(() => [isCreateSessionModalOpen.value, editingSession.value?.id, newSessio
 async function loadSessions() {
     const sequence = ++sessionsRequestSequence
     sessionsLoading.value = true
+    sessionsError.value = false
     try {
         const res = await AggregateService.getClassSessionsOverview(
             sessionsPagination.value.page,
@@ -448,6 +454,11 @@ async function loadSessions() {
             visible: Number((res as any).visibleSessionCount ?? Math.max(0, Number(res.count ?? 0) - hiddenSessionIds.value.size)),
             hidden: Number((res as any).hiddenSessionCount ?? hiddenSessionIds.value.size),
         }
+    } catch (e) {
+        if (sequence === sessionsRequestSequence) {
+            sessionsError.value = true
+            reportError(e)
+        }
     } finally {
         if (sequence === sessionsRequestSequence) {
             sessionsLoading.value = false
@@ -460,11 +471,35 @@ async function loadAllRooms() {
     try {
         const agg = await AggregateService.getAllClassroomsOverview('')
         allClassrooms.value = (agg.classrooms || []).map((d: any) => new Classroom(d))
-        return
     } catch (e) {
         const res = await ClassroomService.getAllClassrooms()
         allClassrooms.value = res.data
     }
+    allRoomsLoaded.value = true
+}
+
+// The room filter and the course chips are secondary to the session cards, so
+// they load after the cards have their response instead of competing with it,
+// and a failure here never blanks the list.
+async function loadSessionTabExtras() {
+    const tasks: Array<Promise<unknown>> = []
+    if (!allRoomsLoaded.value) tasks.push(loadAllRooms())
+    if (!coursesLoaded.value) {
+        tasks.push((async () => {
+            const result = await CourseCatalogService.getCourses()
+            courses.value = result.data
+            coursesLoaded.value = true
+        })())
+    }
+    const results = await Promise.allSettled(tasks)
+    for (const result of results) {
+        if (result.status === 'rejected' && !isPermissionDenied(result.reason)) console.error(result.reason)
+    }
+}
+
+async function loadSessionsTab() {
+    await loadSessions()
+    await loadSessionTabExtras()
 }
 
 watch(() => roomsPagination.value.page, loadRooms)
@@ -481,7 +516,7 @@ watch(activeTab, () => {
         return
     }
 
-    void Promise.all([loadSessions(), loadAllRooms()])
+    void loadSessionsTab()
 })
 watch(displayMode, () => {
     if (activeTab.value === 'rooms') {
@@ -516,10 +551,18 @@ function getDayColor(day: number) {
     return dayColorMap[day] || '#10b981'
 }
 
+function sessionRoomName(session: ClassSessionDTO) {
+    const embedded = (session as ClassSessionDTO & { classrooms?: { name?: string } | null }).classrooms?.name
+    return embedded || getRoomName(session.classroom_id ?? undefined)
+}
+
+// Within a page, cards group by room, then weekday, then start time.  The room
+// name comes embedded in each session, so no per-comparison room lookup and no
+// dependency on the second (all-rooms) request.
 const sortedSessions = computed(() => {
     return [...sessions.value].sort((a, b) => {
-        const roomA = getRoomName(a.classroom_id!)
-        const roomB = getRoomName(b.classroom_id!)
+        const roomA = sessionRoomName(a)
+        const roomB = sessionRoomName(b)
         const roomCompare = roomA.localeCompare(roomB)
         if (roomCompare !== 0) return roomCompare
 
@@ -534,6 +577,8 @@ const sortedSessions = computed(() => {
         return (firstA?.start_time || a.start_time || '').localeCompare(firstB?.start_time || b.start_time || '')
     })
 })
+
+const courseSubjectById = computed(() => new Map(courses.value.map(course => [course.id, course.subject])))
 
 function createScheduleRule(mode: ScheduleMode): ClassSessionScheduleRuleDTO {
     const base = { schedule_kind: mode, start_time: '10:00', end_time: '12:00' } as ClassSessionScheduleRuleDTO
@@ -1204,6 +1249,15 @@ function clearTeacherSelection() {
                 <BaseSkeletonCard v-for="n in 6" :key="n" variant="session" />
             </div>
 
+            <div v-else-if="sessionsError && sortedSessions.length === 0" data-test="sessions-error" role="alert"
+                class="rounded-xl border border-dashed border-danger-ink/30 bg-danger-soft px-4 py-12 text-center text-sm font-bold text-danger-ink">
+                <p>{{ $t('classroom.sessions_load_failed') }}</p>
+                <button type="button" @click="loadSessionsTab"
+                    class="mt-3 min-h-11 rounded-lg border border-danger-ink/30 px-4 text-sm font-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink">
+                    {{ $t('classroom.sessions_retry') }}
+                </button>
+            </div>
+
             <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transition-opacity duration-200"
                 :class="{ 'opacity-60': sessionsLoading }">
                 <div v-for="session in sortedSessions" :key="session.id"
@@ -1274,7 +1328,7 @@ function clearTeacherSelection() {
                         <div class="session-card__metadata gap-3">
                             <div class="flex min-w-0 items-start gap-2.5 rounded-xl bg-surface p-3 text-ink-muted">
                                 <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
-                                <div class="min-w-0"><p class="text-[10px] font-black text-ink-muted">{{ $t('student.internal_courses.classroom') }}</p><p class="break-words text-sm font-bold text-ink-muted">{{ getRoomName(session.classroom_id!) }}</p></div>
+                                <div class="min-w-0"><p class="text-[10px] font-black text-ink-muted">{{ $t('student.internal_courses.classroom') }}</p><p class="break-words text-sm font-bold text-ink-muted">{{ sessionRoomName(session) }}</p></div>
                             </div>
                             <div class="flex min-w-0 items-start gap-2.5 rounded-xl bg-surface p-3 text-ink-muted">
                                 <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 0c2.5 2.7 3.8 6 3.8 10S14.5 19.3 12 22M2 12h20M12 2c-2.5 2.7-3.8 6-3.8 10s1.3 7.3 3.8 10" /></svg>
@@ -1287,10 +1341,14 @@ function clearTeacherSelection() {
                         </div>
 
                         <div v-if="session.course_ids?.length" class="flex flex-wrap gap-1.5">
-                            <span v-for="cid in session.course_ids" :key="cid"
-                                class="max-w-full truncate rounded-lg border border-line bg-surface px-2 py-1 text-[10px] font-black text-ink-muted">
-                                {{ courses.find(c => c.id === cid)?.subject }}
-                            </span>
+                            <template v-for="cid in session.course_ids" :key="cid">
+                                <span v-if="courseSubjectById.get(cid)"
+                                    class="max-w-full truncate rounded-lg border border-line bg-surface px-2 py-1 text-[10px] font-black text-ink-muted">
+                                    {{ courseSubjectById.get(cid) }}
+                                </span>
+                                <span v-else-if="!coursesLoaded" aria-hidden="true"
+                                    class="h-6 w-14 animate-pulse rounded-lg bg-surface-muted"></span>
+                            </template>
                         </div>
 
                         <a v-if="safeExternalHref(session.external_link)" :href="safeExternalHref(session.external_link) || undefined" target="_blank"

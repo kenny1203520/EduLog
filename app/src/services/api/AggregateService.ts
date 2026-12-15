@@ -66,7 +66,9 @@ export class AggregateService {
     const pageNumber = Math.max(1, Math.trunc(page))
     const key = `classrooms:p${pageNumber}:s${pageSize}:q${search}:v${visibilityMode}`
     return this.withCache(key, this.DEFAULT_TTL_MS, async () =>
-      (await PageApiService.getClassroomsOverview({ limit: pageSize, offset: (pageNumber - 1) * pageSize, search, visibility: visibilityMode })).data,
+      // The rooms tab never renders sessions; without session_limit the server
+      // serializes a default page of 50 sessions that is then thrown away.
+      (await PageApiService.getClassroomsOverview({ limit: pageSize, offset: (pageNumber - 1) * pageSize, search, visibility: visibilityMode, session_limit: 1 })).data,
     )
   }
 
@@ -94,7 +96,14 @@ export class AggregateService {
         session_offset: Math.max(0, (page - 1) * perPage),
         classroom_id: classroomId || undefined,
       })
-      return { data: response.data.classSessions, count: response.data.sessionCount, hiddenSessionIds: response.data.hiddenSessionIds }
+      return {
+        data: response.data.classSessions,
+        count: response.data.sessionCount,
+        hiddenSessionIds: response.data.hiddenSessionIds,
+        sessionTotal: response.data.sessionTotal,
+        visibleSessionCount: response.data.visibleSessionCount,
+        hiddenSessionCount: response.data.hiddenSessionCount,
+      }
     })
   }
 
