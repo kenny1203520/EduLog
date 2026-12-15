@@ -769,6 +769,13 @@ try {
   // The row create_makeup_report inserts (that function is outside this harness).
   await db.exec(`INSERT INTO public.occurrence_reports(id,enrollment_id,class_occurrence_id,content) VALUES('${id(9543)}','${visitor}','${syncOccurrence}','')`)
   assert.equal(await eligible(),true,'the makeup report makes the lesson eligible for history binding')
+  // Attendance previewed after the makeup sees the visiting student on the roster: the source
+  // present status turns that pending makeup report present.
+  const visitorDay={date:'2026-11-20',keep:[{enrollment_id:inClass,source_status:'present'},{enrollment_id:missing,source_status:'present'},{enrollment_id:teacherSet,source_status:'present'},{enrollment_id:visitor,source_status:'present'}],skip_enrollment_ids:[skipped]}
+  const visitorPreview=await syncRpc('preview',{job_id:syncJob.id,days:[visitorDay]})
+  assert.deepEqual(visitorPreview.items.map(item=>[item.action,item.enrollment_id]),[['present',visitor]],'the makeup student is offered present once the makeup report exists')
+  assert.equal((await syncRpc('apply',{job_id:syncJob.id,items:visitorPreview.items})).applied.length,1)
+  assert.equal((await db.query('SELECT attendance_status FROM public.occurrence_reports WHERE id=$1',[id(9543)])).rows[0].attendance_status,'present')
   await db.exec(`DROP FUNCTION public.get_effective_occurrence_enrollment_ids(uuid); ${harnessRoster}`)
   console.log('PASS: 2000007 makeup lessons accept the visiting student history')
   console.log('PASS: 1000190 attendance sync marks only pending missing students, restores system absences, keeps teacher values and skips stale previews')

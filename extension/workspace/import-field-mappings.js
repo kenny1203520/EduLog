@@ -8,7 +8,7 @@ export function fieldChoicesForCourse(record, courseId) {
   return choices?.courseId === courseId && choices.fields && typeof choices.fields === 'object' ? choices.fields : {}
 }
 export function mappedReport(record, courseId, lessons = []) {
-  const m = globalThis.edulogFieldMappings, data = { ...record.data }, needs = []
+  const m = globalThis.edulogFieldMappings, data = { ...record.data }, needs = [], blocked = new Set()
   const rules = (record.fieldRules || []).filter(rule => rule.field_key === 'lesson_id' ? rule.course_id === courseId : !rule.course_id)
   const choices = fieldChoicesForCourse(record, courseId)
   let start, end
@@ -33,7 +33,7 @@ export function mappedReport(record, courseId, lessons = []) {
     }
     if (value === undefined) {
       // A disabled dependent field is not currently applicable, rather than missing.
-      if (!field.disabled) needs.push(`「${field.label}」的原站值「${field.options.find(o => o.value === field.value)?.label || field.value}」尚未確認映射`)
+      if (!field.disabled) { needs.push(`「${field.label}」的原站值「${field.options.find(o => o.value === field.value)?.label || field.value}」尚未確認映射`); blocked.add(field.key) }
       continue
     }
     if (field.key === 'progress_start') start = value
@@ -41,14 +41,27 @@ export function mappedReport(record, courseId, lessons = []) {
     else data[field.key] = value
   }
   if (start || end) {
-    if (!start || !end || start > end) needs.push('請確認有效的章節起點與終點')
+    if (!start || !end || start > end) { needs.push('請確認有效的章節起點與終點'); blocked.add('progress_letter') }
     else data.progress_letter = start === end ? start : `${start}-${end}`
   }
   if(record.historyLessonCourse===courseId&&lessons.some(l=>l.id===record.historyLessonId&&l.course_id===courseId))data.lesson_id=record.historyLessonId
     if (!data.lesson_id && record.sourceLessonLabel && !(record.sourceFields||[]).some(f=>f.key==='lesson_id'&&f.type==='stage')) {
-    needs.push('教材尚未確認對應；請選擇已核對的 EduLog 教材')
+    needs.push('教材尚未確認對應；請選擇已核對的 EduLog 教材'); blocked.add('lesson_id')
   }
-  return { data, needs }
+  return { data, needs, blockedFields: heldFields(blocked) }
+}
+
+// The EduLog fields a source field that cannot be mapped holds back. Completion and the
+// section progress belong to the lesson entry, so an unmapped lesson holds them too.
+export function heldFields(keys) {
+  const held = new Set()
+  for (const key of keys) {
+    if (key === 'progress_start' || key === 'progress_end') held.add('progress_letter')
+    else if (key === 'learning_status') held.add('class_notes')
+    else held.add(key)
+    if (key === 'lesson_id') { held.add('is_completed'); held.add('progress_letter') }
+  }
+  return [...held]
 }
 
 export function attachImportFields(parent, record, hooks) {

@@ -48,6 +48,12 @@ export function mergeRecords(existing, incoming) {
 // selected course: one here is used as is; one in another class joins here as a makeup (no
 // transfer); several elsewhere preselect the latest for the teacher to confirm; none creates an
 // enrollment in this class when allowed.
+// A student taking this class's lesson on a regular enrollment of the same course in another
+// class joins as a makeup: the chosen enrollment itself says so, whenever it was chosen.
+export function makeupEnrollment(enrollment, { courseId, sessionId }) {
+  return Boolean(enrollment && enrollment.status === 'regular' && enrollment.course_id === courseId && enrollment.class_session_id && enrollment.class_session_id !== sessionId)
+}
+
 export function enrollmentDecision(enrollments, { studentId, courseId, sessionId, canCreate }) {
   const owned = enrollments.filter(e => e.student_id === studentId && e.course_id === courseId && e.status === 'regular')
   const here = owned.filter(e => e.class_session_id === sessionId), elsewhere = owned.filter(e => e.class_session_id && e.class_session_id !== sessionId)

@@ -46,8 +46,10 @@ export function planAutoAttendance({ sessionRoster, rosterComplete, targets, sou
     const cells = sessionRoster[date] || {}
     const inClass = Object.entries(cells).filter(([, cell]) => cell?.state === 'in-class')
     if (!inClass.length) { skipped.push({ date, reason: 'no-class' }); continue }
+    // An unmapped source student could be any EduLog student, so that day never infers an
+    // absence; attendance the source gives for mapped students still applies.
     const unresolved = inClass.filter(([admission]) => { const target = targets.get(admission); return !target || (!target.id && !target.isNew) })
-    if (unresolved.length) { skipped.push({ date, reason: 'unmapped', admissions: unresolved.map(([admission]) => admission) }); continue }
+    if (unresolved.length) skipped.push({ date, reason: 'unmapped', admissions: unresolved.map(([admission]) => admission) })
     const keep = []
     for (const [admission, cell] of inClass) {
       const target = targets.get(admission)
@@ -55,7 +57,16 @@ export function planAutoAttendance({ sessionRoster, rosterComplete, targets, sou
     }
     // Holiday cells leave that student's day untouched.
     const holiday = Object.entries(cells).filter(([, cell]) => cell?.state === 'holiday').map(([admission]) => targets.get(admission)?.id).filter(Boolean)
-    days.push({ date, keep: [...new Map(keep.map(entry => [entry.enrollment_id, entry])).values()], skip_enrollment_ids: [...new Set(holiday)] })
+    days.push({ date, keep: [...new Map(keep.map(entry => [entry.enrollment_id, entry])).values()], skip_enrollment_ids: [...new Set(holiday)], ...(unresolved.length ? { partial: true } : {}) })
   }
   return { days, skipped }
+}
+
+/**
+ * Server attendance decisions that may be written: writable ones, except an inferred
+ * absence on a partial day, where an unmapped source student could be that EduLog student.
+ */
+export function writableAttendance(items = [], days = []) {
+  const partial = new Set(days.filter(day => day.partial).map(day => day.date))
+  return items.filter(item => item.can_write && !(item.action === 'absent' && partial.has(String(item.date).slice(0, 10))))
 }

@@ -305,7 +305,9 @@
         const editLink = links(cell).find(a => /^\/dt_admissions\/\d+\/reports\/\d+\/edit$/.test(a.path)), lookup = attendanceLookupIds(cell)
         const reportId = editLink?.path.match(/reports\/(\d+)/)[1] || (lookup.length === 1 ? lookup[0] : null)
         const state = reportId ? 'in-class' : site.pattern('休假日', '停課', '課程取消').test(reportText(cell)) ? 'holiday' : 'not-in-class'
-        ;(sessionRoster[dateEvidence.date] ||= {})[admission] = { state, report_id: reportId }
+        // The cell's person icon is the source attendance (green present, red absent).
+        const attendance = state === 'in-class' ? globalThis.edulogSiteModel?.readSessionCell?.(cell)?.attendanceMark : null
+        ;(sessionRoster[dateEvidence.date] ||= {})[admission] = { state, report_id: reportId, ...(attendance === 'present' || attendance === 'absent' ? { attendance } : {}) }
         if (editLink || !reportId || reportIds.has(reportId)) continue
         reportIds.add(reportId)
         records.push({ kind: 'report', source_id: reportId, enrollment_source_id: admission, sourceClassId: classId, sourceClassBasis: 'class-page', sourceReportIdFromAttendanceAction: true, date: dateEvidence.date, dateRaw: dateEvidence.dateRaw, dateInfo: { ...dateEvidence.dateInfo, raw: [...dateEvidence.headers, dateEvidence.cellText].filter(Boolean) }, sourceEvidence: [evidence(row, sourcePath, [['admission_id','來源報名 ID',admission],['attendance_lookup_id','設為不出席連結報告 ID',reportId],['date','課次日期',dateEvidence.date]])], data: { external_link: `${ORIGIN}/dt_admissions/${admission}/reports/${reportId}/edit` }, needs: ['既有報告欄位'] })

@@ -1,4 +1,4 @@
-import { mappedReport } from './import-field-mappings.js'
+import { mappedReport, heldFields } from './import-field-mappings.js'
 import { mergeClearToken, mergeSignature } from './history-merge.js'
 import { applyAttendanceOverride, isOverridableAttendance } from './attendance-rules.js'
 import '../shared/field-mappings.js'
@@ -116,6 +116,17 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
     if(item.existing?.source_evidence?.length)item.data.source_evidence=[...item.existing.source_evidence,...item.data.source_evidence.filter(e=>!item.existing.source_evidence.some(old=>old.source_path===e.source_path&&old.table===e.table&&old.row===e.row))].slice(-50)
     for (const field of teachingFields.filter(f => f !== 'external_link' && f !== 'class_notes' && fieldAllowed(record,f))) if (mapped.data[field] !== undefined && (mapped.data[field] !== '' || ['content','contact_notes','absence_reason'].includes(field))) item.data[field] = mapped.data[field]
     if ((options.includeInternal||record.syncFieldOverrides?.class_notes===true) && fieldAllowed(record,'class_notes') && (record.sourceInternalNotes||record.sourceLearningStatus||record.sourceLearningStatusRaw)) item.data.class_notes=globalThis.edulogFieldMappings.composeClassNotes(record.sourceLearningStatus,record.sourceInternalNotes,record.sourceLearningStatusRaw&&!record.sourceLearningStatus?record.sourceLearningStatusRaw:'')
+    // A field that cannot be mapped, or that the list and editor pages disagree on, holds back
+    // only itself; the other fields are written. A student identity conflict holds the report.
+    const held=new Set(mapped.blockedFields)
+    if((record.sourceLearningStatusRaw&&!record.sourceLearningStatus)||globalThis.edulogFieldMappings.splitClassNotes(record.data?.class_notes||'').invalid)held.add('class_notes')
+    if(record.sourceFieldConflicts?.length&&!record.sourceConflictAcknowledged)for(const key of heldFields(record.sourceFieldConflicts.map(conflict=>conflict.key)))held.add(key)
+    const writable=item.includedFields.filter(field=>!held.has(field))
+    if(mappingNeeds.length&&!record.sourceStudentIdentityConflict&&writable.some(field=>field!=='external_link'&&Object.hasOwn(item.data,field))){
+      item.pendingMapping=[...mappingNeeds];item.includedFields=writable
+      for(const field of held)delete item.data[field]
+      mappingNeeds.length=0
+    }
     const dateCandidates = (routes.get(target.id) || []).filter(o => o.occurrence_date === record.date)
     const linkedRoute = item.existing?.linked_report_id
       ? (routes.get(target.id) || []).find(route => route.report?.id === item.existing.linked_report_id)
