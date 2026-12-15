@@ -1002,11 +1002,11 @@ function clearTeacherSelection() {
                     <button type="button" class="underline" :disabled="retryingOccurrenceSync" @click="retryOccurrenceSync">{{ $t('classroom.retry_occurrence_data') }}</button>
                 </div>
                 <button v-if="activeTab === 'rooms' && capabilities.canPlatform('teaching.classrooms.create')" @click="openCreateRoomModal"
-                    class="bg-brand-700 hover:bg-brand-800 text-white px-6 py-3 rounded-2xl transition-all shadow-lg shadow-brand-200 font-black flex items-center justify-center gap-2 active:scale-95 text-sm uppercase tracking-widest w-full md:w-auto shrink-0">
+                    class="bg-brand-700 hover:bg-brand-800 text-white px-6 py-3 rounded-2xl transition-all shadow-lg font-black flex items-center justify-center gap-2 active:scale-95 text-sm uppercase tracking-widest w-full md:w-auto shrink-0">
                     <span class="text-xl leading-none">+</span> {{ t('classroom.add_room') }}
                 </button>
                 <button v-else-if="activeTab !== 'rooms' && capabilities.can('teaching.class_sessions.create')" @click="openCreateSessionModal"
-                    class="bg-brand-700 hover:bg-brand-800 text-white px-6 py-3 rounded-2xl transition-all shadow-lg shadow-brand-200 font-black flex items-center justify-center gap-2 active:scale-95 text-sm uppercase tracking-widest w-full md:w-auto shrink-0">
+                    class="bg-brand-700 hover:bg-brand-800 text-white px-6 py-3 rounded-2xl transition-all shadow-lg font-black flex items-center justify-center gap-2 active:scale-95 text-sm uppercase tracking-widest w-full md:w-auto shrink-0">
                     <span class="text-xl leading-none">+</span> {{ t('classroom.add_session') }}
                 </button>
             </template>

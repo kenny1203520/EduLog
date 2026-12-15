@@ -286,7 +286,7 @@ async function deleteLesson(id: string) {
             </template>
             <template #actions>
                 <button v-if="capabilities.canPlatform('teaching.courses.create')" @click="openCreateModal"
-                    class="bg-brand-700 text-white px-6 py-3 rounded-2xl hover:bg-brand-800 transition shadow-lg shadow-brand-200 flex items-center gap-2 font-bold active:scale-95">
+                    class="bg-brand-700 text-white px-6 py-3 rounded-2xl hover:bg-brand-800 transition shadow-lg flex items-center gap-2 font-bold active:scale-95">
                     <span class="text-xl">+</span> {{ t('common.add') }}
                 </button>
             </template>
@@ -325,7 +325,7 @@ async function deleteLesson(id: string) {
                             <button v-for="course in group" :key="course.id" @click="selectCourse(course.id!)"
                                 class="w-full text-left px-4 py-3 rounded-xl transition-all duration-200 group relative overflow-hidden"
                                 :class="selectedCourseId === course.id
-                                    ? 'bg-brand-700 text-white shadow-lg shadow-brand-100 translate-x-1'
+                                    ? 'bg-brand-700 text-white shadow-lg translate-x-1'
                                     : 'hover:bg-surface text-ink-muted'">
                                 <div class="font-bold relative z-10">{{ course.displayName }}</div>
                                 <div class="text-[11px] opacity-70 relative z-10"
@@ -479,7 +479,7 @@ async function deleteLesson(id: string) {
                                             class="px-4 py-2 text-ink-muted font-bold hover:text-ink-muted transition-colors">{{
                                                 $t('common.cancel') }}</button>
                                         <button @click="saveLesson(selectedCourse.id!)" :disabled="isSaving"
-                                            class="px-6 py-2 bg-brand-700 text-white rounded-xl font-black hover:bg-brand-800 shadow-lg shadow-brand-100 transition-all flex items-center gap-2">
+                                            class="px-6 py-2 bg-brand-700 text-white rounded-xl font-black hover:bg-brand-800 shadow-lg transition-all flex items-center gap-2">
                                             <svg v-if="isSaving" class="animate-spin h-4 w-4" fill="none"
                                                 viewBox="0 0 24 24">
                                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"

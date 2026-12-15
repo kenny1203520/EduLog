@@ -47,7 +47,7 @@
                             :class="activeTab === 'peer' ? 'text-info-ink' : 'text-ink-muted hover:text-ink'">
                             {{ $t('report.reference_panel.peer_reports') }}
                             <div v-if="activeTab === 'peer'"
-                                class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-brand-700 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
+                                class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-brand-700 rounded-t-full">
                             </div>
                         </button>
                         <button type="button" :aria-pressed="activeTab === 'history'" @click="switchTab('history')"
@@ -55,7 +55,7 @@
                             :class="activeTab === 'history' ? 'text-info-ink' : 'text-ink-muted hover:text-ink'">
                             {{ $t('report.reference_panel.student_history') }}
                             <div v-if="activeTab === 'history'"
-                                class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-brand-700 rounded-t-full shadow-[0_-2px_10px_rgba(79,70,229,0.3)]">
+                                class="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-brand-700 rounded-t-full">
                             </div>
                         </button>
                     </div>

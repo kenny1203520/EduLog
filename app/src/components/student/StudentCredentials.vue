@@ -341,7 +341,7 @@ function credentialUrl(url: string): string {
                             {{ $t('common.cancel') }}
                         </button>
                         <button @click="saveCredential" :disabled="isModifying"
-                            class="bg-brand-700 text-white px-8 py-2.5 rounded-xl text-sm font-black hover:bg-brand-800 shadow-lg shadow-brand-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                            class="bg-brand-700 text-white px-8 py-2.5 rounded-xl text-sm font-black hover:bg-brand-800 shadow-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
@@ -414,7 +414,7 @@ function credentialUrl(url: string): string {
                         {{ $t('common.cancel') }}
                     </button>
                     <button @click="addCredential" :disabled="isModifying"
-                        class="w-full bg-brand-700 text-white py-3 rounded-xl hover:bg-brand-800 text-sm font-black uppercase tracking-widest transition-all shadow-lg shadow-brand-50 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        class="w-full bg-brand-700 text-white py-3 rounded-xl hover:bg-brand-800 text-sm font-black uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                         <svg v-if="isModifying" class="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
                             </circle>

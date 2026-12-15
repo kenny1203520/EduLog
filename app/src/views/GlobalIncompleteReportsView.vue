@@ -154,9 +154,9 @@
                     <div v-for="report in filteredReports" :key="report.id" @click="selectReport(report)"
                         @keydown.enter="selectReport(report)" @keydown.space="selectReport(report)" role="button"
                         :tabindex="0"
-                        class="group p-4 rounded-2xl border bg-surface-raised cursor-pointer transition-all duration-300 shadow-sm flex flex-col active:scale-[0.98] hover:shadow-xl hover:shadow-brand-500/5 hover:-translate-y-0.5"
+                        class="group p-4 rounded-2xl border bg-surface-raised cursor-pointer transition-all duration-300 shadow-sm flex flex-col active:scale-[0.98] hover:shadow-xl hover:-translate-y-0.5"
                         :class="selectedReport?.id === report.id
-                            ? 'border-brand-500 ring-4 ring-brand-500/5 shadow-lg shadow-brand-500/10 relative z-10 translate-x-1'
+                            ? 'border-brand-500 ring-4 ring-brand-500/5 shadow-lg relative z-10 translate-x-1'
                             : 'border-line hover:border-brand-200'">
 
                         <div class="flex items-start justify-between gap-4 mb-3">
@@ -266,7 +266,7 @@
 
                                 <!-- Date Card -->
                                 <div
-                                    class="text-center bg-surface-raised p-3 rounded-[1.5rem] border border-line min-w-[80px] sm:min-w-[100px] shadow-xl shadow-brand-500/5">
+                                    class="text-center bg-surface-raised p-3 rounded-[1.5rem] border border-line min-w-[80px] sm:min-w-[100px] shadow-xl">
                                     <div
                                         class="text-[11px] font-black text-ink-muted uppercase tracking-widest leading-none mb-1">
                                         {{ formatWeekday(selectedReport.date) }}

@@ -344,7 +344,7 @@
                 {{ $t('report.conflict.cancel_button') }}
             </button>
             <button type="button" @click="resolve"
-                class="min-h-11 cursor-pointer rounded-2xl bg-brand-700 px-8 py-4 text-sm font-black uppercase tracking-widest text-white shadow-xl shadow-brand-100 transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 active:scale-95 md:px-10">
+                class="min-h-11 cursor-pointer rounded-2xl bg-brand-700 px-8 py-4 text-sm font-black uppercase tracking-widest text-white shadow-xl transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 active:scale-95 md:px-10">
                 {{ $t('report.conflict.resolve_button') }}
             </button>
         </template>

@@ -134,7 +134,7 @@ function requestAttendance(item: StudentRosterItem) {
 
         <div v-else class="roster-cards p-4 sm:p-5">
             <article v-for="item in items" :key="item.id" :data-enrollment-id="item.id"
-                class="group flex min-w-0 flex-col rounded-3xl border border-line bg-surface-raised p-4 transition hover:border-brand-200 hover:shadow-lg hover:shadow-brand-100/40 sm:p-5"
+                class="group flex min-w-0 flex-col rounded-3xl border border-line bg-surface-raised p-4 transition hover:border-brand-200 hover:shadow-lg sm:p-5"
                 :class="item.id === highlightedEnrollmentId ? 'ring-4 ring-brand-300 ring-offset-2' : ''">
                 <div class="flex min-w-0 items-start gap-3">
                     <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-lg font-black text-brand-ink">

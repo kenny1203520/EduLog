@@ -212,7 +212,7 @@ const {
                     <!-- Stats Bar (Conditional or Compact in Split View?) -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6" v-if="!showSplitView && todayOccurrence">
                         <div
-                            class="bg-brand-700 p-8 rounded-[2.5rem] text-white shadow-xl shadow-brand-100 flex items-center justify-between">
+                            class="bg-brand-700 p-8 rounded-[2.5rem] text-white shadow-xl flex items-center justify-between">
                             <div>
                                 <h4 class="text-[10px] font-black uppercase tracking-[0.2em] opacity-80 mb-2">{{
                                     $t('classroom.total_students') }}</h4>
@@ -269,14 +269,14 @@ const {
                 <!-- RIGHT COLUMN: Report Editor -->
                 <div v-if="showSplitView && selectedEnrollmentId"
                     class="duration-500 min-w-0 w-full">
-                    <div class="session-report-editor sticky top-20 min-h-0 bg-surface-raised rounded-[2.5rem] border border-brand-100 shadow-xl shadow-brand-50/50 flex flex-col overflow-hidden">
+                    <div class="session-report-editor sticky top-20 min-h-0 bg-surface-raised rounded-[2.5rem] border border-brand-100 shadow-xl flex flex-col overflow-hidden">
                         <!-- Header: Fixed at top of sticky box -->
                         <div
                             class="flex items-center justify-between p-6 pb-4 shrink-0 bg-surface-raised z-20 border-b border-line shadow-sm">
                             <div class="flex items-center gap-4 min-w-0">
                                 <!-- Avatar and Name -->
                                 <div
-                                    class="w-12 h-12 rounded-2xl bg-brand-700 text-white flex items-center justify-center font-black text-xl shrink-0 shadow-lg shadow-brand-100">
+                                    class="w-12 h-12 rounded-2xl bg-brand-700 text-white flex items-center justify-center font-black text-xl shrink-0 shadow-lg">
                                     {{selectedEditorEnrollment?.studentName?.charAt(0)}}
                                 </div>
                                 <div class="min-w-0">
