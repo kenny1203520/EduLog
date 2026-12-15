@@ -97,6 +97,8 @@
     "courses": "Courses",
     "no_rooms": "No rooms found",
     "no_sessions": "No sessions found",
+    "sessions_load_failed": "The sessions could not be loaded.",
+    "sessions_retry": "Retry",
     "room_placeholder": "e.g. Room 101",
     "external_link_placeholder": "e.g. https://...",
     "session_placeholder": "e.g. Tuesday Python Lab",
