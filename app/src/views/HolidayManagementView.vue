@@ -523,7 +523,7 @@ function closeModal() {
                 </div>
 
                 <button v-if="capabilities.can('teaching.holidays.create')" data-tour="holidays.add" @click="openAddModal()"
-                    class="bg-brand-700 text-white px-6 py-3 rounded-2xl hover:bg-brand-800 transition flex items-center justify-center gap-2 shadow-lg shadow-brand-200 font-bold active:scale-95 w-full lg:w-auto shrink-0">
+                    class="bg-brand-700 text-white px-6 py-3 rounded-2xl hover:bg-brand-800 transition flex items-center justify-center gap-2 shadow-lg font-bold active:scale-95 w-full lg:w-auto shrink-0">
                     <span class="text-xl leading-none">+</span>
                     {{ activeTab === 'teacherLeaves' ? t('holiday.add_teacher_leave') : t('holiday.add_closure') }}
                 </button>
@@ -1040,7 +1040,7 @@ function closeModal() {
                     {{ $t('common.cancel') }}
                 </button>
                 <button type="button" @click="handleSaveHoliday" :disabled="isSaving" :aria-busy="isSaving || undefined"
-                    class="inline-flex min-h-11 flex-1 items-center justify-center gap-3 rounded-2xl bg-brand-700 px-8 py-4 font-black text-white shadow-xl shadow-brand-100 transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-50">
+                    class="inline-flex min-h-11 flex-1 items-center justify-center gap-3 rounded-2xl bg-brand-700 px-8 py-4 font-black text-white shadow-xl transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-50">
                     <svg v-if="isSaving" class="h-5 w-5 animate-spin text-white" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
