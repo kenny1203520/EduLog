@@ -226,7 +226,7 @@ async function copyToClipboard(text: string) {
                             class="text-ink-muted text-sm hover:text-ink-muted px-3 py-1.5 rounded hover:bg-surface-muted transition-colors cursor-pointer">{{
                                 $t('student.cancel') }}</button>
                         <button @click="saveContact" :disabled="isModifying"
-                            class="bg-brand-700 text-white px-8 py-2.5 rounded-xl text-base font-black uppercase tracking-widest hover:bg-brand-800 shadow-lg shadow-brand-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                            class="bg-brand-700 text-white px-8 py-2.5 rounded-xl text-base font-black uppercase tracking-widest hover:bg-brand-800 shadow-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
@@ -293,7 +293,7 @@ async function copyToClipboard(text: string) {
                             {{ $t('common.cancel') }}
                         </button>
                         <button @click="addContact" :disabled="isModifying"
-                            class="w-full bg-brand-700 text-white py-4 rounded-xl hover:bg-brand-800 text-base font-black uppercase tracking-widest transition-all shadow-lg shadow-brand-50 flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            class="w-full bg-brand-700 text-white py-4 rounded-xl hover:bg-brand-800 text-base font-black uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-brand-ink" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor"

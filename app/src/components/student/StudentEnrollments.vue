@@ -204,7 +204,7 @@ async function refreshData() {
 
         <div v-else class="grid grid-cols-1 gap-4 mb-6">
             <div v-for="e in enrollments" :key="e.id"
-                class="group min-w-0 rounded-2xl border border-transparent bg-surface p-4 transition-all hover:border-brand-100 hover:shadow-lg hover:shadow-brand-50/50 sm:p-6">
+                class="group min-w-0 rounded-2xl border border-transparent bg-surface p-4 transition-all hover:border-brand-100 hover:shadow-lg sm:p-6">
                 <div v-if="editingEnrollmentId !== e.id">
                     <div class="space-y-4">
                         <div class="flex min-w-0 flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
@@ -401,7 +401,7 @@ async function refreshData() {
                             {{ $t("common.cancel") }}
                         </button>
                         <button @click="saveEnrollment()" :disabled="isModifying"
-                            class="px-6 py-2 bg-brand-700 text-white rounded-xl text-sm font-black hover:bg-brand-800 shadow-lg shadow-brand-50 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2">
+                            class="px-6 py-2 bg-brand-700 text-white rounded-xl text-sm font-black hover:bg-brand-800 shadow-lg transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
