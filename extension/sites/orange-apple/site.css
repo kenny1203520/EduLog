@@ -382,6 +382,9 @@ html[data-edulog-ui="on"] .edulog-unfilled-row[data-bar="danger"]::before { back
 html[data-edulog-ui="on"] .edulog-unfilled-main { display:flex; flex-direction:column; gap:2px; min-width:0; }
 html[data-edulog-ui="on"] .edulog-unfilled-main strong { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-weight:600; line-height:var(--edulog-leading-tight); color:var(--edulog-text-strong); }
 html[data-edulog-ui="on"] .edulog-unfilled-main > span { font-size:var(--edulog-text-sm); line-height:var(--edulog-leading-tight); color:var(--edulog-text-muted); overflow-wrap:anywhere; }
+html[data-edulog-ui="on"] .edulog-unfilled-main > .edulog-unfilled-course { color:var(--edulog-text-secondary); font-weight:500; }
+html[data-edulog-ui="on"] .edulog-unfilled-note { margin:4px 0 0; padding:4px 8px; border-radius:var(--edulog-radius-xs); background:var(--edulog-surface-subtle); font-size:var(--edulog-text-sm); line-height:1.5; color:var(--edulog-text-secondary); overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden; }
+html[data-edulog-ui="on"] .edulog-unfilled-note-label { margin-right:6px; font-size:var(--edulog-text-xs); font-weight:600; color:var(--edulog-text-muted); }
 html[data-edulog-ui="on"] :is(.edulog-unfilled-list,.edulog-session-cards) .edulog-badge[data-tone="notice"] { background:var(--edulog-status-notice-soft); color:var(--edulog-status-notice-text); }
 html[data-edulog-ui="on"] .edulog-unfilled-list .edulog-badge { gap:4px; padding:3px 6px; border:0; border-radius:var(--edulog-radius-xs); font-size:var(--edulog-text-xs); font-weight:500; line-height:1.2; }
 html[data-edulog-ui="on"] .edulog-unfilled-facts { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px 12px; }
