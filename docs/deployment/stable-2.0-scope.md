@@ -52,9 +52,9 @@ Still open:
 
 ## 4. Release checks still open
 
-These come from the alpha.11 and alpha.12 release notes and are not yet done:
+These come from the alpha.11 and alpha.12 release notes and from work merged after alpha.13 (sync changes, migrations `2000006`–`2000008`, store assets), and are not yet done:
 
-- Real-provider checks for the sign-in methods actually enabled (row 1), and one real AI provider round trip (row 8).
+- Real-provider checks for the sign-in methods actually enabled (row 1), one real AI provider round trip with de-identification on (row 8), and a request made while Presidio is stopped, which must fail without sending any text (row 8).
 - Chrome Web Store: the manifest has no icons and the listing assets (128x128 icon, 1280x800 screenshots) are not prepared; the listing text is still the BETA wording and the manifest version is 0.1.0. See `CHROMEWEBSTORE.md` and `extension-release.md`, phase 2. A developer account, Workload Identity and the store item ID are the maintainer's.
 - Real source-site check of the sync changes made after alpha.13 (makeups, attendance, blank fields).
 - Migrations `2000006`–`2000008` are folded into the baseline before stable, and the schema manifest compare is fixed on the real Supabase image.
