@@ -97,3 +97,11 @@ test('reverse fill matches the source lesson by number, independent of names and
  assert.equal(m.suggest(field,{...report,lesson_sequence:undefined,lesson_name:'x'}),'')
  assert.equal(m.equal({...field,value:'12'},report),true);assert.equal(m.equal({...field,value:'11'},report),false)
 })
+test('two lessons on one day each fill their own source lesson, and an ambiguous source stays blank',()=>{
+ const field=select('lesson_id','',[['11','Python Lesson 11'],['12','Python Lesson 12']])
+ const morning={lesson_id:'a',lesson_sequence:11},afternoon={lesson_id:'b',lesson_sequence:12}
+ assert.equal(m.suggest(field,morning),'11');assert.equal(m.suggest(field,afternoon),'12')
+ assert.equal(m.equal({...field,value:'12'},morning),false);assert.equal(m.equal({...field,value:'12'},afternoon),true)
+ const duplicated={...field,options:[...field.options,{value:'99',label:'Copy Lesson 12',disabled:false}]}
+ assert.equal(m.suggest(duplicated,afternoon),'');assert.equal(m.suggest(duplicated,morning),'11')
+})
