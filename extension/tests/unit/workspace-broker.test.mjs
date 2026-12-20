@@ -240,3 +240,15 @@ test('回填 requests come only from the side panel page and reach only the sour
   assert.equal((await b.send({type:'source-fill-request',tabId:1,channel,reportId:report},panel)).reason,'CHANNEL_EXPIRED')
   assert.equal(b.calls.length,before,'rejected requests never reach the source tab')
 })
+test('class sync status is a read-only POST to the fixed route with the class ids as body',async()=>{
+  const b=broker(async(url,options)=>{b.calls.push({url,...options});return {ok:true,headers:{get:()=>null},json:async()=>({data:{items:[{source_class_id:'11',last_synced_at:'2026-12-12T06:03:00Z',synced_by_me:false}]}})}})
+  const body={source_origin:'https://corp.orangeapple.co',source_class_ids:['11','12']}
+  const result=await b.send({type:'workspace-api',operation:'class-sync-status',body,binding:b.binding})
+  const call=b.calls.find(c=>c.url?.endsWith('/class-sync-status'))
+  assert.equal(call.url,'http://localhost:3000/api/extension/v1/class-sync-status');assert.equal(call.method,'POST')
+  assert.deepEqual(JSON.parse(call.body),body);assert.equal(call.headers.authorization,'Bearer trusted-secret')
+  assert.equal(result.data.items[0].source_class_id,'11');assert.equal(result.error,undefined)
+  const bad=await b.send({type:'workspace-api',operation:'class-sync-status',body,requestId:'not-a-uuid',binding:b.binding})
+  assert.match(bad.error.message,/查詢識別碼/)
+  assert.equal((await b.send({type:'workspace-api',operation:'class-sync-status',body,binding:b.binding},b.site)),undefined,'only the workspace may ask')
+})

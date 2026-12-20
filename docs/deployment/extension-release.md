@@ -47,6 +47,17 @@ rtk git push origin extension/beta/v0.1.1.2
 
 只有推送標籤才會觸發發佈。一般功能分支推送不發佈。儲存庫目前為 Private；Release 下載需有 repo 權限。無 repo 權限的測試人員由維護者透過受控管道取得四份交付檔。
 
+## 穩定版本號
+
+首個正式版使用 `2.0.0`，標籤 `extension/stable/v2.0.0`，與 EduLog 2.0 對齊。依商店規則：
+
+- stable 是三段純數字（`2.0.0`），不能帶 `-alpha`／`-rc`；manifest `version` 與 `version_name` 相同。EduLog 應用的 `v2.0.0-alpha.N` 不對應擴充功能版本，兩者各自編號。
+- 同一商店項目每次上傳的版本都必須大於已上傳的版本，被拒或撤回後也不能重用：修正後用 `2.0.1`。
+- stable 是獨立商店項目，版本不與 beta（`0.1.1.x`）比較；beta 項目維持原樣。
+- 標籤 commit 必須是 `master` 的祖先，因此首次正式發佈等 2.0 合併至 `master` 後再打標籤。
+
+商店清單與擁有者待辦見 [extension-store-listing.md](extension-store-listing.md)。
+
 ## 第二階段：私人 Chrome Web Store
 
 1. 建立開發者帳號、完成費用及兩步驟驗證。

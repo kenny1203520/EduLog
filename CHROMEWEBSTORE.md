@@ -1,24 +1,22 @@
-# Chrome Web Store Listing — EduLog Teaching Tools BETA
+# Chrome Web Store Listing — EduLog Teaching Tools (stable 2.0)
 
-Last updated: 2026-10-18. Local ZIP channel; no developer account or item created by this change.
+Last updated: 2026-12-20. Stable 2.0 listing text. Nothing has been submitted: no developer account or store item exists yet. What the store needs and what the owner must do: `docs/deployment/extension-store-listing.md`.
 
 ## Store listing
 
-**Name:** EduLog Teaching Tools BETA
+**Name:** EduLog Teaching Tools
 
-**Short description:** THIS EXTENSION IS FOR BETA TESTING. Improve teaching system workflows with EduLog.
+**Short description:** Improve teaching system workflows with EduLog.
 
 **Detailed description:**
-
-THIS EXTENSION IS FOR BETA TESTING.
 
 EduLog Teaching Tools 協助老師在支援的教學網站檢視課堂與學生紀錄，並與自行指定的 EduLog 系統核對及同步資料。
 
 改善課堂、學生與報告頁面的閱讀及操作，保留原站表單與人工提交。使用工作台讀取指定教學資料，確認學生、課程與日期對應，預覽差異後明確確認同步。可參照既有報告、預填支援欄位，最後仍由老師檢查。
 
-安裝後可使用頁面輔助。需要同步時，輸入管理者提供的 EduLog 網址、授予該站權限，登入並核准配對。本測試版目前支援 corp.orangeapple.co 的指定教學頁面，使用者須有合法帳號與權限。
+安裝後可使用頁面輔助。需要同步時，輸入管理者提供的 EduLog 網址、授予該站權限，登入並核准配對。目前支援 corp.orangeapple.co 的指定教學頁面，使用者須有合法帳號與權限。
 
-資料只為使用者啟動的教學整合操作處理，傳送至指定 EduLog 系統。本機保留工作草稿及偏好；配對可在 EduLog 撤銷。請勿在未獲授權的測試中使用正式學生資料。
+資料只為使用者啟動的教學整合操作處理，傳送至指定 EduLog 系統。本機保留工作草稿及偏好；配對可在 EduLog 撤銷。請僅處理自己有權限的學生資料。
 
 **Category:** Productivity
 
@@ -28,13 +26,13 @@ EduLog Teaching Tools 協助老師在支援的教學網站檢視課堂與學生�
 
 ## Graphics and assets
 
-| Asset | Dimensions | Status |
-|---|---|---|
-| Store icon | 128×128 PNG | Required; not prepared for submission |
-| Screenshot | 1280×800 or 640×400 | Required; capture current synthetic workspace without student personal data |
-| Additional screenshot | 1280×800 or 640×400 | Recommended; show explicit difference review |
+| Asset | Dimensions | File | Status |
+|---|---|---|---|
+| Store icon | 128×128 PNG | `extension/icons/icon-128.png` (also referenced by the manifest at 16/32/48/128) | Ready |
+| Screenshot 1 | 1280×800 PNG, no alpha | `extension/store/screenshot-1-select-class.png` — pick the class to read | Ready |
+| Screenshot 2 | 1280×800 PNG, no alpha | `extension/store/screenshot-2-review-before-sync.png` — review what will change before confirming sync | Ready |
 
-Existing test screenshots are verification evidence, not automatically approved listing assets. Runtime currently omits icon references; add real size-matched files before store submission.
+Screenshots come from the browser mock of the workspace and contain synthetic data only (「測試學生 A」, 「測試班級」); no real student, class or account data. Regenerate icons with `node extension/store/make-icons.mjs`. Optional later: a 440×280 small promo tile.
 
 ## Permissions justification
 
@@ -76,7 +74,7 @@ Draft: `docs/deployment/extension-privacy.md`.
 
 ## Distribution
 
-Private BETA item limited to a managed tester Google Group / trusted Google accounts. Chrome and Edge use Chrome Web Store. Unlisted is not access control.
+Stable 2.0 is a separate store item from the private BETA item (own ID, pairing and local storage). Visibility (Public or Unlisted) is chosen by the owner in the Dashboard; automation never changes it. Chrome and Edge both install from the Chrome Web Store. Unlisted is not access control.
 
 **Store item ID / public key:** REQUIRED, not created. Sideload ID is temporary and must not be used as an invented store item ID.
 
@@ -88,7 +86,7 @@ Private BETA item limited to a managed tester Google Group / trusted Google acco
 
 **Homepage:** https://github.com/kenny1203520/EduLog
 
-The repository is currently private. Homepage and support links above are for authorized collaborators, not publicly verified support endpoints. Before store submission, provide a reachable support/contact channel for all intended testers; do not invent a publisher email from the GitHub username.
+The repository is currently private. Homepage and support links above are for authorized collaborators, not publicly verified support endpoints. Before store submission, provide a reachable public support/contact channel for all users; do not invent a publisher email from the GitHub username.
 
 ## Release security
 
@@ -100,6 +98,7 @@ Runtime archives and release sources are checked for common embedded credential 
 
 | Version | Date | Changes | Status |
 |---|---|---|---|
+| 2.0.0 (planned stable) | — | First stable store release: manifest icons, stable listing; tag `extension/stable/v2.0.0` | Not created; not submitted |
 | 0.1.1.2 / 0.1.1-beta.2 | 2026-10-18 | Latest theme startup runtime; credential checks on source and actual archive; pinned, least-privilege release workflows | Local test package; not submitted |
 | 0.1.1.1 / 0.1.1-beta.1 | 2026-10-17 | Reproducible fixed-ID ZIP and dedicated CI/CD; runtime from recorded source commit | Local test package; not submitted |
 | 0.1.0 | Earlier development | Teaching workflows, review, import and prefill | Historical local development |
@@ -108,6 +107,6 @@ Runtime archives and release sources are checked for common embedded credential 
 
 Supply reviewers a working source-site test account and reachable EduLog test instance with permissions and pairing approval, privately in reviewer instructions. Never put credentials in this file or the ZIP.
 
-Remaining first-submission steps: account/2FA, listing assets, public privacy URL, publisher/contact, tester group, item/public key, WIF/service account and real Chrome/Edge installation/upgrade acceptance. See `docs/deployment/extension-release.md`.
+Remaining first-submission steps (owner): account/2FA, public privacy URL, publisher/contact, item/public key, WIF/service account and real Chrome/Edge installation/upgrade acceptance. Listing assets and icons are ready. See `docs/deployment/extension-store-listing.md` and `docs/deployment/extension-release.md`.
 
 No rejection history. Source forms are never automatically submitted. Deploy actual API capabilities instead of changing flags just for review.

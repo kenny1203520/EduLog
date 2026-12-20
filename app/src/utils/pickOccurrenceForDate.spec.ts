@@ -47,3 +47,21 @@ describe('pickOccurrenceForDate', () => {
         expect(pickOccurrenceForDate([morning], '2026-12-13', { reportOccurrenceIds: new Set(), formatDate: fmt })).toBeUndefined()
     })
 })
+
+describe('pickOccurrenceForDate with two lessons on one day', () => {
+    it('ranks report, then transfer target, then current session', () => {
+        const ctx = { formatDate: fmt, currentSessionId: 's-pm' }
+        expect(pickOccurrenceForDate([morning, afternoon], '2026-12-12', {
+            ...ctx, reportOccurrenceIds: new Set(), transferTargetIds: new Set(['morning']),
+        })?.id).toBe('morning')
+        expect(pickOccurrenceForDate([morning, afternoon], '2026-12-12', {
+            ...ctx, reportOccurrenceIds: new Set(['afternoon']), transferTargetIds: new Set(['morning']),
+        })?.id).toBe('afternoon')
+    })
+
+    it('never returns an occurrence from another day even if it has the report', () => {
+        expect(pickOccurrenceForDate([morning, other], '2026-12-12', {
+            formatDate: fmt, reportOccurrenceIds: new Set(['other']),
+        })?.id).toBe('morning')
+    })
+})
