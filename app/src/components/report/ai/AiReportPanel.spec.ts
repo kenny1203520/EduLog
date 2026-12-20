@@ -29,7 +29,7 @@ function bootstrap(acknowledged = true) {
 function mountPanel(props: Record<string, unknown> = {}) {
     return mount(AiReportPanel, {
         props: { show: true, reportId: 'r1', ...props },
-        global: { plugins: [i18n], stubs: { teleport: true } },
+        global: { plugins: [i18n], stubs: { teleport: true, RouterLink: { props: ['to'], template: '<a data-stub="router-link" :data-to="JSON.stringify(to)"><slot /></a>' } } },
     })
 }
 
@@ -58,6 +58,43 @@ describe('AiReportPanel', () => {
         expect(service.bootstrap).toHaveBeenCalledTimes(2)
     })
 
+    it('guides an administrator to the AI settings when no model is configured', async () => {
+        service.bootstrap.mockResolvedValue({ ...bootstrap(), can_manage: true, sources: [], default_model_row_id: null })
+        const wrapper = mountPanel()
+        await flushPromises()
+
+        expect(wrapper.text()).toContain('還沒有可用的 AI 服務')
+        const link = wrapper.get('[data-testid="ai-setup-link"]')
+        expect(JSON.parse(link.attributes('data-to')!)).toEqual({ name: 'settings', query: { section: 'ai' } })
+        expect(wrapper.find('[data-testid="ai-generate"]').exists()).toBe(false)
+    })
+
+    it('tells a teacher the assistant is not available yet, without a broken button', async () => {
+        service.bootstrap.mockResolvedValue({ ...bootstrap(), can_manage: false, sources: [], default_model_row_id: null })
+        const wrapper = mountPanel()
+        await flushPromises()
+
+        expect(wrapper.text()).toContain('尚未準備好')
+        expect(wrapper.find('[data-testid="ai-setup-link"]').exists()).toBe(false)
+        expect(wrapper.find('[data-testid="ai-generate"]').exists()).toBe(false)
+    })
+
+    it('says so in English too', async () => {
+        i18n.global.locale.value = 'en'
+        service.bootstrap.mockResolvedValue({ ...bootstrap(), can_manage: false, sources: [], default_model_row_id: null })
+        const wrapper = mountPanel()
+        await flushPromises()
+        expect(wrapper.text()).toContain('not ready yet')
+    })
+
+    it('explains that no site quota is set instead of "quota used up"', async () => {
+        service.bootstrap.mockResolvedValue({ ...bootstrap(), can_manage: false, quota: { configured: false, remaining: 0, periodic: null, one_time: { total: 0, used: 0, remaining: 0 } } })
+        const wrapper = mountPanel()
+        await flushPromises()
+        expect(wrapper.text()).toContain('尚未設定站台額度')
+        expect(wrapper.get('[data-testid="ai-generate"]').attributes('disabled')).toBeDefined()
+    })
+
     it('asks for the usage notice before showing generation controls', async () => {
         service.bootstrap.mockResolvedValue(bootstrap(false))
         service.acknowledgeNotice.mockResolvedValue(undefined)
@@ -66,6 +103,8 @@ describe('AiReportPanel', () => {
 
         expect(wrapper.text()).toContain('使用前請先閱讀')
         expect(wrapper.text()).not.toContain('生成報告草稿')
+        expect(wrapper.find('[data-testid="ai-generate"]').exists()).toBe(false)
+        expect(service.generate).not.toHaveBeenCalled()
         await wrapper.findAll('button').find((button) => button.text() === '我已了解，開始使用')!.trigger('click')
         await flushPromises()
         expect(service.acknowledgeNotice).toHaveBeenCalled()
