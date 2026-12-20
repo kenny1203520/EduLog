@@ -1,12 +1,13 @@
+-- Bridge for v2.0.0-alpha.12 databases (formerly 2000006, now part of the baseline); safe to rerun.
 -- Last completed import of each source class, visible to everyone who can read the
 -- EduLog classroom the import wrote to. The extension workspace shows it next to
 -- every class so other devices and other teachers know whether it was synced.
 -- Only the time and whether the caller ran it are returned, never who else did.
-CREATE INDEX web_extension_import_jobs_class_sync_idx
+CREATE INDEX IF NOT EXISTS web_extension_import_jobs_class_sync_idx
   ON public.web_extension_import_jobs USING btree (source_class_id, updated_at DESC)
   WHERE status = 'complete';
 
-CREATE FUNCTION public.web_extension_class_sync_status(p_token_id uuid, p_token_hash text, p_operation text, p_input jsonb) RETURNS jsonb
+CREATE OR REPLACE FUNCTION public.web_extension_class_sync_status(p_token_id uuid, p_token_hash text, p_operation text, p_input jsonb) RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public'
     AS $$

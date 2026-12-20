@@ -33,6 +33,8 @@ fn AS (
   FROM pg_catalog.pg_proc p
   JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname IN (SELECT name FROM app_schema)
+    -- The Supabase image ships its own public.rls_auto_enable() event-trigger helper.
+    AND NOT (n.nspname = 'public' AND p.proname = 'rls_auto_enable')
     AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d
       WHERE d.classid = 'pg_catalog.pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e')
 ),
@@ -61,8 +63,13 @@ line(text) AS (
   SELECT format('relation %s.%s kind=%s rls=%s force_rls=%s', nspname, relname, relkind, relrowsecurity, relforcerowsecurity)
   FROM rel
   UNION ALL
+  -- A view column that comes from auth.users (user_accounts.email) is varchar(255)
+  -- on the Supabase image and text on a plain server; compare it as text.
   SELECT format('column %s.%s.%s %s not_null=%s default=%s', rel.nspname, rel.relname, a.attname,
-    pg_catalog.format_type(a.atttypid, a.atttypmod), a.attnotnull, a.atthasdef)
+    CASE WHEN rel.relkind = 'v'
+      THEN regexp_replace(pg_catalog.format_type(a.atttypid, a.atttypmod), '^character varying(\(\d+\))?$', 'text')
+      ELSE pg_catalog.format_type(a.atttypid, a.atttypmod) END,
+    a.attnotnull, a.atthasdef)
   FROM rel JOIN pg_catalog.pg_attribute a ON a.attrelid = rel.oid
   WHERE a.attnum > 0 AND NOT a.attisdropped
   UNION ALL

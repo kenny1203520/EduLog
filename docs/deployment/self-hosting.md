@@ -58,7 +58,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-o
 
 升級 Supabase 元件版本（例如從 2026 年 1 月的組合升到 `self-hosted/v0.8.4`）請依照 [supabase-upgrade.zh-TW.md](supabase-upgrade.zh-TW.md)（[English](supabase-upgrade.md)）。
 
-資料庫 migration 會在啟動時由 `db-migrate` 服務自動套用並檢查 schema，成功後 API 才會啟動；失敗原因可用 `docker compose logs db-migrate` 查看。更新前請先備份資料庫。從 v2.0.0-alpha.12 之前的版本升級，或需要了解細節時，請見 [supabase/migrations/README.md](../../supabase/migrations/README.md)。
+資料庫 migration 會在啟動時由 `db-migrate` 服務自動套用並檢查 schema，成功後 API 才會啟動；失敗原因可用 `docker compose logs db-migrate` 查看。更新前請先備份資料庫。**早於 v2.0.0-alpha.12 的資料庫必須先套用 alpha.12 的 migration chain**（檢出 `v2.0.0-alpha.12` tag，依該 tag 的 `supabase/migrations/README.md` 套用），`db-migrate` 才會接手；否則會拒絕啟動。需要了解細節時，請見 [supabase/migrations/README.md](../../supabase/migrations/README.md)。
 
 停止服務：
 

@@ -1,3 +1,4 @@
+-- Bridge for v2.0.0-alpha.12 databases (formerly 2000008, now part of the baseline); safe to rerun.
 -- Automatic attendance only ever marked students missing from the source roster absent, so a
 -- student the source marked present stayed pending whenever their report was not bound in the
 -- same sync. A kept student whose source status is present now moves from pending (or the

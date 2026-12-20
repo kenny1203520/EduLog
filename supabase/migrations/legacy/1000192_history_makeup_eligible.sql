@@ -1,3 +1,4 @@
+-- Bridge for v2.0.0-alpha.12 databases (formerly 2000007, now part of the baseline); safe to rerun.
 -- A student from another class who joins a lesson as a makeup has a report-backed place on that
 -- lesson's roster (create_makeup_report), but history routing and binding accepted only the
 -- enrollment's own class or a single-lesson transfer, so the source report of that makeup lesson

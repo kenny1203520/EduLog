@@ -6,8 +6,10 @@
 #
 #   1. Fresh database: applies every supabase/migrations/*.sql in order.
 #   2. Existing v2.0.0-alpha.12 database (no tracking table yet): applies the
-#      two migrations that followed alpha.12 (legacy/), checks that the schema
-#      matches the baseline, and records the baseline as already applied.
+#      bridge files that followed alpha.12 (legacy/1*.sql, safe to rerun), checks
+#      that the schema matches the baseline, and records the baseline as
+#      already applied. Databases older than alpha.12 must first apply the
+#      alpha.12 chain (see supabase/migrations/README.md).
 #   3. Tracked database: applies only the files not recorded yet.
 #
 # Every file runs in its own transaction together with its tracking row in
@@ -111,7 +113,7 @@ if [ "$has_app_schema" = t ]; then
   foreign_owners=$(query "SELECT string_agg(DISTINCT pg_catalog.pg_get_userbyid(o.owner), ', ')
     FROM (
       SELECT p.proowner AS owner, p.oid, 'pg_catalog.pg_proc'::regclass AS cls
-      FROM pg_catalog.pg_proc p WHERE p.pronamespace = 'public'::regnamespace
+      FROM pg_catalog.pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname <> 'rls_auto_enable'
       UNION ALL
       SELECT c.relowner, c.oid, 'pg_catalog.pg_class'::regclass
       FROM pg_catalog.pg_class c
@@ -136,8 +138,8 @@ if [ "$recorded" = 0 ] && [ "$has_app_schema" = t ]; then
     log "applying legacy $(basename "$bridge")"
     psql_run -1 -f "$bridge" >/dev/null
   done
-  if ! compare_manifest "$migrations_dir/legacy/baseline-manifest.txt" "the baseline"; then
-    [ "$allow_drift" = true ] || fail "refusing to adopt: the database does not match the alpha.12 schema. Lines marked '-' are missing from it, lines marked '+' are extra. Missing tables, policies or functions mean it is behind the v2.0.0-alpha.12 chain: bring it up to that chain first (see supabase/migrations/README.md, 'Upgrading'). The two legacy bridge files above were rerun and are harmless to run again. EDULOG_MIGRATE_ALLOW_DRIFT=true adopts it anyway, which is only for a hand-made change."
+  if ! compare_manifest "$migrations_dir/schema-manifest.txt" "the baseline"; then
+    [ "$allow_drift" = true ] || fail "refusing to adopt: the database does not match the alpha.12 schema. Lines marked '-' are missing from it, lines marked '+' are extra. Missing tables, policies or functions mean it is behind the v2.0.0-alpha.12 chain: bring it up to that chain first (see supabase/migrations/README.md, 'Upgrading'). The legacy bridge files above were rerun and are harmless to run again. EDULOG_MIGRATE_ALLOW_DRIFT=true adopts it anyway, which is only for a hand-made change."
     log "EDULOG_MIGRATE_ALLOW_DRIFT=true: adopting despite the differences"
   fi
   ensure_tracking_table

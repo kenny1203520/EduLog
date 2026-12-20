@@ -12,16 +12,16 @@ EduLog applies and checks its own database schema every time it starts. The `db-
 | `2000004_baseline_privileges.sql` | Grants and default privileges (`anon` gets only `USAGE` on `public`) |
 | `2000005_baseline_platform.sql` | EduLog objects on Supabase-owned tables: the `auth.users` trigger, the Storage and Realtime policies, the `authenticator` PostgREST query guard, and the `pg_graphql` drop |
 | `schema-manifest.txt` | What the schema must contain once every file is applied; the runner compares the live database with it |
-| `legacy/` | The bridge from v2.0.0-alpha.12: its last two migrations, the manifest the baseline must match, and [the notes of the old chain](legacy/CHAIN-HISTORY.md) |
+| `legacy/` | The bridge from v2.0.0-alpha.12: `1000189`–`1000193`, the migrations that followed alpha.12 (all safe to rerun), and [the notes of the old chain](legacy/CHAIN-HISTORY.md) |
 
-The baseline is the v2.0.0-alpha.12 chain (`1000001`–`1000190`) consolidated with `pg_dump`. It produces the same schema as that chain; CI checks this on every change.
+The baseline is the v2.0.0-alpha.12 chain (`1000001`–`1000188`) plus the bridge files `1000189`–`1000193`, consolidated with `pg_dump`. It produces the same schema as that chain; CI checks this on every change.
 
 ## What the runner does
 
 The runner records each applied file, with its SHA-256 checksum, in `edulog_meta.schema_migrations`. It handles three cases:
 
 1. **Empty database**: it applies every file in version order, each in its own transaction together with its tracking row.
-2. **A v2.0.0-alpha.12 database, not tracked yet**: it applies `legacy/1000189_*` and `legacy/1000190_*` if needed (both can be rerun), checks the schema against `legacy/baseline-manifest.txt`, and records the baseline files as `adopted` without running them.
+2. **A v2.0.0-alpha.12 database, not tracked yet**: it applies the bridge files `legacy/1000189_*` to `legacy/1000193_*` (all can be rerun), checks the schema against `schema-manifest.txt`, and records the baseline files as `adopted` without running them.
 3. **A tracked database**: it applies only the files it has not recorded yet.
 
 After that it compares the live schema with `schema-manifest.txt` and fails on any difference. It also fails if a recorded file has changed or is no longer on disk. A missing file means an older EduLog image is running against a newer database.
@@ -44,7 +44,7 @@ docker compose logs db-migrate
 
 - **From v2.0.0-alpha.12**: take a backup, pull the new release and start it. The runner adopts the database as described above.
 - **A database that is not fully at v2.0.0-alpha.12**: the runner decides by comparing the schema, not by one column, so a database that has some recent changes but lacks older ones is refused with `refusing to adopt` and a list of differences (`-` missing, `+` extra). Missing tables, policies or function bodies mean older chain files were never applied. Bring it up to the v2.0.0-alpha.12 chain as described in the next item, then start the new release. Nothing is recorded or adopted until the schema matches.
-- **From a release before v2.0.0-alpha.12**: the runner refuses this database. First upgrade it with the v2.0.0-alpha.12 chain. Check out the `v2.0.0-alpha.12` tag and apply the `supabase/migrations/*.sql` files from there that the database does not have yet, following that tag's `supabase/migrations/README.md`. Then start the new release.
+- **From a release before v2.0.0-alpha.12**: the runner refuses this database: **a database older than alpha.12 must first apply the alpha.12 chain**, and the runner does not adopt it otherwise. Upgrade it with the v2.0.0-alpha.12 chain. Check out the `v2.0.0-alpha.12` tag and apply the `supabase/migrations/*.sql` files from there that the database does not have yet, following that tag's `supabase/migrations/README.md`. Then start the new release.
 - **Moving to a new server**: restore the backup on the new server (the roles from `pg_dumpall --roles-only`, then the `pg_dump` of the database) and start the new release there. CI runs exactly this path with seeded data.
 
 The baseline drops `pg_graphql`, which EduLog does not use. If the migration role does not own that extension, the runner prints a warning; run `DROP EXTENSION pg_graphql;` as `supabase_admin`.

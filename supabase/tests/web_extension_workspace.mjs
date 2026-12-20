@@ -730,9 +730,9 @@ try {
   assert.deepEqual(await syncRpc('makeup',{job_id:syncJob.id,enrollment_id:missing,date:'2026-11-21'}),{report_id:null,reason:'NO_OCCURRENCE'})
   assert.equal((await syncRpc('makeup',{job_id:syncJob.id,enrollment_id:missing,date:'2026-11-20'})).report_id,marked.id,'an existing report is reused instead of creating a makeup')
   await assert.rejects(syncRpc('preview',{job_id:id(9599),days:[]}),/NOT_FOUND/)
-  // 2000008: a kept student the source marks present moves from pending, or the system's own
+  // 1000193: a kept student the source marks present moves from pending, or the system's own
   // absence, to present; a teacher's absence stays; a report already present counts as done.
-  await db.exec(readFileSync(new URL('../migrations/2000008_attendance_sync_present.sql', import.meta.url),'utf8'))
+  await db.exec(read('1000193_attendance_sync_present.sql'))
   await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,absence_reason=$2,version=version+1 WHERE id=$3',['absent','生病',teacherReport])
   await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,absence_reason=$2,version=version+1 WHERE id=$3',['absent',absentPreview.reason,marked.id])
   const presentDay={date:'2026-11-20',keep:[{enrollment_id:inClass,source_status:'present'},{enrollment_id:missing,source_status:'present'},{enrollment_id:teacherSet,source_status:'present'}],skip_enrollment_ids:[skipped]}
@@ -749,10 +749,10 @@ try {
   await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,version=version+1 WHERE enrollment_id=$2 AND class_occurrence_id=$3',['present',inClass,syncOccurrence])
   const alreadyPresent=await syncRpc('apply',{job_id:syncJob.id,items:stalePresent.items})
   assert.deepEqual([alreadyPresent.applied.length,alreadyPresent.skipped.length],[1,0],'a report the same sync already bound as present is done, not stale')
-  console.log('PASS: 2000008 attendance sync sets present for pending students and keeps teacher values')
-  // 2000007: a student from another class who joined this lesson as a makeup can have the
+  console.log('PASS: 1000193 attendance sync sets present for pending students and keeps teacher values')
+  // 1000192: a student from another class who joined this lesson as a makeup can have the
   // source report bound into that makeup report instead of staying as unbound history.
-  await db.exec(readFileSync(new URL('../migrations/2000007_history_makeup_eligible.sql', import.meta.url),'utf8'))
+  await db.exec(read('1000192_history_makeup_eligible.sql'))
   const visitorSession=id(9540),visitor=id(9541)
   await db.exec(`INSERT INTO public.class_sessions(id,name,classroom_id,course_ids,start_time,end_time,user_id,teaching_id) VALUES('${visitorSession}','Morning class','${room}',ARRAY['${course}'::uuid],'07:00','08:00','${actor}','${teaching}');
     INSERT INTO public.students(id,name,user_id) VALUES('${id(9542)}','補課生','${actor}');
@@ -777,7 +777,7 @@ try {
   assert.equal((await syncRpc('apply',{job_id:syncJob.id,items:visitorPreview.items})).applied.length,1)
   assert.equal((await db.query('SELECT attendance_status FROM public.occurrence_reports WHERE id=$1',[id(9543)])).rows[0].attendance_status,'present')
   await db.exec(`DROP FUNCTION public.get_effective_occurrence_enrollment_ids(uuid); ${harnessRoster}`)
-  console.log('PASS: 2000007 makeup lessons accept the visiting student history')
+  console.log('PASS: 1000192 makeup lessons accept the visiting student history')
   console.log('PASS: 1000190 attendance sync marks only pending missing students, restores system absences, keeps teacher values and skips stale previews')
   await db.exec(`UPDATE public.web_extension_tokens SET revoked_at=now() WHERE id='${token}'`)
   await assert.rejects(rpc('context',{}),/EXTENSION_AUTH_INVALID/)
