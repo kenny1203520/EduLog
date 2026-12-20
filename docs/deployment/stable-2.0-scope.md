@@ -49,7 +49,6 @@ Still open:
 
 3. **Extension features that stay off:** importing every visible class at once (`all_classes_import`) and confirming that a source-site submit succeeded (`submission_confirmation`). The capability probe in CI concluded on 2026-12-11 that neither can be enabled from the evidence available (see `docs/deployment/extension-workspace.md`, "停用能力的樣本證據"). Proposed: defer both past 2.0 unless real source-site samples become available. Agree?
 4. **Which sign-in providers** will the first stable deployment enable? Only those need a real-provider check.
-5. **Chrome Web Store:** is a store listing part of 2.0, or is side-loading enough for the first stable release?
 
 ## 4. Release checks still open
 
