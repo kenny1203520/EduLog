@@ -205,6 +205,6 @@ Import batches keep server preview fingerprints in the local draft, but preview 
 ## 班級清單與「上次同步」
 
 - 讀取步驟的班級清單與進階設定的來源分頁，會跟著瀏覽器分頁即時更新：背景 service worker 監看分頁開啟、關閉與網址／標題變化（300 ms 合併後通知工作台），工作台回到前景時也會重抓。正在讀取或寫入時不重建下拉，結束後補上。
-- 「上次同步」以 EduLog 伺服器為準：`POST /api/extension/v1/class-sync-status`（RPC `web_extension_class_sync_status`，migration `2000006`）一次查詢最多 100 個來源班級，回傳每班最近一次 `complete` 的匯入時間。結果涵蓋同一教室內其他老師執行的匯入，條件是呼叫者有該教室的 `teaching.classrooms.read` 權限；只回傳時間與 `synced_by_me`，不揭露其他老師身分。
+- 「上次同步」以 EduLog 伺服器為準：`POST /api/extension/v1/class-sync-status`（RPC `web_extension_class_sync_status`，已併入 `2000001`–`2000005` baseline）一次查詢最多 100 個來源班級，回傳每班最近一次 `complete` 的匯入時間。結果涵蓋同一教室內其他老師執行的匯入，條件是呼叫者有該教室的 `teaching.classrooms.read` 權限；只回傳時間與 `synced_by_me`，不揭露其他老師身分。
 - 顯示狀態：「上次同步」（本人）、「其他老師於…同步」、「僅此瀏覽器有紀錄」（伺服器查得到回應但沒有這筆）、「尚未同步過」。伺服器不支援（`capabilities.class_sync_status` 缺少）或暫時失敗時，退回此瀏覽器的紀錄並提示。
 - 同步時間在視窗回到前景、匯入完成後與可見時每 60 秒重新查詢。

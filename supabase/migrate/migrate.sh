@@ -5,9 +5,10 @@
 # starts. It is safe to run any number of times:
 #
 #   1. Fresh database: applies every supabase/migrations/*.sql in order.
-#   2. Existing v2.0.0-alpha.12 database (no tracking table yet): applies the
-#      two migrations that followed alpha.12 (legacy/), checks that the schema
-#      matches the baseline, and records the baseline as already applied.
+#   2. Existing EduLog database with no tracking table (v2.0.0-alpha.12 or
+#      older, or one set up by hand): refused without touching it. Nothing
+#      bridges such a database to the baseline; see "Upgrading" in
+#      supabase/migrations/README.md.
 #   3. Tracked database: applies only the files not recorded yet.
 #
 # Every file runs in its own transaction together with its tracking row in
@@ -74,7 +75,7 @@ CREATE TABLE IF NOT EXISTS edulog_meta.schema_migrations (
   version text PRIMARY KEY,
   name text NOT NULL,
   checksum text NOT NULL,
-  -- applied: the file ran here; adopted: an alpha.12 database already had its effect.
+  -- applied: the file ran here. adopted: only in rows written by earlier runners.
   mode text NOT NULL CHECK (mode IN ('applied', 'adopted')),
   applied_at timestamptz NOT NULL DEFAULT now()
 );
@@ -104,6 +105,12 @@ recorded=0
 if [ "$tracked" = t ]; then recorded=$(query 'SELECT count(*) FROM edulog_meta.schema_migrations'); fi
 has_app_schema=$(query "SELECT to_regclass('public.classrooms') IS NOT NULL")
 
+# An EduLog database from before the tracking table (v2.0.0-alpha.12 or older)
+# cannot be brought to the baseline by this runner. Stop before changing anything.
+if [ "$recorded" = 0 ] && [ "$has_app_schema" = t ]; then
+  fail "this database already has EduLog tables but no migration tracking (edulog_meta.schema_migrations), so it was created by v2.0.0-alpha.12 or older. This runner cannot upgrade it and has not changed it. Move its data into a fresh v2.0.0-alpha.14 or newer install (pg_dump of the data, then restore) or follow 'Upgrading' in supabase/migrations/README.md."
+fi
+
 # Objects owned by a role this connection cannot act as can not be replaced or
 # altered; PostgreSQL then stops halfway with "must be owner of ...". Say so up
 # front. Superusers and members of the owning role pass.
@@ -111,7 +118,7 @@ if [ "$has_app_schema" = t ]; then
   foreign_owners=$(query "SELECT string_agg(DISTINCT pg_catalog.pg_get_userbyid(o.owner), ', ')
     FROM (
       SELECT p.proowner AS owner, p.oid, 'pg_catalog.pg_proc'::regclass AS cls
-      FROM pg_catalog.pg_proc p WHERE p.pronamespace = 'public'::regnamespace
+      FROM pg_catalog.pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname <> 'rls_auto_enable'
       UNION ALL
       SELECT c.relowner, c.oid, 'pg_catalog.pg_class'::regclass
       FROM pg_catalog.pg_class c
@@ -124,29 +131,7 @@ if [ "$has_app_schema" = t ]; then
   fi
 fi
 
-if [ "$recorded" = 0 ] && [ "$has_app_schema" = t ]; then
-  # An EduLog database from before the tracking table: v2.0.0-alpha.12 or a
-  # later 1000xxx build. Older ones have to finish the alpha.12 chain first.
-  at_alpha12=$(query "SELECT EXISTS (SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = 'user_preferences' AND column_name = 'tutorial_state')")
-  [ "$at_alpha12" = t ] || fail "this database predates v2.0.0-alpha.12. Upgrade it with the v2.0.0-alpha.12 release's migration chain first (see supabase/migrations/README.md)."
-  [ "$verify_only" = true ] && fail "existing alpha.12 database has not been adopted yet; run without EDULOG_MIGRATE_VERIFY_ONLY"
-  log "adopting an existing alpha.12 database"
-  for bridge in $(find "$migrations_dir/legacy" -maxdepth 1 -type f -name '1*_*.sql' | LC_ALL=C sort); do
-    log "applying legacy $(basename "$bridge")"
-    psql_run -1 -f "$bridge" >/dev/null
-  done
-  if ! compare_manifest "$migrations_dir/legacy/baseline-manifest.txt" "the baseline"; then
-    [ "$allow_drift" = true ] || fail "refusing to adopt: the database does not match the alpha.12 schema. Lines marked '-' are missing from it, lines marked '+' are extra. Missing tables, policies or functions mean it is behind the v2.0.0-alpha.12 chain: bring it up to that chain first (see supabase/migrations/README.md, 'Upgrading'). The two legacy bridge files above were rerun and are harmless to run again. EDULOG_MIGRATE_ALLOW_DRIFT=true adopts it anyway, which is only for a hand-made change."
-    log "EDULOG_MIGRATE_ALLOW_DRIFT=true: adopting despite the differences"
-  fi
-  ensure_tracking_table
-  for file in $files; do
-    case $(basename "$file") in
-      *_baseline_*) apply_file "$file" "$(version_of "$file")" adopted; log "recorded $(basename "$file") as adopted" ;;
-    esac
-  done
-elif [ "$verify_only" != true ]; then
+if [ "$verify_only" != true ]; then
   ensure_tracking_table
 fi
 

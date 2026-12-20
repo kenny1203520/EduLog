@@ -12,16 +12,16 @@ EduLog applies and checks its own database schema every time it starts. The `db-
 | `2000004_baseline_privileges.sql` | Grants and default privileges (`anon` gets only `USAGE` on `public`) |
 | `2000005_baseline_platform.sql` | EduLog objects on Supabase-owned tables: the `auth.users` trigger, the Storage and Realtime policies, the `authenticator` PostgREST query guard, and the `pg_graphql` drop |
 | `schema-manifest.txt` | What the schema must contain once every file is applied; the runner compares the live database with it |
-| `legacy/` | The bridge from v2.0.0-alpha.12: its last two migrations, the manifest the baseline must match, and [the notes of the old chain](legacy/CHAIN-HISTORY.md) |
+| `legacy/` | Archive of the old chain: `1000189` and `1000190` (the two migrations that followed alpha.12) and [its notes](legacy/CHAIN-HISTORY.md). The runner never applies them |
 
-The baseline is the v2.0.0-alpha.12 chain (`1000001`–`1000190`) consolidated with `pg_dump`. It produces the same schema as that chain; CI checks this on every change.
+The baseline is the v2.0.0-alpha.12 chain (`1000001`–`1000188`), `1000189`–`1000190` and the three changes made after them (class sync status, makeup history eligibility, attendance sync for present students), consolidated with `pg_dump`. It produces the same schema as that chain plus those changes; CI checks this on every change.
 
 ## What the runner does
 
 The runner records each applied file, with its SHA-256 checksum, in `edulog_meta.schema_migrations`. It handles three cases:
 
 1. **Empty database**: it applies every file in version order, each in its own transaction together with its tracking row.
-2. **A v2.0.0-alpha.12 database, not tracked yet**: it applies `legacy/1000189_*` and `legacy/1000190_*` if needed (both can be rerun), checks the schema against `legacy/baseline-manifest.txt`, and records the baseline files as `adopted` without running them.
+2. **A database that already has EduLog tables but no tracking table** (v2.0.0-alpha.12 or older): it stops with an error and changes nothing. Nothing upgrades such a database to the baseline; see [Upgrading](#upgrading).
 3. **A tracked database**: it applies only the files it has not recorded yet.
 
 After that it compares the live schema with `schema-manifest.txt` and fails on any difference. It also fails if a recorded file has changed or is no longer on disk. A missing file means an older EduLog image is running against a newer database.
@@ -42,9 +42,11 @@ docker compose logs db-migrate
 
 ## Upgrading
 
-- **From v2.0.0-alpha.12**: take a backup, pull the new release and start it. The runner adopts the database as described above.
-- **A database that is not fully at v2.0.0-alpha.12**: the runner decides by comparing the schema, not by one column, so a database that has some recent changes but lacks older ones is refused with `refusing to adopt` and a list of differences (`-` missing, `+` extra). Missing tables, policies or function bodies mean older chain files were never applied. Bring it up to the v2.0.0-alpha.12 chain as described in the next item, then start the new release. Nothing is recorded or adopted until the schema matches.
-- **From a release before v2.0.0-alpha.12**: the runner refuses this database. First upgrade it with the v2.0.0-alpha.12 chain. Check out the `v2.0.0-alpha.12` tag and apply the `supabase/migrations/*.sql` files from there that the database does not have yet, following that tag's `supabase/migrations/README.md`. Then start the new release.
+- **A new install, or a database the runner already tracks** (it has `edulog_meta.schema_migrations`): take a backup, pull the new release and start it. The runner applies what is new.
+- **A database at v2.0.0-alpha.12 or older cannot be upgraded automatically to this baseline.** The consolidated baseline replaced the chain that such a database was built with, and nothing bridges the two, so the runner refuses it and does not touch it. Choose one:
+  - **Move the data into a fresh install (recommended).** Start the new release on an empty database so the runner builds the baseline. Stop the old server, then copy the data across: `pg_dump --data-only` of the `public` schema (and the users in `auth`) from the old database, restored into the new one. The tables are the same as in the alpha.12 chain; only a few function bodies and one index differ.
+  - **Keep running the old chain.** Stay on `v2.0.0-alpha.12`, applying its `supabase/migrations/*.sql` (check out that tag and follow its `supabase/migrations/README.md`). Databases older than alpha.12 must in any case first apply the alpha.12 chain. The changes made after it are `legacy/1000189_*`, `legacy/1000190_*` and `2000006_class_sync_status.sql`, `2000007_history_makeup_eligible.sql`, `2000008_attendance_sync_present.sql` from commit `472545d8` (`git show 472545d8:supabase/migrations/<file>`); apply them by hand in that order.
+- **A database that already tracked the old baseline files**: the baseline files `2000001`, `2000003` and `2000004` changed when `2000006`–`2000008` were folded in, so the runner reports `changed after it was applied` for them. Recreate that database from a backup of its data in a fresh install, as above. (A database that only ran an earlier alpha with the old files has nothing worth keeping to migrate in place: it was created from a pre-release baseline.)
 - **Moving to a new server**: restore the backup on the new server (the roles from `pg_dumpall --roles-only`, then the `pg_dump` of the database) and start the new release there. CI runs exactly this path with seeded data.
 
 The baseline drops `pg_graphql`, which EduLog does not use. If the migration role does not own that extension, the runner prints a warning; run `DROP EXTENSION pg_graphql;` as `supabase_admin`.
@@ -69,8 +71,8 @@ To consolidate again later, `supabase/utils/squash-baseline.sh <chain-dir> [out-
 `.github/workflows/database-integration.yml`:
 
 - **migration-and-rls**: bootstraps an empty Postgres, runs the runner twice (the second run must apply nothing), then runs the RLS and RPC integration tests.
-- **schema-equivalence** ([`supabase/tests/schema_equivalence.sh`](../tests/schema_equivalence.sh)): compares a fresh baseline database with an alpha.12 database upgraded by the runner. The `pg_dump --schema-only` output, the objects on Supabase tables, the default privileges, the reference data and the manifest must all be identical. It also checks that `schema-manifest.txt` is current.
-- **backup-restore-upgrade** ([`supabase/tests/backup_restore_upgrade.sh`](../tests/backup_restore_upgrade.sh)): seeds an alpha.12 database, backs it up, restores it on a new server, upgrades it with the runner and checks the seeded rows.
+- **schema-equivalence** ([`supabase/tests/schema_equivalence.sh`](../tests/schema_equivalence.sh)): compares a fresh baseline database with one built by the alpha.12 chain plus the later changes (applied directly, not by the runner), and checks that the runner refuses the second one. The `pg_dump --schema-only` output, the objects on Supabase tables, the default privileges, the reference data and the manifest must all be identical. It also checks that `schema-manifest.txt` is current.
+- **backup-restore-upgrade** ([`supabase/tests/backup_restore_upgrade.sh`](../tests/backup_restore_upgrade.sh)): seeds a baseline database, backs it up, restores it on a new server, lets the runner check it and verifies the seeded rows.
 
 `.github/workflows/api-contract-security.yml` runs the static checks in `supabase/tests/baseline_static_test.ts`.
 
