@@ -161,8 +161,11 @@ export function createAiReportAssistRouter(deps: AiReportAssistDeps) {
     // The panel reopens on the newest result, or follows a generation still running.
     const latest = history.find((entry) => entry.status === 'succeeded' || entry.status === 'running')
     const acknowledged = await repository.hasAcknowledgedNotice(userId, settings.noticeVersion)
+    // Lets the panel point an administrator at the AI settings instead of just saying "ask an administrator".
+    const canManage = await req.db!.rpc('has_api_permission', { p_user_id: userId, p_permission_key: AI_PERMISSIONS.manage, p_classroom_id: null, p_class_session_id: null })
     return res.json(envelope(req, {
       enabled: settings.enabled,
+      can_manage: canManage.data === true,
       notice: { version: settings.noticeVersion, acknowledged },
       // Only a default the teacher can actually use; a disabled one would select nothing.
       default_model_row_id: sources.some((source) => source.modelRowId === settings.defaultModelId) ? settings.defaultModelId : null,
@@ -177,7 +180,8 @@ export function createAiReportAssistRouter(deps: AiReportAssistDeps) {
         is_default: source.isDefault,
         compat_mode: source.supportsStructuredOutput === false,
       })),
-      quota: { remaining: quota.remaining, periodic: quota.periodic, one_time: quota.oneTime },
+      // `configured` is false while no quota policy exists: site models then refuse every generation.
+      quota: { configured: quota.policy !== null, remaining: quota.remaining, periodic: quota.periodic, one_time: quota.oneTime },
       warnings: assessReportContext({ lessonTitle: facts.lessonTitle, classNotes: facts.classNotes, draft: facts.content, attendance: facts.attendance }).map((warning) => warning.code),
       kept_suggestions: keptSuggestions,
       latest: latest ? historyJson(latest) : null,

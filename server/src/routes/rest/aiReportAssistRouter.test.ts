@@ -139,6 +139,32 @@ describe('AI report assist router', () => {
     expect(disabled.body.data.default_model_row_id).toBeNull()
   })
 
+  it('tells the panel whether the caller can manage AI and whether a quota is configured', async () => {
+    const repo = new Repo()
+    const manager = await request(app(repo)).get(`/api/ai/report-assist/reports/${REPORT}`)
+    expect(manager.body.data.can_manage).toBe(true)
+    expect(manager.body.data.quota.configured).toBe(true)
+
+    repo.loadQuotaInputs = async () => ({ policies: [], roleIds: [], ledger: [] })
+    const unconfigured = await request(app(repo)).get(`/api/ai/report-assist/reports/${REPORT}`)
+    expect(unconfigured.body.data.quota).toMatchObject({ configured: false, remaining: 0 })
+
+    const asTeacher = express()
+    asTeacher.use(express.json())
+    asTeacher.use((req, _res, next) => {
+      req.user = { id: 'u1' } as never
+      req.db = { rpc: async (name: string, args: { p_permission_key?: string }) => ({ data: name === 'has_api_permission' && args.p_permission_key === 'system.ai.manage' ? false : true, error: null }) } as never
+      req.adminDb = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }) } as never
+      req.auditContext = {} as never
+      next()
+    })
+    asTeacher.use('/api', createAiReportAssistRouter({ repository: () => repo, registry: new GenerationRegistry(), service: (repository) => new ReportGenerationService({ repository, deidentifier: null, cipher: null, registry: new GenerationRegistry() }) }))
+    asTeacher.use(errorHandler)
+    const teacher = await request(asTeacher).get(`/api/ai/report-assist/reports/${REPORT}`)
+    expect(teacher.status).toBe(200)
+    expect(teacher.body.data.can_manage).toBe(false)
+  })
+
   it('cancels only a running generation of the caller', async () => {
     const registry = new GenerationRegistry()
     const controller = registry.register(GENERATION, 'u1')
