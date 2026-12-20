@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# Prove that the baseline and the upgrade path end with the same database.
+# Prove that the baseline is the alpha.12 chain plus what followed it.
 #
 #   supabase/tests/schema_equivalence.sh [legacy-ref]
 #
 # Builds two throwaway PostgreSQL databases with Docker:
 #   fresh   empty database, then supabase/migrate/migrate.sh
 #   legacy  the full 1000xxx chain from <legacy-ref> (default v2.0.0-alpha.12),
-#           then supabase/migrate/migrate.sh, which adopts it
+#           1000189 and 1000190 from supabase/migrations/legacy/, and the three
+#           changes made after them (2000006-2000008 at $POST_ALPHA12_REF, a
+#           commit of develop), applied directly with psql
 # and fails unless pg_dump --schema-only, the objects on Supabase-owned tables,
 # default privileges, the reference data's natural keys and the schema manifest
-# are identical. Each runner is started twice to prove a rerun changes nothing.
+# are identical. The fresh runner is started twice to prove a rerun changes
+# nothing. The runner must also refuse the alpha.12-shaped database without
+# changing it: nothing bridges such a database to the baseline.
 # Also checks that supabase/migrations/schema-manifest.txt is current.
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
@@ -17,6 +21,7 @@ export MSYS_NO_PATHCONV=1
 root=$(cd "$(dirname "$0")/../.." && pwd)
 root_mount=$(cd "$root" && (pwd -W 2>/dev/null || pwd))
 legacy_ref=${1:-v2.0.0-alpha.12}
+post_ref=${POST_ALPHA12_REF:-472545d8}
 image=${SCHEMA_CHECK_POSTGRES_IMAGE:-postgres:15}
 work=$(mktemp -d)
 prefix="edulog-schema-check-$$"
@@ -54,18 +59,25 @@ git -C "$root_mount" archive "$legacy_ref" supabase/migrations | tar -x -C "$wor
 tr -d '\r' < "$root/supabase/tests/postgres_bootstrap.sql" | sql legacy >/dev/null
 count=0
 for file in "$work/legacy/supabase/migrations"/*.sql; do tr -d '\r' < "$file" | sql legacy >/dev/null; count=$((count + 1)); done
+for file in "$root/supabase/migrations/legacy"/1*.sql; do tr -d '\r' < "$file" | sql legacy >/dev/null; count=$((count + 1)); done
+for name in 2000006_class_sync_status 2000007_history_makeup_eligible 2000008_attendance_sync_present; do
+  git -C "$root_mount" show "$post_ref:supabase/migrations/$name.sql" | tr -d '\r' | sql legacy >/dev/null; count=$((count + 1))
+done
 echo "applied $count legacy migrations"
 
 echo "== fresh: bootstrap"
 tr -d '\r' < "$root/supabase/tests/postgres_bootstrap.sql" | sql fresh >/dev/null
 
-for db in fresh legacy; do
-  echo "== $db: migrate (first run)"
-  migrate "$db"
-  echo "== $db: migrate (second run must be a no-op)"
-  migrate "$db" | tee "$work/$db-rerun.log"
-  if grep -q 'applying' "$work/$db-rerun.log"; then echo "second run applied something" >&2; exit 1; fi
-done
+echo "== fresh: migrate (first run)"
+migrate fresh
+echo "== fresh: migrate (second run must be a no-op)"
+migrate fresh | tee "$work/fresh-rerun.log"
+if grep -q 'applying' "$work/fresh-rerun.log"; then echo "second run applied something" >&2; exit 1; fi
+
+echo "== legacy: migrate must refuse an alpha.12-shaped database and leave it alone"
+if migrate legacy > "$work/legacy-refusal.log" 2>&1; then echo "the runner accepted an alpha.12 database" >&2; exit 1; fi
+grep -q 'cannot upgrade' "$work/legacy-refusal.log" || { echo "unexpected refusal message:" >&2; cat "$work/legacy-refusal.log" >&2; exit 1; }
+[[ "$(sql legacy -At -c "SELECT to_regnamespace('edulog_meta') IS NULL")" == t ]] || { echo "the refused run changed the database" >&2; exit 1; }
 
 # normalize_global_teaching_row() stamps an id generated when each database was
 # created, so its literal differs between any two databases.

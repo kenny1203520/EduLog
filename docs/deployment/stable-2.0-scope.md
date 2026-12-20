@@ -57,7 +57,7 @@ These come from the alpha.11 and alpha.12 release notes and from work merged aft
 - Real-provider checks for the sign-in methods actually enabled (row 1), one real AI provider round trip with de-identification on (row 8), and a request made while Presidio is stopped, which must fail without sending any text (row 8).
 - Chrome Web Store: the manifest has no icons and the listing assets (128x128 icon, 1280x800 screenshots) are not prepared; the listing text is still the BETA wording and the manifest version is 0.1.0. See `CHROMEWEBSTORE.md` and `extension-release.md`, phase 2. A developer account, Workload Identity and the store item ID are the maintainer's.
 - Real source-site check of the sync changes made after alpha.13 (makeups, attendance, blank fields).
-- Migrations `2000006`–`2000008` are folded into the baseline before stable, and the schema manifest compare is fixed on the real Supabase image.
+- Migrations `2000006`–`2000008` are folded into the baseline (databases at alpha.12 or older are not upgraded automatically); the schema manifest compare still needs a check on the real Supabase image.
 - Full-stack Storage and Realtime verification in an evaluation deployment. Storage only if it stays in scope.
 - Staging acceptance, which was waived for alpha.11.
 - Tutorials in Firefox, which falls back to a bottom-sheet card.

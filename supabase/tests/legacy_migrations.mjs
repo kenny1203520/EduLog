@@ -1,6 +1,6 @@
 // The extension contract tests replay individual 1000xxx migrations, which
 // were consolidated into the 2000001-2000005 baseline. They read the archived
-// files: 1000189-1000193 from supabase/migrations/legacy/, the rest from
+// files: 1000189 and 1000190 from supabase/migrations/legacy/, the rest from
 // the v2.0.0-alpha.12 tag (fetched once if the checkout does not have it).
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'

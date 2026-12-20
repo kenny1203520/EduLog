@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
-# Backup -> restore -> upgrade, the path a self-hosted install takes when it
-# moves to a new server and a new release at the same time.
+# Backup -> restore -> start, the path a self-hosted install takes when it
+# moves to a new server.
 #
-#   supabase/tests/backup_restore_upgrade.sh [legacy-ref]
+#   supabase/tests/backup_restore_upgrade.sh
 #
-# 1. source:  the <legacy-ref> (default v2.0.0-alpha.12) migration chain plus
+# 1. source:  an empty server, supabase/migrate/migrate.sh, then
 #             supabase/tests/backup_restore_seed.sql
 # 2. backup:  pg_dumpall --roles-only and pg_dump --format=custom of the database
 # 3. target:  a new, empty PostgreSQL server; the roles and the dump are restored
-# 4. upgrade: supabase/migrate/migrate.sh adopts the restored database, applies
-#             what is new and checks the schema manifest; a second run is a no-op
-# Fails unless the seeded rows read back unchanged after the upgrade.
+# 4. start:   supabase/migrate/migrate.sh must find the restored database
+#             tracked and complete (every recorded checksum matches, nothing
+#             applied, schema manifest matches); a second run is a no-op
+# Fails unless the seeded rows read back unchanged. A database at alpha.12 or
+# older is not part of this path: the runner refuses it (schema_equivalence.sh).
+#
+# A release that adds a migration (2000006 and later) must extend step 4 so the
+# new file is applied to the restored database and the seed still reads back.
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 root_mount=$(cd "$root" && (pwd -W 2>/dev/null || pwd))
-legacy_ref=${1:-v2.0.0-alpha.12}
 image=${SCHEMA_CHECK_POSTGRES_IMAGE:-postgres:15}
 work=$(mktemp -d)
 prefix="edulog-backup-check-$$"
@@ -68,11 +72,9 @@ SQL
 start_db source
 start_db target
 
-echo "== source: $legacy_ref chain and seed data"
-mkdir -p "$work/legacy"
-git -C "$root_mount" archive "$legacy_ref" supabase/migrations | tar -x -C "$work/legacy"
+echo "== source: baseline and seed data"
 tr -d '\r' < "$root/supabase/tests/postgres_bootstrap.sql" | sql source >/dev/null
-for file in "$work/legacy/supabase/migrations"/*.sql; do tr -d '\r' < "$file" | sql source >/dev/null; done
+migrate source >/dev/null
 tr -d '\r' < "$root/supabase/tests/backup_restore_seed.sql" | sql source >/dev/null
 read_seed source > "$work/before.txt"
 [[ "$(wc -l < "$work/before.txt")" -ge 12 ]] || { echo "seed data incomplete:" >&2; cat "$work/before.txt" >&2; exit 1; }
@@ -88,16 +90,16 @@ grep -vE '^(CREATE|ALTER) ROLE postgres( |;)' "$work/roles.sql" | sql target >/d
 docker exec -i "$prefix-target" pg_restore -U postgres -d edulog --exit-on-error < "$work/edulog.dump"
 diff -u "$work/before.txt" <(read_seed target) || { echo "restore changed the seed data" >&2; exit 1; }
 
-echo "== upgrade the restored database"
-migrate target | tee "$work/upgrade.log"
-grep -q 'adopt' "$work/upgrade.log" || { echo "the runner did not adopt the restored database" >&2; exit 1; }
-migrate target | tee "$work/rerun.log"
-if grep -q 'applying' "$work/rerun.log"; then echo "second run applied something" >&2; exit 1; fi
+echo "== start the restored database"
+for run in first second; do
+  migrate target | tee "$work/$run.log"
+  if grep -q 'applying' "$work/$run.log"; then echo "$run run applied something to the restored database" >&2; exit 1; fi
+done
 
 read_seed target > "$work/after.txt"
 if diff -u "$work/before.txt" "$work/after.txt"; then
-  echo "OK: $(wc -l < "$work/after.txt") seeded rows unchanged after backup, restore and upgrade"
+  echo "OK: $(wc -l < "$work/after.txt") seeded rows unchanged after backup, restore and start"
 else
-  echo "FAIL: seeded rows changed (- before backup, + after upgrade)" >&2
+  echo "FAIL: seeded rows changed (- before backup, + after start)" >&2
   exit 1
 fi
