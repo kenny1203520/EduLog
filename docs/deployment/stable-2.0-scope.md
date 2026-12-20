@@ -1,8 +1,8 @@
 # EduLog 2.0 stable scope (DRAFT)
 
-> **Status: draft for the maintainer to edit.** Nothing here is agreed yet. Mark each row **In 2.0**, **Defer** or **Drop**, adjust the acceptance criteria, then link the result from the "Remaining intended 2.0 features" row of [`alpha-roadmap.md`](alpha-roadmap.md).
+> **Status: decisions recorded 2026-12-20; features and checks still open.** The maintainer decided rows 8, 9 and 10 and the release cadence (see section 3). The other proposals stand unless changed. The next release is still an alpha (**v2.0.0-alpha.14**); stable 2.0 follows only when every row is done or deferred and the section 4 checks pass.
 >
-> Drafted 2026-12-12 against `develop`, from the router, the API routes, `CHANGELOG.md` (alpha.1 to alpha.12) and the alpha.12 release notes.
+> Drafted 2026-12-12 from the router, the API routes, `CHANGELOG.md` (alpha.1 to alpha.12) and the alpha.12 release notes; updated 2026-12-20 against `develop` after alpha.13.
 
 "Automated" in the criteria means a check that already runs in CI. Everything else is a manual check in an evaluation deployment, as the [stable promotion criteria](alpha-roadmap.md#stable-promotion-criteria) require.
 
@@ -17,12 +17,12 @@
 | 5 | Courses, classrooms and schedule | Courses with progress, classrooms, sessions and generated occurrences, holidays, attendance | Automated: occurrence generation tests. Manual: create a classroom with a weekly session, mark a holiday, take attendance | In 2.0 |
 | 6 | Enrollment | Enrolment, trial lessons, transfers (including single-lesson transfers and report conflicts), makeup students | Automated: enrollment and transfer router tests. Manual: enrol, transfer one lesson, resolve a report conflict | In 2.0 |
 | 7 | Lesson reports | Rich-text report editor, real-time collaboration with recovery, version history, report templates, copy templates, incomplete-reports list, unscheduled reports | Automated: report router and collaboration tests, offline-protection specs. Manual: two teachers edit one report at once; drop the network mid-edit and recover without losing text | In 2.0 |
-| 8 | AI report assist | Draft and rewrite help with site and personal providers, quotas, usage log, prompt versions, de-identification rules (Presidio, zh and en) | Automated: AI and de-identification router tests; Presidio image smoke. Manual: one real provider round trip with de-identification on | **Decide:** in 2.0, or ship disabled by default |
-| 9 | Browser extension | Pairing with a confirmation code, source-site sync with diff review, filling reports back into the source site, side panel | Automated: extension acceptance suite in Chrome and Edge. Manual: one real source-site read and write | In 2.0 (see 3.2 for store listing) |
-| 10 | External OIDC applications | EduLog as an OAuth provider for opted-in apps: consent screen, grant revocation, data access limits | Automated: OAuth service tests. Manual: approve, use and revoke one client | **Decide:** opt-in feature in 2.0, or defer |
+| 8 | AI report assist | Draft and rewrite help with site and personal providers, quotas, usage log, prompt versions, de-identification rules (Presidio, zh and en) | Automated: AI and de-identification router tests; Presidio image smoke. Manual: one real provider round trip with de-identification on, and one with Presidio stopped (the request must fail without sending text) | **In 2.0, enabled by default** (decided 2026-12-20). Before stable: a site with no provider configured must guide the administrator instead of showing a broken button, and de-identification must fail closed |
+| 9 | Browser extension | Pairing with a confirmation code, source-site sync with diff review, filling reports back into the source site, side panel. Since alpha.13: roster and attendance sync, automatic makeups, blank-field fill, per-class sync time | Automated: extension unit tests (520) and the acceptance suite in Chrome and Edge. Manual: one real source-site read and write **again**, because the sync changed a lot after alpha.13 and has only been checked with de-identified fixtures | In 2.0, **including a Chrome Web Store listing** (decided 2026-12-20; see section 4) |
+| 10 | External OIDC applications | EduLog as an OAuth provider for opted-in apps: consent screen, grant revocation, data access limits | Automated: OAuth service tests. Manual: approve, use and revoke one client | **Opt-in feature in 2.0** (decided 2026-12-20): off by default; an administrator turns it on. When off, the consent screen and admin UI are hidden and the authorization endpoints refuse |
 | 11 | Guided tutorials | 12 lessons with a practice sandbox and saved progress | Automated: tutorial specs and the gate's tutorial-in-dialog checks. Manual: progress carries across two devices | In 2.0 |
 | 12 | Public site and legal | Landing page, privacy, terms and accessibility pages, cookie consent, SEO metadata, sitemap and robots | Automated: frontend site smoke on the production image. Manual: legal texts reviewed by the operator before going live | In 2.0 |
-| 13 | Accessibility, dark mode, languages | Native dialogs, keyboard and focus handling, automatic dark theme, zh-TW and en, user time zone | Automated: accessibility gate on every route in light and dark (baseline 0), unit tests. Manual: one pass with a real screen reader (NVDA or VoiceOver) | In 2.0 |
+| 13 | Accessibility, themes, languages | Native dialogs, keyboard and focus handling, a light, dark or auto theme switch (stored with the display preferences) and dark colours on every screen, one status badge component, zh-TW and en, user time zone | Automated: accessibility gate on every route in light and dark (baseline 0) plus the check for large light surfaces in dark, the raw-palette guard test (no raw colour classes), unit tests. Manual: one pass with a real screen reader (NVDA or VoiceOver) | In 2.0 |
 | 14 | Installable app and offline notice | PWA install, update prompt, offline notice | Manual: install, go offline, come back, accept an update | In 2.0 |
 | 15 | Database upgrades | Baseline migrations applied by `db-migrate` at start-up, schema checked against the manifest | Automated: fresh-vs-upgraded schema comparison from alpha.12; backup, restore and upgrade with seeded data | In 2.0 |
 
@@ -34,7 +34,10 @@
 | Extension: import every visible class, confirm a submit | No source-site evidence to build them on safely (capability probe, 2026-12-11) | Defer past 2.0 |
 | TypeScript 7 (Dependabot #57) | `vue-tsc` supports only TypeScript 6 | Defer until `vue-tsc` supports it |
 
-## 3. Questions for the maintainer
+## 3. Decisions and questions for the maintainer
+
+Decided on 2026-12-20: question 1 (AI on by default), question 2 (OIDC apps as an opt-in feature), question 5 (the store listing is part of 2.0) and the cadence (next release is alpha.14, not a release candidate). Still open: questions 3 and 4. The proposals in section 2 stand unless the maintainer changes them.
+
 
 1. **AI report assist (row 8):** enabled for everyone in 2.0, or off by default until an operator configures a provider?
 2. **External OIDC applications (row 10):** keep as an opt-in 2.0 feature, or defer?
@@ -47,12 +50,17 @@
 These come from the alpha.11 and alpha.12 release notes and are not yet done:
 
 - Real-provider checks for the sign-in methods actually enabled (row 1), and one real AI provider round trip (row 8).
+- Chrome Web Store: the manifest has no icons and the listing assets (128x128 icon, 1280x800 screenshots) are not prepared; the listing text is still the BETA wording and the manifest version is 0.1.0. See `CHROMEWEBSTORE.md` and `extension-release.md`, phase 2. A developer account, Workload Identity and the store item ID are the maintainer's.
+- Real source-site check of the sync changes made after alpha.13 (makeups, attendance, blank fields).
+- Migrations `2000006`–`2000008` are folded into the baseline before stable, and the schema manifest compare is fixed on the real Supabase image.
 - Full-stack Storage and Realtime verification in an evaluation deployment. Storage only if it stays in scope.
 - Staging acceptance, which was waived for alpha.11.
 - Tutorials in Firefox, which falls back to a bottom-sheet card.
 - Extension: real source-site read and write, the Edge layout, and resuming on another device.
 
 Closed since alpha.12, for reference:
+- Light, dark and auto theme switch, dark colours on every screen, one status badge component, and guards against raw colour classes (#177–#183, #187, #190).
+- Dependabot alerts at 0 (#168, #176, #178); the extension's colour theme (#187).
 - Nginx start-up files are now checked in the production container (`scripts/frontend-site-smoke.sh`).
 - The dark-mode flash on first load is fixed (#162).
 - A new student's source enrollment no longer needs a second sync (b293ef9d).
