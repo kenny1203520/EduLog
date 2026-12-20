@@ -38,7 +38,7 @@ const toc = computed(() => props.sections.map(id => ({ id, label: t(`legal.${pro
 </script>
 
 <template>
-    <div data-theme="auto" class="min-h-dvh bg-surface font-sans text-ink">
+    <div class="min-h-dvh bg-surface font-sans text-ink">
         <a href="#main-title" class="skip-link visually-hidden">{{ $t('site.skip_to_content') }}</a>
         <SiteHeader />
 

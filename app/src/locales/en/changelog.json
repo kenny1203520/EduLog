@@ -1,6 +1,25 @@
 {
     "entries": [
         {
+            "version": "2.0.0-alpha.13",
+            "date": "2026-12-12",
+            "changes": {
+                "added": [
+                    "Sync class roster and attendance from the source site by default, with each automatic decision shown for review.",
+                    "Follow the system light or dark setting everywhere, with no light flash on load.",
+                    "Add a notification area that screen readers announce and that stays visible inside dialogs."
+                ],
+                "fixed": [
+                    "Make dialogs, side panels and the phone menu keep keyboard focus inside and return it afterwards.",
+                    "Raise text contrast, show field borders and focus rings, and show times in your time zone.",
+                    "Create a new student's source enrollment in the same sync, and fix sign-in provider and MFA errors."
+                ],
+                "deployment": [
+                    "Back up first. Database migrations now apply automatically when EduLog starts and upgrade an alpha.12 database. Reload the extension afterwards."
+                ]
+            }
+        },
+        {
             "version": "2.0.0-alpha.12",
             "date": "2026-12-10",
             "changes": {

@@ -19,20 +19,20 @@ const percentage = computed(() => {
 const isFull = computed(() => props.capacity > 0 && props.current >= props.capacity)
 
 const statusColor = computed(() => {
-    if (isFull.value) return 'bg-rose-500'
-    if (percentage.value > 80) return 'bg-amber-500'
+    if (isFull.value) return 'bg-danger-ink'
+    if (percentage.value > 80) return 'bg-warning-ink'
     return 'bg-brand-500'
 })
 
 const statusBg = computed(() => {
-    if (isFull.value) return 'bg-rose-50'
-    if (percentage.value > 80) return 'bg-amber-50'
+    if (isFull.value) return 'bg-danger-soft'
+    if (percentage.value > 80) return 'bg-warning-soft'
     return 'bg-brand-soft'
 })
 
 const statusText = computed(() => {
-    if (isFull.value) return 'text-rose-700'
-    if (percentage.value > 80) return 'text-amber-700'
+    if (isFull.value) return 'text-danger-ink'
+    if (percentage.value > 80) return 'text-warning-ink'
     return 'text-brand-ink'
 })
 
@@ -105,7 +105,7 @@ watch(() => props.isLoading, (loading) => {
                 :style="{ width: `${progressWidth}%` }"
             >
                 <!-- Glossy effect -->
-                <div class="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-b from-surface-raised/20 to-transparent"></div>
             </div>
         </div>
 

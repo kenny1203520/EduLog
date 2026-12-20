@@ -3,6 +3,28 @@
   const kit = globalThis.edulogSitePageKit
   if (!kit) return
   const { model, words, site, tx, text, classLink, region, facts, grid, normalized, reportDate, scrollTable, filterTable, UNFILLED_COLUMNS, OVERDUE, PHONE, SVG, LUCIDE, lucide } = kit
+  const collapse = value => String(value || '').replace(/\s+/g, ' ').trim()
+  const isStudentLink = a => { try { return /^\/dt_admissions\/\d+/.test(new URL(a.getAttribute('href') || '', 'https://corp.orangeapple.co').pathname) } catch { return false } }
+  // The native 學生 cell stacks the student link, the course line, an optional phone and the
+  // teacher's note (.admission-comment-box). Each piece is read on its own so a long note can
+  // never be folded into the name or the course.
+  function readStudentCell(cell) {
+    const link = [...cell.querySelectorAll('a[href]')].find(isStudentLink)
+    const telLink = cell.querySelector('a[href^="tel:"]')
+    const remark = collapse([...cell.querySelectorAll('.admission-comment-box')].map(node => node.textContent).join(' '))
+    const copy = cell.cloneNode(true)
+    copy.querySelectorAll('button,input,select,textarea,svg,i,script,style,.admission-comment-box,.tooltip,.popover,[role="tooltip"],[data-bs-toggle="tooltip"],[data-edulog-owned]').forEach(node => node.remove())
+    copy.querySelectorAll('a[href]').forEach(a => { if (!isStudentLink(a)) a.remove() })
+    copy.querySelectorAll('br').forEach(node => node.replaceWith(cell.ownerDocument.createTextNode('\n')))
+    copy.querySelectorAll('div,p,li,small').forEach(node => { node.prepend('\n'); node.append('\n') })
+    const phone = telLink ? (telLink.getAttribute('href') || '').replace(/^tel:/, '') : PHONE.exec(text(cell))?.[0] || null
+    const segments = copy.textContent.split('\n').map(collapse).filter(Boolean)
+    const name = collapse(link?.textContent) || segments[0] || ''
+    const rest = segments.filter(segment => segment !== name && !(phone && segment.replace(/\D/g, '') === phone.replace(/\D/g, '')))
+    const course = collapse(cell.querySelector('small')?.textContent) || rest[0] || ''
+    const extra = rest.filter(segment => segment !== course).join(' ')
+    return { name, course, phone, remark: remark || extra }
+  }
   function readUnfilledRows(table) {
     const header = [...table.rows].find(row => [...row.cells].some(cell => /學生/.test(text(cell))))
     const labels = [...(header?.cells || [])].map(cell => text(cell))
@@ -10,14 +32,10 @@
     const at = { student: column(/^學生$/, 0), slot: column(/學習紀錄節次/, 1), current: column(/目前節次/, 2), record: column(/課堂紀錄/, 3) }
     return [...table.rows].filter(row => row !== header && !row.querySelector('th') && row.cells.length > at.record).map(row => {
       const studentCell = row.cells[at.student], recordCell = row.cells[at.record]
-      const link = [...studentCell.querySelectorAll('a[href]')].find(a => /^\/dt_admissions\/\d+/.test(a.getAttribute('href') || ''))
-      const course = text(studentCell.querySelector('small'))
-      const telLink = studentCell.querySelector('a[href^="tel:"]')
-      const phone = telLink ? (telLink.getAttribute('href') || '').replace(/^tel:/, '') : PHONE.exec(text(studentCell))?.[0] || null
-      const name = text(link) || text(studentCell).replace(course, '').replace(phone || '', '').trim()
+      const { name, course, phone, remark } = readStudentCell(studentCell)
       const slot = text(row.cells[at.slot]), current = text(row.cells[at.current])
       return {
-        row, name, course, phone, slot, current,
+        row, name, course, phone, remark, slot, current,
         mismatch: Boolean(slot && current && slot.replace(/\s+/g, '') !== current.replace(/\s+/g, '')),
         overdue: OVERDUE.test(text(row)),
         action: recordCell.querySelector('a[href],button') || null,
@@ -43,7 +61,16 @@
       const main = element('div'); main.className = 'edulog-unfilled-main'
       const title = element('strong'); title.append(element('span', item.name || tx('未命名學生')))
       if (item.mismatch) title.append(tag('notice', '節次不一致', 'alert', tx('學習紀錄節次：{slot}；目前節次：{current}', { slot: item.slot, current: item.current })))
-      main.append(title, element('span', [item.course, item.slot && tx('學習紀錄 {slot}', { slot: item.slot }), item.mismatch && tx('目前 {current}', { current: item.current })].filter(Boolean).join(' · ')))
+      main.append(title)
+      if (item.course) { const course = element('span', item.course); course.className = 'edulog-unfilled-course'; main.append(course) }
+      const meta = [item.slot && tx('學習紀錄 {slot}', { slot: item.slot }), item.mismatch && tx('目前 {current}', { current: item.current })].filter(Boolean).join(' · ')
+      if (meta) main.append(element('span', meta))
+      if (item.remark) {
+        const note = element('p'); note.className = 'edulog-unfilled-note'; note.title = item.remark
+        const label = element('span', tx('備註')); label.className = 'edulog-unfilled-note-label'
+        note.append(label, element('span', item.remark))
+        main.append(note)
+      }
       const facts = element('div'); facts.className = 'edulog-unfilled-facts'
       facts.append(item.overdue ? tag('danger', '請儘速填寫', 'clock') : tag('warn', '待補填'))
       if (item.phone) {

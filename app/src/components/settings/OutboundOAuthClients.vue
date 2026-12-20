@@ -178,7 +178,7 @@ async function remove() {
                 </div>
             </form>
             <div v-else class="space-y-4">
-                <p role="status" class="rounded-2xl bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900">{{ t('oauthServer.copy_secret') }}</p>
+                <p role="status" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm font-bold text-warning-ink">{{ t('oauthServer.copy_secret') }}</p>
                 <div v-for="kind in (['client_id', 'client_secret'] as const)" :key="kind">
                     <p :class="ui.label">{{ kind === 'client_id' ? 'Client ID' : 'Client Secret' }}</p>
                     <div class="mt-1 flex flex-wrap items-center gap-2">

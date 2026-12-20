@@ -74,7 +74,7 @@ async function refreshData() {
                 <span class="text-line-strong">•</span>
                 <span class="min-w-0 break-all font-mono tracking-tight text-ink-muted">{{ studentStore.currentStudent.id }}</span>
             </div>
-            <hr class="mt-12 border-gray-900 border-[0.5px]">
+            <hr class="mt-12 border-ink border-[0.5px]">
         </div>
 
         <main class="mx-auto min-w-0 max-w-7xl overflow-x-clip px-4 py-10 sm:px-6 lg:px-8">
@@ -117,7 +117,7 @@ async function refreshData() {
                                 :credentials="studentStore.currentStudent.credentials || []"
                                 :can-update="studentStore.currentStudent.capabilities.credentials.update" />
                             <section v-if="hiddenSections.length" data-testid="student-restricted-sections"
-                                class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+                                class="rounded-2xl border border-warning-ink/30 bg-warning-soft p-5 text-sm text-warning-ink">
                                 <h2 class="font-bold">{{ $t('student.restricted.title') }}</h2>
                                 <p class="mt-1">{{ $t('student.restricted.description', { sections: hiddenSections.join($t('student.restricted.separator')) }) }}</p>
                                 <dl v-if="!studentStore.currentStudent.capabilities.schools.read && studentStore.currentStudent.currentSchoolSummary" class="mt-4 space-y-1">
@@ -139,7 +139,7 @@ async function refreshData() {
                     <h3 class="text-xl font-bold text-ink mb-2">{{ $t('student.not_found') }}</h3>
                     <p class="text-ink-muted mb-8">{{ $t('student.not_found_subtitle') }}</p>
                     <router-link to="/dashboard"
-                        class="px-8 py-3 bg-gray-900 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-gray-800 transition-all active:scale-95 shadow-xl shadow-gray-200">
+                        class="px-8 py-3 bg-neutral-fill text-white rounded-2xl font-black uppercase tracking-widest hover:bg-neutral-fill-hover transition-all active:scale-95 shadow-xl">
                         {{ $t('common.back_to_dashboard') }}
                     </router-link>
                 </div>

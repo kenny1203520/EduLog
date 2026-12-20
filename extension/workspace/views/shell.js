@@ -70,6 +70,7 @@ function readStep() {
     h('section', { class: 'panel', 'aria-labelledby': 'read-title' },
       h('div', { class: 'panel-head' }, T('h2', 'ws.pickTitle', { id: 'read-title' }), T('p', 'ws.pickHelp', { id: 'read-help' })),
       h('ul', { id: 'class-list', class: 'rows', role: 'radiogroup', 'aria-labelledby': 'read-title' }),
+      say(h('p', { id: 'class-sync-note', class: 'caption sync-note', role: 'status', hidden: true }), 'ws.classSyncUnavailable'),
       advanced),
     h('div', { class: 'actionbar' },
       h('span', { class: 'status', id: 'read-summary' }),

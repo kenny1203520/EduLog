@@ -62,6 +62,8 @@ The extension handles user data. Do not declare “no user data”.
 
 No advertising/analytics SDK, sale, unrelated use, creditworthiness/lending use or Chrome storage sync. Do not claim all content stays on-device. Local drafts follow existing cleanup rules; confirmed server reports remain durable.
 
+The colour theme of EduLog's own pages (`edulogTheme`: auto, light or dark) is kept in extension local storage, mirrored to the extension's own localStorage for first paint, and passed to the framed EduLog web app only as the `panel_theme` URL parameter, which the app applies without storing. It is not personal data and is never sent to a server.
+
 The supported source site's localStorage also holds a cache of theme on/off and per-page original-view preferences for immediate rendering. It contains no credential, installation UUID or teaching content; the source site can read or change this UI cache.
 
 Review the exact current Dashboard disclosure categories before submission. Health/financial/personal communication data are not extension features; free-text reports may contain sensitive information and require the operator's policy.

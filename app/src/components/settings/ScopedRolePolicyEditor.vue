@@ -89,10 +89,10 @@ function update(roleId: string, effect: PolicySelection) {
             :class="compact ? 'p-3 md:grid-cols-[minmax(8rem,1fr)_auto]' : 'p-4 lg:grid-cols-[minmax(10rem,1fr)_auto_minmax(12rem,1fr)] lg:items-center'">
             <div class="min-w-0">
                 <p class="truncate font-black text-ink" :title="roleDisplayName(role, t)">{{ roleDisplayName(role, t) }}</p>
-                <p v-if="role.is_protected" class="mt-1 text-xs font-bold text-amber-700">{{ $t('rbac.protected_read_only') }}</p>
+                <p v-if="role.is_protected" class="mt-1 text-xs font-bold text-warning-ink">{{ $t('rbac.protected_read_only') }}</p>
                 <p class="mt-1 text-xs font-bold text-ink-muted">
                     {{ $t(`${labelNamespace}.effective`) }}:
-                    <span :class="effectiveFor(role.id).effect === 'deny' ? 'text-red-600' : effectiveFor(role.id).effect === 'allow' ? 'text-brand-ink' : 'text-ink-muted'">
+                    <span :class="effectiveFor(role.id).effect === 'deny' ? 'text-danger-ink' : effectiveFor(role.id).effect === 'allow' ? 'text-brand-ink' : 'text-ink-muted'">
                         {{ resultLabel(role.id) }}
                     </span>
                     · {{ sourceLabel(role.id) }}
@@ -103,7 +103,7 @@ function update(roleId: string, effect: PolicySelection) {
                 <button v-for="effect in choices" :key="effect" type="button"
                     class="min-w-0 flex-1 rounded-lg px-2.5 py-2 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
                     :class="modelValue[role.id] === effect
-                        ? effect === 'allow' ? 'bg-brand-700 text-white' : effect === 'deny' ? 'bg-red-600 text-white' : 'bg-gray-700 text-white'
+                        ? effect === 'allow' ? 'bg-brand-700 text-white' : effect === 'deny' ? 'bg-danger-fill text-white' : 'bg-neutral-fill text-white'
                         : 'text-ink-muted hover:bg-surface-muted'"
                     :aria-pressed="modelValue[role.id] === effect" :disabled="disabled || role.is_protected"
                     @click="update(role.id, effect)">

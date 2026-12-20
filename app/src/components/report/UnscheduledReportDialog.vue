@@ -158,7 +158,7 @@ const labelClass = 'block text-sm font-bold text-ink-muted'
                 <input v-model="form.external_link" type="url" inputmode="url" maxlength="2048" :class="inputClass">
             </label>
             <a v-if="sourceHref" :href="sourceHref" target="_blank" rel="noopener noreferrer"
-                class="inline-flex min-h-11 items-center rounded-xl border border-blue-100 bg-blue-50 px-4 text-sm font-bold text-blue-700 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+                class="inline-flex min-h-11 items-center rounded-xl border border-info-ink/30 bg-info-soft px-4 text-sm font-bold text-info-ink hover:bg-info-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-ink">
                 {{ t('report.unscheduled.view_source') }}
             </a>
         </form>
@@ -201,7 +201,7 @@ const labelClass = 'block text-sm font-bold text-ink-muted'
                     <p class="mt-2 text-xs text-ink-muted">{{ t('report.unscheduled.conflicts_hint') }}</p>
                 </fieldset>
                 <button v-if="reports.occurrence.value" type="button" :disabled="reports.binding.value" data-testid="unscheduled-assign"
-                    class="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-gray-900 px-4 text-sm font-bold text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                    class="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-neutral-fill px-4 text-sm font-bold text-white hover:bg-neutral-fill-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                     @click="assign(Boolean(reports.preview.value))">
                     {{ reports.preview.value ? t('report.unscheduled.confirm_assign') : t('report.unscheduled.check_differences') }}
                 </button>

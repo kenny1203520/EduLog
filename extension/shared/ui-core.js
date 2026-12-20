@@ -10,6 +10,11 @@
     'ui.closePanel': ['關閉 EduLog 整合面板', 'Close EduLog tools'],
     'ui.themeOn': ['套用清晰主題', 'Use light theme'],
     'ui.themeOff': ['使用原站主題', 'Original theme'],
+    // EduLog's own pages (shared/theme.js); ui.themeOn/Off above are the teaching-site enhancement.
+    'ui.colorTheme': ['色彩主題', 'Colour theme'],
+    'ui.colorTheme.auto': ['跟隨系統', 'Match system'],
+    'ui.colorTheme.light': ['亮色', 'Light'],
+    'ui.colorTheme.dark': ['暗色', 'Dark'],
     'ui.work': ['繼續工作／工作紀錄', 'Resume / work log'],
     'ui.sourceTeaching': ['原站教學 · 工作台同步', 'Teach here · sync in workspace'],
     'flow.import': ['同步教學資料', 'Sync data'],

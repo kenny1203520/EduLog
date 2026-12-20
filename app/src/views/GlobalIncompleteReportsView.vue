@@ -7,7 +7,7 @@
             class="z-20 bg-surface-raised/80 backdrop-blur-md border-b border-line shadow-sm px-4 sm:px-6 lg:px-8">
             <template #icon>
                 <div
-                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 shadow-inner">
+                    class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-warning-soft flex items-center justify-center text-warning-ink shadow-inner">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -21,7 +21,7 @@
                     <!-- Stats Badge -->
                     <div
                         class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-surface rounded-xl border border-line shadow-inner">
-                        <div class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
+                        <div class="w-2 h-2 rounded-full bg-warning-ink animate-pulse"></div>
                         <span class="text-xs font-black text-ink-muted uppercase tracking-widest">
                             {{ totalReports }} {{ t('common.items') }}</span>
                     </div>
@@ -43,7 +43,7 @@
                     <!-- Refresh Buttons -->
                     <div class="flex items-center bg-surface p-1 rounded-xl border border-line shrink-0 shadow-sm">
                         <button @click="requestRefresh"
-                            class="p-1.5 sm:p-2 rounded-lg hover:bg-surface-raised hover:text-amber-600 hover:shadow-sm transition-all text-ink-muted active:scale-95"
+                            class="p-1.5 sm:p-2 rounded-lg hover:bg-surface-raised hover:text-warning-ink hover:shadow-sm transition-all text-ink-muted active:scale-95"
                             :class="{ 'animate-spin opacity-50 pointer-events-none': isRefreshing }"
                             :disabled="isRefreshing" :title="t('report.refresh_all')">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -154,9 +154,9 @@
                     <div v-for="report in filteredReports" :key="report.id" @click="selectReport(report)"
                         @keydown.enter="selectReport(report)" @keydown.space="selectReport(report)" role="button"
                         :tabindex="0"
-                        class="group p-4 rounded-2xl border bg-surface-raised cursor-pointer transition-all duration-300 shadow-sm flex flex-col active:scale-[0.98] hover:shadow-xl hover:shadow-brand-500/5 hover:-translate-y-0.5"
+                        class="group p-4 rounded-2xl border bg-surface-raised cursor-pointer transition-all duration-300 shadow-sm flex flex-col active:scale-[0.98] hover:shadow-xl hover:-translate-y-0.5"
                         :class="selectedReport?.id === report.id
-                            ? 'border-brand-500 ring-4 ring-brand-500/5 shadow-lg shadow-brand-500/10 relative z-10 translate-x-1'
+                            ? 'border-brand-500 ring-4 ring-brand-500/5 shadow-lg relative z-10 translate-x-1'
                             : 'border-line hover:border-brand-200'">
 
                         <div class="flex items-start justify-between gap-4 mb-3">
@@ -243,7 +243,7 @@
                 <div v-if="selectedReport" class="flex-1 flex flex-col max-w-7xl mx-auto w-full h-full min-h-0">
                     <!-- Context Banner -->
                     <div
-                        class="bg-surface-raised p-3 sm:p-3 lg:p-3 rounded-[2.5rem] shadow-xl shadow-gray-200/40 border border-line/50 mb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shrink-0 overflow-hidden relative group">
+                        class="bg-surface-raised p-3 sm:p-3 lg:p-3 rounded-[2.5rem] shadow-xl border border-line/50 mb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shrink-0 overflow-hidden relative group">
 
                         <!-- Background Decoration -->
                         <div
@@ -266,7 +266,7 @@
 
                                 <!-- Date Card -->
                                 <div
-                                    class="text-center bg-surface-raised p-3 rounded-[1.5rem] border border-line min-w-[80px] sm:min-w-[100px] shadow-xl shadow-brand-500/5">
+                                    class="text-center bg-surface-raised p-3 rounded-[1.5rem] border border-line min-w-[80px] sm:min-w-[100px] shadow-xl">
                                     <div
                                         class="text-[11px] font-black text-ink-muted uppercase tracking-widest leading-none mb-1">
                                         {{ formatWeekday(selectedReport.date) }}
@@ -325,7 +325,7 @@
 
                     <!-- Scrollable Editor Area -->
                     <div
-                        class="flex-1 overflow-y-auto rounded-[3rem] bg-surface-raised shadow-2xl shadow-gray-200/50 border border-line/50 relative min-h-0 custom-scrollbar">
+                        class="flex-1 overflow-y-auto rounded-[3rem] bg-surface-raised shadow-2xl border border-line/50 relative min-h-0 custom-scrollbar">
                         <ReportEditor :key="selectedReport.id + '-' + editorRefreshKey" :report-id="selectedReport.id"
                             :enrollment-id="selectedReport.enrollmentId" :class-occurrence-id="selectedReport.occurrenceId"
                             :initial-content="selectedReport.content"
@@ -380,7 +380,7 @@
                 <div v-else
                     class="flex-1 flex flex-col items-center justify-center text-ink-muted bg-gradient-to-b from-surface to-surface-raised p-8">
                     <div
-                        class="w-32 h-32 bg-surface-raised rounded-[3rem] shadow-2xl shadow-gray-200/50 flex items-center justify-center mb-8 border border-line relative group">
+                        class="w-32 h-32 bg-surface-raised rounded-[3rem] shadow-2xl flex items-center justify-center mb-8 border border-line relative group">
                         <div
                             class="absolute inset-0 bg-brand-soft rounded-[3rem] scale-0 group-hover:scale-100 transition-transform duration-500">
                         </div>
@@ -671,7 +671,7 @@ onMounted(async () => {
 <style scoped>
 .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgba(0, 0, 0, 0.1) transparent;
+    scrollbar-color: color-mix(in srgb, var(--color-ink) 15%, transparent) transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -683,11 +683,11 @@ onMounted(async () => {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.1);
+    background: color-mix(in srgb, var(--color-ink) 15%, transparent);
     border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.2);
+    background: color-mix(in srgb, var(--color-ink) 30%, transparent);
 }
 </style>

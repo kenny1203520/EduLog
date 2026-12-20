@@ -86,7 +86,7 @@ export function workspaceErrorMessage(error) {
   if (error.code === 'VALIDATION_FAILED') {
     const details = Object.values(error.fields || {}).flat()
     if (details.includes('Duplicate source IDs')) return '匯入資料含有重複來源 ID。請重新產生差異；目前輸入與對應仍保留。'
-    return '送出的資料未通過驗證。請核對目前資料後重試；詳細原因可在診斷中查看。'
+    return '送出的資料未通過驗證。請核對目前資料後重試；展開「診斷」可查看未通過的欄位與請求編號。'
   }
   return error.message || '無法完成操作。'
 }

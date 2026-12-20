@@ -10,7 +10,7 @@ import { teacherAssignmentCreateSchema } from '../routes/rest/teacherAssignmentR
 import { conflictBody, transferBody, repairBody, cancelBody } from '../routes/rest/transferRouter.js'
 import { permissionForResource } from '../auth/authorization.js'
 import { installationBody, pairStartBody, pairClaimBody, pairApproveBody, connectionNameBody } from '../routes/extension/extensionIntegrationRouter.js'
-import { importBatch, importJob, pendingPush, sourceMapping, jobStatus, catalogQuery, catalogResolve, memoryConfirmation, fieldMappingResolve, fieldMappingConfirm } from '../routes/extension/extensionWorkspaceRouter.js'
+import { importBatch, importJob, pendingPush, sourceMapping, jobStatus, catalogQuery, catalogResolve, memoryConfirmation, fieldMappingResolve, fieldMappingConfirm, classSyncStatusQuery } from '../routes/extension/extensionWorkspaceRouter.js'
 
 const errorResponses = {
   '400': { $ref: '#/components/responses/BadRequest' },
@@ -158,6 +158,7 @@ export function buildOpenApi() {
   paths['/api/extension/v1/imports/{id}'] = { patch: { operationId: 'extensionImportStatus', security: workspaceSecurity, parameters: [extensionId], requestBody: extensionBody(jobStatus), responses: extensionResponse } }
   for (const action of ['preview', 'apply']) paths[`/api/extension/v1/imports/{id}/${action}`] = { post: { operationId: `extensionImport${action === 'preview' ? 'Preview' : 'Apply'}`, security: workspaceSecurity, parameters: [extensionId], requestBody: extensionBody(importBatch), description: 'At most 50 rows. Default keep-target conflicts; overwrite lists require explicit user selection. Apply requires the exact previewed payload and current target versions. Batch identity is idempotent. No source payload is stored.', responses: extensionResponse } }
   paths['/api/extension/v1/work'] = { get: { operationId: 'extensionWorkspaceHistory', security: workspaceSecurity, description: 'Current-user job and pending push metadata; browser resume payload is held separately in trusted IndexedDB.', responses: extensionResponse } }
+  paths['/api/extension/v1/class-sync-status'] = { post: { operationId: 'extensionClassSyncStatus', security: workspaceSecurity, requestBody: extensionBody(classSyncStatusQuery), description: 'Last completed import time per source class (up to 100 ids), for classrooms the credential user can read, including imports run by other users. Returns only the time and whether the caller ran it.', responses: extensionResponse } }
   paths['/api/extension/v1/report-pushes'] = { post: { operationId: 'extensionPendingPush', security: workspaceSecurity, requestBody: extensionBody(pendingPush), description: 'Idempotent pending_confirmation audit only. Does not update external_link/pushed_at or submit a source form. No confirmation endpoint exists until verified adapter success evidence is supported.', responses: extensionResponse } }
   for (const path of ['/api/extension/pair-requests/{id}/approval', '/api/extension/pair-requests/{id}/approve', '/api/extension/tokens', '/api/extension/tokens/{id}']) {
     for (const operation of Object.values(paths[path] as Record<string, Record<string, unknown>>)) operation['x-self-service'] = true

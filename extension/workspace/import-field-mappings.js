@@ -8,7 +8,7 @@ export function fieldChoicesForCourse(record, courseId) {
   return choices?.courseId === courseId && choices.fields && typeof choices.fields === 'object' ? choices.fields : {}
 }
 export function mappedReport(record, courseId, lessons = []) {
-  const m = globalThis.edulogFieldMappings, data = { ...record.data }, needs = []
+  const m = globalThis.edulogFieldMappings, data = { ...record.data }, needs = [], blocked = new Set()
   const rules = (record.fieldRules || []).filter(rule => rule.field_key === 'lesson_id' ? rule.course_id === courseId : !rule.course_id)
   const choices = fieldChoicesForCourse(record, courseId)
   let start, end
@@ -33,7 +33,7 @@ export function mappedReport(record, courseId, lessons = []) {
     }
     if (value === undefined) {
       // A disabled dependent field is not currently applicable, rather than missing.
-      if (!field.disabled) needs.push(`「${field.label}」的原站值「${field.options.find(o => o.value === field.value)?.label || field.value}」尚未確認映射`)
+      if (!field.disabled) { needs.push(`「${field.label}」的原站值「${field.options.find(o => o.value === field.value)?.label || field.value}」尚未確認映射`); blocked.add(field.key) }
       continue
     }
     if (field.key === 'progress_start') start = value
@@ -41,14 +41,27 @@ export function mappedReport(record, courseId, lessons = []) {
     else data[field.key] = value
   }
   if (start || end) {
-    if (!start || !end || start > end) needs.push('請確認有效的章節起點與終點')
+    if (!start || !end || start > end) { needs.push('請確認有效的章節起點與終點'); blocked.add('progress_letter') }
     else data.progress_letter = start === end ? start : `${start}-${end}`
   }
   if(record.historyLessonCourse===courseId&&lessons.some(l=>l.id===record.historyLessonId&&l.course_id===courseId))data.lesson_id=record.historyLessonId
     if (!data.lesson_id && record.sourceLessonLabel && !(record.sourceFields||[]).some(f=>f.key==='lesson_id'&&f.type==='stage')) {
-    needs.push('教材尚未確認對應；請選擇已核對的 EduLog 教材')
+    needs.push('教材尚未確認對應；請選擇已核對的 EduLog 教材'); blocked.add('lesson_id')
   }
-  return { data, needs }
+  return { data, needs, blockedFields: heldFields(blocked) }
+}
+
+// The EduLog fields a source field that cannot be mapped holds back. Completion and the
+// section progress belong to the lesson entry, so an unmapped lesson holds them too.
+export function heldFields(keys) {
+  const held = new Set()
+  for (const key of keys) {
+    if (key === 'progress_start' || key === 'progress_end') held.add('progress_letter')
+    else if (key === 'learning_status') held.add('class_notes')
+    else held.add(key)
+    if (key === 'lesson_id') { held.add('is_completed'); held.add('progress_letter') }
+  }
+  return [...held]
 }
 
 export function attachImportFields(parent, record, hooks) {
@@ -111,7 +124,8 @@ export function attachImportFields(parent, record, hooks) {
           const message = make('p', field.disabled ? '原站連動停用，目前不適用；不匯入此欄位。' : '選擇只適用於本份報告；確認記憶後才會跨裝置沿用。')
           row.append(label, message); controls.append(row)
           select.addEventListener('change', () => { if (!current()) return; const target=live();if (select.value === '') delete target.fieldChoices.fields[field.key]; else target.fieldChoices.fields[field.key] = { value: JSON.parse(select.value), sourceValue: field.value, signature: globalThis.edulogFieldMappings.signature(field) }; hooks.changed() })
-          globalThis.edulogFieldMappingUI.attach(row, field, value === undefined ? {} : { [field.key]: value }, live().fieldRules || [], {
+          // A parsed "Lesson N" maps by lesson sequence; there is no source option to remember.
+          if (field.type !== 'stage') globalThis.edulogFieldMappingUI.attach(row, field, value === undefined ? {} : { [field.key]: value }, live().fieldRules || [], {
             enabled: hooks.capable(), sourceValue: field.value, lessons: hooks.lessons().filter(l => l.course_id === courseId), isCurrent: current,
             scopeLabel: field.key==='lesson_id'?(hooks.courseName?.(courseId)||'此課程'):'所有學生與報告',
             confirm: item => hooks.api('field-confirm', { source_origin: 'https://corp.orangeapple.co', adapter_version: 'orange-apple-v1', items: [{ ...item, ...(field.key==='lesson_id'?{course_id:courseId}:{}) }] }),
@@ -120,7 +134,13 @@ export function attachImportFields(parent, record, hooks) {
         }
       }
       editor.replaceChildren(query, more); build(); status.textContent = '已讀取映射；請核對未知選項。教材候選按需查詢。'
-    } catch (e) { if (current()) status.textContent = `讀取未完成：${e.message}` }
+    } catch (e) {
+      if (!current()) return
+      status.textContent = `讀取未完成：${e.message}`
+      // The card's own catch is where the server detail would otherwise be lost.
+      const lines = [e.code, ...Object.entries(e.fields || {}).map(([key, value]) => `${key}：${[value].flat().join('；')}`), e.requestId && `請求編號：${e.requestId}`].filter(Boolean)
+      if (lines.length) { const diagnosis = make('details'), pre = make('pre', lines.join('\n')); diagnosis.className = 'field-review-diagnostic'; diagnosis.append(make('summary', '診斷'), pre); status.append(diagnosis) }
+    }
     finally { busy = false; if (load.isConnected) { load.disabled = false; load.textContent = '重新核對欄位映射' } }
   })
 }

@@ -126,7 +126,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
                 <div v-if="menuOpen" id="ai-result-menu" ref="menuRef" role="menu" :aria-label="$t('ai.panel.more')"
                     class="absolute right-0 top-full z-10 mt-1 w-48 rounded-xl border border-line bg-surface-raised py-1 shadow-lg" @keydown="onMenuKeydown">
                     <button type="button" role="menuitem" tabindex="-1" data-testid="ai-replace-all"
-                        class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-sm font-semibold text-red-700 hover:bg-red-50 focus:bg-red-50"
+                        class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-sm font-semibold text-danger-ink hover:bg-danger-soft focus:bg-danger-soft"
                         @click="choose('replace-all')">{{ $t('ai.panel.replace_all') }}</button>
                     <button type="button" role="menuitem" tabindex="-1" data-testid="ai-copy-all"
                         class="flex min-h-[44px] w-full cursor-pointer items-center px-4 text-left text-sm font-semibold text-ink hover:bg-surface focus:bg-surface"
@@ -153,7 +153,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
                 {{ $t('ai.panel.suggestions_title') }}
-                <span class="rounded-full bg-slate-700 px-2 py-0.5 text-xs font-semibold text-white">{{ $t('ai.panel.internal_only') }}</span>
+                <span class="rounded-full bg-neutral-fill px-2 py-0.5 text-xs font-semibold text-white">{{ $t('ai.panel.internal_only') }}</span>
             </h4>
             <p v-if="!suggestions.length" class="mt-2 text-sm text-ink-muted">{{ $t('ai.panel.no_suggestions') }}</p>
             <ul class="mt-2 space-y-3">
@@ -162,11 +162,11 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
                     <div v-if="current && !generating" class="mt-2 flex gap-2">
                         <button type="button" :aria-pressed="current.suggestionStates[index] === 'kept'"
                             class="min-h-[44px] cursor-pointer rounded-lg px-3 text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
-                            :class="current.suggestionStates[index] === 'kept' ? 'bg-slate-800 text-white' : 'bg-surface-raised text-ink ring-1 ring-line-strong hover:bg-surface'"
+                            :class="current.suggestionStates[index] === 'kept' ? 'bg-neutral-fill text-white' : 'bg-surface-raised text-ink ring-1 ring-line-strong hover:bg-surface'"
                             @click="emit('set-suggestion', index, 'kept')">{{ $t('ai.panel.keep') }}</button>
                         <button type="button" :aria-pressed="current.suggestionStates[index] === 'dismissed'"
                             class="min-h-[44px] cursor-pointer rounded-lg px-3 text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
-                            :class="current.suggestionStates[index] === 'dismissed' ? 'bg-slate-600 text-white' : 'bg-surface-raised text-ink-muted ring-1 ring-line-strong hover:bg-surface'"
+                            :class="current.suggestionStates[index] === 'dismissed' ? 'bg-neutral-fill text-white' : 'bg-surface-raised text-ink-muted ring-1 ring-line-strong hover:bg-surface'"
                             @click="emit('set-suggestion', index, 'dismissed')">{{ $t('ai.panel.dismiss') }}</button>
                     </div>
                 </li>

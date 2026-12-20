@@ -37,13 +37,13 @@ async function copyCode() {
         <p class="text-sm font-medium leading-snug" :class="title ? '' : 'font-bold'">{{ message }}</p>
         <p v-if="hint" class="text-xs font-medium leading-snug">{{ hint }}</p>
         <details v-if="code" class="pt-1 text-xs">
-            <summary class="inline-flex min-h-6 cursor-pointer items-center font-bold underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-white">
+            <summary class="inline-flex min-h-6 cursor-pointer items-center font-bold underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-current">
                 {{ labels.details }}
             </summary>
             <div class="mt-1 flex items-center gap-2">
                 <code class="min-w-0 flex-1 break-all rounded bg-black/20 px-1.5 py-1 font-mono text-[11px]">{{ code }}</code>
                 <button type="button" @click="copyCode"
-                    class="min-h-8 shrink-0 rounded-lg bg-white/20 px-2 font-bold transition-colors hover:bg-white/30 focus-visible:ring-2 focus-visible:ring-white cursor-pointer">
+                    class="min-h-8 shrink-0 rounded-lg bg-current/20 px-2 font-bold transition-colors hover:bg-current/30 focus-visible:ring-2 focus-visible:ring-current cursor-pointer">
                     {{ copied ? labels.copied : labels.copy }}
                 </button>
             </div>

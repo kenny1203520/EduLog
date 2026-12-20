@@ -332,7 +332,7 @@ onMounted(load)
                                 <p v-else role="status" class="text-sm text-ink-muted">{{ $t('common.loading') }}</p>
                             </template>
                             <template v-else-if="operation.action === 'delete'">
-                                <div v-if="usage" class="space-y-2 rounded-xl border border-rose-100 bg-rose-50/60 p-3 text-sm text-rose-900">
+                                <div v-if="usage" class="space-y-2 rounded-xl border border-danger-ink/30 bg-danger-soft/60 p-3 text-sm text-danger-ink">
                                     <p class="font-bold">{{ $t('settings.login_providers.delete_usage', usage.linked, { named: { count: usage.linked } }) }}</p>
                                     <p v-if="usage.sole_method">{{ $t('settings.login_providers.delete_sole', usage.sole_method, { named: { count: usage.sole_method } }) }}</p>
                                     <p>{{ $t('settings.login_providers.delete_restore') }}</p>

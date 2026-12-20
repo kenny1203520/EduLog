@@ -85,24 +85,9 @@ async function verifyIntegrationStatus() {
       ...metadata, status: 'connected', settingsUrl, lastVerifiedAt, userId: data.user_id,
       deviceName: data.connection?.device_name || null,
       limits: { batchBytes: Number.isInteger(data.integration_limits?.batch_bytes) ? data.integration_limits.batch_bytes : 180000 },
-      capabilities: {
-        teaching_data_import: data?.capabilities?.teaching_data_import === true,
-        report_prefill: data?.capabilities?.report_prefill === true,
-        catalog_v1: data?.capabilities?.catalog_v1 === true,
-        multi_course_import: data?.capabilities?.multi_course_import === true,
-        mapping_memory: data?.capabilities?.mapping_memory === true,
-        field_mapping_memory: data?.capabilities?.field_mapping_memory === true,
-        global_progress_mapping: data?.capabilities?.global_progress_mapping === true,
-        sync_field_preferences: data?.capabilities?.sync_field_preferences === true,
-        report_skip_decisions: data?.capabilities?.report_skip_decisions === true,
-        history_binding_field_mask: data?.capabilities?.history_binding_field_mask === true,
-        student_enrollment_catalog: data?.capabilities?.student_enrollment_catalog === true,
-        enrollment_reconciliation: data?.capabilities?.enrollment_reconciliation === true,
-        transferred_occurrence_import: data?.capabilities?.transferred_occurrence_import === true,
-        enrollment_history_reports: data?.capabilities?.enrollment_history_reports === true,
-        per_occurrence_report_routing: data?.capabilities?.per_occurrence_report_routing === true,
-        nearest_report_candidates: data?.capabilities?.nearest_report_candidates === true,
-      },
+      // Every capability the server reports, as a strict boolean: a fixed list here
+      // silently dropped newer ones (attendance_autosync, makeup_reports).
+      capabilities: Object.fromEntries(Object.entries(data.capabilities || {}).map(([key, value]) => [key, value === true])),
     }
   } catch (error) { return { ...metadata, status: 'unavailable', diagnostic: { code: 'CONNECTION_UNAVAILABLE', message: error?.message || '無法連接伺服器。' } } }
 }

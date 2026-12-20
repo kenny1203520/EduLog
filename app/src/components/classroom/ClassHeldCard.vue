@@ -35,7 +35,7 @@ const emit = defineEmits<{
             </button>
 
             <button @click="emit('edit-template')"
-                class="p-2 rounded-full bg-surface text-ink-muted hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                class="p-2 rounded-full bg-surface text-ink-muted hover:text-info-ink hover:bg-info-soft transition-colors"
                 :title="$t('classroom.copy_template_settings')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -51,8 +51,8 @@ const emit = defineEmits<{
                 <input type="checkbox" :checked="isConducted"
                     :disabled="isHoliday" @change="emit('toggle-conducted', $event)"
                     :aria-label="$t('classroom.class_held')" class="sr-only peer">
-                <div :class="isHoliday ? 'bg-red-100' : 'bg-line'"
-                    class="w-14 h-7 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-surface-raised after:border-line-strong after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-brand-500">
+                <div :class="isHoliday ? 'bg-danger-soft' : 'bg-line'"
+                    class="w-14 h-7 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-raised after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-surface-raised after:border-line-strong after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-brand-500">
                 </div>
             </label>
         </div>

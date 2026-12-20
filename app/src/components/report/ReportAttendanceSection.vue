@@ -38,9 +38,9 @@ const absenceReasonOptions = computed(() => [
 </script>
 
 <template>
-    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+    <div class="bg-info-soft border border-info-ink/30 rounded-lg p-4 mb-6">
         <h4 class="font-semibold text-ink mb-3 flex items-center gap-2">
-            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-info-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
@@ -63,7 +63,7 @@ const absenceReasonOptions = computed(() => [
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="radio" value="absent" v-model="attendanceStatus"
                     :disabled="disabled || isSystemManagedAbsence"
-                    class="w-4 h-4 text-red-600 border-line-strong focus:ring-red-500" />
+                    class="w-4 h-4 text-danger-ink border-line-strong focus:ring-danger-ink" />
                 <span class="text-sm font-medium text-ink-muted">{{ $t('attendance.absent') }}</span>
             </label>
         </div>
@@ -71,22 +71,22 @@ const absenceReasonOptions = computed(() => [
         <!-- Absence Reason (conditional) -->
         <div v-if="attendanceStatus === 'absent'" class="mt-3">
             <label :for="`${editorId}-absence-reason`" class="block text-sm font-medium text-ink-muted mb-2">
-                {{ $t('report.editor.absence_reason_label') }} <span class="text-red-600">*</span>
+                {{ $t('report.editor.absence_reason_label') }} <span class="text-danger-ink">*</span>
             </label>
 
             <!-- System-managed absence reason (read-only) -->
             <div v-if="isSystemManagedAbsence"
-                class="flex items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600" fill="none"
+                class="flex items-center gap-2 p-3 bg-warning-soft border border-warning-ink/30 rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-warning-ink" fill="none"
                     viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <div class="flex-1">
-                    <p class="text-sm font-semibold text-amber-800">
+                    <p class="text-sm font-semibold text-warning-ink">
                         {{ systemManagedLabel }}
                     </p>
-                    <p class="text-xs text-amber-700 mt-1">
+                    <p class="text-xs text-warning-ink mt-1">
                         {{ $t('report.editor.system_managed_absence_notice',
                             'This absence is managed by the system and cannot be modified.') }}
                     </p>
@@ -95,7 +95,7 @@ const absenceReasonOptions = computed(() => [
 
             <!-- User-selectable absence reason -->
             <BaseDropdown v-else :id="`${editorId}-absence-reason`" v-model="absenceReason" :options="absenceReasonOptions" theme="red" />
-            <p v-if="showAbsenceError && !isSystemManagedAbsence" class="mt-1 text-sm text-red-600">{{
+            <p v-if="showAbsenceError && !isSystemManagedAbsence" class="mt-1 text-sm text-danger-ink">{{
                 $t('report.editor.absence_reason_required') }}</p>
         </div>
     </div>

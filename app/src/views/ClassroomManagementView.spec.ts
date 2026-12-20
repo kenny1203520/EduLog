@@ -2,6 +2,7 @@ import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ClassroomManagementView from '@/views/ClassroomManagementView.vue'
 import { AggregateService } from '@/services/api/AggregateService'
+import { CourseCatalogService } from '@/services/course/CourseCatalogService'
 
 vi.mock('@/stores/useCapabilityStore', () => ({ useCapabilityStore: () => ({ ensureLoaded: vi.fn(), can: () => true, canPlatform: () => true }) }))
 vi.mock('vue-i18n', () => ({
@@ -166,5 +167,51 @@ describe('ClassroomManagementView loading state', () => {
     expect(wrapper.text()).toContain('Newer Room')
     expect(wrapper.text()).not.toContain('Stale Room')
     expect(wrapper.find('[data-test="rooms-skeleton"]').exists()).toBe(false)
+  })
+
+  it('shows a retryable error, not the empty state, when the sessions request fails', async () => {
+    vi.mocked(AggregateService.getClassroomSessionManagerAggregate).mockResolvedValue(roomsAggregate(['Room A']) as any)
+    vi.mocked(CourseCatalogService.getCourses).mockResolvedValue({ data: [], count: 0 } as any)
+    vi.mocked(AggregateService.getClassSessionsOverview)
+      .mockRejectedValueOnce(new Error('timeout'))
+      .mockResolvedValueOnce({ data: [], count: 0, hiddenSessionIds: [] })
+
+    const wrapper = mount(ClassroomManagementView, { global: globalOptions })
+    await flushPromises()
+    await clickButton(wrapper, 'classroom.sessions_tab')
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="sessions-error"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="sessions-empty"]').exists()).toBe(false)
+
+    await clickButton(wrapper, 'classroom.sessions_retry')
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="sessions-error"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="sessions-empty"]').exists()).toBe(true)
+  })
+
+  it('renders room and course names from the sessions response and loads courses after the cards', async () => {
+    vi.mocked(AggregateService.getClassroomSessionManagerAggregate).mockResolvedValue(roomsAggregate(['Room A']) as any)
+    vi.mocked(CourseCatalogService.getCourses).mockResolvedValue({ data: [{ id: 'c1', subject: 'Algebra' }], count: 1 } as any)
+    vi.mocked(AggregateService.getClassSessionsOverview).mockResolvedValue({
+      data: [{
+        id: 's1', name: 'Saturday Class', capacity: 18, course_ids: ['c1'], classroom_id: 'room-9',
+        classrooms: { id: 'room-9', name: 'Embedded Room' }, schedule_rules: []
+      }],
+      count: 1,
+      hiddenSessionIds: []
+    } as any)
+
+    const wrapper = mount(ClassroomManagementView, { global: globalOptions })
+    await flushPromises()
+    await clickButton(wrapper, 'classroom.sessions_tab')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Embedded Room')
+    expect(wrapper.text()).toContain('Algebra')
+    expect(wrapper.text()).not.toContain('classroom.copy.unknown_room')
+    expect(AggregateService.getAllClassroomsOverview).toHaveBeenCalledTimes(1)
+    expect(CourseCatalogService.getCourses).toHaveBeenCalledTimes(1)
   })
 })

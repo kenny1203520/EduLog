@@ -11,7 +11,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-2">
                         <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentsuspensions-30-1850">
-                            {{ $t('student.suspension.start_date') }} <span class="text-red-500">*</span>
+                            {{ $t('student.suspension.start_date') }} <span class="text-danger-ink">*</span>
                         </label>
                         <input type="date" v-model="newSuspension.startDate"
                             class="w-full bg-surface-raised border-line-strong rounded-2xl px-5 py-3 focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-bold text-ink-muted shadow-sm" id="edulog-studentsuspensions-30-1850">
@@ -37,7 +37,7 @@
                 </div>
                 <div class="mt-8 flex justify-end">
                     <button @click="addSuspension" :disabled="!isValid || isAdding"
-                        class="px-8 py-4 bg-brand-700 text-white rounded-2xl hover:bg-brand-800 disabled:opacity-50 transition-all flex items-center gap-3 text-base font-black shadow-xl shadow-brand-100 active:scale-95 cursor-pointer">
+                        class="px-8 py-4 bg-brand-700 text-white rounded-2xl hover:bg-brand-800 disabled:opacity-50 transition-all flex items-center gap-3 text-base font-black shadow-xl active:scale-95 cursor-pointer">
                         <svg v-if="isAdding" class="animate-spin h-5 w-5 text-white"
                             xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
@@ -74,7 +74,7 @@
                 <div v-else class="space-y-4">
                     <div v-for="suspension in suspensions" :key="suspension.id"
                         class="flex items-center justify-between p-6 bg-surface-raised border border-line rounded-[1.5rem] hover:shadow-lg transition-all relative group"
-                        :class="{ 'border-l-8 border-l-rose-500 shadow-sm shadow-rose-50': suspension.isActive }">
+                        :class="{ 'border-l-8 border-l-danger-ink shadow-sm': suspension.isActive }">
                         <!-- Edit Mode -->
                         <div v-if="editingId === suspension.id" class="flex-1 flex flex-col gap-6">
                             <div class="grid grid-cols-2 gap-4">
@@ -108,7 +108,7 @@
                                     {{ $t('common.cancel') }}
                                 </button>
                                 <button @click="saveEdit(suspension.id!)" :disabled="isSaving"
-                                    class="px-6 py-2 bg-brand-700 text-white rounded-xl text-sm font-black hover:bg-brand-800 disabled:opacity-50 shadow-lg shadow-brand-50 active:scale-95 transition-all">
+                                    class="px-6 py-2 bg-brand-700 text-white rounded-xl text-sm font-black hover:bg-brand-800 disabled:opacity-50 shadow-lg active:scale-95 transition-all">
                                     {{ isSaving ? $t('common.saving') : $t('common.save') }}
                                 </button>
                             </div>
@@ -143,7 +143,7 @@
                             </div>
                             <div class="mt-4 flex gap-2" v-if="suspension.isActive">
                                 <span
-                                    class="px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-rose-50 text-rose-600 border border-rose-100 shadow-sm">
+                                    class="px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-danger-soft text-danger-ink border border-danger-ink/30 shadow-sm">
                                     {{ $t('student.suspension.active') }}
                                 </span>
                             </div>
@@ -178,7 +178,7 @@
                             </button>
 
                             <button @click="deleteSuspension(suspension.id!)"
-                                class="p-3 text-ink-muted hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+                                class="p-3 text-ink-muted hover:text-danger-ink hover:bg-danger-soft rounded-xl transition-all"
                                 :title="$t('common.delete')" :aria-label="$t('common.delete')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor">

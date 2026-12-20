@@ -199,7 +199,7 @@ async function copyToClipboard(text: string) {
                             </svg>
                         </button>
                         <button v-if="canUpdate" @click="confirmDeleteContact(c.id!)"
-                            class="p-1.5 text-ink-muted hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            class="p-1.5 text-ink-muted hover:text-danger-ink hover:bg-danger-soft rounded-lg transition-colors cursor-pointer"
                             :title="$t('common.delete')">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-4 h-4">
@@ -226,7 +226,7 @@ async function copyToClipboard(text: string) {
                             class="text-ink-muted text-sm hover:text-ink-muted px-3 py-1.5 rounded hover:bg-surface-muted transition-colors cursor-pointer">{{
                                 $t('student.cancel') }}</button>
                         <button @click="saveContact" :disabled="isModifying"
-                            class="bg-brand-700 text-white px-8 py-2.5 rounded-xl text-base font-black uppercase tracking-widest hover:bg-brand-800 shadow-lg shadow-brand-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                            class="bg-brand-700 text-white px-8 py-2.5 rounded-xl text-base font-black uppercase tracking-widest hover:bg-brand-800 shadow-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
@@ -282,8 +282,8 @@ async function copyToClipboard(text: string) {
                                 <input v-model="newContact.email" type="email" @blur="contactEmailTouched = true"
                                     :placeholder="$t('student.contacts.email')"
                                     class="w-full border-line-strong rounded-xl px-4 py-3 text-base font-bold bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm"
-                                    :class="{ 'border-red-500 focus:ring-red-500': contactEmailError }" id="edulog-studentcontacts-149-13872">
-                                <p v-if="contactEmailError" class="text-xs text-red-500 mt-1">{{ contactEmailError }}</p>
+                                    :class="{ 'border-danger-ink focus:ring-danger-ink': contactEmailError }" id="edulog-studentcontacts-149-13872">
+                                <p v-if="contactEmailError" class="text-xs text-danger-ink mt-1">{{ contactEmailError }}</p>
                             </div>
                         </div>
                     </div>
@@ -293,7 +293,7 @@ async function copyToClipboard(text: string) {
                             {{ $t('common.cancel') }}
                         </button>
                         <button @click="addContact" :disabled="isModifying"
-                            class="w-full bg-brand-700 text-white py-4 rounded-xl hover:bg-brand-800 text-base font-black uppercase tracking-widest transition-all shadow-lg shadow-brand-50 flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            class="w-full bg-brand-700 text-white py-4 rounded-xl hover:bg-brand-800 text-base font-black uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-brand-ink" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor"

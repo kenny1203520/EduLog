@@ -6,7 +6,11 @@
   // The source report form's absence-reason option values → the codes above.
   const sourceReasons = { busy_schoolwork:'busy_with_schoolwork', school_event:'school_event', family_matter:'family_matter', sick_injured:'sick_or_injured', no_reason:'reason_not_provided', abroad:'travel_abroad', celebration_funeral:'family_ceremony', school_activity:'school_activity', other:'other' }
   const empty = value =>value === '' || value === undefined || value === null
+  // The server stores the option list as JSON and checks remembered source values against it.
   const signature = field => JSON.stringify((field.options || []).map(o => [String(o.value),o.label,Boolean(o.disabled)]))
+  // "…Lesson 12" / "L12" → 12; the source's lesson number matches the EduLog lesson sequence.
+  const stageNumber = label => { const m = String(label || '').match(/(?:Lesson|L)\s*(\d+)/i); return m ? Number(m[1]) : undefined }
+  const sameStage = (option, report) => { const n = stageNumber(option?.label), seq = Number(report.lesson_sequence); return n !== undefined && Number.isInteger(seq) && n === seq }
   const learningStatus = Object.freeze({on_track:'能跟上進度',hard_to_follow:'跟不上進度 (太難)',distracted:'跟不上進度 (分心)'})
   function splitClassNotes(value='') {
     const text=String(value),matches=[...text.matchAll(/^\[corp\.learning_status:([^\]\r\n]+)\]\r?\n([\s\S]*?)\r?\n\[\/corp\.learning_status\](?:\r?\n\r?\n|$)/gm)]
@@ -70,7 +74,12 @@
     const remembered = rules.filter(r => r.valid !== false && r.field_key === field.key && r.options_signature === signature(field) && JSON.stringify(r.canonical_value) === JSON.stringify(value))
     const available = field.options.filter(o => !o.disabled)
     const matches = available.filter(o => remembered.some(r => r.source_value === o.value))
-    if (remembered.length) return matches.length === 1 ? matches[0].value : ''
+    if (remembered.length && (matches.length === 1 || field.key !== 'lesson_id')) return matches.length === 1 ? matches[0].value : ''
+    if (field.key === 'lesson_id') {
+      const byStage = available.filter(o => sameStage(o, report))
+      if (byStage.length === 1) return byStage[0].value
+      if (byStage.length > 1) return ''
+    }
     const builtins = available.filter(o => {
       const known = scalar(field,o)
       if (known !== undefined) return known === value
@@ -88,8 +97,13 @@
   function equal(field, report, rules = []) {
     if (empty(field.value)) return false
     if (field.type === 'text') return field.value === reportValue(field,report)
+    if (field.key === 'lesson_id') return sameStage(field.options.find(o => o.value === field.value), report)
     const source = canonical(field,rules)
     return source !== undefined && source === reportValue(field,report)
   }
-  globalThis.edulogFieldMappings = Object.freeze({ empty, signature, scalar, reportValue, lessonLabel, display, suggest, canonical, equal, attendance, reasons, learningStatus, splitClassNotes, composeClassNotes })
+  // Keys the server accepts for field mapping memory. Other select fields (e.g. learning_status) are handled separately.
+  const MAPPABLE_KEYS = new Set(['attendance_status','absence_reason','is_completed','class_participation','classroom_behavior','lesson_id','progress_start','progress_end'])
+  // A parsed lesson stage ("Lesson N") maps by sequence and needs no remembered rule.
+  const mappable = field => Boolean(field) && field.type !== 'text' && field.type !== 'stage' && !field.internal && MAPPABLE_KEYS.has(field.key)
+  globalThis.edulogFieldMappings = Object.freeze({ empty, signature, stageNumber, mappable, scalar, reportValue, lessonLabel, display, suggest, canonical, equal, attendance, reasons, learningStatus, splitClassNotes, composeClassNotes })
 })()

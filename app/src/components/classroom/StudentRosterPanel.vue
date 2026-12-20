@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge, { type StatusTone } from '@/components/ui/StatusBadge.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { QuickAttendanceStatus } from './QuickAttendancePanel.vue'
@@ -68,19 +69,19 @@ const hasItems = computed(() => props.items.length > 0)
 
 function progressToneClasses(tone: RosterProgressTone): string {
     if (tone === 'completed') return 'border-brand-100 bg-brand-soft text-brand-ink'
-    if (tone === 'incomplete') return 'border-red-100 bg-red-50 text-red-700'
+    if (tone === 'incomplete') return 'border-danger-ink/30 bg-danger-soft text-danger-ink'
     return 'border-line bg-surface text-ink-muted'
 }
 
-function enrollmentToneClasses(tone: StudentRosterItem['enrollmentTone']): string {
-    if (tone === 'regular') return 'border-brand-100 bg-brand-soft text-brand-ink'
-    if (tone === 'trial') return 'border-amber-100 bg-amber-50 text-amber-700'
-    return 'border-line bg-surface text-ink-muted'
+function enrollmentTone(tone: StudentRosterItem['enrollmentTone']): StatusTone {
+    if (tone === 'regular') return 'brand'
+    if (tone === 'trial') return 'warning'
+    return 'neutral'
 }
 
 function attendanceToneClasses(status: QuickAttendanceStatus): string {
     if (status === 'present') return 'border-brand-200 bg-brand-soft text-brand-ink hover:bg-brand-muted'
-    if (status === 'absent') return 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
+    if (status === 'absent') return 'border-danger-ink/30 bg-danger-soft text-danger-ink hover:bg-danger-soft'
     return 'border-line bg-surface text-ink-muted hover:bg-surface-muted'
 }
 
@@ -101,7 +102,7 @@ function requestAttendance(item: StudentRosterItem) {
         <header class="flex flex-wrap items-start justify-between gap-4 border-b border-line px-5 py-5 sm:px-6 lg:px-8">
             <div class="min-w-0">
                 <div class="flex items-center gap-3">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-neutral-fill text-white">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
@@ -133,7 +134,7 @@ function requestAttendance(item: StudentRosterItem) {
 
         <div v-else class="roster-cards p-4 sm:p-5">
             <article v-for="item in items" :key="item.id" :data-enrollment-id="item.id"
-                class="group flex min-w-0 flex-col rounded-3xl border border-line bg-surface-raised p-4 transition hover:border-brand-200 hover:shadow-lg hover:shadow-brand-100/40 sm:p-5"
+                class="group flex min-w-0 flex-col rounded-3xl border border-line bg-surface-raised p-4 transition hover:border-brand-200 hover:shadow-lg sm:p-5"
                 :class="item.id === highlightedEnrollmentId ? 'ring-4 ring-brand-300 ring-offset-2' : ''">
                 <div class="flex min-w-0 items-start gap-3">
                     <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-lg font-black text-brand-ink">
@@ -142,18 +143,18 @@ function requestAttendance(item: StudentRosterItem) {
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <h4 class="break-words text-base font-black text-ink sm:text-lg">{{ item.name }}</h4>
-                            <span class="rounded-full border px-2 py-0.5 text-[10px] font-black" :class="enrollmentToneClasses(item.enrollmentTone)">
+                            <StatusBadge :tone="enrollmentTone(item.enrollmentTone)" size="xs" outlined>
                                 {{ item.enrollmentStatus }}
-                            </span>
-                            <span v-if="item.transferInLabel" class="rounded-full border border-purple-100 bg-purple-50 px-2 py-0.5 text-[10px] font-black text-purple-700">
+                            </StatusBadge>
+                            <StatusBadge v-if="item.transferInLabel" tone="info" size="xs" outlined>
                                 {{ item.transferInLabel }}
-                            </span>
-                            <span v-if="item.classTransferInLabel" class="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-black text-sky-800">
+                            </StatusBadge>
+                            <StatusBadge v-if="item.classTransferInLabel" tone="info" size="xs" outlined>
                                 {{ item.classTransferInLabel }}
-                            </span>
-                            <span v-else-if="item.isGuest" class="rounded-full border border-purple-100 bg-purple-50 px-2 py-0.5 text-[10px] font-black text-purple-700">
+                            </StatusBadge>
+                            <StatusBadge v-else-if="item.isGuest" tone="info" size="xs" outlined>
                                 {{ t('common.rescheduled') }}
-                            </span>
+                            </StatusBadge>
                     </div>
                     <p class="mt-1 line-clamp-2 text-xs font-bold leading-5 text-ink-muted">{{ item.currentCourse }}</p>
                     </div>
@@ -163,14 +164,13 @@ function requestAttendance(item: StudentRosterItem) {
                         :title="item.reportAvailable === false ? t('classroom.trial_report_unavailable') : undefined"
                         :aria-label="`${item.name}: ${item.attendanceLabel}`" @click="requestAttendance(item)">
                         <span class="inline-flex items-center gap-1.5">
-                            <span class="h-2 w-2 rounded-full" :class="item.attendanceStatus === 'present' ? 'bg-brand-500' : item.attendanceStatus === 'absent' ? 'bg-red-500' : 'bg-line-strong'"></span>
+                            <span class="h-2 w-2 rounded-full" :class="item.attendanceStatus === 'present' ? 'bg-brand-500' : item.attendanceStatus === 'absent' ? 'bg-danger-ink' : 'bg-line-strong'"></span>
                             {{ item.isSavingAttendance ? t('common.saving') : item.attendanceLabel }}
                         </span>
                     </button>
-                    <span v-if="item.attendanceStatus === 'absent' && item.absenceReasonLabel"
-                        class="mt-2 inline-flex rounded-full border border-red-100 bg-red-50 px-2 py-0.5 text-[10px] font-black text-red-700">
+                    <StatusBadge v-if="item.attendanceStatus === 'absent' && item.absenceReasonLabel" tone="danger" size="xs" outlined class="mt-2">
                         {{ item.absenceReasonLabel }}
-                    </span>
+                    </StatusBadge>
                 </div>
 
                 <CourseProgressGapHint :lessons="item.progressGaps || []" />
@@ -212,14 +212,14 @@ function requestAttendance(item: StudentRosterItem) {
                         <span>{{ t('classroom.view_reports') }}</span>
                     </a>
                     <span v-else class="inline-flex cursor-not-allowed items-center justify-center rounded-xl bg-surface-muted px-3 py-2.5 text-xs font-black text-ink-muted" :title="t('classroom.trial_report_unavailable')" aria-disabled="true">{{ t('classroom.view_reports') }}</span>
-                    <button type="button" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 enabled:cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-50"
-                        :class="item.isEditing ? 'border-blue-600 bg-blue-600 text-white' : 'border-blue-100 bg-blue-50 text-blue-700 hover:bg-blue-100'"
+                    <button type="button" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink enabled:cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-50"
+                        :class="item.isEditing ? 'border-info-fill bg-info-fill text-white' : 'border-info-ink/30 bg-info-soft text-info-ink hover:bg-info-soft'"
                         :disabled="item.reportAvailable === false" :title="item.reportAvailable === false ? t('classroom.trial_report_unavailable') : undefined"
                         @click="emit('quick-edit', item.id)">
                         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M4 20h3.5L19.268 8.232a2.5 2.5 0 10-3.536-3.536L4 16.428V20z" /></svg>
                         <span>{{ t('classroom.quick_edit') }}</span>
                     </button>
-                    <button type="button" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 enabled:cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-100 bg-amber-50 px-3 py-2.5 text-xs font-black text-amber-700 transition hover:bg-amber-100"
+                    <button type="button" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink enabled:cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-xl border border-warning-ink/30 bg-warning-soft px-3 py-2.5 text-xs font-black text-warning-ink transition hover:bg-warning-soft"
                         @click="emit('koding-check', item.id)">
                         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l-3 3 3 3m8-6l3 3-3 3m-3.5-9L11.5 18" /></svg>
                         <span>{{ t('classroom.koding_check') }}</span>
@@ -258,9 +258,9 @@ function requestAttendance(item: StudentRosterItem) {
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <p class="break-words font-black text-ink">{{ item.name }}</p>
-                                        <span class="rounded-full border px-2 py-0.5 text-[9px] font-black" :class="enrollmentToneClasses(item.enrollmentTone)">{{ item.enrollmentStatus }}</span>
-                                        <span v-if="item.transferInLabel" class="rounded-full border border-purple-100 bg-purple-50 px-2 py-0.5 text-[9px] font-black text-purple-700">{{ item.transferInLabel }}</span>
-                                        <span v-if="item.classTransferInLabel" class="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[9px] font-black text-sky-800">{{ item.classTransferInLabel }}</span>
+                                        <StatusBadge :tone="enrollmentTone(item.enrollmentTone)" size="xs" outlined>{{ item.enrollmentStatus }}</StatusBadge>
+                                        <StatusBadge v-if="item.transferInLabel" tone="info" size="xs" outlined>{{ item.transferInLabel }}</StatusBadge>
+                                        <StatusBadge v-if="item.classTransferInLabel" tone="info" size="xs" outlined>{{ item.classTransferInLabel }}</StatusBadge>
                                     </div>
                                     <p class="mt-1 line-clamp-2 text-xs font-bold leading-5 text-ink-muted">{{ item.currentCourse }}</p>
                                 </div>
@@ -274,7 +274,7 @@ function requestAttendance(item: StudentRosterItem) {
                                 {{ item.isSavingAttendance ? t('common.saving') : item.attendanceLabel }}
                             </button>
                             <span v-if="item.attendanceStatus === 'absent' && item.absenceReasonLabel"
-                                class="mt-2 inline-flex rounded-full border border-red-100 bg-red-50 px-2 py-0.5 text-[10px] font-black text-red-700">
+                                class="mt-2 inline-flex rounded-full border border-danger-ink/30 bg-danger-soft px-2 py-0.5 text-[10px] font-black text-danger-ink">
                                 {{ item.absenceReasonLabel }}
                             </span>
                             <p class="mt-2 text-[10px] font-bold text-ink-muted">{{ item.isGuest ? t('common.rescheduled') : item.enrollmentStatus }}</p>
@@ -305,8 +305,8 @@ function requestAttendance(item: StudentRosterItem) {
                                     <span>{{ t('classroom.view_reports') }}</span>
                                 </a>
                                 <span v-else class="inline-flex cursor-not-allowed items-center justify-center rounded-xl bg-surface-muted px-2 py-2 text-[10px] font-black text-ink-muted" :title="t('classroom.trial_report_unavailable')" aria-disabled="true">{{ t('classroom.view_reports') }}</span>
-                                <button type="button" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 enabled:cursor-pointer inline-flex items-center justify-center gap-1 rounded-xl border border-blue-100 disabled:cursor-not-allowed disabled:opacity-50 bg-blue-50 px-2 py-2 text-[10px] font-black text-blue-700 hover:bg-blue-100" :disabled="item.reportAvailable === false" :title="item.reportAvailable === false ? t('classroom.trial_report_unavailable') : undefined" @click="emit('quick-edit', item.id)"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M4 20h3.5L19.268 8.232a2.5 2.5 0 10-3.536-3.536L4 16.428V20z" /></svg><span>{{ t('classroom.quick_edit') }}</span></button>
-                                <button type="button" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 enabled:cursor-pointer inline-flex items-center justify-center gap-1 rounded-xl border border-amber-100 bg-amber-50 px-2 py-2 text-[10px] font-black text-amber-700 hover:bg-amber-100" @click="emit('koding-check', item.id)"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l-3 3 3 3m8-6l3 3-3 3m-3.5-9L11.5 18" /></svg><span>{{ t('classroom.koding_check') }}</span></button>
+                                <button type="button" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink enabled:cursor-pointer inline-flex items-center justify-center gap-1 rounded-xl border border-info-ink/30 disabled:cursor-not-allowed disabled:opacity-50 bg-info-soft px-2 py-2 text-[10px] font-black text-info-ink hover:bg-info-soft" :disabled="item.reportAvailable === false" :title="item.reportAvailable === false ? t('classroom.trial_report_unavailable') : undefined" @click="emit('quick-edit', item.id)"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M4 20h3.5L19.268 8.232a2.5 2.5 0 10-3.536-3.536L4 16.428V20z" /></svg><span>{{ t('classroom.quick_edit') }}</span></button>
+                                <button type="button" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink enabled:cursor-pointer inline-flex items-center justify-center gap-1 rounded-xl border border-warning-ink/30 bg-warning-soft px-2 py-2 text-[10px] font-black text-warning-ink hover:bg-warning-soft" @click="emit('koding-check', item.id)"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l-3 3 3 3m8-6l3 3-3 3m-3.5-9L11.5 18" /></svg><span>{{ t('classroom.koding_check') }}</span></button>
                                 <a v-if="item.profileHref" :href="item.profileHref" class="inline-flex items-center justify-center gap-1 rounded-xl border border-line bg-surface-raised px-2 py-2 text-[10px] font-black text-ink-muted hover:bg-surface"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0" /></svg><span>{{ t('common.profile') }}</span><svg class="h-3 w-3 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg></a><span v-else class="inline-flex cursor-not-allowed items-center justify-center gap-1 rounded-xl border border-line bg-surface px-2 py-2 text-[10px] font-black text-ink-muted" aria-disabled="true">{{ t('common.profile') }}</span>
                             </div>
                         </td>

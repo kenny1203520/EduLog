@@ -104,6 +104,26 @@ recorded=0
 if [ "$tracked" = t ]; then recorded=$(query 'SELECT count(*) FROM edulog_meta.schema_migrations'); fi
 has_app_schema=$(query "SELECT to_regclass('public.classrooms') IS NOT NULL")
 
+# Objects owned by a role this connection cannot act as can not be replaced or
+# altered; PostgreSQL then stops halfway with "must be owner of ...". Say so up
+# front. Superusers and members of the owning role pass.
+if [ "$has_app_schema" = t ]; then
+  foreign_owners=$(query "SELECT string_agg(DISTINCT pg_catalog.pg_get_userbyid(o.owner), ', ')
+    FROM (
+      SELECT p.proowner AS owner, p.oid, 'pg_catalog.pg_proc'::regclass AS cls
+      FROM pg_catalog.pg_proc p WHERE p.pronamespace = 'public'::regnamespace
+      UNION ALL
+      SELECT c.relowner, c.oid, 'pg_catalog.pg_class'::regclass
+      FROM pg_catalog.pg_class c
+      WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm', 'S')
+    ) o
+    WHERE NOT pg_catalog.pg_has_role(current_user, o.owner, 'USAGE')
+      AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d WHERE d.classid = o.cls AND d.objid = o.oid AND d.deptype = 'e')")
+  if [ -n "$foreign_owners" ]; then
+    fail "the objects in schema public are owned by $foreign_owners, but this run connects as $(query 'SELECT current_user'), which cannot alter them. Connect as the owner: set PGUSER (db-migrate uses EDULOG_MIGRATE_USER, default supabase_admin)."
+  fi
+fi
+
 if [ "$recorded" = 0 ] && [ "$has_app_schema" = t ]; then
   # An EduLog database from before the tracking table: v2.0.0-alpha.12 or a
   # later 1000xxx build. Older ones have to finish the alpha.12 chain first.
@@ -117,7 +137,7 @@ if [ "$recorded" = 0 ] && [ "$has_app_schema" = t ]; then
     psql_run -1 -f "$bridge" >/dev/null
   done
   if ! compare_manifest "$migrations_dir/legacy/baseline-manifest.txt" "the baseline"; then
-    [ "$allow_drift" = true ] || fail "refusing to adopt: the database does not match the alpha.12 schema. Fix the differences above, or set EDULOG_MIGRATE_ALLOW_DRIFT=true to adopt it anyway."
+    [ "$allow_drift" = true ] || fail "refusing to adopt: the database does not match the alpha.12 schema. Lines marked '-' are missing from it, lines marked '+' are extra. Missing tables, policies or functions mean it is behind the v2.0.0-alpha.12 chain: bring it up to that chain first (see supabase/migrations/README.md, 'Upgrading'). The two legacy bridge files above were rerun and are harmless to run again. EDULOG_MIGRATE_ALLOW_DRIFT=true adopts it anyway, which is only for a hand-made change."
     log "EDULOG_MIGRATE_ALLOW_DRIFT=true: adopting despite the differences"
   fi
   ensure_tracking_table

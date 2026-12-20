@@ -105,6 +105,17 @@
         "zh-TW": "Traditional Chinese",
         "en": "English"
     },
+    "theme": "Theme",
+    "theme_hint": "Choose a light or dark appearance, or follow your device.",
+    "themes": {
+        "auto": "Auto",
+        "light": "Light",
+        "dark": "Dark"
+    },
+    "theme_auto_hint": "Follows your device setting",
+    "theme_not_remembered": "This choice lasts for this visit only.",
+    "theme_remember_action": "Remember preferences on this device",
+    "theme_managed_by_extension": "In the side panel, the theme follows the EduLog extension setting.",
     "time_zone": "Time Zone",
     "display_time_zone": "Display Time Zone",
     "languages": {

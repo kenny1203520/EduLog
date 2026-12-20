@@ -34,7 +34,7 @@ export const storageRegistry: readonly StorageEntry[] = [
     { id: 'consent_record', names: [CONSENT_STORAGE_KEY], kind: 'localStorage', category: 'necessary' },
     { id: 'ai_oauth', names: ['edulog.aiOAuthPending'], kind: 'sessionStorage', category: 'necessary' },
     { id: 'report_drafts', names: ['edulog-report-drafts'], kind: 'indexedDB', category: 'necessary' },
-    { id: 'display_preferences', names: ['locale', 'globalFontScale', 'editorFontScale', 'editorSettings'], kind: 'localStorage', category: 'functional' },
+    { id: 'display_preferences', names: ['locale', 'theme', 'globalFontScale', 'editorFontScale', 'editorSettings'], kind: 'localStorage', category: 'functional' },
     { id: 'time_zone', names: ['timeZone'], kind: 'localStorage', category: 'functional' },
     { id: 'panel_ui', names: ['edulog.panelUi'], kind: 'localStorage', category: 'functional' },
     { id: 'mfa_method', names: ['edulog.mfaMethod'], kind: 'localStorage', category: 'functional' },

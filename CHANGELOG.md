@@ -7,6 +7,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Show when each class was last synced, from EduLog instead of this browser: the workspace class list asks the server (`POST /api/extension/v1/class-sync-status`, migration `2000006`) for the last completed import of each listed class, including imports run by other teachers who can read the same classroom. Only the time and whether you ran it are returned, never who else did; older servers fall back to this browser's own records.
+
+### Changed
+- Keep the workspace class list and the source-tab choices current: they follow browser tabs opening, closing and changing, and the sync times refresh when the workspace regains focus, after an import completes and every minute while it is visible.
+
+### Fixed
+- Set 待點名 students to 出席 when the source class marks them present: the class report grid's attendance icon is now read, so attendance no longer depends on each report having been read; a day with an unmapped source student still updates attendance and only skips inferred absences.
+- Add students from another class as 補課 on every sync: the chosen enrollment (a regular enrollment of the same course in another class) decides it, so remembered or manually chosen mappings no longer skip the makeup. Attendance is checked again after makeups and bindings, so a makeup student who was present is set to 出席.
+- Apply makeups and attendance from 確認並同步 even when there is nothing new to import.
+- Write the other report fields when one cannot be mapped: an unmatched lesson (with its completion and section progress), an unrecognized learning status or a field the list and editor pages disagree on now waits on its own, and the result screen names it. A student identity conflict still holds the whole report.
+- Run the workspace's automatic makeup and absence decisions: the extension kept only a fixed list of server capabilities, so `makeup_reports` and `attendance_autosync` never reached the workspace and no student was added as 補課 or marked 不出席. Every capability the server reports is now passed through.
+- Write source report contents into EduLog fields that are blank: a field that is empty in EduLog (or attendance that is 待點名 or the system's automatic absence) takes the source value without a review. A field that differs no longer holds back the whole report; only that field waits for a decision, and the result screen names it.
+- Fill blank EduLog fields on a re-sync even when the teacher edited other fields, and never overwrite a field an earlier sync left out because it differed.
+- Set 出席 from the source: automatic attendance moves a student the source marks present from 待點名 (or the system's automatic absence) to 出席 (migration `2000008`). A teacher's own attendance is never changed.
+- Show what the sync did on the result screen: makeup and attendance counts, and every note about makeups, attendance or partly written reports.
+- Open the correct report from the extension side panel: when a date matches several occurrences of an enrollment, the one that already has a report is selected, so the "Create New Report?" prompt no longer appears for an empty bookable slot.
+- Open the lesson the source form is about when a student has two lessons on one day: the side panel is told the synced report, the mapped class and the class's start time, and picks that lesson instead of the morning one. In the source dialog, 直接回填 is offered only for that lesson's report, and a report from the other lesson asks for confirmation.
+- Fill the source "learning course" automatically: the source `Lesson N` option is matched to the EduLog lesson with sequence N instead of by name.
+- Stop asking to confirm 課程／教材 for every `Lesson N` during sync: the report editor's lesson choice is read as lesson N of the confirmed course, so no per-lesson rule is needed.
+- Load remembered field mappings again: lesson and progress fields were sent with signatures the server rejects (`VALIDATION_FAILED`), which failed the whole batch, so attendance and other remembered rules were not applied and reports stayed as unbound history.
+- Show why a report's field-mapping read failed: the card now has a 「診斷」 section with the error code, the rejected fields and the request ID.
+- Run the roster's makeup decisions for students who are already known in EduLog but have no source student ID. When the student has several enrollments in other classes, the latest is preselected for the teacher to confirm.
+- Bind the source report of a makeup student into the makeup report of this class's lesson, instead of keeping it as enrollment history (migration `2000007`).
+- Make the Realtime container healthy: its health check passed the `Authorization` header with literal backslash-quotes, so curl received a broken header and Realtime answered 403 forever, which stopped the whole stack from starting.
+- Let `db-migrate` upgrade existing databases: it now connects as `supabase_admin` (setting `EDULOG_MIGRATE_USER`), the role that owns their objects. As `postgres` it failed with "must be owner of function".
+- Name the owner and the role to use when migrations cannot alter the objects, and explain what to do when a database is behind the v2.0.0-alpha.12 schema, instead of a bare psql error.
+
+## [2.0.0-alpha.13] - 2026-12-12
+
+### Added
+- Sync the class roster and attendance from the source site by default, including students missing on either side, with every automatic decision shown for review before anything is written.
+- Add an in-app notification area that screen readers announce, that shows inside open dialogs and that pauses on hover and focus.
+- Follow the system light or dark setting across the whole app from the first paint.
+
+### Changed
+- Build every dialog, the report, AI and de-identification side panels, the phone menu and the language picker on the native dialog, with focus kept inside and returned afterwards.
+- Open select, dropdown and date menus in the top layer; ask with in-app dialogs instead of the browser's confirm and prompt boxes.
+- Move all colours to brand tokens; raise text contrast to WCAG AA in light and dark; show field borders and a focus ring on every focusable element.
+- Show timestamps in the user's language and preferred time zone, and move the remaining hardcoded text into the translations.
+
+### Fixed
+- Create a brand-new student's source enrollment and reports in the same sync.
+- Fix sign-in provider administration errors, MFA rules for passkeys and recovery codes, and the extension sync diff.
+- Stop the Presidio container deadlocking at start-up.
+
+### Security
+- Replace the unmaintained `vue-toastification` release candidate and pin the web app base images by digest.
+
+### Deployment
+- Back up first. The new `db-migrate` service applies the consolidated `2000001`–`2000005` baseline on every start and upgrades an alpha.12 database; older databases first need the alpha.12 migrations.
+- Reload the extension and recheck its connection after upgrading.
+
+
 ## [2.0.0-alpha.12] - 2026-12-10
 
 ### Added

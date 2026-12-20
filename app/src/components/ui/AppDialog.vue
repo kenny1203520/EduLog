@@ -55,7 +55,7 @@ function onBackdrop(event: MouseEvent) {
 <template>
     <dialog ref="dialog" :aria-labelledby="labelledby ?? (bare ? undefined : titleId)" :aria-label="bare && !labelledby ? title : undefined"
         :aria-describedby="description && !bare ? descriptionId : undefined"
-        class="app-dialog bg-transparent p-0 text-ink backdrop:bg-gray-950/50 backdrop:backdrop-blur-sm"
+        class="app-dialog bg-transparent p-0 text-ink backdrop:bg-scrim/50 backdrop:backdrop-blur-sm"
         :class="variant === 'drawer'
             ? 'app-dialog--drawer my-0 me-0 ms-auto h-dvh max-h-dvh w-full max-w-none overflow-clip sm:w-[600px]'
             : ['m-auto w-[calc(100%-2rem)] overflow-visible rounded-3xl', { full: 'max-w-7xl', xl: 'max-w-5xl', lg: 'max-w-2xl', md: 'max-w-lg' }[size]]"

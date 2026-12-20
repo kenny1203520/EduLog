@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import PasswordInput from '@/components/ui/PasswordInput.vue'
@@ -80,7 +81,7 @@ onMounted(load)
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-raised"><ProviderIcon :provider="item.provider" /></span>
                     <div class="min-w-0 flex-1">
                         <p class="truncate font-black" translate="no">{{ providerLabel(item.provider) }}</p>
-                        <span class="inline-flex items-center gap-1 rounded-full bg-brand-muted px-2 py-0.5 text-xs font-black text-brand-ink">{{ $t('auth.linked_badge') }}</span>
+                        <StatusBadge tone="brand" size="sm">{{ $t('auth.linked_badge') }}</StatusBadge>
                     </div>
                     <button v-if="data.manual_linking" type="button" :disabled="busy" :class="ui.danger" @click="selected = { id: item.id, provider: item.provider }">{{ $t('auth.unlink') }}</button>
                 </li>

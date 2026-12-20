@@ -255,11 +255,11 @@ watch(isEditingMainDetails, (val) => {
                 }}</label>
                 <input v-if="isEditingMainDetails && canUpdatePersonal" v-model="form.email" type="email" @blur="emailTouched = true"
                     class="w-full border-line-strong rounded-lg px-4 py-3 text-base font-bold focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none bg-surface focus:bg-surface-raised text-ink placeholder:text-ink-muted"
-                    :class="{ 'border-red-500 focus:ring-red-500': emailError }" id="edulog-studentmaindetails-87-6956">
+                    :class="{ 'border-danger-ink focus:ring-danger-ink': emailError }" id="edulog-studentmaindetails-87-6956">
                 <div v-else
                     class="text-ink px-4 py-3 text-base font-bold bg-surface/50 rounded-lg border border-transparent min-h-[46px]">
                     {{ form.email || '-' }}</div>
-                <p v-if="emailError && isEditingMainDetails" class="text-xs text-red-500 mt-1">{{ emailError }}</p>
+                <p v-if="emailError && isEditingMainDetails" class="text-xs text-danger-ink mt-1">{{ emailError }}</p>
             </div>
             <div v-if="canReadPersonal" class="space-y-1.5">
                 <label class="text-sm font-black text-ink-muted uppercase tracking-widest ml-1 mb-1 block" for="edulog-studentmaindetails-98-7980">{{

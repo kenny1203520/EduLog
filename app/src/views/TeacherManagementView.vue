@@ -264,7 +264,7 @@ onMounted(async () => {
                     <span class="text-sm font-bold text-brand-ink">{{ t('teacher.selected_count', { count: checkedIds.size }) }}</span>
                     <div class="flex gap-2">
                         <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-bold text-ink-muted hover:bg-surface-raised" @click="checkedIds = new Set()">{{ t('teacher.clear_selection') }}</button>
-                        <button type="button" class="min-h-11 rounded-xl bg-rose-600 px-4 text-sm font-bold text-white hover:bg-rose-700" @click="pending = { kind: 'bulk-delete' }">{{ t('teacher.bulk_delete') }}</button>
+                        <button type="button" class="min-h-11 rounded-xl bg-danger-fill px-4 text-sm font-bold text-white hover:bg-danger-fill-hover" @click="pending = { kind: 'bulk-delete' }">{{ t('teacher.bulk_delete') }}</button>
                     </div>
                 </div>
 
@@ -275,9 +275,9 @@ onMounted(async () => {
                         <div class="hidden h-4 w-24 rounded bg-surface-muted md:block"></div>
                     </div>
                 </div>
-                <div v-else-if="loadFailed" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-800">
+                <div v-else-if="loadFailed" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger-ink/30 bg-danger-soft px-4 py-3 text-danger-ink">
                     <span class="font-bold">{{ t('teacher.directory.list_load_failed') }}</span>
-                    <button type="button" class="min-h-11 rounded-xl bg-surface-raised px-4 text-sm font-bold text-rose-700 hover:bg-rose-100" @click="load">{{ t('teacher.directory.retry') }}</button>
+                    <button type="button" class="min-h-11 rounded-xl bg-surface-raised px-4 text-sm font-bold text-danger-ink hover:bg-danger-soft" @click="load">{{ t('teacher.directory.retry') }}</button>
                 </div>
                 <div v-else-if="items.length === 0" class="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
                     <p class="font-bold text-ink-muted">{{ emptyMessage }}</p>

@@ -19,9 +19,9 @@ const props = withDefaults(defineProps<{
 const copied = ref(false)
 
 const TONE_CLASS = {
-    info: 'border-sky-200 bg-sky-50 text-sky-900',
-    warning: 'border-amber-300 bg-amber-50 text-amber-900',
-    error: 'border-red-200 bg-red-50 text-red-900',
+    info: 'border-info-ink/30 bg-info-soft text-info-ink',
+    warning: 'border-warning-ink/30 bg-warning-soft text-warning-ink',
+    error: 'border-danger-ink/30 bg-danger-soft text-danger-ink',
     success: 'border-brand-200 bg-brand-soft text-brand-ink',
 } as const
 

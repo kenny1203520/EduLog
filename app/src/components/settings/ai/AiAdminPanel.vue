@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AiCredentialList from '@/components/settings/ai/AiCredentialList.vue'
@@ -101,10 +102,10 @@ onMounted(load)
             <!-- General -->
             <section v-if="section === 'general'" class="space-y-5 rounded-3xl border border-line bg-surface-raised p-6 shadow-sm">
                 <ul class="grid gap-2 text-sm sm:grid-cols-2">
-                    <li class="rounded-xl px-4 py-3 font-bold" :class="overview.deidentification_available ? 'bg-brand-soft text-brand-ink' : 'bg-red-50 text-red-800'">
+                    <li class="rounded-xl px-4 py-3 font-bold" :class="overview.deidentification_available ? 'bg-brand-soft text-brand-ink' : 'bg-danger-soft text-danger-ink'">
                         {{ overview.deidentification_available ? t('ai.settings.presidio_ok') : t('ai.settings.presidio_missing') }}
                     </li>
-                    <li class="rounded-xl px-4 py-3 font-bold" :class="overview.secret_storage_available ? 'bg-brand-soft text-brand-ink' : 'bg-red-50 text-red-800'">
+                    <li class="rounded-xl px-4 py-3 font-bold" :class="overview.secret_storage_available ? 'bg-brand-soft text-brand-ink' : 'bg-danger-soft text-danger-ink'">
                         {{ overview.secret_storage_available ? t('ai.settings.secret_ok') : t('ai.settings.storage_unavailable') }}
                     </li>
                 </ul>
@@ -174,7 +175,7 @@ onMounted(load)
                     <ul class="mt-2 space-y-2">
                         <li v-for="version in overview.prompt.versions" :key="version.id" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface px-3 py-2 text-sm">
                             <span>v{{ version.version }} · {{ formatInstant(version.created_at) }}
-                                <span v-if="version.is_active" class="ml-2 rounded-full bg-brand-muted px-2 py-0.5 text-xs font-bold text-brand-ink">{{ t('ai.settings.prompt_in_use') }}</span></span>
+                                <StatusBadge v-if="version.is_active" tone="brand" size="sm" class="ml-2">{{ t('ai.settings.prompt_in_use') }}</StatusBadge></span>
                             <span class="flex gap-2">
                                 <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-ink-muted hover:bg-surface-muted" @click="promptDraft = version.body">{{ t('ai.settings.prompt_view') }}</button>
                                 <button v-if="!version.is_active" type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-brand-ink hover:bg-brand-soft" :disabled="saving" @click="activatePrompt(version.id)">{{ t('ai.settings.prompt_activate') }}</button>

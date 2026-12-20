@@ -39,6 +39,16 @@ describe('workspace API contract', () => {
     expect(saved.status).toBe(200);expect(rpc.mock.calls.at(-1)![1]).toMatchObject({p_operation:'patch',p_input:body})
     for(const invalid of [{...body,fields:[body.fields[0],body.fields[0]]},{...body,fields:[{field_key:'student_id',enabled:false}]},{...body,expected_revision:'bad'}])expect((await request(app).patch('/api/extension/v1/sync-preferences').send(invalid)).status).toBe(400)
   })
+  it('reads the last completed sync of source classes through a bounded, strict request',async()=>{
+    const {app,rpc}=appWith({items:[{source_class_id:'4773',last_synced_at:'2026-12-12T06:03:00Z',synced_by_me:false}]})
+    const body={source_origin:'https://corp.orangeapple.co',source_class_ids:['4773','4781']}
+    const res=await request(app).post('/api/extension/v1/class-sync-status').set('Authorization','Bearer test').send(body)
+    expect(res.status).toBe(200);expect(rpc.mock.calls[0]![0]).toBe('web_extension_class_sync_status');expect(rpc.mock.calls[0]![1]).toMatchObject({p_operation:'list',p_input:body})
+    expect(res.body.data.items[0]).toEqual({source_class_id:'4773',last_synced_at:'2026-12-12T06:03:00Z',synced_by_me:false})
+    const many=Array.from({length:101},(_,index)=>String(index+1))
+    for(const invalid of [{...body,source_class_ids:[]},{...body,source_class_ids:many},{...body,source_class_ids:['abc']},{...body,source_class_ids:['1; drop']},{...body,source_origin:'https://example.com'},{...body,extra:true}])expect((await request(app).post('/api/extension/v1/class-sync-status').set('Authorization','Bearer test').send(invalid)).status).toBe(400)
+    expect(rpc).toHaveBeenCalledTimes(1)
+  })
   it('exposes revision-checked work metadata with a strict privacy allowlist and bounded pagination',async()=>{
     const {app,rpc}=appWith({items:[],next_cursor:null})
     const list=await request(app).get('/api/extension/v1/work-records?limit=50').set('Authorization','Bearer test')

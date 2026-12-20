@@ -217,7 +217,7 @@ function credentialUrl(url: string): string {
                                 </svg>
                             </button>
                             <button v-if="canUpdate" @click="confirmDeleteCredential(c.id!)"
-                                class="p-1.5 text-ink-muted hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                class="p-1.5 text-ink-muted hover:text-danger-ink hover:bg-danger-soft rounded-lg transition-colors cursor-pointer"
                                 :title="$t('common.delete')">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
@@ -284,7 +284,7 @@ function credentialUrl(url: string): string {
                             </div>
                         </div>
                         <a v-if="c.url" :href="credentialUrl(c.url)" target="_blank" rel="noopener noreferrer"
-                            class="flex items-center justify-between gap-3 rounded-lg border border-sky-100 bg-sky-50 px-3 py-2 text-sm font-bold text-sky-700 transition hover:bg-sky-100">
+                            class="flex items-center justify-between gap-3 rounded-lg border border-info-ink/30 bg-info-soft px-3 py-2 text-sm font-bold text-info-ink transition hover:bg-info-soft">
                             <span class="min-w-0 truncate">{{ c.url }}</span>
                             <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H19.5m0 0v6m0-6L10 15.5M6 10.5v7.25A2.25 2.25 0 0 0 8.25 20h7.25A2.25 2.25 0 0 0 17.75 17.75V15" /></svg>
                         </a>
@@ -341,7 +341,7 @@ function credentialUrl(url: string): string {
                             {{ $t('common.cancel') }}
                         </button>
                         <button @click="saveCredential" :disabled="isModifying"
-                            class="bg-brand-700 text-white px-8 py-2.5 rounded-xl text-sm font-black hover:bg-brand-800 shadow-lg shadow-brand-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                            class="bg-brand-700 text-white px-8 py-2.5 rounded-xl text-sm font-black hover:bg-brand-800 shadow-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
@@ -414,7 +414,7 @@ function credentialUrl(url: string): string {
                         {{ $t('common.cancel') }}
                     </button>
                     <button @click="addCredential" :disabled="isModifying"
-                        class="w-full bg-brand-700 text-white py-3 rounded-xl hover:bg-brand-800 text-sm font-black uppercase tracking-widest transition-all shadow-lg shadow-brand-50 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        class="w-full bg-brand-700 text-white py-3 rounded-xl hover:bg-brand-800 text-sm font-black uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                         <svg v-if="isModifying" class="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
                             </circle>

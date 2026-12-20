@@ -2,14 +2,21 @@
 
 const pad = value => String(value).padStart(2, '0')
 export function shortDate(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : `${date.getMonth() + 1}/${pad(date.getDate())}` }
+export function shortDateTime(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : `${shortDate(date)} ${pad(date.getHours())}:${pad(date.getMinutes())}` }
 
 /**
  * "My classes": open class-page tabs plus classes this browser synced before.
  * One entry per source class id; the current tab's class first.
+ *
+ * `serverSync` is what EduLog reports as each class's last completed import, whoever ran
+ * it: [{ source_class_id, last_synced_at, synced_by_me }]. It wins over this browser's own
+ * records, which stay as the fallback. `syncedBy` says where `lastSync` comes from:
+ * 'me' (this account), 'other' (another teacher), 'local' (only this browser knows; the
+ * server answered without it) or '' (never synced).
  */
-export function classEntries({ tabs = [], works = [], currentTabId = null } = {}) {
+export function classEntries({ tabs = [], works = [], currentTabId = null, serverSync = [], serverReady = false } = {}) {
   const byId = new Map()
-  const entry = id => byId.get(id) || byId.set(id, { classId: id, path: `/courses/dt/${id}`, title: '', tabId: null, current: false, lastSync: 0, students: 0 }).get(id)
+  const entry = id => byId.get(id) || byId.set(id, { classId: id, path: `/courses/dt/${id}`, title: '', tabId: null, current: false, lastSync: 0, syncedBy: '', students: 0 }).get(id)
   for (const tab of tabs) {
     const id = String(tab.path || '').match(/^\/courses\/dt\/(\d+)$/)?.[1]
     if (!id) continue
@@ -27,6 +34,12 @@ export function classEntries({ tabs = [], works = [], currentTabId = null } = {}
     const students = (work.snapshot?.records || []).filter(record => record.kind === 'enrollment').length
     if (students) row.students = Math.max(row.students, students)
     if (['complete', 'partial_complete'].includes(work.status)) row.lastSync = Math.max(row.lastSync, Number(work.updatedAt) || 0)
+  }
+  const remote = new Map(serverSync.map(item => [String(item?.source_class_id), item]))
+  for (const row of byId.values()) {
+    const server = remote.get(row.classId), time = Date.parse(server?.last_synced_at)
+    if (Number.isFinite(time) && time >= row.lastSync) { row.lastSync = time; row.syncedBy = server.synced_by_me ? 'me' : 'other' }
+    else row.syncedBy = row.lastSync ? (serverReady ? 'local' : 'me') : ''
   }
   return [...byId.values()].sort((a, b) => Number(b.current) - Number(a.current) || Number(Boolean(b.tabId)) - Number(Boolean(a.tabId)) || b.lastSync - a.lastSync || a.title.localeCompare(b.title) || a.classId.localeCompare(b.classId))
 }

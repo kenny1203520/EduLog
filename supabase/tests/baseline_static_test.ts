@@ -40,7 +40,7 @@ Deno.test('the baseline is five ordered files and the manifest lists their objec
   ])
   assert(manifest.length > 2000, 'schema-manifest.txt looks truncated')
   assertEquals([...manifest].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)), manifest, 'manifest must stay sorted (C collation)')
-  assertFalse(/^\s*(BEGIN|COMMIT)\s*;/m.test(baseline), 'the runner owns the transaction; baseline files must not open their own')
+  assertFalse(/^[ \t]*(?:BEGIN|COMMIT)[ \t]*;/m.test(baseline), 'the runner owns the transaction; baseline files must not open their own')
 })
 
 Deno.test('anon has no table, sequence or function privileges in the application schemas', () => {
@@ -147,7 +147,7 @@ Deno.test('privilege scan supports multiline statements, comments and reordered 
 Deno.test('migrations after the baseline revoke function access from anon and never grant it', async () => {
   for (const name of laterFiles) {
     const sql = await readText(new URL(name, migrationDir))
-    assertFalse(/^\s*(BEGIN|COMMIT)\s*;/im.test(sql), `${name}: the runner wraps each file in a transaction`)
+    assertFalse(/^[ \t]*(?:BEGIN|COMMIT)[ \t]*;/im.test(sql), `${name}: the runner wraps each file in a transaction`)
     for (const { verb, roles } of functionPrivileges(sql)) {
       if (verb === 'revoke' && roles.includes('public')) {
         assert(roles.includes('anon'), `${name}: function revocation from PUBLIC must also revoke from anon`)

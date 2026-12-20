@@ -57,15 +57,15 @@ const popoverId = `realtime-status-${useId()}`
 
 const dotClass = computed(() => ({
     live: 'bg-brand-500',
-    connecting: 'bg-sky-500 motion-safe:animate-pulse',
-    warning: 'bg-amber-500 motion-safe:animate-pulse',
+    connecting: 'bg-info-ink motion-safe:animate-pulse',
+    warning: 'bg-warning-ink motion-safe:animate-pulse',
     paused: 'bg-line-strong'
 }[props.tone]))
 
 const badgeClass = computed(() => ({
     live: 'border-brand-200 bg-brand-soft text-brand-ink',
-    connecting: 'border-sky-200 bg-sky-50 text-sky-800',
-    warning: 'border-amber-200 bg-amber-50 text-amber-900',
+    connecting: 'border-info-ink/30 bg-info-soft text-info-ink',
+    warning: 'border-warning-ink/30 bg-warning-soft text-warning-ink',
     paused: 'border-line bg-surface text-ink-muted'
 }[props.tone]))
 

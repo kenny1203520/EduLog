@@ -53,7 +53,7 @@
                             class="px-5 py-4 border-b border-line flex flex-wrap items-center justify-between gap-4">
                             <div class="flex items-center gap-4">
                                 <div
-                                    class="flex flex-col items-center justify-center w-10 h-10 rounded-xl bg-gray-900 text-white shadow-sm">
+                                    class="flex flex-col items-center justify-center w-10 h-10 rounded-xl bg-neutral-fill text-white shadow-sm">
                                     <span class="text-[8px] font-black opacity-60 leading-none">VER</span>
                                     <span class="text-sm font-black leading-none mt-0.5">{{ version.version
                                     }}</span>
@@ -95,9 +95,9 @@
                                             $t('report.editor.attendance_title') }}</span>
                                     <div class="flex items-center gap-1.5">
                                         <span class="w-1.5 h-1.5 rounded-full"
-                                            :class="version.snapshot.attendance_status === 'present' ? 'bg-brand-500' : 'bg-rose-500'"></span>
+                                            :class="version.snapshot.attendance_status === 'present' ? 'bg-brand-500' : 'bg-danger-ink'"></span>
                                         <p class="text-xs font-bold"
-                                            :class="version.snapshot.attendance_status === 'present' ? 'text-brand-ink' : 'text-rose-500'">
+                                            :class="version.snapshot.attendance_status === 'present' ? 'text-brand-ink' : 'text-danger-ink'">
                                             {{ version.snapshot.attendance_status === 'present' ?
                                                 $t('report.editor.present') : $t('report.editor.absent') +
                                                 `(${version.snapshot.absence_reason ?
@@ -129,7 +129,7 @@
                                             $t('report.participation') }}</span>
                                     <div class="flex items-center gap-0.5">
                                         <svg v-for="i in 5" :key="i" class="w-3 h-3"
-                                            :class="i <= (version.snapshot.class_participation || 0) ? 'text-amber-400 fill-amber-400' : 'text-line-strong'"
+                                            :class="i <= (version.snapshot.class_participation || 0) ? 'text-warning-ink fill-warning-ink' : 'text-line-strong'"
                                             viewBox="0 0 20 20" fill="currentColor">
                                             <path
                                                 d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
@@ -142,7 +142,7 @@
                                             $t('report.behavior') }}</span>
                                     <div class="flex items-center gap-0.5">
                                         <svg v-for="i in 5" :key="i" class="w-3 h-3"
-                                            :class="i <= (version.snapshot.classroom_behavior || 0) ? 'text-amber-400 fill-amber-400' : 'text-line-strong'"
+                                            :class="i <= (version.snapshot.classroom_behavior || 0) ? 'text-warning-ink fill-warning-ink' : 'text-line-strong'"
                                             viewBox="0 0 20 20" fill="currentColor">
                                             <path
                                                 d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
@@ -155,12 +155,12 @@
                             <div class="space-y-4">
                                 <!-- Contact Notes -->
                                 <div v-if="version.id"
-                                    class="bg-amber-50/50 rounded-xl p-4 border border-amber-100/50 transition-all duration-300 relative group"
+                                    class="bg-warning-soft/50 rounded-xl p-4 border border-warning-ink/50 transition-all duration-300 relative group"
                                     :class="shouldShowToggle(version.snapshot.contact_notes, 'notes')
                                         ? (isExpanded(version.id, 'contact') ? 'pb-4' : 'max-h-[120px] overflow-hidden pb-12')
                                         : 'pb-4'">
                                     <span
-                                        class="text-[9px] font-black text-amber-600 uppercase tracking-widest mb-2 block">{{
+                                        class="text-[9px] font-black text-warning-ink uppercase tracking-widest mb-2 block">{{
                                             $t('report.editor.contact_notes_label') }}</span>
                                     <RichTextViewer class="text-xs text-ink-muted leading-relaxed"
                                         :content="version.snapshot.contact_notes_document || version.snapshot.contact_notes || ''"
@@ -169,9 +169,9 @@
                                     </RichTextViewer>
                                     <!-- Individual Toggle for Contact -->
                                     <div v-if="shouldShowToggle(version.snapshot.contact_notes, 'notes')"
-                                        :class="isExpanded(version.id, 'contact') ? 'mt-4 flex justify-center' : 'absolute bottom-0 left-0 right-0 p-2 flex justify-center bg-gradient-to-t from-amber-50/95 to-transparent pt-8'">
+                                        :class="isExpanded(version.id, 'contact') ? 'mt-4 flex justify-center' : 'absolute bottom-0 left-0 right-0 p-2 flex justify-center bg-gradient-to-t from-warning-soft/95 to-transparent pt-8'">
                                         <button @click="toggleExpanded(version.id!, 'contact')"
-                                            class="px-3 py-1 bg-surface-raised border border-amber-200 rounded-full text-[9px] font-black text-amber-700 hover:bg-amber-100 transition-all active:scale-95 flex items-center gap-1 shadow-sm">
+                                            class="px-3 py-1 bg-surface-raised border border-warning-ink/30 rounded-full text-[9px] font-black text-warning-ink hover:bg-warning-soft transition-all active:scale-95 flex items-center gap-1 shadow-sm">
                                             {{ isExpanded(version.id!, 'contact') ? $t('common.show_less') :
                                                 $t('common.show_more') }}
                                             <svg class="w-2.5 h-2.5 transition-transform duration-300"
@@ -186,12 +186,12 @@
 
                                 <!-- Class Notes -->
                                 <div v-if="version.id"
-                                    class="bg-blue-50/50 rounded-xl p-4 border border-blue-100/50 transition-all duration-300 relative group"
+                                    class="bg-info-soft/50 rounded-xl p-4 border border-info-ink/50 transition-all duration-300 relative group"
                                     :class="shouldShowToggle(version.snapshot.class_notes, 'notes')
                                         ? (isExpanded(version.id, 'class') ? 'pb-4' : 'max-h-[120px] overflow-hidden pb-12')
                                         : 'pb-4'">
                                     <span
-                                        class="text-[9px] font-black text-blue-600 uppercase tracking-widest mb-2 block">{{
+                                        class="text-[9px] font-black text-info-ink uppercase tracking-widest mb-2 block">{{
                                             $t('report.editor.class_notes_label') }}</span>
                                     <RichTextViewer class="text-xs text-ink-muted leading-relaxed"
                                         :content="version.snapshot.class_notes_document || version.snapshot.class_notes || ''"
@@ -200,9 +200,9 @@
                                     </RichTextViewer>
                                     <!-- Individual Toggle for Class -->
                                     <div v-if="shouldShowToggle(version.snapshot.class_notes, 'notes')"
-                                        :class="isExpanded(version.id, 'class') ? 'mt-4 flex justify-center' : 'absolute bottom-0 left-0 right-0 p-2 flex justify-center bg-gradient-to-t from-blue-50/90 to-transparent pt-8'">
+                                        :class="isExpanded(version.id, 'class') ? 'mt-4 flex justify-center' : 'absolute bottom-0 left-0 right-0 p-2 flex justify-center bg-gradient-to-t from-info-soft/90 to-transparent pt-8'">
                                         <button @click="toggleExpanded(version.id!, 'class')"
-                                            class="px-3 py-1 bg-surface-raised border border-blue-200 rounded-full text-[9px] font-black text-blue-700 hover:bg-blue-100 transition-all active:scale-95 flex items-center gap-1 shadow-sm">
+                                            class="px-3 py-1 bg-surface-raised border border-info-ink/30 rounded-full text-[9px] font-black text-info-ink hover:bg-info-soft transition-all active:scale-95 flex items-center gap-1 shadow-sm">
                                             {{ isExpanded(version.id!, 'class') ? $t('common.show_less') :
                                                 $t('common.show_more') }}
                                             <svg class="w-2.5 h-2.5 transition-transform duration-300"
@@ -263,7 +263,7 @@
 
                             <button v-if="version.version !== props.currentVersion"
                                 @click="handleRestoreClick(version)"
-                                class="flex items-center gap-2 text-[11px] font-black px-4 py-2 rounded-xl bg-surface-raised border border-line text-ink-muted hover:bg-gray-900 hover:text-white hover:border-gray-900 transition-all active:scale-95 shadow-sm group/btn">
+                                class="flex items-center gap-2 text-[11px] font-black px-4 py-2 rounded-xl bg-surface-raised border border-line text-ink-muted hover:bg-neutral-fill-hover hover:text-white hover:border-neutral-fill transition-all active:scale-95 shadow-sm group/btn">
                                 <svg class="w-3.5 h-3.5 transition-transform group-hover/btn:-rotate-180 duration-500"
                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

@@ -87,7 +87,7 @@ function contact(teacher: TeacherDirectoryItem) {
                     </td>
                     <td class="px-3 py-3 text-right tabular-nums">
                         <span v-if="teacher.class_count > 0" class="font-bold text-ink">{{ teacher.class_count }}</span>
-                        <span v-else class="text-xs text-amber-700">{{ t('teacher.directory.no_classes') }}</span>
+                        <span v-else class="text-xs text-warning-ink">{{ t('teacher.directory.no_classes') }}</span>
                     </td>
                 </tr>
             </tbody>

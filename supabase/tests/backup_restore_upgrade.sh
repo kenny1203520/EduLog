@@ -75,7 +75,7 @@ tr -d '\r' < "$root/supabase/tests/postgres_bootstrap.sql" | sql source >/dev/nu
 for file in "$work/legacy/supabase/migrations"/*.sql; do tr -d '\r' < "$file" | sql source >/dev/null; done
 tr -d '\r' < "$root/supabase/tests/backup_restore_seed.sql" | sql source >/dev/null
 read_seed source > "$work/before.txt"
-[ "$(wc -l < "$work/before.txt")" -ge 12 ] || { echo "seed data incomplete:" >&2; cat "$work/before.txt" >&2; exit 1; }
+[[ "$(wc -l < "$work/before.txt")" -ge 12 ]] || { echo "seed data incomplete:" >&2; cat "$work/before.txt" >&2; exit 1; }
 
 echo "== backup"
 docker exec "$prefix-source" pg_dumpall -U postgres --roles-only > "$work/roles.sql"

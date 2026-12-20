@@ -54,7 +54,7 @@ function destination(transfer: OccurrenceLessonTransfer) {
                         {{ t('classroom.lesson_transfer.open_target') }}
                     </button>
                     <button v-if="transfer.can_cancel" type="button" :disabled="cancellingTransferId === transfer.transfer_id"
-                        class="min-h-[44px] cursor-pointer rounded-xl border border-rose-200 bg-surface-raised px-3 text-xs font-black text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-60"
+                        class="min-h-[44px] cursor-pointer rounded-xl border border-danger-ink/30 bg-surface-raised px-3 text-xs font-black text-danger-ink transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink disabled:cursor-not-allowed disabled:opacity-60"
                         @click="emit('cancel', transfer)">
                         {{ t('student.transfer_history.cancel_transfer') }}
                     </button>

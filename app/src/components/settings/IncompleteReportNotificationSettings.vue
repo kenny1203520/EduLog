@@ -149,7 +149,7 @@ onMounted(load)
             </div>
             <div v-if="loading" class="py-8 text-center font-bold text-ink-muted">{{ $t('common.loading') }}</div>
             <template v-else>
-                <p v-if="!canManageRbac" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">
+                <p v-if="!canManageRbac" class="rounded-xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-bold text-warning-ink">
                     {{ $t('errors.permission_required_for_settings') }}
                 </p>
                 <ScopedRolePolicyEditor v-model="selections" :roles="roles" :policies="policies"
@@ -157,8 +157,8 @@ onMounted(load)
                     :class-session-id="sessionId || null" :disabled="!canSave || saving" />
             </template>
 
-            <div class="flex flex-col gap-3 rounded-2xl bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-xs font-bold leading-5 text-amber-800">{{ $t('settings.incomplete_notifications.inheritance_hint') }}</p>
+            <div class="flex flex-col gap-3 rounded-2xl bg-warning-soft p-4 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-xs font-bold leading-5 text-warning-ink">{{ $t('settings.incomplete_notifications.inheritance_hint') }}</p>
                 <button v-if="canManageRbac" type="button" @click="save" :disabled="saving || !canSave"
                     class="shrink-0 rounded-xl bg-brand-700 px-6 py-3 font-black text-white transition hover:bg-brand-800 disabled:opacity-40">
                     {{ saving ? $t('common.loading') : $t('common.save') }}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -224,7 +225,7 @@ watch(() => props.roomId, () => {
             </div>
 
             <div v-else-if="activeTab === 'notifications'" class="mx-auto max-w-4xl space-y-8">
-                <p v-if="!canManageRbac" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">{{ $t('errors.permission_required_for_settings') }}</p>
+                <p v-if="!canManageRbac" class="rounded-xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-bold text-warning-ink">{{ $t('errors.permission_required_for_settings') }}</p>
                 <section class="space-y-4" aria-labelledby="room-notification-settings">
                     <div>
                         <h4 id="room-notification-settings" class="font-black text-ink">{{ $t('settings.incomplete_notifications.title') }}</h4>
@@ -256,7 +257,7 @@ watch(() => props.roomId, () => {
                         <div class="min-w-0">
                             <div class="flex min-w-0 flex-wrap items-center gap-2">
                                 <h4 class="min-w-0 break-words font-black text-ink">{{ session.name }}</h4>
-                                <span class="rounded-full bg-brand-soft px-2 py-1 text-[10px] font-black text-brand-ink">{{ sessionTypeLabel(session) }}</span>
+                                <StatusBadge tone="brand" size="xs">{{ sessionTypeLabel(session) }}</StatusBadge>
                             </div>
                             <p class="mt-1 break-words text-xs font-bold text-ink-muted">{{ timeSummary(session) }} · {{ DateUtils.formatTimeZoneLabel(session.time_zone || '') }}</p>
                         </div>
@@ -295,7 +296,7 @@ watch(() => props.roomId, () => {
         :dismissible="!savingSessionPolicy" @close="showUnsavedDialog = false; pendingAction = null">
         <template #footer>
             <button type="button" data-autofocus class="min-h-11 rounded-xl px-4 py-2 font-bold text-ink-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700" @click="showUnsavedDialog = false; pendingAction = null">{{ $t('common.cancel') }}</button>
-            <button type="button" class="min-h-11 rounded-xl px-4 py-2 font-bold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600" @click="discardAndContinue">{{ $t('common.discard') }}</button>
+            <button type="button" class="min-h-11 rounded-xl px-4 py-2 font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink" @click="discardAndContinue">{{ $t('common.discard') }}</button>
             <button v-if="canManageRbac" type="button" :disabled="savingSessionPolicy" class="min-h-11 rounded-xl bg-brand-700 px-4 py-2 font-black text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 disabled:opacity-40" @click="saveSessionPolicy(true)">{{ $t('common.save') }}</button>
         </template>
     </AppDialog>
