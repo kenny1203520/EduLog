@@ -39,8 +39,14 @@
 Decided on 2026-12-20: question 1 (AI on by default), question 2 (OIDC apps as an opt-in feature), question 5 (the store listing is part of 2.0) and the cadence (next release is alpha.14, not a release candidate). Still open: questions 3 and 4. The proposals in section 2 stand unless the maintainer changes them.
 
 
-1. **AI report assist (row 8):** enabled for everyone in 2.0, or off by default until an operator configures a provider?
-2. **External OIDC applications (row 10):** keep as an opt-in 2.0 feature, or defer?
+Decided (2026-12-20):
+
+1. **AI report assist (row 8):** enabled by default in 2.0.
+2. **External OIDC applications (row 10):** an opt-in 2.0 feature, off until an operator enables it.
+5. **Chrome Web Store:** the listing is part of 2.0.
+
+Still open:
+
 3. **Extension features that stay off:** importing every visible class at once (`all_classes_import`) and confirming that a source-site submit succeeded (`submission_confirmation`). The capability probe in CI concluded on 2026-12-11 that neither can be enabled from the evidence available (see `docs/deployment/extension-workspace.md`, "停用能力的樣本證據"). Proposed: defer both past 2.0 unless real source-site samples become available. Agree?
 4. **Which sign-in providers** will the first stable deployment enable? Only those need a real-provider check.
 5. **Chrome Web Store:** is a store listing part of 2.0, or is side-loading enough for the first stable release?
