@@ -29,10 +29,14 @@ export interface ReportAssistPreferences {
 
 export interface ReportAssistBootstrap {
     enabled: boolean
+    /** The caller may change AI settings (system.ai.manage). */
+    can_manage?: boolean
     notice: { version: number, acknowledged: boolean }
     default_model_row_id: string | null
     sources: ReportAssistSource[]
     quota: {
+        /** False while no quota policy exists, so site models cannot be used yet. */
+        configured?: boolean
         remaining: number
         periodic: { limit: number, used: number, remaining: number, window: string } | null
         one_time: { total: number, used: number, remaining: number }
