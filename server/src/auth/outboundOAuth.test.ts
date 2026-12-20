@@ -7,8 +7,8 @@ import { requestContext } from '../http/context.js'
 import { errorHandler } from '../http/errors.js'
 import { testConfig } from '../test/testConfig.js'
 
-function harness(gotrueBody: unknown) {
-  const config = testConfig({ GOTRUE_INTERNAL_URL: 'http://gotrue.test', AUTH_OUTBOUND_OAUTH_ENABLED: 'true' })
+function harness(gotrueBody: unknown, enabled = true) {
+  const config = testConfig({ GOTRUE_INTERNAL_URL: 'http://gotrue.test', AUTH_OUTBOUND_OAUTH_ENABLED: enabled ? 'true' : 'false' })
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(gotrueBody))
   const app = express()
   app.use(express.json(), requestContext(pino({ level: 'silent' })))
@@ -26,6 +26,31 @@ function harness(gotrueBody: unknown) {
 }
 
 afterEach(() => { vi.restoreAllMocks() })
+
+// External applications are an opt-in feature: an operator turns it on with EDULOG_AUTH_OUTBOUND_OAUTH_ENABLED.
+describe('outbound OAuth when the feature is off', () => {
+  const routes = [
+    ['get', '/outbound/clients'],
+    ['post', '/outbound/clients'],
+    ['delete', '/outbound/clients/c1'],
+    ['get', '/outbound/authorizations/a1'],
+    ['post', '/outbound/authorizations/a1/consent'],
+    ['get', '/outbound/grants'],
+    ['delete', '/outbound/grants/g1'],
+  ] as const
+
+  it.each(routes)('refuses %s %s with OAUTH_SERVER_DISABLED and never calls GoTrue', async (method, path) => {
+    const app = harness({ clients: [] }, false)
+    const response = await request(app)[method](path).send({})
+    expect(response.status).toBe(404)
+    expect(response.body.error.code).toBe('OAUTH_SERVER_DISABLED')
+    expect(globalThis.fetch).not.toHaveBeenCalled()
+  })
+
+  it('is off unless the operator sets the flag', () => {
+    expect(testConfig({}).AUTH_OUTBOUND_OAUTH_ENABLED).toBe(false)
+  })
+})
 
 describe('outbound OAuth GoTrue responses', () => {
   it('treats a null client list (an empty Go slice) as no applications', async () => {
