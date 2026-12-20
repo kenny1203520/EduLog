@@ -21,6 +21,11 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+    ignore:
+      # Keep the server on the same TypeScript major as the app (vue-tsc caps at 6).
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
       server-minor-and-patch:
         update-types:
