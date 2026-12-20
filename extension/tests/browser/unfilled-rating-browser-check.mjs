@@ -8,7 +8,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 const { chromium } = await loadPlaywright(process.argv.slice(2).find(arg => !arg.startsWith('--')))
 const extensionRoot=new URL('../../',import.meta.url)
 // One overdue row with a phone number, as the provider shows it, next to the two plain rows.
-const fixture=readFileSync(new URL('../fixtures/unfilled-current.html',import.meta.url),'utf8').replace('<tbody>','<tbody><tr><td><a href="/dt_admissions/303">學生丙</a><small>課程丙</small> 0912-345-678</td><td>週日第 1 時段 (10:00 ~ 12:00)</td><td>週日第 1 時段 (10:00 ~ 12:00)</td><td><a class="btn btn-danger" href="/courses/dt/101/lesson_reports?student_id=303">請儘速填寫</a></td></tr>')
+const fixture=readFileSync(new URL('../fixtures/unfilled-current.html',import.meta.url),'utf8').replace('<tbody>','<tbody><tr><td><a href="/dt_admissions/303">學生丙</a><small>課程丙</small> 0912-345-678</td><td>週日第 1 時段 (10:00 ~ 12:00)</td><td>週日第 1 時段 (10:00 ~ 12:00)</td><td><a class="btn btn-danger" href="/courses/dt/101/lesson_reports?student_id=303">請儘速填寫</a></td></tr>').replace('</tbody>','<tr><td><a href="https://corp.orangeapple.co/dt_admissions/304">稻杰彌</a><br>菁英_Python程式開發班<div class="admission-comment-box">10/31-11/01 這週上課時，請老師記得請學生回頭進行 L7、L7、L9、L10 都不小心跳過沒有做</div></td><td>週日第 1 時段 (10:00 ~ 12:00)</td><td>週日第 1 時段 (10:00 ~ 12:00)</td><td><a class="btn btn-success" href="/courses/dt/101/lesson_reports?student_id=304">填寫課堂紀錄</a></td></tr></tbody>')
 const output=process.argv.slice(3).find(arg=>!arg.startsWith('--'))
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname
@@ -47,9 +47,9 @@ try{
         })
         const viewport=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,fills:[...document.querySelectorAll('[data-edulog-unfilled-fill]')].map(n=>n.getBoundingClientRect().height),heads:[...document.querySelectorAll('.edulog-unfilled-head')].map(n=>n.textContent)}))
         assert.ok(viewport.scroll<=viewport.width+1,`${channel} ${width}: no page-level horizontal overflow (${viewport.scroll}/${viewport.width})`)
-        assert.equal(await page.locator('[data-edulog-unfilled-card]').count(),3)
+        assert.equal(await page.locator('[data-edulog-unfilled-card]').count(),4)
         assert.equal(await page.locator('table[data-edulog-unfilled-current]').isVisible(),false,'native table hidden behind the grouped list')
-        assert.equal(await page.locator('.edulog-unfilled-row').count(),3)
+        assert.equal(await page.locator('.edulog-unfilled-row').count(),4)
         assert.match(viewport.heads[0],/逾期未填/,'overdue group first')
         assert.equal(await page.locator('.edulog-unfilled-row').first().evaluate(row=>getComputedStyle(row,'::before').backgroundColor),'rgb(185, 28, 28)','overdue rows carry the red bar')
         assert.ok((await page.locator('[data-edulog-unfilled-action]').first().evaluate(el=>el.isConnected)),'original record link remains connected')
@@ -57,6 +57,10 @@ try{
         if(width<=767)assert.ok(viewport.fills.every(height=>height>=44))
         else assert.ok(viewport.fills.every(height=>height>=36))
         if(output&&[390,1440].includes(width))await page.locator('.edulog-unfilled-list').screenshot({path:`${output}/${channel}-unfilled-${width}.png`})
+        const noted=page.locator('.edulog-unfilled-row',{hasText:'稻杰彌'})
+        assert.equal(await noted.locator('strong').textContent(),'稻杰彌','name holds only the name')
+        assert.equal(await noted.locator('.edulog-unfilled-course').textContent(),'菁英_Python程式開發班')
+        assert.match(await noted.locator('.edulog-unfilled-note').textContent(),/L7/)
         await page.locator('button.edulog-phone').first().click()
         assert.equal(await page.locator('a.edulog-phone').first().getAttribute('href'),'tel:0912345678')
         for(const rating of await page.locator('[data-edulog-rating-stars]').all()){
