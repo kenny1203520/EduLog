@@ -44,8 +44,14 @@ Deno.test('the baseline is five ordered files and the manifest lists their objec
 })
 
 Deno.test('anon has no table, sequence or function privileges in the application schemas', () => {
+  // The one exception is the PostgREST pre-request guard (2000006): anonymous
+  // requests run it too, and without EXECUTE the backend crashes.
   const anon = manifest.filter(line => / anon /.test(line))
-  assertEquals(anon, ['schema-grant public anon USAGE'])
+  assertEquals(anon, [
+    'routine-grant edulog_auth.reject_external_oauth() anon EXECUTE',
+    'schema-grant edulog_auth anon USAGE',
+    'schema-grant public anon USAGE',
+  ])
   const grantsToAnon = baseline.split(';').filter(statement => /^\s*GRANT\b[\s\S]*\bTO\b[\s\S]*\banon\b/i.test(statement))
   assertEquals(grantsToAnon.map(statement => statement.trim()), ['GRANT USAGE ON SCHEMA public TO anon'])
 })
@@ -130,9 +136,14 @@ function functionPrivileges(sql: string) {
     const verb = tokens[operation]
     const separator = tokens.lastIndexOf(verb === 'grant' ? 'to' : 'from')
     if (separator <= on + 1) return []
-    return [{ verb, roles: tokens.slice(separator + 1) }]
+    return [{ verb, roles: tokens.slice(separator + 1), target: tokens.slice(on + 2, separator).join('.') }]
   })
 }
+
+// Functions a migration after the baseline may grant to anon, with the reason.
+const anonFunctionGrants = new Set([
+  'edulog_auth.reject_external_oauth', // PostgREST pre-request guard; anonymous requests run it (2000006)
+])
 
 Deno.test('privilege scan supports multiline statements, comments and reordered roles', () => {
   const sql = `-- GRANT EXECUTE ON FUNCTION public.demo() TO anon;
@@ -148,11 +159,12 @@ Deno.test('migrations after the baseline revoke function access from anon and ne
   for (const name of laterFiles) {
     const sql = await readText(new URL(name, migrationDir))
     assertFalse(/^[ \t]*(?:BEGIN|COMMIT)[ \t]*;/im.test(sql), `${name}: the runner wraps each file in a transaction`)
-    for (const { verb, roles } of functionPrivileges(sql)) {
+    for (const { verb, roles, target } of functionPrivileges(sql)) {
       if (verb === 'revoke' && roles.includes('public')) {
         assert(roles.includes('anon'), `${name}: function revocation from PUBLIC must also revoke from anon`)
       }
-      assertFalse(verb === 'grant' && roles.includes('anon'), `${name} must not grant functions to anon`)
+      assertFalse(verb === 'grant' && roles.includes('anon') && !anonFunctionGrants.has(target),
+        `${name} must not grant ${target} to anon`)
     }
   }
 })
