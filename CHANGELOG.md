@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-alpha.14] - 2026-12-21
+
 ### Added
 - Add a light, dark or auto (follow the device) theme switch: three choices in Settings and the sidebar, and one button in the site header and on the sign-in page. The choice beats the system setting, is applied before the first paint, is kept with the display preferences only after you allow functional storage (otherwise for the current visit), and other tabs follow it.
 - Give the browser extension a light, dark or auto colour theme.
 - Show when each class was last synced, from EduLog instead of this browser: the workspace class list asks the server (`POST /api/extension/v1/class-sync-status`, a function in the baseline) for the last completed import of each listed class, including imports run by other teachers who can read the same classroom. Only the time and whether you ran it are returned, never who else did; older servers fall back to this browser's own records.
+
+### Added
+- Guide administrators when AI assist has no provider or no quota: the AI panel explains what is missing and who can set it up, instead of showing buttons that fail. The AI bootstrap response now says whether the user can manage AI and whether a quota is configured.
+- Add extension icons (16, 32, 48 and 128 px), store screenshots and the stable 2.0 Chrome Web Store listing text; see `docs/deployment/extension-store-listing.md`.
 
 ### Changed
 - Fold the class sync status, makeup history and attendance sync migrations (`2000006`–`2000008`) into the `2000001`–`2000005` baseline. **A database at v2.0.0-alpha.12 or older can no longer be upgraded automatically**: `db-migrate` refuses it without changing it. Move its data into a fresh install (`pg_dump --data-only`, then restore), or stay on the v2.0.0-alpha.12 chain; databases older than alpha.12 must first apply that chain. A database that already tracked the old `2000001`, `2000003` or `2000004` files will report a changed checksum for them. See `supabase/migrations/README.md`, "Upgrading".
@@ -19,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the workspace class list and the source-tab choices current: they follow browser tabs opening, closing and changing, and the sync times refresh when the workspace regains focus, after an import completes and every minute while it is visible.
 
 ### Fixed
+- Fail closed when Presidio stalls or returns an unreadable body: AI requests now get `503 AI_DEIDENTIFICATION_UNAVAILABLE` and nothing is sent to the AI provider, instead of hanging or sending text that was not de-identified.
 - Set 待點名 students to 出席 when the source class marks them present: the class report grid's attendance icon is now read, so attendance no longer depends on each report having been read; a day with an unmapped source student still updates attendance and only skips inferred absences.
 - Add students from another class as 補課 on every sync: the chosen enrollment (a regular enrollment of the same course in another class) decides it, so remembered or manually chosen mappings no longer skip the makeup. Attendance is checked again after makeups and bindings, so a makeup student who was present is set to 出席.
 - Apply makeups and attendance from 確認並同步 even when there is nothing new to import.
@@ -39,6 +46,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Make the Realtime container healthy: its health check passed the `Authorization` header with literal backslash-quotes, so curl received a broken header and Realtime answered 403 forever, which stopped the whole stack from starting.
 - Let `db-migrate` upgrade existing databases: it now connects as `supabase_admin` (setting `EDULOG_MIGRATE_USER`), the role that owns their objects. As `postgres` it failed with "must be owner of function".
 - Name the owner and the role to use when migrations cannot alter the objects, and explain what to do when a database is behind the v2.0.0-alpha.12 schema, instead of a bare psql error.
+
+### Security
+- Update the server's `helmet` (9) and `undici` (8) and the minor and patch updates of the web app, server and tooling; ignore TypeScript major releases in `/server` until the tooling supports them. No open Dependabot or code scanning alerts.
+
+### Deployment
+- Back up first. **A database at v2.0.0-alpha.12 or older cannot be upgraded automatically**: the migrations were consolidated into the `2000001`–`2000005` baseline and `db-migrate` refuses a database that has EduLog tables but no migration tracking. Follow "Upgrading" in `supabase/migrations/README.md`; a new database is unaffected.
+- `db-migrate` connects as `supabase_admin` (`EDULOG_MIGRATE_USER`); check that override if you set one.
+- Reload the extension and recheck its connection after upgrading.
 
 ## [2.0.0-alpha.13] - 2026-12-12
 
