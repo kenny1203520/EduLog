@@ -790,6 +790,7 @@ globalThis.edulogUi?.registerPhrases({
   "待補填課堂紀錄": [
    "Records to file"
   ],
+  "備註": ["Note"],
   "未命名學生": [
    "Unnamed student"
   ],

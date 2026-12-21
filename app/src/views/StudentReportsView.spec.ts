@@ -6,6 +6,7 @@ import StudentReportsView from './StudentReportsView.vue'
 import { ClassOccurrence } from '@/models/ClassOccurrence'
 import { ReportQueryService } from '@/services/report/ReportQueryService'
 import { OccurrenceReport } from '@/models/OccurrenceReport'
+import { ReportCommandService } from '@/services/report/ReportCommandService'
 
 const source = readFileSync(resolve(process.cwd(), 'src/views/StudentReportsView.vue'), 'utf8')
 const panel = vi.hoisted(() => ({ value: false }))
@@ -131,6 +132,62 @@ describe('StudentReportsView scheduled report filter', () => {
 
         await filterButton.trigger('click')
         expect(filterButton.attributes('aria-pressed')).toBe('true')
+    })
+
+    it('selects existing reports in the list and deletes one or many, keeping failures selected', async () => {
+        const wrapper = mount(StudentReportsView, {
+            global: {
+                mocks: { $t: (key: string) => key },
+                stubs: { OccurrenceCalendar: true, ReportEditor: true, ConflictModal: true, ConfirmModal: true, KodingCodeCheckModal: true, UnscheduledReportDialog: true, SourceReportLink: true, PlacementBadge: true }
+            }
+        })
+        await flushPromises()
+        const remove = vi.spyOn(ReportCommandService, 'deleteReportAndRevertProgress')
+            .mockImplementation(async id => { if (id === 'r2') throw new Error('PERMISSION_DENIED') })
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        try {
+            await wrapper.findAll('button').find(button => button.text().includes('common.list'))!.trigger('click')
+            await flushPromises()
+            const state = wrapper.vm.$.setupState
+            const report = (id: string, date: string) => ({ id, class_occurrence_id: `occ-${id}`, version: 1,
+                attendance_status: 'present', class_occurrence: { occurrence_date: date } })
+            state.allReports = [report('r1', '2026-11-01'), report('r2', '2026-11-08')]
+            state.occurrences = [new ClassOccurrence({ id: 'placeholder', class_session_id: 'session', occurrence_date: '2026-11-15', status: 'scheduled' })]
+            state.hideScheduledReports = false
+            await flushPromises()
+            const rows = () => wrapper.findAll('[data-testid="report-row"]')
+            const openModal = () => wrapper.findAllComponents({ name: 'ConfirmModal' }).find(modal => modal.props('isOpen'))
+            expect(rows()).toHaveLength(3)
+            expect(wrapper.findAll('[data-testid="report-row-delete"]')).toHaveLength(2)
+
+            // One report: the row's trash button.
+            await wrapper.findAll('[data-testid="report-row-delete"]')[0].trigger('click')
+            expect(state.pendingDeleteIds).toEqual(['r1'])
+            openModal()!.vm.$emit('close')
+            await flushPromises()
+            expect(openModal()).toBeUndefined()
+
+            // Selection mode: only existing reports get a checkbox, and a row click selects instead of opening it.
+            await wrapper.get('[data-testid="report-list-select-toggle"]').trigger('click')
+            expect(wrapper.findAll('[data-testid="report-select-checkbox"]')).toHaveLength(2)
+            expect(wrapper.findAll('[data-testid="report-row-delete"]')).toHaveLength(0)
+            await rows()[2].trigger('click')
+            expect(state.viewMode).toBe('list')
+            await rows()[0].trigger('click')
+            expect(state.viewMode).toBe('list')
+            expect([...state.selection.selected.value]).toEqual(['r1'])
+            await wrapper.get('[data-testid="report-select-all"]').trigger('click')
+            await wrapper.get('[data-testid="report-delete-selected"]').trigger('click')
+            expect(state.pendingDeleteIds).toEqual(['r1', 'r2'])
+            openModal()!.vm.$emit('confirm')
+            await flushPromises()
+            expect(remove.mock.calls.map(call => call[0])).toEqual(['r1', 'r2'])
+            expect(state.selection.active.value).toBe(true)
+            expect([...state.selection.selected.value]).toEqual(['r2'])
+        } finally {
+            vi.restoreAllMocks()
+            wrapper.unmount()
+        }
     })
 
     it('keeps the calendar on the selected report month and wraps class metadata', () => {

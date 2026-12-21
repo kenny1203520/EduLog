@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { AccountApprovalService, type GrantableRole, type PendingAccount } from '@/services/auth/AccountApprovalService'
@@ -127,12 +128,12 @@ onMounted(load)
         <section class="rounded-3xl border border-line bg-surface-raised p-6 shadow-sm" aria-labelledby="pending-accounts-title" :aria-busy="loading">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h3 id="pending-accounts-title" class="font-black text-ink">{{ t('rbac.account_approval.pending_title') }}</h3>
-                <span class="rounded-full bg-sky-50 px-3 py-1 text-sm font-black text-sky-800">{{ t('rbac.account_approval.pending_count', { n: accounts.length }) }}</span>
+                <StatusBadge tone="info" size="md">{{ t('rbac.account_approval.pending_count', { n: accounts.length }) }}</StatusBadge>
             </div>
             <p class="mt-1 text-sm text-ink-muted">{{ t('rbac.account_approval.pending_description') }}</p>
 
             <p v-if="loading" role="status" class="mt-4 text-sm text-ink-muted">{{ t('common.loading') }}</p>
-            <div v-else-if="loadFailed" role="alert" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div v-else-if="loadFailed" role="alert" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger-ink">
                 <span>{{ t('rbac.account_approval.load_failed') }}</span>
                 <button type="button" class="min-h-11 rounded-lg px-3 font-bold underline" @click="load">{{ t('rbac.system_ui.retry') }}</button>
             </div>
@@ -162,7 +163,7 @@ onMounted(load)
                                 </label>
                             </div>
                         </div>
-                        <p v-if="!chosen[account.id]?.length" class="mt-2 text-xs font-semibold text-amber-700">{{ t('rbac.account_approval.no_roles_warning') }}</p>
+                        <p v-if="!chosen[account.id]?.length" class="mt-2 text-xs font-semibold text-warning-ink">{{ t('rbac.account_approval.no_roles_warning') }}</p>
                     </fieldset>
 
                     <div v-if="rejecting === account.id" class="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end">
@@ -171,12 +172,12 @@ onMounted(load)
                             <input :id="`reject-reason-${account.id}`" v-model="rejectReason" maxlength="500" class="min-h-11 w-full rounded-xl border border-line-strong bg-surface-raised px-3 text-sm" />
                         </label>
                         <button type="button" class="min-h-11 rounded-xl px-4 font-bold text-ink-muted hover:bg-surface-muted" @click="rejecting = null">{{ t('common.cancel') }}</button>
-                        <button type="button" :disabled="busy !== null || rejectReason.trim().length < 3" class="min-h-11 rounded-xl bg-rose-600 px-4 font-black text-white hover:bg-rose-700 disabled:opacity-40" @click="reject(account)">
+                        <button type="button" :disabled="busy !== null || rejectReason.trim().length < 3" class="min-h-11 rounded-xl bg-danger-fill px-4 font-black text-white hover:bg-danger-fill-hover disabled:opacity-40" @click="reject(account)">
                             {{ busy === `reject:${account.id}` ? t('common.processing') : t('rbac.account_approval.confirm_reject') }}
                         </button>
                     </div>
                     <div v-else class="mt-3 flex flex-wrap justify-end gap-2">
-                        <button type="button" :disabled="busy !== null" class="min-h-11 rounded-xl border border-rose-200 px-4 font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-40" @click="startReject(account)">{{ t('rbac.account_approval.reject') }}</button>
+                        <button type="button" :disabled="busy !== null" class="min-h-11 rounded-xl border border-danger-ink/30 px-4 font-bold text-danger-ink hover:bg-danger-soft disabled:opacity-40" @click="startReject(account)">{{ t('rbac.account_approval.reject') }}</button>
                         <button type="button" :disabled="busy !== null" class="min-h-11 rounded-xl bg-brand-700 px-4 font-black text-white hover:bg-brand-800 disabled:opacity-40" @click="approve(account)">
                             {{ busy === `approve:${account.id}` ? t('common.processing') : t('rbac.account_approval.approve') }}
                         </button>

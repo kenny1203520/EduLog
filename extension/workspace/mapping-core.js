@@ -43,3 +43,23 @@ export function mergeRecords(existing, incoming) {
   for (const row of incoming) add(row)
   return [...records.values(), ...loose]
 }
+
+// Rule set for a source student this EduLog class lacks, given their regular enrollments in the
+// selected course: one here is used as is; one in another class joins here as a makeup (no
+// transfer); several elsewhere preselect the latest for the teacher to confirm; none creates an
+// enrollment in this class when allowed.
+// A student taking this class's lesson on a regular enrollment of the same course in another
+// class joins as a makeup: the chosen enrollment itself says so, whenever it was chosen.
+export function makeupEnrollment(enrollment, { courseId, sessionId }) {
+  return Boolean(enrollment && enrollment.status === 'regular' && enrollment.course_id === courseId && enrollment.class_session_id && enrollment.class_session_id !== sessionId)
+}
+
+export function enrollmentDecision(enrollments, { studentId, courseId, sessionId, canCreate }) {
+  const owned = enrollments.filter(e => e.student_id === studentId && e.course_id === courseId && e.status === 'regular')
+  const here = owned.filter(e => e.class_session_id === sessionId), elsewhere = owned.filter(e => e.class_session_id && e.class_session_id !== sessionId)
+  if (here.length === 1) return { kind: null, enrollmentId: here[0].id }
+  if (here.length) return null
+  if (elsewhere.length === 1) return { kind: 'makeup', enrollmentId: elsewhere[0].id }
+  if (elsewhere.length > 1) return { kind: 'makeup-choose', enrollmentId: [...elsewhere].sort((a, b) => String(b.start_date || '').localeCompare(String(a.start_date || '')))[0].id }
+  return canCreate ? { kind: 'enrollment', enrollmentId: 'new' } : null
+}

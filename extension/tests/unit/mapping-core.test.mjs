@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { courseIdentity, admissionIdentity, classifyAdmissionIdentityChange, groupCourses, rankCandidates, mergeRecords } from '../../workspace/mapping-core.js'
+import { courseIdentity, admissionIdentity, classifyAdmissionIdentityChange, groupCourses, rankCandidates, mergeRecords, enrollmentDecision } from '../../workspace/mapping-core.js'
 test('course rules distinguish identities, exact labels and unknown admissions',()=>{
   const rows=[{kind:'enrollment',source_id:'1',source_course_id:'9',sourceCourseLabel:'A'},{kind:'enrollment',source_id:'2',sourceCourseLabel:'A'},{kind:'enrollment',source_id:'3',sourceCourseLabel:' A '},{kind:'enrollment',source_id:'4'},{kind:'enrollment',source_id:'5'}]
   assert.equal(groupCourses(rows).length,4);assert.equal(courseIdentity(rows[0]),'id:9');assert.equal(groupCourses(rows)[1].rows.length,2)
@@ -39,4 +39,26 @@ test('reports merge by reportId alone and keep the class page class; rows withou
   assert.equal(rows.filter(r=>!r.source_id).length,2)
   const attendance=mergeRecords([{kind:'attendance',source_id:'attendance:301:2026-10-04',attendance_count:1}],[{kind:'attendance',source_id:'attendance:301:2026-10-04',attendance_count:2}])
   assert.equal(attendance.length,1);assert.equal(attendance[0].attendance_count,2)
+})
+
+test('a source student missing from this class: here as is, one elsewhere is a makeup, several ask, none creates',()=>{
+  const e=(id,session,extra={})=>({id,student_id:'st',course_id:'c',status:'regular',class_session_id:session,...extra})
+  const ctx={studentId:'st',courseId:'c',sessionId:'here',canCreate:true}
+  assert.deepEqual(enrollmentDecision([e('a','here'),e('b','pm')],ctx),{kind:null,enrollmentId:'a'})
+  assert.deepEqual(enrollmentDecision([e('b','pm')],ctx),{kind:'makeup',enrollmentId:'b'})
+  assert.deepEqual(enrollmentDecision([e('b','pm',{start_date:'2026-01-01'}),e('c','sun',{start_date:'2026-09-01'})],ctx),{kind:'makeup-choose',enrollmentId:'c'})
+  assert.deepEqual(enrollmentDecision([e('x','pm',{course_id:'other'}),e('y','pm',{status:'completed'})],ctx),{kind:'enrollment',enrollmentId:'new'})
+  assert.equal(enrollmentDecision([],{...ctx,canCreate:false}),null)
+  assert.equal(enrollmentDecision([e('a','here'),e('b','here')],ctx),null)
+})
+
+test('a regular same-course enrollment in another class is a makeup, whenever it was chosen',async()=>{
+  const {makeupEnrollment}=await import('../../workspace/mapping-core.js')
+  const at={courseId:'c',sessionId:'here'},e=extra=>({id:'e',status:'regular',course_id:'c',class_session_id:'there',...extra})
+  assert.equal(makeupEnrollment(e(),at),true)
+  assert.equal(makeupEnrollment(e({class_session_id:'here'}),at),false,'own class')
+  assert.equal(makeupEnrollment(e({course_id:'other'}),at),false,'another course')
+  assert.equal(makeupEnrollment(e({status:'trial'}),at),false,'not regular')
+  assert.equal(makeupEnrollment(e({class_session_id:null}),at),false,'classless')
+  assert.equal(makeupEnrollment(undefined,at),false)
 })

@@ -13,7 +13,7 @@
                     <div class="space-y-3">
                         <div class="flex items-center justify-between gap-3">
                             <p class="text-sm font-bold text-ink-muted">{{ variableTitle }}</p>
-                            <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">{{ t('editor.template.variable_count', variableCount, { named: { count: variableCount } }) }}</span>
+                            <StatusBadge tone="info" size="sm">{{ t('editor.template.variable_count', variableCount, { named: { count: variableCount } }) }}</StatusBadge>
                         </div>
                         <slot name="variables" />
                     </div>
@@ -24,10 +24,10 @@
                             :key="field.id"
                             class="grid grid-cols-1 gap-3 lg:grid-cols-2"
                         >
-                            <div class="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 shadow-sm">
+                            <div class="rounded-2xl border border-info-ink/30 bg-info-soft/40 p-4 shadow-sm">
                                 <div class="mb-2 flex items-center justify-between gap-3">
-                                    <p class="block text-sm font-bold text-blue-900">{{ field.label }}</p>
-                                    <span class="rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-blue-700">{{ t('editor.template.editor') }}</span>
+                                    <p class="block text-sm font-bold text-info-ink">{{ field.label }}</p>
+                                    <StatusBadge tone="info" size="sm" class="uppercase tracking-wide">{{ t('editor.template.editor') }}</StatusBadge>
                                 </div>
                                 <TextEditor
                                     :ref="(el) => setEditorRef(field.id, el)"
@@ -45,7 +45,7 @@
                                 <div class="mb-3 shrink-0">
                                     <div class="mb-1 flex items-center justify-between gap-3">
                                         <p class="text-sm font-bold text-brand-ink">{{ field.label }}</p>
-                                        <span class="rounded-full bg-brand-muted px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-ink">{{ t('editor.template.preview') }}</span>
+                                        <StatusBadge tone="brand" size="sm" class="uppercase tracking-wide">{{ t('editor.template.preview') }}</StatusBadge>
                                     </div>
                                     <p class="text-xs text-brand-ink/80">{{ previewHint }}</p>
                                 </div>
@@ -57,10 +57,10 @@
                     </div>
 
                     <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                        <div class="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 shadow-sm">
+                        <div class="rounded-2xl border border-info-ink/30 bg-info-soft/40 p-4 shadow-sm">
                             <div class="mb-2 flex items-center justify-between gap-3">
-                                <p class="block text-sm font-bold text-blue-900">{{ contentTitle }}</p>
-                                <span class="rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-blue-700">{{ t('editor.template.editor') }}</span>
+                                <p class="block text-sm font-bold text-info-ink">{{ contentTitle }}</p>
+                                <StatusBadge tone="info" size="sm" class="uppercase tracking-wide">{{ t('editor.template.editor') }}</StatusBadge>
                             </div>
                             <TextEditor
                                 :ref="(el) => setEditorRef('template', el)"
@@ -78,7 +78,7 @@
                             <div class="mb-3 shrink-0">
                                 <div class="mb-1 flex items-center justify-between gap-3">
                                     <p class="text-sm font-bold text-brand-ink">{{ previewTitle }}</p>
-                                    <span class="rounded-full bg-brand-muted px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-ink">{{ t('editor.template.preview') }}</span>
+                                    <StatusBadge tone="brand" size="sm" class="uppercase tracking-wide">{{ t('editor.template.preview') }}</StatusBadge>
                                 </div>
                                 <p class="text-xs text-brand-ink/80">{{ previewHint }}</p>
                             </div>
@@ -105,9 +105,9 @@
             </div>
 
             <!-- Tooltip Preview -->
-            <div v-if="showVariableTooltip" class="fixed z-[71] rounded-lg bg-gray-900 px-3 py-2 text-sm text-white shadow-xl" :style="tooltipStyle">
+            <div v-if="showVariableTooltip" class="fixed z-[71] rounded-lg bg-neutral-fill px-3 py-2 text-sm text-white shadow-xl" :style="tooltipStyle">
                 <div class="font-mono text-xs">{{ tooltipContent }}</div>
-                <div class="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 transform bg-gray-900"></div>
+                <div class="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 transform bg-neutral-fill"></div>
             </div>
 
             <div v-if="isLoading" class="absolute inset-0 z-10 flex items-center justify-center rounded-3xl bg-surface-raised/70 backdrop-blur-[1px]">
@@ -138,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppDialog from '@/components/ui/AppDialog.vue'

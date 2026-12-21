@@ -91,8 +91,10 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/external_oauth_boundary_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/koding_comparison_candidates_integration.sql
 
-  # A fresh database built from the baseline and a v2.0.0-alpha.12 database
-  # upgraded through the runner must end with the same schema.
+  # A fresh database built from the baseline and a database built by the
+  # v2.0.0-alpha.12 chain plus the later changes must end with the same schema;
+  # the runner must refuse the second one.
+  # fetch-depth 0 keeps the develop commit the later changes are read from.
   schema-equivalence:
     runs-on: ubuntu-latest
     steps:
@@ -105,8 +107,8 @@ jobs:
       - name: Compare fresh and upgraded schemas
         run: bash supabase/tests/schema_equivalence.sh v2.0.0-alpha.12
 
-  # A seeded v2.0.0-alpha.12 database is backed up with pg_dump, restored onto a
-  # new server and upgraded by the runner; the seeded rows must survive intact.
+  # A seeded baseline database is backed up with pg_dump and restored onto a new
+  # server; the runner must accept it unchanged and the seeded rows survive.
   backup-restore-upgrade:
     runs-on: ubuntu-latest
     steps:
@@ -114,7 +116,5 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.ref }}
           fetch-depth: 0
-      - name: Fetch the alpha.12 tag
-        run: git fetch --force origin 'refs/tags/v2.0.0-alpha.12:refs/tags/v2.0.0-alpha.12'
-      - name: Back up, restore and upgrade seeded data
-        run: bash supabase/tests/backup_restore_upgrade.sh v2.0.0-alpha.12
+      - name: Back up, restore and start seeded data
+        run: bash supabase/tests/backup_restore_upgrade.sh

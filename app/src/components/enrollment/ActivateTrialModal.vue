@@ -190,7 +190,7 @@ async function submitActivateTrial() {
     <AppDialog :open="isOpen" :title="$t('student.activate_trial_modal.title')" :description="$t('student.activate_trial_modal.subtitle')"
         size="lg" :dismissible="!isSubmitting" @close="emit('close')">
         <template #icon>
-            <div class="shrink-0 rounded-2xl bg-blue-50 p-3 text-blue-700">
+            <div class="shrink-0 rounded-2xl bg-info-soft p-3 text-info-ink">
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                 stroke="currentColor" class="w-6 h-6">
                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -222,7 +222,7 @@ async function submitActivateTrial() {
                     <label class="block text-sm font-black text-ink-muted uppercase tracking-widest ml-1" for="edulog-activatetrialmodal-54-3560">{{
                         $t('student.activate_trial_modal.effective_date') }}</label>
                     <input type="date" v-model="activateTrialForm.effective_date"
-                        class="w-full bg-surface border-line-strong rounded-2xl px-5 py-3 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-ink-muted shadow-sm" id="edulog-activatetrialmodal-54-3560">
+                        class="w-full bg-surface border-line-strong rounded-2xl px-5 py-3 focus:ring-4 focus:ring-info-ink/10 focus:border-info-ink transition-all font-bold text-ink-muted shadow-sm" id="edulog-activatetrialmodal-54-3560">
                 </div>
 
                 <div class="space-y-2">
@@ -230,15 +230,15 @@ async function submitActivateTrial() {
                         $t('student.activate_trial_modal.regular_reports') }}</label>
                     <input type="number" min="1" max="200" step="1" inputmode="numeric" v-model.number="activateTrialForm.regular_reports"
                         :disabled="isLoadingEnrollment" aria-describedby="edulog-activatetrialmodal-61-4132-hint"
-                        class="w-full bg-surface border-line-strong rounded-2xl px-5 py-3 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-ink-muted shadow-sm disabled:opacity-60" id="edulog-activatetrialmodal-61-4132">
+                        class="w-full bg-surface border-line-strong rounded-2xl px-5 py-3 focus:ring-4 focus:ring-info-ink/10 focus:border-info-ink transition-all font-bold text-ink-muted shadow-sm disabled:opacity-60" id="edulog-activatetrialmodal-61-4132">
                     <p id="edulog-activatetrialmodal-61-4132-hint" class="text-xs font-bold text-ink-muted ml-1 leading-relaxed">
                         {{ $t('student.activate_trial_modal.regular_reports_hint', { total: courseLessonCount, attended: attendedTrialCount, count: defaultReportCount }) }}
                     </p>
                 </div>
             </div>
 
-            <div class="bg-blue-50 rounded-2xl p-4 border border-blue-100">
-                <p class="text-[10px] font-bold text-blue-800 leading-relaxed uppercase tracking-wider">
+            <div class="bg-info-soft rounded-2xl p-4 border border-info-ink/30">
+                <p class="text-[10px] font-bold text-info-ink leading-relaxed uppercase tracking-wider">
                     {{ $t('student.activate_trial_modal.note') }}
                 </p>
             </div>
@@ -246,11 +246,11 @@ async function submitActivateTrial() {
 
         <template #footer>
             <button type="button" :disabled="isSubmitting" @click="emit('close')"
-                class="min-h-11 flex-1 cursor-pointer rounded-2xl px-4 py-4 text-sm font-black uppercase tracking-widest text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
+                class="min-h-11 flex-1 cursor-pointer rounded-2xl px-4 py-4 text-sm font-black uppercase tracking-widest text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-ink disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
                 {{ $t('common.cancel') }}
             </button>
             <button type="button" :disabled="isSubmitting" :aria-busy="isSubmitting || undefined" @click="submitActivateTrial()"
-                class="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-3 rounded-2xl bg-blue-700 px-4 py-4 text-sm font-black uppercase tracking-widest text-white shadow-xl shadow-blue-100 transition-all hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
+                class="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-3 rounded-2xl bg-info-fill px-4 py-4 text-sm font-black uppercase tracking-widest text-white shadow-xl transition-all hover:bg-info-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-ink focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-base">
                 <svg v-if="isSubmitting" class="h-5 w-5 animate-spin text-white" viewBox="0 0 24 24" aria-hidden="true">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
@@ -264,7 +264,7 @@ async function submitActivateTrial() {
 <style scoped>
 .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgb(37 99 235 / 0.45) transparent;
+    scrollbar-color: color-mix(in srgb, var(--color-info-ink) 45%, transparent) transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -276,13 +276,13 @@ async function submitActivateTrial() {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background-color: rgb(37 99 235 / 0.35);
+    background-color: color-mix(in srgb, var(--color-info-ink) 35%, transparent);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(37 99 235 / 0.55);
+    background-color: color-mix(in srgb, var(--color-info-ink) 55%, transparent);
 }
 </style>

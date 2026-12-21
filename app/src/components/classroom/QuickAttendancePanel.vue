@@ -56,8 +56,8 @@ function requestAttendance(student: QuickAttendanceStudent, status: QuickAttenda
 function statusClass(status: QuickAttendanceStatus, active: boolean): string {
     if (!active) return 'border-line bg-surface-raised text-ink-muted hover:border-line-strong hover:bg-surface'
     if (status === 'present') return 'border-brand-600 bg-brand-700 text-white'
-    if (status === 'absent') return 'border-red-600 bg-red-600 text-white'
-    return 'border-gray-700 bg-gray-700 text-white'
+    if (status === 'absent') return 'border-danger-fill bg-danger-fill text-white'
+    return 'border-neutral-fill bg-neutral-fill text-white'
 }
 </script>
 
@@ -100,9 +100,9 @@ function statusClass(status: QuickAttendanceStatus, active: boolean): string {
                     <p class="truncate text-[10px] font-black uppercase tracking-wider text-ink-muted">{{ t('classroom.attendance_pending_count') }}</p>
                     <p class="mt-1 text-2xl font-black text-ink-muted">{{ counts.pending }}</p>
                 </div>
-                <div class="min-w-0 rounded-2xl border border-red-100 bg-red-50 px-3 py-3 sm:px-4">
-                    <p class="truncate text-[10px] font-black uppercase tracking-wider text-red-700">{{ t('classroom.attendance_absent_count') }}</p>
-                    <p class="mt-1 text-2xl font-black text-red-700">{{ counts.absent }}</p>
+                <div class="min-w-0 rounded-2xl border border-danger-ink/30 bg-danger-soft px-3 py-3 sm:px-4">
+                    <p class="truncate text-[10px] font-black uppercase tracking-wider text-danger-ink">{{ t('classroom.attendance_absent_count') }}</p>
+                    <p class="mt-1 text-2xl font-black text-danger-ink">{{ counts.absent }}</p>
                 </div>
             </div>
         </header>
@@ -111,7 +111,7 @@ function statusClass(status: QuickAttendanceStatus, active: boolean): string {
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" class="rounded-xl border px-4 py-2 text-xs font-black transition"
-                        :class="allVisibleSelected ? 'border-gray-900 bg-gray-900 text-white' : 'border-line bg-surface-raised text-ink-muted hover:bg-surface'"
+                        :class="allVisibleSelected ? 'border-neutral-fill bg-neutral-fill text-white' : 'border-line bg-surface-raised text-ink-muted hover:bg-surface'"
                         :disabled="selectableStudents.length === 0" @click="emit('toggle-select-all')">
                         {{ allVisibleSelected ? t('common.deselect_all') : t('common.select_all') }}
                     </button>
@@ -150,7 +150,7 @@ function statusClass(status: QuickAttendanceStatus, active: boolean): string {
                             </button>
                             <p class="mt-1 break-words text-xs font-bold text-ink-muted">{{ student.currentCourse }}</p>
                             <CourseProgressGapHint :lessons="student.progressGaps || []" />
-                            <p class="mt-1 text-xs font-bold" :class="student.status === 'present' ? 'text-brand-ink' : student.status === 'absent' ? 'text-red-600' : 'text-ink-muted'">
+                            <p class="mt-1 text-xs font-bold" :class="student.status === 'present' ? 'text-brand-ink' : student.status === 'absent' ? 'text-danger-ink' : 'text-ink-muted'">
                                 {{ student.disabled ? student.disabledReason : t(`attendance.${student.status}`) + ' · ' + (student.isSaving ? t('common.saving') : t('classroom.attendance_saved')) }}
                             </p>
                         </div>

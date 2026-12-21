@@ -15,6 +15,11 @@ function show(tone, text, { allow = false } = {}) {
   $('allow').hidden = !allow
   frame.hidden = true
 }
+// The framed app cannot read the theme chosen on the website (its storage is partitioned under the
+// extension), so this panel hands it the extension's own choice: in the URL for the first paint,
+// then by message whenever the teacher changes it. The app applies it without storing it.
+const panelTheme = () => globalThis.edulogTheme?.value || 'auto'
+function withTheme(href) { const url = new URL(href); url.searchParams.set('panel_theme', panelTheme()); return url.href }
 function render() {
   $('title').textContent = tx('EduLog 報告編輯')
   $('reload').setAttribute('aria-label', tx('重新載入編輯器')); $('reload').title = tx('重新載入編輯器')
@@ -34,7 +39,7 @@ function render() {
   $('message').hidden = true
   frame.hidden = false
   frame.title = tx('EduLog 報告編輯器')
-  if (frame.dataset.src !== state.url) { frame.dataset.src = state.url; frame.src = state.url }
+  if (frame.dataset.src !== state.url) { frame.dataset.src = state.url; frame.src = withTheme(state.url) }
 }
 
 async function load() {
@@ -74,5 +79,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.edulogExtension) void checkConnection()
 })
 globalThis.edulogUi?.subscribe?.(render)
+globalThis.edulogTheme?.subscribe?.(theme => { if (current?.state === 'ready' && current.origin) reply({ type: 'edulog:theme', theme }, current.origin) })
 globalThis.edulogUi?.bind?.(document)
 void load().then(checkConnection)

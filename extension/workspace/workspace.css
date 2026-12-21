@@ -150,6 +150,7 @@ main:focus{outline:none}
 .row[aria-selected=true]{background:var(--edulog-primary-soft)}
 .row-main{flex:1;min-width:0;display:grid;gap:2px}
 .row-name{font-size:var(--edulog-font-name);font-weight:600;color:var(--edulog-text-strong);display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:var(--edulog-leading-tight);overflow-wrap:anywhere}
+.sync-note{margin:8px 16px 0}
 .row-meta{font-size:var(--edulog-font-caption);color:var(--edulog-text-muted);overflow-wrap:anywhere}
 .row-side{display:flex;align-items:center;gap:8px;flex:none}
 .radio-row{padding:0}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { useFeedback } from '@/composables/useFeedback'
 import { confirmAction } from '@/composables/useConfirm'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -278,9 +279,9 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer) })
             </button>
         </header>
 
-        <p v-if="!classroomId" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold leading-6 text-amber-900">{{ t('classroom.role_assignments.save_room_first') }}</p>
-        <p v-else-if="!canRead" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold leading-6 text-amber-900">{{ t('errors.permission_required_for_settings') }}</p>
-        <p v-else-if="canManage && !canListUsers" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold leading-6 text-amber-900">{{ t('classroom.role_assignments.directory_permission_required') }}</p>
+        <p v-if="!classroomId" class="rounded-xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-bold leading-6 text-warning-ink">{{ t('classroom.role_assignments.save_room_first') }}</p>
+        <p v-else-if="!canRead" class="rounded-xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-bold leading-6 text-warning-ink">{{ t('errors.permission_required_for_settings') }}</p>
+        <p v-else-if="canManage && !canListUsers" class="rounded-xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-bold leading-6 text-warning-ink">{{ t('classroom.role_assignments.directory_permission_required') }}</p>
 
         <form v-if="isFormOpen && canManage && canListUsers" class="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-sm sm:p-5" @submit.prevent="submitAssignment">
             <div class="flex items-center justify-between gap-3">
@@ -307,7 +308,7 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer) })
                 </label>
             </div>
             <EffectiveTeachingRoles v-if="selectedUserId && classroomId" :user-id="selectedUserId" scope-type="classroom" :scope-id="classroomId" />
-            <p v-if="formError" role="alert" class="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-700">{{ t(formError) }} <span v-if="formRequestId">{{ t('errors.request_reference', { id: formRequestId }) }}</span></p>
+            <p v-if="formError" role="alert" class="rounded-xl border border-danger-ink/30 bg-danger-soft px-3 py-2 text-sm font-bold text-danger-ink">{{ t(formError) }} <span v-if="formRequestId">{{ t('errors.request_reference', { id: formRequestId }) }}</span></p>
             <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
                 <button type="button" class="min-h-11 rounded-xl px-4 py-2 text-sm font-bold text-ink-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-strong" :disabled="saving" @click="clearForm">{{ t('common.cancel') }}</button>
                 <button type="submit" class="min-h-11 rounded-xl bg-brand-700 px-5 py-2 text-sm font-black text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50" :disabled="saving || !selectedUserId || !selectedRoleId || !effectiveFrom">
@@ -335,14 +336,14 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer) })
                             <p v-if="assignment.user?.email && assignment.user?.display_name" class="truncate text-xs text-ink-muted">{{ assignment.user.email }}</p>
                             <div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
                                 <span class="rounded-full bg-surface-muted px-2.5 py-1 font-bold text-ink-muted">{{ assignmentRoleLabel(assignment) }}</span>
-                                <span class="rounded-full px-2.5 py-1 font-bold" :class="assignmentStatus(assignment) === 'active' ? 'bg-brand-soft text-brand-ink' : assignmentStatus(assignment) === 'scheduled' ? 'bg-blue-50 text-blue-700' : 'bg-surface-muted text-ink-muted'">{{ statusLabel(assignmentStatus(assignment)) }}</span>
+                                <StatusBadge :tone="assignmentStatus(assignment) === 'active' ? 'brand' : assignmentStatus(assignment) === 'scheduled' ? 'info' : 'neutral'">{{ statusLabel(assignmentStatus(assignment)) }}</StatusBadge>
                             </div>
                             <p class="mt-1 text-xs text-ink-muted">{{ t('classroom.role_assignments.validity', { from: formatDate(assignment.effective_from), to: assignment.effective_to ? formatDate(assignment.effective_to) : t('classroom.role_assignments.no_end_date') }) }}</p>
                         </div>
                     </div>
                     <div v-if="canManage && canListUsers" class="flex shrink-0 gap-2 sm:pl-3">
                         <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-sm font-bold text-ink-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:opacity-50" :disabled="saving" @click="openEditForm(assignment)">{{ t('common.edit') }}</button>
-                        <button type="button" class="min-h-11 rounded-xl border border-red-200 px-3 text-sm font-bold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50" :disabled="saving" @click="revokeAssignment(assignment)">{{ t('classroom.role_assignments.revoke') }}</button>
+                        <button type="button" class="min-h-11 rounded-xl border border-danger-ink/30 px-3 text-sm font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink disabled:opacity-50" :disabled="saving" @click="revokeAssignment(assignment)">{{ t('classroom.role_assignments.revoke') }}</button>
                     </div>
                 </li>
             </ul>

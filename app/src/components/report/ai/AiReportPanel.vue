@@ -49,7 +49,8 @@ const tab = ref<'generate' | 'history'>('generate')
 
 const generating = computed(() => status.value === 'generating')
 const hasResult = computed(() => generating.value || current.value !== null)
-const ready = computed(() => Boolean(props.reportId && bootstrap.value?.enabled && !needsNotice.value && status.value !== 'loading' && status.value !== 'idle'))
+const noProvider = computed(() => Boolean(bootstrap.value?.enabled && bootstrap.value.sources.length === 0))
+const ready = computed(() => Boolean(props.reportId && bootstrap.value?.enabled && !noProvider.value && !needsNotice.value && status.value !== 'loading' && status.value !== 'idle'))
 const fullText = computed(() => (current.value?.draft.sections ?? []).map((section) => section.body).join('\n\n'))
 const errorMessage = computed(() => {
     if (!errorCode.value) return ''
@@ -57,7 +58,12 @@ const errorMessage = computed(() => {
     const message = t(key)
     return message === key ? t('ai.errors.AI_UNKNOWN_ERROR') : message
 })
-const sourceProblemMessage = computed(() => (errorCode.value && errorCode.value !== 'AI_QUOTA_EXHAUSTED' ? errorMessage.value : t('ai.errors.AI_QUOTA_EXHAUSTED')))
+const quotaNotSet = computed(() => bootstrap.value?.quota.configured === false && selectedSource.value?.credential_scope === 'site')
+const sourceProblemMessage = computed(() => {
+    if (errorCode.value && errorCode.value !== 'AI_QUOTA_EXHAUSTED') return errorMessage.value
+    if (quotaNotSet.value) return t(bootstrap.value?.can_manage ? 'ai.panel.quota_not_set_admin' : 'ai.panel.quota_not_set_teacher')
+    return t('ai.errors.AI_QUOTA_EXHAUSTED')
+})
 const footerError = computed(() => (errorMessage.value && !sourceProblem.value && status.value !== 'error' ? errorMessage.value : ''))
 const costLabel = computed(() => {
     const source = selectedSource.value
@@ -192,12 +198,22 @@ onBeforeUnmount(() => {
 
                     <AiNotice v-else-if="status === 'error' && !bootstrap" tone="error" live="alert" :message="errorMessage" :detail="errorReason">
                         <template #actions>
-                            <button type="button" class="min-h-[44px] cursor-pointer rounded-lg bg-surface-raised px-3 font-semibold text-red-800 ring-1 ring-red-200 hover:bg-red-100"
+                            <button type="button" class="min-h-[44px] cursor-pointer rounded-lg bg-surface-raised px-3 font-semibold text-danger-ink ring-1 ring-danger-ink/30 hover:bg-danger-soft"
                                 @click="assist.load()">{{ $t('ai.panel.retry') }}</button>
                         </template>
                     </AiNotice>
 
                     <AiNotice v-else-if="bootstrap && !bootstrap.enabled" tone="info" :message="$t('ai.panel.disabled')" />
+
+                    <!-- Nothing to generate with yet: guide an administrator, tell a teacher -->
+                    <AiNotice v-else-if="noProvider && bootstrap?.can_manage" tone="info" :message="$t('ai.panel.no_provider_admin')">
+                        <template #actions>
+                            <RouterLink :to="{ name: 'settings', query: { section: 'ai' } }" data-testid="ai-setup-link"
+                                class="inline-flex min-h-[44px] items-center rounded-lg bg-surface-raised px-3 font-semibold text-brand-ink ring-1 ring-brand-200 hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
+                                @click="emit('close')">{{ $t('ai.panel.no_provider_admin_action') }}</RouterLink>
+                        </template>
+                    </AiNotice>
+                    <AiNotice v-else-if="noProvider" tone="info" :message="$t('ai.panel.no_provider_teacher')" />
 
                     <!-- First-use notice -->
                     <section v-else-if="needsNotice" class="space-y-4 rounded-xl border border-brand-200 bg-surface-raised p-5" aria-labelledby="ai-notice-title">

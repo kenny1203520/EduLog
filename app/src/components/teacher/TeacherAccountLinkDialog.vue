@@ -107,8 +107,8 @@ function displayValue(value: unknown) {
           <button v-if="selectedAccountId" type="button" class="min-h-11 rounded-lg border border-line-strong px-3 text-sm hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700" @click="selectedAccountId = null">{{ t('teacher.account_link.unlink') }}</button>
         </div>
       </div>
-      <p v-if="error" role="alert" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{{ error }}</p>
-      <p class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{{ t('teacher.account_link.ownership_help') }}</p>
+      <p v-if="error" role="alert" class="rounded-lg bg-danger-soft p-3 text-sm text-danger-ink">{{ error }}</p>
+      <p class="rounded-xl bg-warning-soft p-3 text-sm text-warning-ink">{{ t('teacher.account_link.ownership_help') }}</p>
       <div v-if="loading" class="py-8 text-center text-ink-muted">{{ t('common.loading') }}</div>
       <div v-else-if="profile" class="space-y-3">
         <article v-for="field in fieldList" :key="field.key" class="grid gap-3 rounded-xl border border-line p-4 md:grid-cols-[minmax(9rem,0.7fr)_1fr_1fr] md:items-center">

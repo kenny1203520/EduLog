@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { MockLanguageModelV4, convertArrayToReadableStream } from 'ai/test'
 import { errorHandler } from '../../http/errors.js'
 import { Deidentifier } from '../../ai/deidentify/deidentifier.js'
-import type { AnalyzeRequest, PresidioSpan } from '../../ai/deidentify/presidioClient.js'
+import { DeidentificationUnavailableError, type AnalyzeRequest, type PresidioSpan } from '../../ai/deidentify/presidioClient.js'
 import { GenerationRegistry } from '../../ai/report/generationRegistry.js'
 import type { GenerationLogRow, HistoryGeneration, ReportAssistRepository, ReportFacts, StoredGeneration } from '../../ai/report/reportAssistRepository.js'
 import { ReportGenerationService } from '../../ai/report/reportGenerationService.js'
@@ -78,7 +78,13 @@ const model = () => new MockLanguageModelV4({
   }),
 })
 
-function app(repo: Repo, allow = true, registry = new GenerationRegistry()) {
+interface AppOptions {
+  /** Replaces the Presidio stand-in; `null` means no analyzer is configured at all. */
+  analyzer?: typeof analyzer | null
+  createModel?: () => ReturnType<typeof model>
+}
+
+function app(repo: Repo, allow = true, registry = new GenerationRegistry(), options: AppOptions = {}) {
   const instance = express()
   instance.use(express.json())
   instance.use((req, _res, next) => {
@@ -86,12 +92,13 @@ function app(repo: Repo, allow = true, registry = new GenerationRegistry()) {
     req.db = { rpc: async () => ({ data: allow, error: null }) } as never
     req.adminDb = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { ai_settings: { tone: 'warm' } }, error: null }) }) }) }) } as never
     req.auditContext = {} as never
+    req.log = { error: () => {}, warn: () => {}, info: () => {} } as never
     next()
   })
   instance.use('/api', createAiReportAssistRouter({
     repository: () => repo,
     registry,
-    service: (repository) => new ReportGenerationService({ repository, deidentifier: new Deidentifier(analyzer), cipher: null, createModel: model, registry }),
+    service: (repository) => new ReportGenerationService({ repository, deidentifier: options.analyzer === null ? null : new Deidentifier(options.analyzer ?? analyzer), cipher: null, createModel: options.createModel ?? model, registry }),
   }))
   instance.use(errorHandler)
   return instance
@@ -132,6 +139,32 @@ describe('AI report assist router', () => {
     expect(disabled.body.data.default_model_row_id).toBeNull()
   })
 
+  it('tells the panel whether the caller can manage AI and whether a quota is configured', async () => {
+    const repo = new Repo()
+    const manager = await request(app(repo)).get(`/api/ai/report-assist/reports/${REPORT}`)
+    expect(manager.body.data.can_manage).toBe(true)
+    expect(manager.body.data.quota.configured).toBe(true)
+
+    repo.loadQuotaInputs = async () => ({ policies: [], roleIds: [], ledger: [] })
+    const unconfigured = await request(app(repo)).get(`/api/ai/report-assist/reports/${REPORT}`)
+    expect(unconfigured.body.data.quota).toMatchObject({ configured: false, remaining: 0 })
+
+    const asTeacher = express()
+    asTeacher.use(express.json())
+    asTeacher.use((req, _res, next) => {
+      req.user = { id: 'u1' } as never
+      req.db = { rpc: async (name: string, args: { p_permission_key?: string }) => ({ data: name === 'has_api_permission' && args.p_permission_key === 'system.ai.manage' ? false : true, error: null }) } as never
+      req.adminDb = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }) } as never
+      req.auditContext = {} as never
+      next()
+    })
+    asTeacher.use('/api', createAiReportAssistRouter({ repository: () => repo, registry: new GenerationRegistry(), service: (repository) => new ReportGenerationService({ repository, deidentifier: null, cipher: null, registry: new GenerationRegistry() }) }))
+    asTeacher.use(errorHandler)
+    const teacher = await request(asTeacher).get(`/api/ai/report-assist/reports/${REPORT}`)
+    expect(teacher.status).toBe(200)
+    expect(teacher.body.data.can_manage).toBe(false)
+  })
+
   it('cancels only a running generation of the caller', async () => {
     const registry = new GenerationRegistry()
     const controller = registry.register(GENERATION, 'u1')
@@ -170,6 +203,57 @@ describe('AI report assist router', () => {
     const response = await request(app(repo)).post(`/api/ai/report-assist/reports/${REPORT}/generations`).send(body)
     expect(response.status).toBe(429)
     expect(response.body.error.code).toBe('AI_QUOTA_EXHAUSTED')
+  })
+
+  describe('before anything leaves the server', () => {
+    const down = { analyze: async (): Promise<PresidioSpan[]> => { throw new DeidentificationUnavailableError('down') } }
+    const generate = (instance: express.Express) => request(instance).post(`/api/ai/report-assist/reports/${REPORT}/generations`).send(body)
+
+    it('fails closed with JSON when Presidio is down: no model call, no charge, no stream', async () => {
+      const repo = new Repo()
+      let modelCalls = 0
+      const response = await generate(app(repo, true, new GenerationRegistry(), { analyzer: down, createModel: () => { modelCalls += 1; return model() } }))
+      expect(response.status).toBe(503)
+      expect(response.headers['content-type']).toContain('application/json')
+      expect(response.body.error.code).toBe('AI_DEIDENTIFICATION_UNAVAILABLE')
+      expect(modelCalls).toBe(0)
+      expect(repo.quotaLedger).toHaveLength(0)
+      expect(repo.logs).toHaveLength(0)
+    })
+
+    it('fails closed when no Presidio URL is configured', async () => {
+      let modelCalls = 0
+      const response = await generate(app(new Repo(), true, new GenerationRegistry(), { analyzer: null, createModel: () => { modelCalls += 1; return model() } }))
+      expect(response.status).toBe(503)
+      expect(response.body.error.code).toBe('AI_DEIDENTIFICATION_UNAVAILABLE')
+      expect(modelCalls).toBe(0)
+    })
+
+    it('does not even preview when Presidio is down', async () => {
+      const response = await request(app(new Repo(), true, new GenerationRegistry(), { analyzer: down }))
+        .post(`/api/ai/report-assist/reports/${REPORT}/preview`).send({ options: body.options })
+      expect(response.status).toBe(503)
+      expect(response.body.error.code).toBe('AI_DEIDENTIFICATION_UNAVAILABLE')
+    })
+
+    it('requires the usage notice first: the analyzer and the model are never reached', async () => {
+      const repo = new Repo()
+      repo.hasAcknowledgedNotice = async () => false
+      let analyzed = 0
+      let modelCalls = 0
+      const counting = { analyze: async (): Promise<PresidioSpan[]> => { analyzed += 1; return [] } }
+      const response = await generate(app(repo, true, new GenerationRegistry(), { analyzer: counting, createModel: () => { modelCalls += 1; return model() } }))
+      expect(response.status).toBe(428)
+      expect(response.body.error.code).toBe('AI_NOTICE_REQUIRED')
+      expect(analyzed + modelCalls).toBe(0)
+    })
+
+    it('reports the notice as unacknowledged in the bootstrap', async () => {
+      const repo = new Repo()
+      repo.hasAcknowledgedNotice = async () => false
+      const response = await request(app(repo)).get(`/api/ai/report-assist/reports/${REPORT}`)
+      expect(response.body.data.notice).toEqual({ version: 2, acknowledged: false })
+    })
   })
 
   it('denies reports outside the caller’s AI scope', async () => {

@@ -90,7 +90,7 @@ const preferences = usePreferencesStore()
                         </a>
                         <a v-if="safeExternalHref(session.classroom?.external_link)" :href="safeExternalHref(session.classroom?.external_link) || undefined"
                             target="_blank" rel="noopener noreferrer" :title="session.classroom.external_link"
-                            class="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-50 px-3 py-2 text-blue-700 ring-1 ring-blue-100 transition hover:bg-blue-100">
+                            class="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-xl bg-info-soft px-3 py-2 text-info-ink ring-1 ring-info-ink/30 transition hover:bg-info-soft">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none"
                                 viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

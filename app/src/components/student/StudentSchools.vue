@@ -271,7 +271,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                             </svg>
                         </button>
                         <button v-if="canUpdate" @click="confirmDeleteSchool(s.id!)"
-                            class="p-1.5 text-ink-muted hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            class="p-1.5 text-ink-muted hover:text-danger-ink hover:bg-danger-soft rounded-lg transition-colors cursor-pointer"
                             :title="$t('common.delete')">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
@@ -333,7 +333,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                             <input type="date" v-model="editSchoolForm.start_date"
                                 class="w-full border-line-strong rounded-lg px-3 py-2 text-sm text-ink-muted bg-surface-raised focus:ring-2 focus:ring-brand-500 outline-none" id="edulog-studentschools-148-11987">
                             <p v-if="editSchoolForm.status === 'enrolled'"
-                                class="text-[10px] text-red-500 text-right mt-0.5">* {{ $t('student.required')
+                                class="text-[10px] text-danger-ink text-right mt-0.5">* {{ $t('student.required')
                                 }}</p>
                         </div>
 
@@ -354,7 +354,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                             class="px-3 py-1.5 text-ink-muted text-sm hover:text-ink-muted hover:bg-surface-muted rounded transition-colors cursor-pointer">{{
                                 $t('student.cancel') }}</button>
                         <button @click="saveSchool" :disabled="isModifying"
-                            class="px-8 py-2.5 bg-brand-700 text-white rounded-xl text-base font-black uppercase tracking-widest hover:bg-brand-800 shadow-lg shadow-brand-50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                            class="px-8 py-2.5 bg-brand-700 text-white rounded-xl text-base font-black uppercase tracking-widest hover:bg-brand-800 shadow-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                             <svg v-if="isModifying" class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
@@ -432,7 +432,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                         <input type="date" v-model="newSchool.start_date"
                             class="w-full border-line-strong rounded-lg px-3 py-2 text-sm bg-surface-raised text-ink-muted focus:ring-2 focus:ring-brand-500 outline-none" id="edulog-studentschools-247-19206">
                         <p v-if="newSchool.status === 'enrolled'"
-                            class="text-[10px] text-red-500 text-right mt-0.5">* {{ $t('student.required') }}
+                            class="text-[10px] text-danger-ink text-right mt-0.5">* {{ $t('student.required') }}
                         </p>
                     </div>
 
@@ -456,7 +456,7 @@ function formatSchoolDate(date: string | null | undefined, timeZone?: string | n
                         {{ $t('common.cancel') }}
                     </button>
                     <button @click="addSchool" :disabled="isModifying"
-                        class="w-full bg-brand-700 text-white py-4 rounded-xl hover:bg-brand-800 text-base font-black uppercase tracking-widest transition-all shadow-lg shadow-brand-50 flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        class="w-full bg-brand-700 text-white py-4 rounded-xl hover:bg-brand-800 text-base font-black uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                         <svg v-if="isModifying" class="animate-spin h-4 w-4 text-brand-ink" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                 stroke-width="4"></circle>

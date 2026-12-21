@@ -65,7 +65,10 @@ export class PresidioClient implements TextAnalyzer {
       }),
     })
     if (!response.ok) throw new PresidioRequestError(response.status, await errorDetail(response))
-    const spans = await response.json() as unknown
+    // The timeout also covers reading the body, so a stalled or truncated reply must fail closed too.
+    const spans = await response.json().catch((error: unknown) => {
+      throw new DeidentificationUnavailableError('Presidio analyzer returned an unreadable body', { cause: error })
+    }) as unknown
     if (!Array.isArray(spans)) throw new DeidentificationUnavailableError('Presidio analyzer returned an unexpected body')
     return spans as PresidioSpan[]
   }

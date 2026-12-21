@@ -45,7 +45,9 @@ for attempt in {1..30}; do
   sleep 2
 done
 docker exec "$frontend" wget -q -O /dev/null http://127.0.0.1:4173/
-for path in / /index.html /dashboard/classrooms /sw.js; do
+# The page restores a pinned theme from this script before its first paint.
+docker exec "$frontend" wget -q -O - http://127.0.0.1:4173/ | grep -q '<script src="/theme-init.js">'
+for path in / /index.html /dashboard/classrooms /sw.js /theme-init.js; do
   headers="$(docker exec "$frontend" wget -S -O /dev/null "http://127.0.0.1:4173$path" 2>&1)"
   grep -qi 'Cache-Control: no-store' <<<"$headers"
   grep -qi 'X-Content-Type-Options: nosniff' <<<"$headers"

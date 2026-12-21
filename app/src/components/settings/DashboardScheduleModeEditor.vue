@@ -36,16 +36,16 @@ const { t } = useI18n()
 const choices: DashboardScheduleSelection[] = ['inherit', 'all', 'assigned', 'hidden']
 
 const selectedClass: Record<DashboardScheduleSelection, string> = {
-    inherit: 'bg-gray-700 text-white',
+    inherit: 'bg-neutral-fill text-white',
     all: 'bg-brand-700 text-white',
-    assigned: 'bg-amber-700 text-white',
-    hidden: 'bg-red-600 text-white'
+    assigned: 'bg-warning-fill text-white',
+    hidden: 'bg-danger-fill text-white'
 }
 
 const resultClass: Record<DashboardScheduleMode, string> = {
     all: 'text-brand-ink',
-    assigned: 'text-amber-700',
-    hidden: 'text-red-600'
+    assigned: 'text-warning-ink',
+    hidden: 'text-danger-ink'
 }
 
 function isCurrentScope(policy: { role_id: string; scope_type: PolicyScope; scope_id?: string | null }, roleId: string) {
@@ -86,7 +86,7 @@ function update(roleId: string, selection: DashboardScheduleSelection) {
             :class="compact ? 'p-3 md:grid-cols-[minmax(8rem,1fr)_auto]' : 'p-4 lg:grid-cols-[minmax(10rem,1fr)_auto_minmax(12rem,1fr)] lg:items-center'">
             <div class="min-w-0">
                 <p class="truncate font-black text-ink" :title="roleDisplayName(role, t)">{{ roleDisplayName(role, t) }}</p>
-                <p v-if="role.is_protected" class="mt-1 text-xs font-bold text-amber-700">{{ $t('rbac.protected_read_only') }}</p>
+                <p v-if="role.is_protected" class="mt-1 text-xs font-bold text-warning-ink">{{ $t('rbac.protected_read_only') }}</p>
                 <p class="mt-1 text-xs font-bold text-ink-muted">
                     {{ $t('settings.dashboard_schedule.effective') }}:
                     <span :class="effectiveFor(role.id).mode ? resultClass[effectiveFor(role.id).mode!] : 'text-ink-muted'">

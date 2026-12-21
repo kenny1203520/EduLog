@@ -18,9 +18,9 @@ const emit = defineEmits<{ (e: 'open', entry: GenerationHistoryEntry): void }>()
 const { t, d } = useI18n()
 
 const STATUS_CLASS: Record<GenerationHistoryEntry['status'], string> = {
-    running: 'bg-sky-100 text-sky-800 ring-sky-200',
+    running: 'bg-info-soft text-info-ink ring-info-ink/30',
     succeeded: 'bg-brand-muted text-brand-ink ring-brand-200',
-    failed: 'bg-red-100 text-red-800 ring-red-200',
+    failed: 'bg-danger-soft text-danger-ink ring-danger-ink/30',
     cancelled: 'bg-surface-muted text-ink-muted ring-line',
 }
 
@@ -48,7 +48,7 @@ function reason(entry: GenerationHistoryEntry) {
             <summary class="flex min-h-[44px] cursor-pointer list-none items-center gap-3 px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600">
                 <span class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1"
                     :class="STATUS_CLASS[entry.status]">
-                    <span v-if="entry.status === 'running'" class="h-3 w-3 animate-spin rounded-full border-2 border-sky-600 border-t-transparent motion-reduce:animate-none" aria-hidden="true"></span>
+                    <span v-if="entry.status === 'running'" class="h-3 w-3 animate-spin rounded-full border-2 border-info-ink border-t-transparent motion-reduce:animate-none" aria-hidden="true"></span>
                     {{ $t(`ai.history.status.${entry.status}`) }}
                 </span>
                 <span class="min-w-0 flex-1">
@@ -83,7 +83,7 @@ function reason(entry: GenerationHistoryEntry) {
                         <ul class="mt-1 list-disc space-y-1 pl-5 text-sm text-ink">
                             <li v-for="(text, index) in entry.draft.teachingSuggestions" :key="index">
                                 {{ text }}
-                                <span v-if="entry.suggestion_states[index] === 'kept'" class="ml-1 rounded bg-slate-700 px-1.5 text-xs font-semibold text-white">{{ $t('ai.history.kept') }}</span>
+                                <span v-if="entry.suggestion_states[index] === 'kept'" class="ml-1 rounded bg-neutral-fill px-1.5 text-xs font-semibold text-white">{{ $t('ai.history.kept') }}</span>
                             </li>
                         </ul>
                     </div>

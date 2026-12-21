@@ -97,6 +97,8 @@
     "courses": "對應課程",
     "no_rooms": "找不到符合的教室",
     "no_sessions": "找不到符合的時段",
+    "sessions_load_failed": "無法載入班級列表。",
+    "sessions_retry": "重試",
     "room_placeholder": "例如：101 教室",
     "external_link_placeholder": "例如：https://...",
     "session_placeholder": "例如：週二 Python 進階班",

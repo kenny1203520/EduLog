@@ -82,7 +82,7 @@ function onClose() {
           <summary :class="['flex min-h-11 cursor-pointer items-center rounded-lg text-sm font-bold text-brand-ink', focusRing]">
             {{ t('consent.dialog.details', { count: group.entries.length }) }}
           </summary>
-          <div class="overflow-x-auto" role="region" tabindex="0" :aria-labelledby="`consent-${group.category}-caption`">
+          <div class="overflow-x-auto" role="region" tabindex="0" :aria-labelledby="`consent-${group.category}-caption`"><!-- //NOSONAR: axe "scrollable-region-focusable" needs a keyboard-focusable scroll container -->
             <table class="mt-2 w-full min-w-[34rem] border-collapse text-left text-sm">
               <caption :id="`consent-${group.category}-caption`" class="sr-only">
                 {{ t('consent.dialog.table_caption', { category: t(titleKey[group.category]) }) }}
@@ -162,18 +162,18 @@ function onClose() {
 .consent-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgb(15 23 42 / 0);
+  background-color: transparent;
   transition-property: background-color, display, overlay;
   transition-duration: 0.2s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 }
 .consent-dialog[open]::backdrop {
-  background-color: rgb(15 23 42 / 0.5);
+  background-color: color-mix(in srgb, var(--color-scrim) 50%, transparent);
 }
 @starting-style {
   .consent-dialog[open]::backdrop {
-    background-color: rgb(15 23 42 / 0);
+    background-color: transparent;
   }
 }
 </style>

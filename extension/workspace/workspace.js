@@ -8,7 +8,7 @@ import { attachImportFields } from './import-field-mappings.js'
 import { historyIdentity, planHistory, teachingFields, bindingStillMatches } from './history-sync.js'
 import { createHistoryWorkbench } from './history-workbench.js'
 import { createReportSkipController } from './report-skip-controller.js'
-import { admissionIdentity, mergeRecords } from './mapping-core.js'
+import { admissionIdentity, mergeRecords, makeupEnrollment } from './mapping-core.js'
 import { labels, splitBatches, validateBatches, importBatchRequest, workspaceErrorMessage, isUnsupportedReportEvidencePathValidation } from './workspace-model.js'
 import { workflowState, combineWorkRecords } from './workflow-state.js'
 import {comparison,decisionResult,semanticValue,outcomeMetrics} from './review-ui.js'
@@ -18,7 +18,7 @@ import { createReviewSaveCoordinator } from './history-review-save.js'
 import { prepareStaleReviewBatchRefresh } from './history-review-batches.js'
 import { renderReviewBlockers } from './history-review-issues.js'
 import { workspaceInterfaceFailure } from './workspace-operation-errors.js'
-import { planAutoAttendance, autoDecisionKey, AUTO_ABSENT_REASON } from './attendance-rules.js'
+import { planAutoAttendance, autoDecisionKey, AUTO_ABSENT_REASON, writableAttendance } from './attendance-rules.js'
 import { h, icon } from '../shared/render.js'
 import { renderShell } from './views/shell.js'
 import { say, tr } from './views/strings.js'
@@ -172,7 +172,7 @@ function importSteps(state){
   return {available:[state.available[0],state.available[1],state.available[3]],complete:[state.complete[0],state.complete[1]&&state.complete[2],state.complete[3]],attention:[state.attention[0],state.attention[1]||state.attention[2],state.attention[3]]}
 }
 // 讀取: "my classes" are open class tabs plus classes synced in this browser.
-let classList=[]
+let syncedWorkId='',classList=[],localWorks=[],serverSync=[],serverSyncReady=false,classSyncRun=0,tabsRun=0,tabsRetry,syncPoll
 function selectedClass(){const id=sourceContext?.classId?String(sourceContext.classId):'';return classList.find(item=>item.classId===id)||classList.find(item=>item.tabId===Number($('source-tab').value))||null}
 function renderClasses(){
   const current=selectedClass(),here=Boolean(current?.current&&sourceContext?.classId)
@@ -181,10 +181,41 @@ function renderClasses(){
   const summary=$('read-summary');summary.replaceChildren()
   if(current){summary.append(icon('users'),h('span',{'data-source-raw':''},current.title||tr('ws.classId',{id:current.classId})));if(current.students)summary.append(say(h('span'),'ws.classStudents',{count:current.students}))}
 }
-async function loadClassList(){
-  let works=[];try{works=await send({type:'workspace-store',action:'list'})||[]}catch{}
-  classList=classEntries({tabs,works,currentTabId:Number(params.get('source'))||null});renderClasses()
+function rebuildClassList(){
+  classList=classEntries({tabs,works:localWorks,serverSync,serverReady:serverSyncReady,currentTabId:Number(params.get('source'))||null});renderClasses()
 }
+// Last completed sync of each listed class according to EduLog (any teacher); this browser's own records are the fallback.
+async function refreshClassSync(){
+  const run=++classSyncRun,ids=[...new Set(classList.map(item=>item.classId))].slice(0,100)
+  if(!ids.length||!integrationCapabilities.class_sync_status){serverSync=[];serverSyncReady=false;$('class-sync-note').hidden=true;rebuildClassList();return}
+  let result=null;try{result=await api('class-sync-status',{source_origin:'https://corp.orangeapple.co',source_class_ids:ids})}catch{}
+  if(run!==classSyncRun)return
+  serverSyncReady=Array.isArray(result?.items);serverSync=serverSyncReady?result.items:serverSync
+  $('class-sync-note').hidden=serverSyncReady;rebuildClassList()
+}
+async function loadClassList(){
+  try{localWorks=await send({type:'workspace-store',action:'list'})||[]}catch{localWorks=[]}
+  rebuildClassList();await refreshClassSync()
+}
+// The class and source-tab choices follow the browser's tabs; a read in progress keeps its source, so changes wait for it.
+function renderSourceTabs(){
+  const select=$('source-tab'),kept=select.value
+  options(select,tabs,t=>`${t.title||'支援網站'} · ${t.path}`,tr('ws.sourceChoose'))
+  if(tabs.some(t=>String(t.id)===kept))select.value=kept
+  return kept&&select.value!==kept
+}
+async function refreshTabs(){
+  clearTimeout(tabsRetry)
+  if(!binding)return
+  if(busy){tabsRetry=setTimeout(()=>void refreshTabs(),1500);return}
+  const run=++tabsRun;let next;try{next=(await send({type:'workspace-tabs'}))?.tabs}catch{return}
+  if(run!==tabsRun||!Array.isArray(next))return
+  tabs=next;const lost=renderSourceTabs()
+  rebuildClassList();void refreshClassSync()
+  if(lost&&!work)await runLatest(changeSource,{label:'正在讀取來源班級'})
+  else if(lost){$('source-label').textContent='來源分頁已關閉；已完成的資料仍保留，需要重新讀取時請開啟班級頁。'}
+}
+function refreshClassPanels(){if(!document.hidden)void refreshTabs()}
 async function pickClass(item){
   let tab=item.tabId?tabs.find(candidate=>candidate.id===item.tabId):null
   if(!tab){tab=await send({type:'workspace-open-source',sourcePath:item.path});tabs.push(tab);item.tabId=tab.id}
@@ -400,6 +431,7 @@ async function initialize() {
 function renderDoneHeader() {
   const done=['complete','partial_complete'].includes(work?.status),time=work?.updatedAt?new Intl.DateTimeFormat(globalThis.edulogUi?.locale||'zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(work.updatedAt)):''
   $('done-icon').hidden=!done
+  if(done&&work?.id&&work.id!==syncedWorkId){syncedWorkId=work.id;void loadClassList()}
   say($('progress-heading'),work?.status==='complete'?'ws.doneTitle':work?.status==='partial_complete'?'ws.donePartial':['stale','failed','outcome_unknown','cancelled','paused'].includes(work?.status)?'ws.blockedTitle':'ws.progressTitle')
   $('done-sub').textContent=[work?.sourceTitle||work?.title,time].filter(Boolean).join(' · ')
   let href=''
@@ -668,6 +700,8 @@ function prepareRows() {
       const binding={historyId:targetId,itemKey:item.key,expectedFields:Object.fromEntries(teachingFields.filter(f=>Object.hasOwn(item.data,f)).map(f=>[f,item.data[f]])),occurrence:item.occurrence,body:{key:crypto.randomUUID(),class_occurrence_id:item.occurrence.id,overwrite:historyRow.overwrite,include_internal:work.includeInternalNotes,include_fields:item.includedFields||[]},status:'pending',atomic:true}
        historyRow.history_reconciliation={key:binding.body.key,class_occurrence_id:item.occurrence.id,...(item.occurrence.report?.id?{report_id:item.occurrence.report.id}:{}),...(item.reconfirmedTarget?{reconfirm_occurrence:true}:{}),...(item.lessonSyncTarget&&item.includedFields?.some(field=>['lesson_id','is_completed','progress_letter'].includes(field))?{lesson_entry:{enrollment_id:item.lessonSyncTarget.enrollment_id,course_id:item.lessonSyncTarget.course_id,lesson_id:item.lessonSyncTarget.lesson_id,entry_id:item.lessonSyncTarget.entry_id}}:{}),overwrite:binding.body.overwrite,include_internal:work.includeInternalNotes,include_fields:item.includedFields||[]}
       historyBindings.push(binding)
+      if(item.pendingMapping?.length)needs.push(`${item.target?.name||'來源報名 #'+item.record.enrollment_source_id} · ${item.record.date}：已寫入其他欄位；${item.pendingMapping.join('；')}。`)
+      if(item.pendingConflicts?.length)needs.push(`${item.target?.name||'來源報名 #'+item.record.enrollment_source_id} · ${item.record.date}：已先寫入空白欄位與出席；${item.pendingConflicts.map(key=>syncFields.find(([field])=>field===key)?.[1]||key).join('、')}與 EduLog 不同，已保留 EduLog，下次同步可逐欄選擇。`)
     }
   }
   work.historyBindings=historyBindings
@@ -715,7 +749,11 @@ async function preview(reuse = false) {
       if (dependencies.size) batch.dependencies = [...dependencies.values()].map(parent => ({ key: parent.key, fingerprint: parent.previewFingerprint || '' }))
     }
     // Nothing new to import can still leave roster changes: check those against the last job.
-    if (!batches.length) {await previewAutoDecisions();renderNoopSummary();return}
+    if (!batches.length) {
+      // Automatic decisions are checked against a job; a fresh work has none yet.
+      if(!work.jobId&&(integrationCapabilities.makeup_reports||integrationCapabilities.attendance_autosync)&&work.snapshot?.sessionRoster){const job=await api('job',{source_origin:work.snapshot.sourceOrigin,source_class_id:work.snapshot.classId,date_from:work.dateFrom,date_to:work.dateTo,...work.destination});work.jobId=job.id;await save()}
+      await previewAutoDecisions();renderNoopSummary();return
+    }
     work.blockedRows = []
     work.previewDirty = true; previewResults = []; $('apply').disabled = true
     const startingNextRound=work.continuationMode&&Boolean(work.jobId)
@@ -807,15 +845,16 @@ function renderNoopAutoDecisions() {
   const decisions=work.autoDecisions;if(!decisions||!(decisions.attendance.length||decisions.makeups.length))return
   const list=$('diff-list');renderAutoDecisions(list)
   const button=node('button','套用自動判定','btn btn-primary');button.type='button'
-  button.addEventListener('click',async()=>{
-    button.disabled=true;work.needs||=[];const before=work.needs.length;delete work.autoAttendanceSummary
-    try{
-      await applyMakeupReports();await bindCreatedEnrollments();await applyHistoryBindings();await applyAutoAttendance()
-      const summary=work.autoAttendanceSummary,problems=work.needs.slice(before)
-      notice(problems.length?problems.join(' '):`自動判定已套用${summary?`：出缺席 ${summary.applied} 項${summary.skipped?`，${summary.skipped} 項已保留 EduLog 現況`:''}`:''}。`,Boolean(problems.length))
-    }catch(error){button.disabled=false;notice(error.message,true)}
-  })
+  button.addEventListener('click',async()=>{button.disabled=true;try{await applyAutoDecisionsNow()}catch(error){button.disabled=false;notice(error.message,true)}})
   list.append(button)
+}
+const hasAutoDecisions=()=>Boolean(work?.autoDecisions&&(work.autoDecisions.attendance.length||work.autoDecisions.makeups.length))
+// Makeups and attendance without import rows: the same finishing steps as an import.
+async function applyAutoDecisionsNow() {
+  work.needs||=[];const before=work.needs.length;delete work.autoAttendanceSummary
+  await applyMakeupReports();await bindCreatedEnrollments();await applyHistoryBindings();await applyAutoAttendance()
+  const summary=work.autoAttendanceSummary,problems=work.needs.slice(before),makeups=(work.makeupDone||[]).length
+  notice(problems.length?problems.join(' '):`自動判定已套用：補課 ${makeups} 份${summary?` · 出缺席 ${summary.applied} 項${summary.skipped?`，${summary.skipped} 項已保留 EduLog 現況`:''}`:''}。`,Boolean(problems.length))
 }
 function staleReasonLabel(diagnostics) {
   const t=key=>globalThis.edulogUi?.t(key)
@@ -1060,6 +1099,10 @@ function renderImportOutcome() {
   const archived=work.historySummary?.saved||0
   if(archived)host.append(node('p',`已確認保存歷史 ${archived}${work.historySummary?.unknownSaved?' 份以上，部分舊工作成果待伺服器核對':' 份'}；其中 ${bindings.filter(b=>b.status==='done').length} 份已綁定課次。`))
   if(issueCounts.pending)host.append(node('p', `另有 ${issueCounts.pending} 項未匯入或需處理；批次完成不代表來源資料已全部同步。`, 'hint'))
+  const autoApplied=[work.makeupDone?.length?`補課報告 ${work.makeupDone.length} 份`:'',work.autoAttendanceSummary?.applied?`出缺席 ${work.autoAttendanceSummary.applied} 項`:''].filter(Boolean)
+  if(autoApplied.length)host.append(node('p',`自動判定已套用：${autoApplied.join(' · ')}。`))
+  // Makeup, attendance and partly written reports explain themselves here, not only as counts.
+  if(work.needs?.length){const notes=node('details',undefined,'outcome-notes');notes.append(node('summary',`查看 ${work.needs.length} 則同步說明`));for(const text of work.needs)notes.append(node('p',text));host.append(notes)}
   if(work.metadataSyncError)host.append(node('p',`跨裝置輪次關聯尚未保存：${work.metadataSyncError}。此裝置的工作草稿仍可使用。`,'notice warning'))
   const skippedHistory=issueCounts.skipped
   if(skippedHistory)host.append(node('p',`歷史報告明確略過 ${skippedHistory} 筆；未建立這些報告。`,'hint'))
@@ -1203,27 +1246,37 @@ async function previewAutoDecisions() {
   work.autoDecisions={attendance:[],makeups:[],skippedDays:[],cancelled:[...cancelled]}
   if(!work.jobId||!work.snapshot?.sessionRoster)return
   const targets=historyTargets(),roster=work.snapshot.sessionRoster,inRange=date=>date>=work.dateFrom&&date<=work.dateTo
-  if(integrationCapabilities.makeup_reports)for(const [admission,kind] of Object.entries(work.autoMapping||{})){
-    const target=targets.get(admission);if(kind!=='makeup'||!target?.id||target.isNew)continue
+  const sessionId=work.destination?.class_session_id
+  if(integrationCapabilities.makeup_reports)for(const [admission,target] of targets){
+    if(!target?.id||target.isNew)continue
+    const enrollment=context.enrollments.find(e=>e.id===target.id)
+    if(!makeupEnrollment(enrollment,{courseId:target.courseId,sessionId})&&work.autoMapping?.[admission]!=='makeup')continue
     for(const date of Object.keys(roster).sort((a,b)=>a.localeCompare(b)))if(inRange(date)&&roster[date]?.[admission]?.state==='in-class')work.autoDecisions.makeups.push({admission,enrollment_id:target.id,date,name:target.name||admission})
   }
-  if(!integrationCapabilities.attendance_autosync)return
-  const sourceStatus=(admission,date,cell)=>{const status=work.snapshot.records.find(r=>r.kind==='report'&&r.source_id===cell.report_id)?.data?.attendance_status;return status==='present'||status==='absent'?status:null}
-  const {days,skipped}=planAutoAttendance({sessionRoster:roster,rosterComplete:work.snapshot.rosterComplete,targets,sourceStatus,dateFrom:work.dateFrom,dateTo:work.dateTo})
+  try{await refreshAttendanceDecisions()}catch(error){work.autoDecisions.error=error.message}
+}
+// Asks the server which attendance changes the source roster implies right now. It runs at
+// preview and again just before writing, after makeups and bindings: a makeup student is on
+// the lesson roster only then, and a report a binding already set is no longer a change.
+async function refreshAttendanceDecisions() {
+  if(!integrationCapabilities.attendance_autosync||!work.jobId||!work.snapshot?.sessionRoster)return
+  // The read report wins; the class grid's attendance icon covers reports that were not read.
+  const sourceStatus=(admission,date,cell)=>{const status=work.snapshot.records.find(r=>r.kind==='report'&&r.source_id===cell.report_id)?.data?.attendance_status??cell.attendance;return status==='present'||status==='absent'?status:null}
+  const {days,skipped}=planAutoAttendance({sessionRoster:work.snapshot.sessionRoster,rosterComplete:work.snapshot.rosterComplete,targets:historyTargets(),sourceStatus,dateFrom:work.dateFrom,dateTo:work.dateTo})
   work.autoDecisions.skippedDays=skipped.filter(day=>day.reason==='unmapped')
-  if(!days.length)return
-  try{const result=await api('attendance-sync-preview',{class_session_id:work.destination.class_session_id,days},{jobId:work.jobId});work.autoDecisions.attendance=(result.items||[]).filter(item=>item.can_write)}
-  catch(error){work.autoDecisions.error=error.message}
+  if(!days.length){work.autoDecisions.attendance=[];return}
+  const result=await api('attendance-sync-preview',{class_session_id:work.destination.class_session_id,days:days.map(({partial:_,...day})=>day)},{jobId:work.jobId})
+  work.autoDecisions.attendance=writableAttendance(result.items,days)
 }
 function renderAutoDecisions(host) {
   const decisions=work.autoDecisions;if(!decisions)return
   const entries=[...decisions.makeups.map(item=>({key:autoDecisionKey('makeup',item.enrollment_id,item.date),text:`${item.date} · ${item.name} · 以補課產生本班報告（不轉班）`})),
-    ...decisions.attendance.map(item=>({key:autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id),text:`${item.date} · ${item.student_name||'學生'} · ${item.action==='absent'?`待點名 → 不出席（${AUTO_ABSENT_REASON}）`:'原站名單已有此學生：自動不出席 → 待點名'}`}))]
+    ...decisions.attendance.map(item=>({key:autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id),text:`${item.date} · ${item.student_name||'學生'} · ${item.action==='absent'?`待點名 → 不出席（${AUTO_ABSENT_REASON}）`:item.action==='present'?'待點名 → 出席（原站）':'原站名單已有此學生：自動不出席 → 待點名'}`}))]
   if(!entries.length&&!decisions.skippedDays.length&&!decisions.error)return
   const section=node('section',undefined,'auto-decisions'),cancelled=new Set(decisions.cancelled)
   section.setAttribute('aria-label','自動判定');section.append(node('h4',`自動判定 · ${entries.length} 項`),node('p','依原站課次表逐日比對名單。取消勾選的項目不會寫入；確認同步後才會套用。','hint'))
   for(const entry of entries){const label=node('label',undefined,'check'),check=node('input');check.type='checkbox';check.checked=!cancelled.has(entry.key);check.addEventListener('change',()=>{if(check.checked)cancelled.delete(entry.key);else cancelled.add(entry.key);decisions.cancelled=[...cancelled];void save()});label.append(check,node('span',entry.text));section.append(label)}
-  for(const day of decisions.skippedDays)section.append(node('p',`${day.date}：原站名單有尚未對應的學生，這天不自動標記不出席。`,'hint'))
+  for(const day of decisions.skippedDays)section.append(node('p',`${day.date}：原站名單有尚未對應的學生，這天只更新出席，不自動標記不出席。`,'hint'))
   if(decisions.error)section.append(node('p',`自動出缺席暫時無法核對：${decisions.error}；其他同步不受影響。`,'notice warning'))
   host.append(section)
 }
@@ -1237,6 +1290,8 @@ async function applyMakeupReports() {
   work.makeupDone=[...done];await save()
 }
 async function applyAutoAttendance() {
+  // If the refresh fails, the decisions the teacher saw are applied; the server skips stale ones.
+  if(work.autoDecisions)try{await refreshAttendanceDecisions()}catch{}
   const cancelled=new Set(work.autoDecisions?.cancelled||[])
   const items=(work.autoDecisions?.attendance||[]).filter(item=>!cancelled.has(autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id))&&!item.applied)
   if(!items.length)return
@@ -1704,6 +1759,8 @@ async function syncNow() {
   syncing=true;say($('sync-label'),'ws.syncing')
   try {
     await preview()
+    // Nothing new to import: one click still applies the roster's makeups and attendance.
+    if(work&&!previewResults.length&&work.previewEvaluated&&hasAutoDecisions()){await applyAutoDecisionsNow();return}
     if(!work||work.status!=='previewed'||work.previewDirty||!previewResults.length)return
     if(needsDecision()){show('preview-section');stage('import','apply');updateApplyAvailability();return}
     try{await apply()}
@@ -1726,6 +1783,12 @@ $('import-other').addEventListener('click',()=>{if(busy)return;work=null;activeW
 $('open-advanced').addEventListener('click',()=>openAdvanced('students'))
 $('advanced-apply').addEventListener('click',()=>closeDrawer($('advanced-drawer')))
 $('detail-done').addEventListener('click',()=>closeDrawer($('detail-drawer')))
+// Tabs opening, closing or changing update the class and source-tab choices at once; EduLog's sync times
+// are fetched again when this page regains focus and every minute while it is visible.
+chrome.runtime.onMessage.addListener(message=>{if(message?.type==='workspace-tabs-changed')void refreshTabs()})
+document.addEventListener('visibilitychange',refreshClassPanels)
+window.addEventListener('focus',refreshClassPanels)
+syncPoll=setInterval(()=>{if(!document.hidden&&binding)void refreshClassSync()},60000)
 chrome.runtime.onMessage.addListener((message,_sender,respond)=>{
   if(message?.type!=='workspace-focus')return
   void(async()=>{

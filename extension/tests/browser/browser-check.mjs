@@ -206,7 +206,7 @@ for (const [browserName, launchOptions] of executables) {
     }
     const sourceRoutes = [['hours','/my/hour'],['profile','/my'],['profile-edit','/my/101/edit'],['overview', '/'], ['class', '/courses/dt/101'], ['real-class', '/courses/dt/101'], ['real-sidebar', '/courses/dt/101'], ['reports', '/courses/dt/101/lesson_reports'], ['classes','/courses/dt'], ['history','/dt_admissions/301'], ['calendar','/calendar'], ['unfilled','/admissions/month_unfilled_report'], ['unfilled-current','/admissions/unfilled_report'], ['report-editor','/dt_admissions/301/reports/401/edit']]
     // English runs only check the extension shell (toolbar, floating button, panel) at the narrowest width.
-    const sourceCases = [...[360, 390, 768, 1024, 1200, 1440, 1920, 720].flatMap(width => sourceRoutes.map(([name, path]) => [width, name, path])), [360, 'class', '/courses/dt/101', 'en-US'], [360, 'report-editor', '/dt_admissions/301/reports/401/edit', 'en-US']]
+    const sourceCases = [...[360, 390, 768, 1024, 1100, 1200, 1440, 1920, 720].flatMap(width => sourceRoutes.map(([name, path]) => [width, name, path])), [360, 'class', '/courses/dt/101', 'en-US'], [360, 'report-editor', '/dt_admissions/301/reports/401/edit', 'en-US']]
     for (const [width, name, path, locale = 'zh-TW'] of sourceCases) {
       const page = await browser.newPage({ locale, viewport: { width, height: width === 720 ? 500 : 1000 }, deviceScaleFactor: width === 720 ? 2 : 1 })
       let fixture = read(`../fixtures/${name}.html`)
@@ -283,6 +283,15 @@ for (const [browserName, launchOptions] of executables) {
         assert.equal(await page.locator('[data-edulog-report-region]').isVisible(), false, `${browserName} ${name} ${width}: native table hidden behind rows`)
         const cardsFit = await page.locator('.edulog-session-cards').evaluate(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1 })
         assert.ok(cardsFit, `${browserName} ${name} ${width}: rows fit the viewport`)
+        // Rows adapt to their list width (provider sidebar and a browser side panel take viewport width):
+        // the name must never be squeezed into a one-character column, and nothing may spill out of a row.
+        const rowFacts = await page.locator('.edulog-session-card:visible').evaluateAll(rows => rows.map(row => {
+          const node = row.querySelector('.edulog-row-name'), range = document.createRange(); range.selectNodeContents(node)
+          const lines = new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size
+          return { text: node.textContent, lines, nameWidth: node.getBoundingClientRect().width, spill: row.scrollWidth > row.clientWidth + 1 }
+        }))
+        assert.ok(rowFacts.every(fact => fact.lines <= Math.max(1, Math.ceil(fact.text.length / 3)) && !fact.spill), `${browserName} ${name} ${width}: student name stays readable and rows do not spill ${JSON.stringify(rowFacts.find(fact => fact.lines > 1) || rowFacts[0])}`)
+        if (width >= 1024) assert.ok(rowFacts.every(fact => fact.lines === 1 && fact.nameWidth >= 36), `${browserName} ${name} ${width}: desktop name on one line`)
         // Desktop is dense (32–36px controls); touch widths need 44px.
         const minTarget = width < 768 ? 44 : 30
         const smallTargets = await page.locator('.edulog-session-cards button:visible, .edulog-session-cards summary:visible, .edulog-filter-chips button:visible, .edulog-filter-chips summary:visible').evaluateAll((els, min) => els.filter(el => el.getBoundingClientRect().height < min).length, minTarget)

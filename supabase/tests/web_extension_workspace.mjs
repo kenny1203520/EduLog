@@ -1,6 +1,17 @@
 // Isolated PostgreSQL contract test. No application database is contacted.
 // node <this-file> <path-to-pglite/dist/index.js>
 import { readFileSync } from 'node:fs'
+
+/** A function as the baseline defines it, as CREATE OR REPLACE. The changes made after alpha.12 live only there. */
+function baselineFunction(name) {
+  const sql = readFileSync(new URL('../migrations/2000001_baseline_schema.sql', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
+  const start = sql.indexOf(`CREATE FUNCTION public.${name}(`)
+  if (start < 0) throw new Error(`${name} is not in the baseline`)
+  const tag = /\bAS (\$[a-z_]*\$)/.exec(sql.slice(start))[1]
+  const bodyStart = sql.indexOf(tag, start) + tag.length
+  const end = sql.indexOf(`${tag};`, bodyStart) + tag.length + 1
+  return sql.slice(start, end).replace('CREATE FUNCTION', 'CREATE OR REPLACE FUNCTION')
+}
 import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 const { PGlite } = await import(process.argv[2] ? pathToFileURL(process.argv[2]).href : '../../server/node_modules/@electric-sql/pglite/dist/index.js')
@@ -730,6 +741,54 @@ try {
   assert.deepEqual(await syncRpc('makeup',{job_id:syncJob.id,enrollment_id:missing,date:'2026-11-21'}),{report_id:null,reason:'NO_OCCURRENCE'})
   assert.equal((await syncRpc('makeup',{job_id:syncJob.id,enrollment_id:missing,date:'2026-11-20'})).report_id,marked.id,'an existing report is reused instead of creating a makeup')
   await assert.rejects(syncRpc('preview',{job_id:id(9599),days:[]}),/NOT_FOUND/)
+  // Baseline (formerly 2000008): a kept student the source marks present moves from pending, or the system's own
+  // absence, to present; a teacher's absence stays; a report already present counts as done.
+  await db.exec(baselineFunction('web_extension_attendance_sync'))
+  await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,absence_reason=$2,version=version+1 WHERE id=$3',['absent','生病',teacherReport])
+  await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,absence_reason=$2,version=version+1 WHERE id=$3',['absent',absentPreview.reason,marked.id])
+  const presentDay={date:'2026-11-20',keep:[{enrollment_id:inClass,source_status:'present'},{enrollment_id:missing,source_status:'present'},{enrollment_id:teacherSet,source_status:'present'}],skip_enrollment_ids:[skipped]}
+  const presentPreview=await syncRpc('preview',{job_id:syncJob.id,days:[presentDay]})
+  assert.deepEqual(presentPreview.items.map(item=>[item.action,item.enrollment_id]).sort((a,b)=>a[1].localeCompare(b[1])),[['present',inClass],['present',missing]].sort((a,b)=>a[1].localeCompare(b[1])),'pending and system absences take the source; the teacher absence is not offered')
+  const presentApplied=await syncRpc('apply',{job_id:syncJob.id,items:presentPreview.items})
+  assert.equal(presentApplied.applied.length,2)
+  for(const enrollment of [inClass,missing])assert.deepEqual({...(await db.query('SELECT attendance_status,absence_reason FROM public.occurrence_reports WHERE enrollment_id=$1 AND class_occurrence_id=$2',[enrollment,syncOccurrence])).rows[0]},{attendance_status:'present',absence_reason:null})
+  assert.equal((await db.query('SELECT absence_reason FROM public.occurrence_reports WHERE id=$1',[teacherReport])).rows[0].absence_reason,'生病','a teacher absence is never replaced')
+  await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,absence_reason=NULL,version=version+1 WHERE enrollment_id=$2 AND class_occurrence_id=$3',['pending',inClass,syncOccurrence])
+  const stalePresent=await syncRpc('preview',{job_id:syncJob.id,days:[{...presentDay,keep:[presentDay.keep[0]]}]})
+  await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,absence_reason=$2,version=version+1 WHERE enrollment_id=$3 AND class_occurrence_id=$4',['absent','請假',inClass,syncOccurrence])
+  assert.deepEqual((await syncRpc('apply',{job_id:syncJob.id,items:stalePresent.items})).skipped.map(item=>item.reason),['PREVIEW_STALE'],'a teacher value set after the preview is kept')
+  await db.query('UPDATE public.occurrence_reports SET attendance_status=$1,version=version+1 WHERE enrollment_id=$2 AND class_occurrence_id=$3',['present',inClass,syncOccurrence])
+  const alreadyPresent=await syncRpc('apply',{job_id:syncJob.id,items:stalePresent.items})
+  assert.deepEqual([alreadyPresent.applied.length,alreadyPresent.skipped.length],[1,0],'a report the same sync already bound as present is done, not stale')
+  console.log('PASS: baseline attendance sync sets present for pending students and keeps teacher values')
+  // Baseline (formerly 2000007): a student from another class who joined this lesson as a makeup can have the
+  // source report bound into that makeup report instead of staying as unbound history.
+  await db.exec(baselineFunction('history_occurrence_eligible'))
+  const visitorSession=id(9540),visitor=id(9541)
+  await db.exec(`INSERT INTO public.class_sessions(id,name,classroom_id,course_ids,start_time,end_time,user_id,teaching_id) VALUES('${visitorSession}','Morning class','${room}',ARRAY['${course}'::uuid],'07:00','08:00','${actor}','${teaching}');
+    INSERT INTO public.students(id,name,user_id) VALUES('${id(9542)}','補課生','${actor}');
+    INSERT INTO public.enrollments(id,student_id,course_id,class_session_id,classroom_id,start_date,status,user_id) VALUES('${visitor}','${id(9542)}','${course}','${visitorSession}','${room}','2026-01-01','regular','${actor}');`)
+  // The harness roster function predates report-backed makeups; for this check the roster is the
+  // class's own enrollments plus enrollments with a report on the lesson, as the baseline counts them.
+  const harnessRoster=read('1000030_single_lesson_transfers.sql').match(/CREATE OR REPLACE FUNCTION public\.get_effective_occurrence_enrollment_ids[\s\S]*?\$\$;/)[0]
+  await db.exec(`DROP FUNCTION public.get_effective_occurrence_enrollment_ids(uuid);
+    CREATE FUNCTION public.get_effective_occurrence_enrollment_ids(p_occurrence_id uuid) RETURNS TABLE(enrollment_id uuid) LANGUAGE sql STABLE AS $$
+      SELECT e.id FROM public.enrollments e JOIN public.class_occurrences o ON o.class_session_id=e.class_session_id WHERE o.id=p_occurrence_id
+      UNION SELECT r.enrollment_id FROM public.occurrence_reports r WHERE r.class_occurrence_id=p_occurrence_id $$;`)
+  const eligible=async()=>(await db.query('SELECT public.history_occurrence_eligible($1,$2) AS ok',[visitor,syncOccurrence])).rows[0].ok
+  assert.equal(await eligible(),false,'another class lesson is not eligible without a makeup or transfer')
+  // The row create_makeup_report inserts (that function is outside this harness).
+  await db.exec(`INSERT INTO public.occurrence_reports(id,enrollment_id,class_occurrence_id,content) VALUES('${id(9543)}','${visitor}','${syncOccurrence}','')`)
+  assert.equal(await eligible(),true,'the makeup report makes the lesson eligible for history binding')
+  // Attendance previewed after the makeup sees the visiting student on the roster: the source
+  // present status turns that pending makeup report present.
+  const visitorDay={date:'2026-11-20',keep:[{enrollment_id:inClass,source_status:'present'},{enrollment_id:missing,source_status:'present'},{enrollment_id:teacherSet,source_status:'present'},{enrollment_id:visitor,source_status:'present'}],skip_enrollment_ids:[skipped]}
+  const visitorPreview=await syncRpc('preview',{job_id:syncJob.id,days:[visitorDay]})
+  assert.deepEqual(visitorPreview.items.map(item=>[item.action,item.enrollment_id]),[['present',visitor]],'the makeup student is offered present once the makeup report exists')
+  assert.equal((await syncRpc('apply',{job_id:syncJob.id,items:visitorPreview.items})).applied.length,1)
+  assert.equal((await db.query('SELECT attendance_status FROM public.occurrence_reports WHERE id=$1',[id(9543)])).rows[0].attendance_status,'present')
+  await db.exec(`DROP FUNCTION public.get_effective_occurrence_enrollment_ids(uuid); ${harnessRoster}`)
+  console.log('PASS: baseline makeup lessons accept the visiting student history')
   console.log('PASS: 1000190 attendance sync marks only pending missing students, restores system absences, keeps teacher values and skips stale previews')
   await db.exec(`UPDATE public.web_extension_tokens SET revoked_at=now() WHERE id='${token}'`)
   await assert.rejects(rpc('context',{}),/EXTENSION_AUTH_INVALID/)

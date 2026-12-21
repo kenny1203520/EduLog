@@ -124,7 +124,7 @@ function formatReportDate(date: string | Date | undefined): string {
 <template>
     <div class="space-y-8 duration-700">
         <!-- Hero Header -->
-        <div class="relative overflow-hidden bg-gray-900 rounded-[2.5rem] p-8 lg:p-10 text-white shadow-2xl">
+        <div class="relative overflow-hidden bg-neutral-fill rounded-[2.5rem] p-8 lg:p-10 text-white shadow-2xl">
             <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-700/20 blur-[100px] rounded-full"></div>
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div class="max-w-xl">
@@ -132,7 +132,7 @@ function formatReportDate(date: string | Date | undefined): string {
                         {{ $t('dashboard.greeting') }},<br>
                         <span class="text-brand-400">{{ $t('dashboard.app_name') }}</span>
                     </h1>
-                    <p class="text-lg text-gray-300 font-bold italic">
+                    <p class="text-lg text-white/80 font-bold italic">
                         {{ $t('dashboard.tagline') }}
                     </p>
                 </div>
@@ -142,7 +142,7 @@ function formatReportDate(date: string | Date | undefined): string {
                 </div>
                 <div class="flex gap-4 shrink-0 mt-4 md:mt-0">
                     <router-link :to="{ name: 'students' }"
-                        class="bg-white/10 backdrop-blur-sm text-white border border-white/20 px-6 py-3 rounded-2xl font-black hover:bg-surface-raised hover:text-ink transition-all shadow-xl active:scale-95">
+                        class="bg-current/10 backdrop-blur-sm text-white border border-current/20 px-6 py-3 rounded-2xl font-black hover:bg-surface-raised hover:text-ink transition-all shadow-xl active:scale-95">
                         {{ $t('dashboard.manage_students_btn') }}
                     </router-link>
                     <router-link :to="{ name: 'courses' }"
@@ -155,8 +155,8 @@ function formatReportDate(date: string | Date | undefined): string {
 
         <!-- Dashboard load error -->
         <div v-if="loadError"
-            class="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-red-100 bg-red-50 px-6 py-4 text-center sm:text-left">
-            <p class="font-bold text-red-700">{{ loadError }}</p>
+            class="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-danger-ink/30 bg-danger-soft px-6 py-4 text-center sm:text-left">
+            <p class="font-bold text-danger-ink">{{ loadError }}</p>
             <button type="button" @click="loadDashboard"
                 class="shrink-0 px-4 py-2 rounded-md bg-brand-700 text-white text-sm font-medium hover:bg-brand-800 transition-colors">
                 {{ $t('common.refresh') }}
@@ -192,7 +192,7 @@ function formatReportDate(date: string | Date | undefined): string {
                             </h2>
                             <div class="flex items-center gap-4 text-ink-muted font-bold">
                                 <div
-                                    class="flex items-center gap-1.5 bg-surface-raised/60 px-3 py-1.5 rounded-xl border border-white">
+                                    class="flex items-center gap-1.5 bg-surface-raised/60 px-3 py-1.5 rounded-xl border border-surface-raised">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-brand-ink" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -202,8 +202,8 @@ function formatReportDate(date: string | Date | undefined): string {
                                         nextClass.effectiveEndTime?.slice(0, 5) }}
                                 </div>
                                 <div v-if="nextClass.classroomName"
-                                    class="flex items-center gap-1.5 bg-surface-raised/60 px-3 py-1.5 rounded-xl border border-white">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-600" fill="none"
+                                    class="flex items-center gap-1.5 bg-surface-raised/60 px-3 py-1.5 rounded-xl border border-surface-raised">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-warning-ink" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                             d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -215,7 +215,7 @@ function formatReportDate(date: string | Date | undefined): string {
                             </div>
                         </div>
                         <router-link :to="{ name: 'session-details', params: { id: nextClass.classSessionId } }" data-tour="dashboard.open-class"
-                            class="bg-gray-900 text-white px-6 py-4 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-gray-800 transition-all active:scale-95 shrink-0 shadow-lg">
+                            class="bg-neutral-fill text-white px-6 py-4 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-neutral-fill-hover transition-all active:scale-95 shrink-0 shadow-lg">
                             {{ $t('dashboard.schedule.open_session') }}
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
@@ -284,7 +284,7 @@ function formatReportDate(date: string | Date | undefined): string {
                                         <span>{{ occ.effectiveStartTime?.slice(0, 5) }} - {{
                                             occ.effectiveEndTime?.slice(0, 5) }}</span>
                                         <span v-if="occ.classroomName"
-                                            class="text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">{{
+                                            class="text-warning-ink bg-warning-soft px-2 py-0.5 rounded-md">{{
                                                 occ.classroomName }}</span>
                                     </div>
                                 </div>
@@ -293,7 +293,7 @@ function formatReportDate(date: string | Date | undefined): string {
                                 <span :class="[
                                     'px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest',
                                     occ.status === 'completed' ? 'bg-brand-soft text-brand-ink' :
-                                        occ.status === 'cancelled' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'
+                                        occ.status === 'cancelled' ? 'bg-danger-soft text-danger-ink' : 'bg-info-soft text-info-ink'
                                 ]">
                                     {{ $t(`common.status.${occ.status}`) || occ.status }}
                                 </span>
@@ -332,7 +332,7 @@ function formatReportDate(date: string | Date | undefined): string {
                     <div
                         class="bg-surface-raised p-5 rounded-3xl border border-line shadow-sm hover:shadow-md transition-all">
                         <div
-                            class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 mb-3">
+                            class="w-10 h-10 bg-info-soft rounded-xl flex items-center justify-center text-info-ink mb-3">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -347,7 +347,7 @@ function formatReportDate(date: string | Date | undefined): string {
                     <div
                         class="bg-surface-raised p-5 rounded-3xl border border-line shadow-sm hover:shadow-md transition-all">
                         <div
-                            class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 mb-3">
+                            class="w-10 h-10 bg-info-soft rounded-xl flex items-center justify-center text-info-ink mb-3">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -362,7 +362,7 @@ function formatReportDate(date: string | Date | undefined): string {
                     <div
                         class="bg-surface-raised p-5 rounded-3xl border border-line shadow-sm hover:shadow-md transition-all">
                         <div
-                            class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 mb-3">
+                            class="w-10 h-10 bg-warning-soft rounded-xl flex items-center justify-center text-warning-ink mb-3">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -380,25 +380,25 @@ function formatReportDate(date: string | Date | undefined): string {
                     class="bg-surface-raised rounded-[2.5rem] border border-line shadow-sm p-6">
                     <div class="flex items-center justify-between mb-6">
                         <h3 class="text-lg font-black text-ink tracking-tight flex items-center gap-2">
-                            <span class="flex h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+                            <span class="flex h-2.5 w-2.5 rounded-full bg-warning-ink"></span>
                             {{ $t('dashboard.action_needed') }}
                         </h3>
                     </div>
 
                     <div class="space-y-3 mb-6">
                         <div v-for="report in pendingReports.slice(0, 3)" :key="report.id"
-                            class="relative bg-surface/50 p-4 rounded-2xl border border-line hover:bg-surface-raised hover:shadow-md hover:border-amber-200 transition-all cursor-pointer group">
+                            class="relative bg-surface/50 p-4 rounded-2xl border border-line hover:bg-surface-raised hover:shadow-md hover:border-warning-ink/30 transition-all cursor-pointer group">
                             <router-link v-if="report.enrollmentId" :to="{ name: 'lesson-reports', params: { enrollmentId: report.enrollmentId } }"
-                                class="absolute inset-0 z-10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                                class="absolute inset-0 z-10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-warning-ink focus:ring-offset-2"
                                 :aria-label="report.studentName">
-                                <span class="absolute right-3 top-3 rounded-lg bg-surface-raised/90 p-1 text-amber-600 shadow-sm" aria-hidden="true">
+                                <span class="absolute right-3 top-3 rounded-lg bg-surface-raised/90 p-1 text-warning-ink shadow-sm" aria-hidden="true">
                                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                                 </span>
                             </router-link>
                             <div class="flex items-start justify-between">
                                 <div class="flex items-center gap-3">
                                     <div
-                                        class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-black text-xs shrink-0">
+                                        class="w-8 h-8 rounded-lg bg-warning-soft text-warning-ink flex items-center justify-center font-black text-xs shrink-0">
                                         {{ report.studentName.charAt(0) }}
                                     </div>
                                     <div class="min-w-0">
@@ -410,7 +410,7 @@ function formatReportDate(date: string | Date | undefined): string {
                                 </div>
                             </div>
                             <div class="flex items-center justify-between mt-3">
-                                <span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
+                                <span class="text-[10px] font-bold text-warning-ink bg-warning-soft px-2 py-0.5 rounded-md">
                                     {{ report.isMissing ? $t('dashboard.missing') : $t('dashboard.incomplete') }}
                                 </span>
                                 <span class="text-[10px] font-black text-ink-muted uppercase">

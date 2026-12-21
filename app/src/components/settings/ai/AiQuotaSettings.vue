@@ -115,7 +115,7 @@ onMounted(async () => {
                     <span class="ml-2 text-ink-muted">{{ describe(policy) }}</span></span>
                 <span class="flex gap-2">
                     <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-ink-muted hover:bg-surface-muted" @click="edit(policy)">{{ t('ai.settings.edit') }}</button>
-                    <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-red-700 hover:bg-red-50" @click="removePolicy(policy)">{{ t('ai.settings.delete') }}</button>
+                    <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-bold text-danger-ink hover:bg-danger-soft" @click="removePolicy(policy)">{{ t('ai.settings.delete') }}</button>
                 </span>
             </li>
             <li v-if="!policies.length" class="rounded-xl border border-dashed border-line-strong px-4 py-3 text-sm text-ink-muted">{{ t('ai.settings.quota_empty') }}</li>

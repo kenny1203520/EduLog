@@ -63,7 +63,7 @@ onMounted(load)
         <header class="border-b border-line p-6 sm:p-8">
             <h3 class="text-xl font-black text-ink">{{ t('settings.teaching_role_permissions.title') }}</h3>
             <p class="mt-1 max-w-3xl text-sm text-ink-muted">{{ t('settings.teaching_role_permissions.description') }}</p>
-            <p class="mt-3 rounded-xl bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">{{ t('rbac.sensitive_student_data_hint') }}</p>
+            <p class="mt-3 rounded-xl bg-info-soft px-4 py-3 text-xs leading-5 text-info-ink">{{ t('rbac.sensitive_student_data_hint') }}</p>
             <p class="mt-2 text-xs leading-5 text-ink-muted">{{ t('rbac.custom_teaching_roles_hint') }}</p>
         </header>
         <div class="space-y-5 p-6 sm:p-8">

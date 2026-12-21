@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Pagination from '@/components/ui/Pagination.vue'
@@ -224,8 +225,8 @@ onMounted(() => {
                     <span>{{ t('rbac.audit_filter_search') }}</span>
                     <input v-model="pendingFilters.search" type="search" :placeholder="t('rbac.audit_filter_search_hint')" class="w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-sm font-normal text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"  :aria-label="t('rbac.audit_filter_search_hint')"/>
                 </label>
-                <p v-if="invalidDateRange" role="alert" class="text-sm font-semibold text-rose-700 sm:col-span-2 xl:col-span-4">{{ t('rbac.audit_invalid_date_range') }}</p>
-                <p v-if="invalidActorId" role="alert" class="text-sm font-semibold text-rose-700 sm:col-span-2 xl:col-span-4">{{ t('rbac.audit_invalid_actor_id') }}</p>
+                <p v-if="invalidDateRange" role="alert" class="text-sm font-semibold text-danger-ink sm:col-span-2 xl:col-span-4">{{ t('rbac.audit_invalid_date_range') }}</p>
+                <p v-if="invalidActorId" role="alert" class="text-sm font-semibold text-danger-ink sm:col-span-2 xl:col-span-4">{{ t('rbac.audit_invalid_actor_id') }}</p>
                 <div class="flex flex-wrap justify-end gap-2 sm:col-span-2 xl:col-span-4">
                     <button type="button" class="min-h-10 rounded-lg border border-line bg-surface-raised px-4 text-sm font-bold text-ink-muted hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" @click="resetFilters">{{ t('rbac.audit_reset_filters') }}</button>
                     <button type="submit" :disabled="loading || invalidDateRange || invalidActorId" class="min-h-10 rounded-lg bg-brand-700 px-4 text-sm font-bold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700">{{ t('rbac.audit_apply_filters') }}</button>
@@ -233,9 +234,9 @@ onMounted(() => {
             </form>
 
             <p v-if="loading" class="py-8 text-center text-sm text-ink-muted" role="status">{{ t('common.loading') }}</p>
-            <div v-else-if="loadError" class="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-8 text-center">
-                <p class="text-sm font-semibold text-rose-800" role="alert">{{ t('rbac.audit_load_failed') }}</p>
-                <button type="button" class="mt-3 min-h-10 rounded-lg border border-rose-300 bg-surface-raised px-4 text-sm font-bold text-rose-800 hover:bg-rose-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600" @click="loadEvents">{{ t('rbac.audit_retry') }}</button>
+            <div v-else-if="loadError" class="mt-4 rounded-xl border border-danger-ink/30 bg-danger-soft px-4 py-8 text-center">
+                <p class="text-sm font-semibold text-danger-ink" role="alert">{{ t('rbac.audit_load_failed') }}</p>
+                <button type="button" class="mt-3 min-h-10 rounded-lg border border-danger-ink/30 bg-surface-raised px-4 text-sm font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-danger-ink" @click="loadEvents">{{ t('rbac.audit_retry') }}</button>
             </div>
             <div v-else class="mt-4 overflow-x-auto rounded-xl border border-line">
                 <table class="min-w-[760px] w-full text-left text-sm">
@@ -255,7 +256,7 @@ onMounted(() => {
                                 <p class="font-bold text-ink">{{ localizedAction(event.action) }}</p>
                                 <p class="mt-0.5 text-xs text-ink-muted">{{ domainLabel(event.domain) }}</p>
                             </td>
-                            <td class="px-3 py-3"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold" :class="event.outcome === 'success' ? 'bg-brand-soft text-brand-ink' : event.outcome === 'denied' ? 'bg-amber-50 text-amber-800' : 'bg-rose-50 text-rose-800'">{{ outcomeLabel(event.outcome) }}</span></td>
+                            <td class="px-3 py-3"><StatusBadge size="sm" :tone="event.outcome === 'success' ? 'brand' : event.outcome === 'denied' ? 'warning' : 'danger'">{{ outcomeLabel(event.outcome) }}</StatusBadge></td>
                             <td class="max-w-52 px-3 py-3"><p class="truncate font-medium text-ink">{{ actorName(event.actor_user_id) }}</p><p v-if="actorEmail(event.actor_user_id)" class="truncate text-xs text-ink-muted">{{ actorEmail(event.actor_user_id) }}</p></td>
                             <td class="px-3 py-3"><p class="font-medium text-ink" :title="event.resource || undefined">{{ localizedResource(event.resource) }}</p><p class="mt-0.5 max-w-44 truncate text-xs text-ink-muted">{{ valueOrDash(event.resource_id) }}</p></td>
                             <td class="whitespace-nowrap px-3 py-3 text-xs text-ink-muted">{{ eventDate(event.created_at) }}</td>
@@ -268,7 +269,7 @@ onMounted(() => {
             <Pagination v-if="!loading && totalItems > 0" :model-value="pagination.page" :per-page="pagination.perPage" :total-items="totalItems" @update:model-value="pagination.page = $event" @update:per-page="pagination.perPage = $event" />
         </div>
 
-        <dialog ref="detailDialog" class="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[min(88dvh,48rem)] w-full max-w-none translate-y-0 overflow-y-auto overscroll-contain rounded-t-2xl rounded-b-none p-0 pb-[env(safe-area-inset-bottom)] shadow-2xl backdrop:bg-slate-950/50 sm:inset-0 sm:m-auto sm:max-h-[90dvh] sm:w-[min(46rem,calc(100vw-2rem))] sm:rounded-2xl sm:pb-0" aria-labelledby="audit-detail-title" @close="selectedEvent = null" @click.self="closeDetails">
+        <dialog ref="detailDialog" class="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[min(88dvh,48rem)] w-full max-w-none translate-y-0 overflow-y-auto overscroll-contain rounded-t-2xl rounded-b-none p-0 pb-[env(safe-area-inset-bottom)] shadow-2xl backdrop:bg-scrim/50 sm:inset-0 sm:m-auto sm:max-h-[90dvh] sm:w-[min(46rem,calc(100vw-2rem))] sm:rounded-2xl sm:pb-0" aria-labelledby="audit-detail-title" @close="selectedEvent = null" @click.self="closeDetails">
             <article v-if="selectedEvent" class="bg-surface-raised">
                 <header class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface-raised px-5 py-4 sm:px-6">
                     <div class="min-w-0">

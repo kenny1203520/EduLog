@@ -16,15 +16,15 @@ const editorStubs = {
 }
 function broker(fetchImpl, getStatus = async () => ({ status: 'connected' }), timers = {}, sourceHandler) {
   const id = 'a'.repeat(32), binding = { instance: 'http://localhost:3000', userId: 'user-A' }, settings = { origin: binding.instance, userId: binding.userId, token: 'trusted-secret' }
-  const calls = [], tabs = [{ id: 1, url: 'https://corp.orangeapple.co/courses/dt/11', title: 'Class' }], rows = new Map(); let listener, changed
-  const chrome = { runtime: { id, getURL: p => `chrome-extension://${id}/${p}`, onMessage: { addListener: fn => { listener = fn } } }, storage: { local: { get: async () => ({ edulogExtension: settings }) }, onChanged: { addListener: fn => { changed = fn } } }, windows: { update: async (n, m) => { calls.push({ window: n, ...m }) } }, tabs: { query: async () => tabs, get: async n => { if (!tabs.find(t => t.id === n)) throw new Error('closed'); return tabs.find(t => t.id === n) }, create: async t => calls.push(t), update: async () => {}, sendMessage: async (n, m) => { calls.push({ tab: n, ...m }); return { data: { classId: '11' } } } } }
+  const calls = [], tabs = [{ id: 1, url: 'https://corp.orangeapple.co/courses/dt/11', title: 'Class' }], rows = new Map(), tabEvents = {}, workspaceTabs = [{ id: 99, url: `chrome-extension://${id}/workspace/workspace.html` }]; let listener, changed
+  const chrome = { runtime: { id, getURL: p => `chrome-extension://${id}/${p}`, onMessage: { addListener: fn => { listener = fn } } }, storage: { local: { get: async () => ({ edulogExtension: settings }) }, onChanged: { addListener: fn => { changed = fn } } }, windows: { update: async (n, m) => { calls.push({ window: n, ...m }) } }, tabs: { onCreated: { addListener: fn => { tabEvents.created = fn } }, onRemoved: { addListener: fn => { tabEvents.removed = fn } }, onUpdated: { addListener: fn => { tabEvents.updated = fn } }, query: async q => q?.url ? tabs.filter(t => t.url?.startsWith('chrome-extension://')).concat(workspaceTabs) : tabs, get: async n => { if (!tabs.find(t => t.id === n)) throw new Error('closed'); return tabs.find(t => t.id === n) }, create: async t => calls.push(t), update: async () => {}, sendMessage: async (n, m) => { calls.push({ tab: n, ...m }); return { data: { classId: '11' } } } } }
   const workStore = { purge: async () => {}, list: async b => [...rows.values()].filter(r => r.instance === b.instance && r.userId === b.userId), get: async (n, b) => { const r = rows.get(n); return r?.instance === b.instance && r?.userId === b.userId ? r : null }, put: async (r, b) => { rows.set(r.id, { ...r, ...b }); return rows.get(r.id) } }
   if(sourceHandler)chrome.tabs.sendMessage=async(n,m)=>{calls.push({tab:n,...m});return sourceHandler(m)}
   const adapter = { matchesTeachingPage: p => /^\/courses\/dt\/\d+$/.test(p), matchesIntegrationPage: p => /^\/courses\/dt\/\d+$/.test(p) || /^\/dt_admissions\/\d+\/reports\/\d+\/edit$/.test(p), matchPage: p => /^\/dt_admissions\/\d+\/reports\/\d+\/edit$/.test(p) ? { kind:'report-editor' } : /^\/courses\/dt\/\d+$/.test(p) ? { kind:'class' } : null }
   const context = vm.createContext({ chrome, workStore, crypto:webcrypto, Intl, URL, AbortSignal, AbortController, TextEncoder, setTimeout: timers.setTimeout || setTimeout, clearTimeout: timers.clearTimeout || clearTimeout, getStatus, fetch: fetchImpl || (async (url, options) => { calls.push({ url, ...options }); return { ok: true, headers: { get: () => null }, json: async () => ({ data: {} }) } }), edulogSiteAdapter: adapter, ...editorStubs })
   vm.runInContext(readFileSync(new URL('../../background/workspace-broker.js', import.meta.url), 'utf8').replace(/^import[^\n]*\n/gm, '').replace('export function', 'function') + '\ninstallWorkspaceBroker(getStatus)', context)
   const trusted = { id, url: `chrome-extension://${id}/workspace/workspace.html?flow=import` }, site = { id, url: tabs[0].url, tab: tabs[0] }
-  return { send: (m, s = trusted) => new Promise(resolve => { const result = listener(m, s, resolve); if (!result) resolve(undefined) }), binding, calls, settings, tabs, rows, changed, site, trusted }
+  return { tabEvents, send: (m, s = trusted) => new Promise(resolve => { const result = listener(m, s, resolve); if (!result) resolve(undefined) }), binding, calls, settings, tabs, rows, changed, site, trusted }
 }
 test('only the workspace can broker API/storage/source actions, and every action requires instance/user binding', async () => {
   const b = broker()
@@ -33,6 +33,24 @@ test('only the workspace can broker API/storage/source actions, and every action
   assert.match((await b.send({ type: 'workspace-api', operation: 'context' })).error.message, /缺少/)
   const result = await b.send({ type: 'workspace-init' }); assert.equal(result.data.binding.userId, 'user-A'); assert.equal(JSON.stringify(result).includes('trusted-secret'), false)
   assert.match((await b.send({ type: 'workspace-api', operation: 'context', binding: { ...b.binding, userId: 'another' } })).error.message, /已變更/)
+})
+test('the workspace lists class tabs on demand and is told when they open, close or change', async () => {
+  const immediate = { setTimeout: fn => { fn(); return 1 }, clearTimeout() {} }
+  const b = broker(undefined, undefined, immediate)
+  const settle = () => new Promise(resolve => setImmediate(resolve))
+  const changes = () => b.calls.filter(call => call.type === 'workspace-tabs-changed')
+  assert.equal(JSON.stringify((await b.send({ type: 'workspace-tabs' })).data.tabs.map(tab => tab.path)), '["/courses/dt/11"]')
+  assert.equal(await b.send({ type: 'workspace-tabs' }, b.site), undefined)
+  await settle()
+  b.tabEvents.created({ id: 2, url: 'https://example.com/other' }); await settle(); assert.equal(changes().length, 0)
+  const second = { id: 2, url: 'https://corp.orangeapple.co/courses/dt/12', title: 'Second' }
+  b.tabs.push(second); b.tabEvents.created(second); await settle(); assert.equal(changes().length, 1)
+  b.tabEvents.updated(2, { title: 'Renamed' }, { ...second, title: 'Renamed' }); await settle(); assert.equal(changes().length, 2)
+  b.tabEvents.updated(2, { status: 'loading' }, second); await settle(); assert.equal(changes().length, 2)
+  b.tabEvents.updated(2, { url: 'https://example.com/' }, { id: 2, url: 'https://example.com/' }); await settle(); assert.equal(changes().length, 3)
+  b.tabEvents.removed(2); await settle(); assert.equal(changes().length, 3)
+  b.tabEvents.removed(1); await settle(); assert.equal(changes().length, 4)
+  assert.equal(b.calls.at(-1).type, 'workspace-tabs-changed')
 })
 test('large-draft authorization returns only the verified storage owner and small operation metadata',async()=>{
  const b=broker(),request={type:'workspace-store-authorize',binding:b.binding,action:'put',workId:'draft-1',revision:12}
@@ -221,4 +239,16 @@ test('回填 requests come only from the side panel page and reach only the sour
   editorPanel.channels[channel].userId='someone-else'
   assert.equal((await b.send({type:'source-fill-request',tabId:1,channel,reportId:report},panel)).reason,'CHANNEL_EXPIRED')
   assert.equal(b.calls.length,before,'rejected requests never reach the source tab')
+})
+test('class sync status is a read-only POST to the fixed route with the class ids as body',async()=>{
+  const b=broker(async(url,options)=>{b.calls.push({url,...options});return {ok:true,headers:{get:()=>null},json:async()=>({data:{items:[{source_class_id:'11',last_synced_at:'2026-12-12T06:03:00Z',synced_by_me:false}]}})}})
+  const body={source_origin:'https://corp.orangeapple.co',source_class_ids:['11','12']}
+  const result=await b.send({type:'workspace-api',operation:'class-sync-status',body,binding:b.binding})
+  const call=b.calls.find(c=>c.url?.endsWith('/class-sync-status'))
+  assert.equal(call.url,'http://localhost:3000/api/extension/v1/class-sync-status');assert.equal(call.method,'POST')
+  assert.deepEqual(JSON.parse(call.body),body);assert.equal(call.headers.authorization,'Bearer trusted-secret')
+  assert.equal(result.data.items[0].source_class_id,'11');assert.equal(result.error,undefined)
+  const bad=await b.send({type:'workspace-api',operation:'class-sync-status',body,requestId:'not-a-uuid',binding:b.binding})
+  assert.match(bad.error.message,/查詢識別碼/)
+  assert.equal((await b.send({type:'workspace-api',operation:'class-sync-status',body,binding:b.binding},b.site)),undefined,'only the workspace may ask')
 })

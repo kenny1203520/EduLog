@@ -53,10 +53,10 @@ const reportTemplateModal = ref<InstanceType<typeof CopyTemplateEditorModal> | n
         @insert-variable="(...args) => emit('insert-variable', ...args)"
         @save="emit('save')">
         <template #controls>
-            <div class="rounded-2xl border border-amber-200 bg-amber-50/60 px-4 py-3 space-y-3">
+            <div class="rounded-2xl border border-warning-ink/30 bg-warning-soft/60 px-4 py-3 space-y-3">
                 <div class="grid grid-cols-1 gap-2 md:grid-cols-[1fr_auto_auto] md:items-end">
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wide text-amber-900 mb-1" for="edulog-reporteditor-663-46675">
+                        <label class="block text-xs font-bold uppercase tracking-wide text-warning-ink mb-1" for="edulog-reporteditor-663-46675">
                             {{ $t('report.editor.template_select_label') }}
                         </label>
                         <BaseDropdown v-model="selectedTemplateId" :options="templateOptions" theme="amber"
@@ -67,19 +67,19 @@ const reportTemplateModal = ref<InstanceType<typeof CopyTemplateEditorModal> | n
                         {{ $t('report.editor.template_new_action') }}
                     </button>
                     <button @click="emit('delete')" :disabled="!selectedTemplateId"
-                        class="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50">
+                        class="rounded-xl border border-danger-ink/30 bg-danger-soft px-4 py-2 text-sm font-bold text-danger-ink transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50">
                         {{ $t('common.delete') }}
                     </button>
                 </div>
 
                 <div class="grid grid-cols-1 gap-2 md:grid-cols-[1fr_auto] md:items-end">
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wide text-amber-900 mb-1" for="edulog-reporteditor-681-47986">
+                        <label class="block text-xs font-bold uppercase tracking-wide text-warning-ink mb-1" for="edulog-reporteditor-681-47986">
                             {{ $t('report.editor.template_name_label') }}
                         </label>
                         <input v-model="draftName" type="text"
                             :placeholder="$t('report.editor.template_name_placeholder')"
-                            class="w-full rounded-xl border border-amber-300 bg-surface-raised px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-500"  id="edulog-reporteditor-681-47986"/>
+                            class="w-full rounded-xl border border-warning-ink/30 bg-surface-raised px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-500"  id="edulog-reporteditor-681-47986"/>
                     </div>
                     <button @click="emit('apply')"
                         class="rounded-xl bg-brand-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-800">
@@ -87,28 +87,28 @@ const reportTemplateModal = ref<InstanceType<typeof CopyTemplateEditorModal> | n
                     </button>
                 </div>
 
-                <div class="rounded-xl border border-purple-200 bg-purple-50/60 p-3 space-y-2">
+                <div class="rounded-xl border border-info-ink/30 bg-info-soft/60 p-3 space-y-2">
                     <div class="flex flex-wrap gap-2">
                         <button v-for="variable in variables" :key="variable.key"
                             @click="reportTemplateModal?.insertVariableAtFocus?.(variable.key)"
                             @mouseenter="reportTemplateModal?.showVariablePreview?.(variable.key, $event)"
                             @mouseleave="reportTemplateModal?.hideVariablePreview?.()"
-                            class="relative rounded-lg bg-purple-100 px-2 py-1 text-xs font-semibold text-purple-800 transition hover:bg-purple-200"
+                            class="relative rounded-lg bg-info-soft px-2 py-1 text-xs font-semibold text-info-ink transition hover:bg-info-soft"
                             :title="variable.description">
                             {{ variable.token }}
                         </button>
                     </div>
-                    <p class="text-xs text-purple-700">{{ $t('report.editor.template_variable_auto_insert_hint') }}
+                    <p class="text-xs text-info-ink">{{ $t('report.editor.template_variable_auto_insert_hint') }}
                     </p>
 
                     <!-- Variable Mode Selectors -->
                     <div v-if="variables.some(v => v.modes?.length)"
-                        class="mt-2 pt-2 border-t border-purple-200/50">
+                        class="mt-2 pt-2 border-t border-info-ink/50">
                         <div class="flex flex-wrap gap-4">
                             <div v-for="variable in variables.filter(v => v.modes?.length)"
                                 :key="variable.key" class="space-y-1">
                                 <label
-                                    class="block text-[10px] font-bold uppercase tracking-wider text-purple-900/60" for="edulog-reporteditor-714-50404">
+                                    class="block text-[10px] font-bold uppercase tracking-wider text-info-ink/60" for="edulog-reporteditor-714-50404">
                                     {{ variable.label }} {{
                                         $t('report.editor.copy_course_template_variable_mode_label') }}
                                 </label>

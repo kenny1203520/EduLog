@@ -1,6 +1,23 @@
 {
     "entries": [
         {
+            "version": "2.0.0-alpha.14",
+            "date": "2026-12-21",
+            "changes": {
+                "added": [
+                    "Add a light, dark or auto theme switch, and finish dark mode on every EduLog screen. The extension has its own theme too.",
+                    "Show when each class was last synced from EduLog, and guide administrators when AI assist has no provider or quota."
+                ],
+                "fixed": [
+                    "Make the extension sync set attendance, add makeup students, fill blank report fields and open the right report when a student has two lessons on one day.",
+                    "Stop AI requests when Presidio is unavailable instead of sending text that was not de-identified."
+                ],
+                "deployment": [
+                    "Back up first. A database at alpha.12 or older can no longer be upgraded automatically; see Upgrading in the migrations README. Reload the extension afterwards."
+                ]
+            }
+        },
+        {
             "version": "2.0.0-alpha.13",
             "date": "2026-12-12",
             "changes": {
@@ -76,7 +93,9 @@
             "version": "2.0.0-alpha.9",
             "date": "2026-11-16",
             "changes": {
-                "added": ["Support Authentik sign-in and account linking through GoTrue custom OIDC."],
+                "added": [
+                    "Support Authentik sign-in and account linking through GoTrue custom OIDC."
+                ],
                 "fixed": [
                     "Restore classroom and class creation for authorized teaching owners.",
                     "Show teacher assignments by lesson date and preserve attendance across retries, schedule changes, leave and closures.",
@@ -86,16 +105,24 @@
                     "Restore cross-class makeup reports for authorized teachers and retain the original enrollment.",
                     "Translate inline classroom and account security messages and preserve password autofill."
                 ],
-                "deployment": ["Apply pending migrations through 1000178 before deploying the matching images."]
+                "deployment": [
+                    "Apply pending migrations through 1000178 before deploying the matching images."
+                ]
             }
         },
         {
             "version": "2.0.0-alpha.8",
             "date": "2026-11-13",
             "changes": {
-                "fixed": ["Restore teacher and assistant access to class reports, lesson lists, and leave checks."],
-                "added": ["Manage configured OAuth sign-in identities in account security."],
-                "deployment": ["Apply migrations through 1000173 before deploying the matching alpha.8 images."]
+                "fixed": [
+                    "Restore teacher and assistant access to class reports, lesson lists, and leave checks."
+                ],
+                "added": [
+                    "Manage configured OAuth sign-in identities in account security."
+                ],
+                "deployment": [
+                    "Apply migrations through 1000173 before deploying the matching alpha.8 images."
+                ]
             }
         },
         {

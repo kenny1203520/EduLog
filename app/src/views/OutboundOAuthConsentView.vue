@@ -72,7 +72,7 @@ async function decide(action: 'approve' | 'deny') {
     <section class="mx-auto max-w-lg rounded-2xl border border-line bg-surface-raised p-6 shadow-sm">
       <h1 class="text-xl font-semibold text-ink">{{ t('oauthServer.consent_title') }}</h1>
       <p v-if="loading" role="status" class="mt-3 text-ink-muted">{{ t('oauthServer.loading') }}</p>
-      <p v-if="problem" role="alert" class="mt-3 text-red-700">{{ t(`oauthServer.${problem}`) }}</p>
+      <p v-if="problem" role="alert" class="mt-3 text-danger-ink">{{ t(`oauthServer.${problem}`) }}</p>
       <button v-if="problem === 'unavailable' && !details" type="button" class="btn-base mt-3" @click="load">
         {{ t('oauthServer.retry') }}
       </button>

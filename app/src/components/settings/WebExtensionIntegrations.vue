@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -126,23 +127,23 @@ onUnmounted(() => { mounted = false; generation++; controller?.abort(); clearTim
       <p class="text-xs text-ink-muted">{{ updatedAt ? t('settings.extension.updated', { date: date(updatedAt) }) : '' }}</p>
       <button ref="refreshButton" type="button" class="secondary" :disabled="refreshing || busy" @click="load(true)">{{ t(refreshing ? 'settings.extension.refreshing' : 'settings.extension.refresh') }}</button>
     </div>
-    <div v-if="error" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">{{ error }}</div>
+    <div v-if="error" class="rounded-xl border border-danger-ink/30 bg-danger-soft p-4 text-sm text-danger-ink" role="alert">{{ error }}</div>
     <div v-if="notice" class="rounded-xl border border-brand-200 bg-brand-soft p-4 text-sm text-brand-ink" role="status" aria-live="polite">{{ notice }}</div>
     <p v-if="loading" role="status">{{ t('common.loading') }}</p>
     <template v-else>
-      <p v-if="pairExpired" class="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{{ t('settings.extension.pair_expired') }}</p>
-      <section v-if="pair && !pairExpired" class="rounded-2xl border border-blue-200 bg-blue-50 p-5" aria-labelledby="extension-pair-title">
+      <p v-if="pairExpired" class="rounded-xl bg-warning-soft p-4 text-sm text-warning-ink">{{ t('settings.extension.pair_expired') }}</p>
+      <section v-if="pair && !pairExpired" class="rounded-2xl border border-info-ink/30 bg-info-soft p-5" aria-labelledby="extension-pair-title">
         <h3 id="extension-pair-title" class="font-semibold text-ink">{{ t(pair.status === 'pending' ? 'settings.extension.pair_title' : 'settings.extension.waiting_claim') }}</h3>
         <p class="mt-2 text-sm leading-6 text-ink-muted">{{ t(pair.status === 'pending' ? 'settings.extension.pair_description' : 'settings.extension.approved') }}</p>
         <p v-if="device(pair)" class="mt-2 text-sm text-ink-muted">{{ device(pair) }}</p>
         <template v-if="pair.status === 'pending'">
-        <p class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="note">{{ t('settings.extension.code_warning') }}</p>
+        <p class="mt-3 rounded-xl border border-warning-ink/30 bg-warning-soft p-3 text-sm text-warning-ink" role="note">{{ t('settings.extension.code_warning') }}</p>
         <div v-if="pair.confirmation_code" class="mt-3">
           <p class="text-sm font-medium text-ink">{{ t('settings.extension.code_label') }}</p>
           <p class="pair-code" data-testid="pair-confirmation-code" aria-describedby="extension-pair-code-hint">{{ pair.confirmation_code.slice(0, 3) }} {{ pair.confirmation_code.slice(3) }}</p>
           <p id="extension-pair-code-hint" class="text-xs text-ink-muted">{{ t('settings.extension.code_hint') }}</p>
         </div>
-        <p v-else class="mt-3 text-sm text-red-800" role="alert">{{ t('settings.extension.code_missing') }}</p>
+        <p v-else class="mt-3 text-sm text-danger-ink" role="alert">{{ t('settings.extension.code_missing') }}</p>
         <form v-if="pair.confirmation_code" class="mt-4 space-y-2" @submit.prevent="approve">
           <label for="extension-pair-name" class="block text-sm font-medium">{{ t('settings.extension.name') }}</label>
           <input id="extension-pair-name" v-model="pairName" name="device_name" maxlength="80" required :disabled="busy" aria-describedby="extension-pair-name-hint" />
@@ -161,9 +162,9 @@ onUnmounted(() => { mounted = false; generation++; controller?.abort(); clearTim
           <li v-for="token in activeTokens" :key="token.id" class="rounded-xl border border-line bg-surface-raised p-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="min-w-0"><h4 class="break-words font-semibold text-ink">{{ name(token) }}</h4><p v-if="device(token)" class="mt-1 text-sm text-ink-muted">{{ device(token) }}</p></div>
-              <span class="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-ink">{{ t('settings.extension.active') }}</span>
+              <StatusBadge tone="brand" size="sm">{{ t('settings.extension.active') }}</StatusBadge>
             </div>
-            <p v-if="!token.installation_id" class="mt-2 text-sm text-amber-800">{{ t('settings.extension.legacy_hint') }}</p>
+            <p v-if="!token.installation_id" class="mt-2 text-sm text-warning-ink">{{ t('settings.extension.legacy_hint') }}</p>
             <p class="mt-2 text-xs text-ink-muted">{{ t('settings.extension.connection_number', { id: token.id.slice(0, 8) }) }}</p>
             <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-muted">
               <p>{{ t('settings.extension.created', { date: date(token.created_at) }) }}</p>
@@ -194,15 +195,15 @@ onUnmounted(() => { mounted = false; generation++; controller?.abort(); clearTim
 <style scoped>
 .extension-connections button { min-height:44px;padding:8px 14px;border-radius:10px;font-size:14px;font-weight:600; }
 .extension-connections{font-size:16px;line-height:1.6}.extension-connections .text-xs{font-size:14px}.device-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}.device-grid li{min-width:0}.extension-connections :is(button,input,summary){scroll-margin-block:24px}.extension-connections input{font-size:16px}
-.primary { background:#1e40af;color:#fff;border:1px solid #1e40af; }.primary:hover { background:#1e3a8a; }
-.secondary { background:#fff;color:#334155;border:1px solid #cbd5e1; }.secondary:hover { background:#f8fafc; }
-.danger { background:#fff;color:#b91c1c;border:1px solid #fecaca; }.danger:hover { background:#fef2f2; }
-button:disabled { opacity:.6;cursor:wait; }button:focus-visible,input:focus-visible,summary:focus-visible { outline:3px solid #2563eb;outline-offset:3px; }
-input { display:block;width:100%;max-width:480px;min-height:44px;padding:8px 12px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#0f172a; }
+.primary { background:var(--color-info-fill-hover);color:#fff;border:1px solid var(--color-info-fill-hover); }.primary:hover { background:var(--color-info-fill); }
+.secondary { background:var(--color-surface-raised);color:var(--color-ink);border:1px solid var(--color-line-strong); }.secondary:hover { background:var(--color-surface-muted); }
+.danger { background:var(--color-surface-raised);color:var(--color-danger-ink);border:1px solid color-mix(in srgb, var(--color-danger-ink) 30%, transparent); }.danger:hover { background:var(--color-danger-soft); }
+button:disabled { opacity:.6;cursor:wait; }button:focus-visible,input:focus-visible,summary:focus-visible { outline:3px solid var(--color-brand-ink);outline-offset:3px; }
+input { display:block;width:100%;max-width:480px;min-height:44px;padding:8px 12px;border:1px solid var(--color-line-strong);border-radius:8px;background:var(--color-surface-raised);color:var(--color-ink); }
 input[type=checkbox] { display:inline-block;width:20px;height:20px;min-height:0;padding:0; }
 .code-confirm { display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px; }
-.pair-code { margin:4px 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;font-weight:700;letter-spacing:.15em;color:#0f172a; }
+.pair-code { margin:4px 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;font-weight:700;letter-spacing:.15em;color:var(--color-ink); }
 summary { min-height:44px;display:list-item;padding:12px 0;cursor:pointer;font-size:14px; }
-dialog { margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #cbd5e1;border-radius:16px;padding:24px;color:#0f172a; }
-dialog::backdrop { background:rgb(15 23 42 / .5); }
+dialog { margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--color-line);border-radius:16px;padding:24px;background:var(--color-surface-raised);color:var(--color-ink); }
+dialog::backdrop { background:color-mix(in srgb, var(--color-scrim) 50%, transparent); }
 </style>

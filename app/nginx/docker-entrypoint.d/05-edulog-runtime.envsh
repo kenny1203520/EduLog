@@ -264,6 +264,12 @@ common_locations() {
     include $headers_include;
   }
 
+  location = /theme-init.js {
+    try_files \$uri =404;
+    add_header Cache-Control "no-store" always;
+    include $headers_include;
+  }
+
   location = /runtime-config.js {
     root $SITE_DIR;
     charset utf-8;
