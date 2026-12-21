@@ -44,7 +44,7 @@ Deno.test('the baseline is five ordered files and the manifest lists their objec
 })
 
 Deno.test('anon has no table, sequence or function privileges in the application schemas', () => {
-  // The one exception is the PostgREST pre-request guard (2000006): anonymous
+  // The one exception is the PostgREST pre-request guard (2000009): anonymous
   // requests run it too, and without EXECUTE the backend crashes.
   const anon = manifest.filter(line => / anon /.test(line))
   assertEquals(anon, [
@@ -142,7 +142,7 @@ function functionPrivileges(sql: string) {
 
 // Functions a migration after the baseline may grant to anon, with the reason.
 const anonFunctionGrants = new Set([
-  'edulog_auth.reject_external_oauth', // PostgREST pre-request guard; anonymous requests run it (2000006)
+  'edulog_auth.reject_external_oauth', // PostgREST pre-request guard; anonymous requests run it (2000009)
 ])
 
 Deno.test('privilege scan supports multiline statements, comments and reordered roles', () => {
