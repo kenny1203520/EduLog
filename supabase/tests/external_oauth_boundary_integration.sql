@@ -53,4 +53,19 @@ BEGIN
 END;
 $$;
 
+-- PostgREST keeps its statements prepared per pooled connection, so an
+-- anonymous request (the gateway health check, or any call with only the anon
+-- key) can run a guard statement that service_role prepared earlier. Without
+-- EXECUTE for anon that crashed the backend on supabase/postgres 15.14.1.112.
+RESET ROLE;
+SET LOCAL ROLE service_role;
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
+PREPARE pre_request_guard AS SELECT edulog_auth.reject_external_oauth();
+EXECUTE pre_request_guard;
+
+RESET ROLE;
+SET LOCAL ROLE anon;
+SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
+EXECUTE pre_request_guard;
+
 ROLLBACK;

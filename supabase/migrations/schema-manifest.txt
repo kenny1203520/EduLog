@@ -2508,6 +2508,7 @@ routine public.web_extension_workspace_before_consistent_stale_diagnostics(uuid,
 routine public.web_extension_workspace_before_history_reconciliation(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=41bf86c1c46de2382a32f56a7060eb20
 routine public.web_extension_workspace_before_source_identity(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=public, pg_temp body=e1ae86ca192cf4c91aa6863c8ec92437
 routine public.web_extension_workspace_before_stale_diagnostics(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=5a0ead323feda825c706407f770f6a27
+routine-grant edulog_auth.reject_external_oauth() anon EXECUTE
 routine-grant edulog_auth.reject_external_oauth() authenticated EXECUTE
 routine-grant edulog_auth.reject_external_oauth() service_role EXECUTE
 routine-grant private.insert_provisioned_occurrence_report(uuid,uuid) authenticated EXECUTE
@@ -2774,6 +2775,7 @@ routine-grant public.web_extension_workspace_before_stale_diagnostics(uuid,text,
 schema edulog_auth
 schema private
 schema public
+schema-grant edulog_auth anon USAGE
 schema-grant edulog_auth authenticated USAGE
 schema-grant edulog_auth service_role USAGE
 schema-grant private authenticated USAGE

@@ -53,8 +53,8 @@ The baseline drops `pg_graphql`, which EduLog does not use. If the migration rol
 
 ## Adding a migration
 
-1. Add `supabase/migrations/2000NNN_short_name.sql` with the next free version above `2000005`. Do not edit a file that has been released: the runner checks the checksum of every file it has recorded.
-2. Write plain SQL without `BEGIN`/`COMMIT`; the runner wraps the file in a transaction. Supabase's default privileges grant new functions and tables to `anon`, `authenticated` and `service_role`. So revoke what a new object should not expose (`REVOKE ... FROM PUBLIC, anon`) and grant only what the API needs. Never grant anything to `anon`. `supabase/tests/baseline_static_test.ts` checks these rules.
+1. Add `supabase/migrations/2000NNN_short_name.sql` with the next free version above the highest one in the directory. `2000006`–`2000008` were folded into the baseline and are not reused. Do not edit a file that has been released: the runner checks the checksum of every file it has recorded.
+2. Write plain SQL without `BEGIN`/`COMMIT`; the runner wraps the file in a transaction. Supabase's default privileges grant new functions and tables to `anon`, `authenticated` and `service_role`. So revoke what a new object should not expose (`REVOKE ... FROM PUBLIC, anon`) and grant only what the API needs. Never grant anything to `anon`, except the PostgREST pre-request guard `edulog_auth.reject_external_oauth()` (`2000009`): anonymous requests run it, and without EXECUTE the Postgres backend crashes. `supabase/tests/baseline_static_test.ts` checks these rules.
 3. Apply it to a database and regenerate the manifest from that database:
 
    ```sh

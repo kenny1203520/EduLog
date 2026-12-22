@@ -8,7 +8,8 @@
 #   legacy  the full 1000xxx chain from <legacy-ref> (default v2.0.0-alpha.12),
 #           1000189 and 1000190 from supabase/migrations/legacy/, and the three
 #           changes made after them (2000006-2000008 at $POST_ALPHA12_REF, a
-#           commit of develop), applied directly with psql
+#           commit of develop) and every migration in supabase/migrations/ that
+#           follows the baseline (2000009 and later), applied directly with psql
 # and fails unless pg_dump --schema-only, the objects on Supabase-owned tables,
 # default privileges, the reference data's natural keys and the schema manifest
 # are identical. The fresh runner is started twice to prove a rerun changes
@@ -62,6 +63,12 @@ for file in "$work/legacy/supabase/migrations"/*.sql; do tr -d '\r' < "$file" | 
 for file in "$root/supabase/migrations/legacy"/1*.sql; do tr -d '\r' < "$file" | sql legacy >/dev/null; count=$((count + 1)); done
 for name in 2000006_class_sync_status 2000007_history_makeup_eligible 2000008_attendance_sync_present; do
   git -C "$root_mount" show "$post_ref:supabase/migrations/$name.sql" | tr -d '\r' | sql legacy >/dev/null; count=$((count + 1))
+done
+# Migrations added after the baseline are part of the schema the fresh database
+# gets from the runner, so the upgraded one needs them too.
+for file in "$root/supabase/migrations"/[0-9]*.sql; do
+  case "$file" in *_baseline_*) continue ;; esac
+  tr -d '\r' < "$file" | sql legacy >/dev/null; count=$((count + 1))
 done
 echo "applied $count legacy migrations"
 
