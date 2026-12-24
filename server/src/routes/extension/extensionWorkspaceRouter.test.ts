@@ -316,7 +316,8 @@ describe('workspace API contract', () => {
     expect(attendanceSyncPreview.safeParse({days:[{...day,keep:[{enrollment_id:id,source_status:'late'}]}]}).success).toBe(false)
     const item={action:'absent',class_occurrence_id:id,enrollment_id:id,report_id:null,report_version:null}
     expect(attendanceSyncApply.safeParse({items:[item]}).success).toBe(true)
-    expect(attendanceSyncApply.safeParse({items:[{...item,action:'present'}]}).success).toBe(false)
+    expect(attendanceSyncApply.safeParse({items:[{...item,action:'present'}]}).success).toBe(true)
+    expect(attendanceSyncApply.safeParse({items:[{...item,action:'late'}]}).success).toBe(false)
     expect(makeupReport.safeParse({enrollment_id:id,date:'2026-10-17',extra:1}).success).toBe(false)
     const {app,rpc}=appWith({items:[]}),auth=`Bearer ${'a'.repeat(64)}`
     expect((await request(app).post(`/api/extension/v1/imports/${id}/attendance-sync/preview`).set('Authorization',auth).send({days:[day]})).status).toBe(200)
