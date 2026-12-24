@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { AUTO_ABSENT_REASON, isOverridableAttendance, planAutoAttendance, writableAttendance } from '../../workspace/attendance-rules.js'
+import { AUTO_ABSENT_REASON, isOverridableAttendance, planAutoAttendance, writableAttendance, sourceAttendanceStatus, attendanceActionLabel, overwritesTeacherValue } from '../../workspace/attendance-rules.js'
 import { planHistory } from '../../workspace/history-sync.js'
 
 const record=(data)=>({kind:'report',enrollment_source_id:'301',source_id:'401',historyKey:'report:401',sourceClassId:'11',date:'2026-10-04',sourceFields:[],data})
@@ -28,10 +28,14 @@ test('a student back on the source roster replaces the automatic absence and cle
   assert.equal(absent.category,'bind');assert.equal(absent.data.absence_reason,'請假')
 })
 
-test('a teacher-entered status that differs stays a conflict',()=>{
-  const item=plan({attendance_status:'present'},{id:'r',version:2,attendance_status:'absent',absence_reason:'生病'})
-  assert.ok([...(item.pendingConflicts||[]),...item.conflicts].includes('attendance_status'))
-  assert.equal(item.includedFields.includes('attendance_status'),false,'the teacher value is never sent for writing')
+test('the source status replaces a teacher-entered one, including back to pending, unless unticked',()=>{
+  const teacher={id:'r',version:2,attendance_status:'absent',absence_reason:'生病'}
+  const item=plan({attendance_status:'present'},teacher)
+  assert.equal(item.category,'bind');assert.ok(item.autoOverwrite.includes('attendance_status'));assert.equal(item.data.absence_reason,'')
+  const back=plan({attendance_status:'pending'},{id:'r',version:2,attendance_status:'present'})
+  assert.ok(back.autoOverwrite.includes('attendance_status'));assert.equal(back.data.attendance_status,'pending')
+  const kept=planHistory([{...record({attendance_status:'present'}),historyFieldDecisions:{attendance_status:'keep'}}],target,new Map([['enrollment',[]]]),new Map([['enrollment',[occurrenceWith(teacher)]]]),options)[0]
+  assert.equal(kept.includedFields.includes('attendance_status'),false);assert.equal(kept.includedFields.includes('absence_reason'),false)
 })
 
 test('auto attendance days come from a complete grid; a day with an unmapped student is partial',()=>{
@@ -51,4 +55,30 @@ test('a partial day keeps source attendance but never an inferred absence',()=>{
   const items=[{action:'present',date:'2026-10-17',can_write:true},{action:'absent',date:'2026-10-17',can_write:true},{action:'absent',date:'2026-10-10',can_write:true},{action:'present',date:'2026-10-10',can_write:false}]
   const kept=writableAttendance(items,[{date:'2026-10-10'},{date:'2026-10-17',partial:true}])
   assert.deepEqual(kept.map(item=>[item.action,item.date]),[['present','2026-10-17'],['absent','2026-10-10']])
+})
+
+test('a not-yet-taken source status counts only for lessons up to today',()=>{
+  assert.equal(sourceAttendanceStatus('present','2026-10-17','2026-10-10'),'present')
+  assert.equal(sourceAttendanceStatus('absent','2026-10-03','2026-10-10'),'absent')
+  assert.equal(sourceAttendanceStatus('pending','2026-10-10','2026-10-10'),'pending')
+  assert.equal(sourceAttendanceStatus('pending','2026-10-17','2026-10-10'),null)
+  assert.equal(sourceAttendanceStatus(undefined,'2026-10-03','2026-10-10'),null)
+})
+
+test('each automatic attendance change shows the EduLog value and the source value',()=>{
+  assert.equal(attendanceActionLabel({action:'present',attendance_status:'absent',absence_reason:'病假'}),'不出席（病假） → 出席（原站）')
+  assert.equal(attendanceActionLabel({action:'present',attendance_status:null}),'待點名 → 出席（原站）')
+  assert.equal(attendanceActionLabel({action:'source_absent',attendance_status:'present'}),'出席 → 不出席（原站）')
+  assert.equal(attendanceActionLabel({action:'pending',attendance_status:'present'}),'出席 → 待點名（原站尚未點名）')
+  assert.equal(attendanceActionLabel({action:'absent'}),`待點名 → 不出席（${AUTO_ABSENT_REASON}）`)
+  assert.equal(attendanceActionLabel({action:'restore'}),'原站名單已有此學生：自動不出席 → 待點名')
+})
+
+test('only a change to a value a person entered needs confirmation before writing',()=>{
+  for(const action of ['present','source_absent','pending'])assert.equal(overwritesTeacherValue({action,attendance_status:action==='present'?'absent':'present'}),true,action)
+  assert.equal(overwritesTeacherValue({action:'present',attendance_status:'pending'}),false)
+  assert.equal(overwritesTeacherValue({action:'present',attendance_status:null}),false)
+  assert.equal(overwritesTeacherValue({action:'present',attendance_status:'absent',absence_reason:AUTO_ABSENT_REASON}),false)
+  assert.equal(overwritesTeacherValue({action:'absent',attendance_status:null}),false)
+  assert.equal(overwritesTeacherValue({action:'restore',attendance_status:'absent',absence_reason:AUTO_ABSENT_REASON}),false)
 })

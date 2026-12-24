@@ -17,7 +17,8 @@ export function mappedReport(record, courseId, lessons = []) {
     if (field.internal || field.type === 'text') continue
     delete data[field.key]
     if (field.disabled) continue
-    if (m.empty(field.value)) continue
+    // An empty attendance select on the source editor means the roll is not taken yet.
+    if (m.empty(field.value)) { if (field.key === 'attendance_status') data[field.key] = 'pending'; continue }
     const choice = choices[field.key]
     let value = choice?.signature === m.signature(field) && choice.sourceValue === field.value ? choice.value : m.canonical(field, rules)
     if (field.key === 'lesson_id' && field.type === 'stage') {

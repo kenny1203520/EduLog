@@ -14,13 +14,13 @@ export function isOverridableAttendance(report) {
 }
 
 /**
- * Lets the source attendance replace an overridable EduLog value without a conflict.
- * A source status other than absent clears an automatic reason.
+ * Lets the source attendance replace the EduLog value without a conflict.
+ * A source status other than absent clears the absence reason.
  */
 export function applyAttendanceOverride(item) {
   const report = item.comparisonReport
-  if (!report || !isOverridableAttendance(report) || !Object.hasOwn(item.data || {}, 'attendance_status')) return false
-  if (item.data.attendance_status !== 'absent' && isAutoAbsent(report)) {
+  if (!report || !Object.hasOwn(item.data || {}, 'attendance_status')) return false
+  if (item.data.attendance_status !== 'absent' && report.absence_reason) {
     item.data.absence_reason = ''
     if (item.sourceData) item.sourceData.absence_reason = ''
     if (!item.includedFields.includes('absence_reason')) item.includedFields.push('absence_reason')
@@ -30,6 +30,28 @@ export function applyAttendanceOverride(item) {
   item.autoOverwrite = [...new Set([...(item.autoOverwrite || []), ...fields])]
   item.attendanceOverride = fields.length > 0
   return item.attendanceOverride
+}
+
+/** True when applying the change replaces attendance a person entered. */
+export function overwritesTeacherValue(item) {
+  return ['present', 'source_absent', 'pending'].includes(item.action) && Boolean(item.attendance_status) && item.attendance_status !== 'pending' && !isAutoAbsent(item)
+}
+
+/** The source value to sync for one lesson. A later lesson also shows as not taken yet, so it is not a value. */
+export function sourceAttendanceStatus(status, date, today) {
+  if (status === 'present' || status === 'absent') return status
+  return status === 'pending' && date <= today ? status : null
+}
+
+const attendanceLabels = { present: '出席', absent: '不出席', pending: '待點名' }
+
+export function attendanceActionLabel(item) {
+  if (item.action === 'restore') return '原站名單已有此學生：自動不出席 → 待點名'
+  const current = attendanceLabels[item.attendance_status] || attendanceLabels.pending
+  const before = item.attendance_status === 'absent' && item.absence_reason ? `${current}（${item.absence_reason}）` : current
+  if (item.action === 'absent') return `${before} → 不出席（${AUTO_ABSENT_REASON}）`
+  if (item.action === 'pending') return `${before} → 待點名（原站尚未點名）`
+  return `${before} → ${item.action === 'present' ? '出席' : '不出席'}（原站）`
 }
 
 /**

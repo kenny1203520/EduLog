@@ -95,6 +95,7 @@ export async function readHistoryWork(work, hooks, retryPath) {
       delete checkpoint.records
       if(!retryPath)history.next++;await persist()
     }
+    await readClassReports(work,hooks)
     work.status=hooks.paused()||history.next<history.paths.length?'paused-extraction':'collected';delete work.collectionError;await persist()
   }catch(error){
     if(!hooks.current())return
@@ -102,4 +103,30 @@ export async function readHistoryWork(work, hooks, retryPath) {
     if(error.workspaceSaveFailure){work.collectionSaveError=error.code||'WORK_SAVE_FAILED';hooks.saveFailure?.(error);throw error}
     try{await persist()}catch(saveError){work.collectionSaveError=saveError.code||'WORK_SAVE_FAILED';hooks.saveFailure?.(saveError);throw saveError}
   }
+}
+
+// A class page gives a report's link but none of its fields, and the student's
+// history list does not always name the same report. Each one still unread is
+// read from its own link, so a report is identified by its ID, never by date.
+export async function readClassReports(work, hooks) {
+  const assertCurrent=()=>{if(!hooks.current()){const error=new Error('來源或工作已切換；已讀取的檢查點保留。');error.code='READ_CANCELLED';throw error}}
+  const unread=work.snapshot.records.filter(r=>r.kind==='report'&&r.sourceClassBasis==='class-page'&&r.source_id&&r.data?.external_link&&!['complete','failed'].includes(r.sourceReadStatus)&&!(r.date&&(r.date<work.dateFrom||r.date>work.dateTo)))
+  for(const [index,record] of unread.entries()) {
+    if(hooks.paused())break
+    assertCurrent()
+    hooks.progress(`正在讀取班級課次報告 ${index+1}／${unread.length}。`)
+    const historyPath=`/dt_admissions/${record.enrollment_source_id}`
+    let incoming
+    try { incoming=await hooks.source('history-report',{workId:work.id,historyPath,input:{reportId:record.source_id}}) }
+    catch(error) {
+      if(interruptionCodes.has(error.code)){work.status='paused-extraction';throw error}
+      incoming={...record,sourceHistoryPath:historyPath,sourceReadStatus:'failed',needs:[error.message]}
+      work.history?.issues?.push(incoming)
+    }
+    assertCurrent()
+    work.snapshot.records=hooks.merge(work.snapshot.records,[incoming])
+    await hooks.save();assertCurrent()
+  }
+  if(hooks.paused())work.status='paused-extraction'
+  else if(!work.history){work.status='collected';await hooks.save()}
 }

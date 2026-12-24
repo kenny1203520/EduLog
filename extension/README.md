@@ -18,6 +18,15 @@ Files are grouped by the runtime surface that loads them. `manifest.json`, `popu
 
 Another teaching site gets its own `sites/<site>/` folder. Only these folders are packaged; `scripts/extension/release.mjs` (`runtimePath`) rejects runtime files anywhere else.
 | `tests/` | `npm test`, browser checks | `unit/` (node:test), `browser/` (Playwright checks and `browser-runtime.mjs`), `fixtures/`, acceptance notes in `acceptance/`; `site-files.mjs` lists site scripts in load order for tests |
+## Sync rules: the source wins
+
+- A non-empty source value replaces the EduLog one, including a value a teacher entered. An empty source value keeps the EduLog one.
+- Attendance is written as present, absent or not yet taken. Not yet taken counts only for lessons up to today.
+- A student missing from the source class roster is marked absent only while EduLog still shows 待點名.
+- The source lesson becomes the primary lesson. A secondary entry for it swaps places with the primary one.
+- The confirm step shows each difference as a choice between the EduLog value and the source value, with the source preselected.
+- Needs migration `2000010_extension_source_overwrite.sql`; restart the server so it is applied.
+
 ## Test delivery and releases (current)
 
 The authoritative release is the source commit in `release.json`, not one of the historical ZIP filenames below. Run `npm --prefix extension run package -- --channel beta --version 0.1.1.2` from the repository root to package committed runtime files with a fixed sideload ID. Output: `extension/dist/beta/` (ZIP, SHA-256, release metadata and tester instructions). Version/name/key are injected into the archive; the source manifest remains shared.
