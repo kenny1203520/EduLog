@@ -2,7 +2,7 @@
     "entries": [
         {
             "version": "2.0.0-alpha.15",
-            "date": "2026-12-24",
+            "date": "2026-12-25",
             "changes": {
                 "changed": [
                     "Extension sync now treats the source site as the truth: a non-empty source value replaces the EduLog one, including attendance a teacher entered. Each replacement is listed before writing and you can keep the EduLog value."
