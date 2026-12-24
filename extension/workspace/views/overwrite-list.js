@@ -1,10 +1,10 @@
 // Step 2 確認: where the source site and EduLog differ, the teacher picks which value to keep.
 // The source value is preselected.
-import { h, list, icon } from '../../shared/render.js'
+import { h, list } from '../../shared/render.js'
 import { say } from './strings.js'
+import { choiceCards } from './choice.js'
 
 const opened = new Set()
-const isLong = text => text.length > 90 || text.split('\n').length > 3
 
 export function renderOverwrites(panel, plan, hooks) {
   const items = plan.filter(item => item.overwrites?.length)
@@ -48,26 +48,14 @@ export function renderOverwrites(panel, plan, hooks) {
 
 function choice(item, field, hooks) {
   const key = `${item.key}|${field.field}`
-  const option = (useSource, caption, value) => {
-    const input = h('input', { type: 'radio', name: key, checked: field.checked === useSource, disabled: Boolean(field.locked), dataset: { overwrite: `${key}|${useSource}` } })
-    input.addEventListener('change', () => hooks.chooseOverwrites([{ item, field: field.field }], useSource))
-    return h('label', { class: 'ow-option' }, input,
-      h('span', { class: 'ow-caption' }, say(h('span'), caption), say(h('span', { class: 'ow-picked' }), 'ws.overwritePicked')),
-      h('span', { class: 'ow-value' }, value))
-  }
-  const long = isLong(field.from) || isLong(field.to)
-  const group = h('fieldset', { class: ['ow-field', opened.has(key) && 'open'] },
-    h('legend', {}, field.label),
-    h('div', { class: 'ow-options' }, option(false, 'ws.overwriteBefore', field.from), option(true, 'ws.overwriteAfter', field.to)))
-  if (field.locked) group.append(say(h('p', { class: 'ow-note' }), 'ws.overwriteLocked'))
-  if (long) {
-    const more = h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'aria-expanded': String(opened.has(key)) }, icon('chev-right'), say(h('span'), 'ws.overwriteMore'))
-    more.addEventListener('click', () => {
-      const open = group.classList.toggle('open')
-      if (open) opened.add(key); else opened.delete(key)
-      more.setAttribute('aria-expanded', String(open))
-    })
-    group.append(more)
-  }
+  const caption = copy => node => say(node, copy)
+  const group = choiceCards({
+    name: key, legend: field.label, value: field.checked ? 'source' : 'keep',
+    disabled: Boolean(field.locked), note: field.locked ? caption('ws.overwriteLocked') : undefined, expanded: opened,
+    options: [{ value: 'keep', caption: caption('ws.overwriteBefore'), detail: field.from },
+      { value: 'source', caption: caption('ws.overwriteAfter'), detail: field.to }],
+    onChange: value => hooks.chooseOverwrites([{ item, field: field.field }], value === 'source')
+  })
+  for (const input of group.querySelectorAll('input')) input.dataset.overwrite = `${key}|${input.value === 'source'}`
   return group
 }

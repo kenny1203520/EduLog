@@ -45,13 +45,13 @@ export function sourceAttendanceStatus(status, date, today) {
 
 const attendanceLabels = { present: '出席', absent: '不出席', pending: '待點名' }
 
-export function attendanceActionLabel(item) {
-  if (item.action === 'restore') return '原站名單已有此學生：自動不出席 → 待點名'
+export function attendanceChange(item) {
+  if (item.action === 'restore') return { before: '自動不出席', after: '待點名', why: '原站名單已有此學生' }
   const current = attendanceLabels[item.attendance_status] || attendanceLabels.pending
   const before = item.attendance_status === 'absent' && item.absence_reason ? `${current}（${item.absence_reason}）` : current
-  if (item.action === 'absent') return `${before} → 不出席（${AUTO_ABSENT_REASON}）`
-  if (item.action === 'pending') return `${before} → 待點名（原站尚未點名）`
-  return `${before} → ${item.action === 'present' ? '出席' : '不出席'}（原站）`
+  if (item.action === 'absent') return { before, after: '不出席', why: AUTO_ABSENT_REASON }
+  if (item.action === 'pending') return { before, after: '待點名', why: '原站尚未點名' }
+  return { before, after: item.action === 'present' ? '出席' : '不出席', why: '原站' }
 }
 
 /**

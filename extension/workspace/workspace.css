@@ -269,12 +269,12 @@ details.adv[open] .chev{transform:rotate(180deg)}
 .diff-list details.diff-identifier{border:0;padding:0;margin-top:8px;background:none}
 .diff-list details.diff-identifier>summary{min-height:var(--edulog-control-height);font-size:var(--edulog-font-caption);font-weight:400;color:var(--edulog-text-secondary)}
 .diff-identifier code{display:block;margin:2px 0;font-size:var(--edulog-font-caption);user-select:all;overflow-wrap:anywhere}
-.review-comparison .diff-changed{padding:2px 8px;border-left:var(--edulog-status-bar-width) solid var(--edulog-status-warn);background:var(--edulog-status-warn-soft);color:var(--edulog-status-warn-text);font-weight:600}
+.review-comparison .diff-changed{justify-self:start;width:fit-content;border-radius:var(--edulog-radius-xs);padding:2px 8px;border-left:var(--edulog-status-bar-width) solid var(--edulog-status-warn);background:var(--edulog-status-warn-soft);color:var(--edulog-status-warn-text);font-weight:600}
 .review-comparison .diff-same{color:var(--edulog-text-muted)}
 .review-comparison h4{font-size:var(--edulog-font-body);margin:0 0 8px}
 .review-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
 .review-sides>div{padding:10px 12px;background:var(--edulog-surface-subtle);border:1px solid var(--edulog-border-soft);border-radius:var(--edulog-radius-sm);min-width:0}
-.review-sides>div:first-child{background:var(--edulog-primary-soft)}
+.review-sides>div:last-child{background:var(--edulog-primary-soft)}
 .review-sides p{white-space:pre-wrap;margin:4px 0 0;overflow-wrap:anywhere}
 .text-diff ins{background:var(--edulog-status-ok-soft);text-decoration:none}
 .text-diff del{background:var(--edulog-status-danger-soft)}
@@ -463,29 +463,31 @@ details.adv[open] .chev{transform:rotate(180deg)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .auto-decision{font-size:var(--edulog-font-caption);color:var(--edulog-status-info-text);background:var(--edulog-status-info-soft);padding:6px 10px;border-radius:var(--edulog-radius-sm)}
-.auto-decisions{display:grid;gap:var(--edulog-space-2);padding:var(--edulog-space-3) var(--edulog-space-4);border:1px solid var(--edulog-border);border-radius:var(--edulog-radius-sm);background:var(--edulog-status-info-soft)}
-.auto-decisions h4{margin:0;color:var(--edulog-status-info-text)}
+.auto-decisions{display:grid;gap:var(--edulog-space-3);padding:var(--edulog-space-3) var(--edulog-space-4);border:1px solid var(--edulog-border);border-radius:var(--edulog-radius);background:var(--edulog-surface);min-width:0}
+.auto-decisions h4,.auto-decisions p{margin:0}
+.decision-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--edulog-space-2)}
+.decision-bulk{display:flex;flex-wrap:wrap;gap:var(--edulog-space-1);margin-inline-start:auto}
+.decision-summary{font-size:var(--edulog-font-caption);font-weight:600;color:var(--edulog-text-strong)}
 .ow-bulk{display:flex;flex-wrap:wrap;gap:var(--edulog-space-1);margin-inline-start:auto}
 .panel-head #overwrites-summary{font-weight:600;color:var(--edulog-text-strong)}
 .ow-item{display:grid;gap:var(--edulog-space-3);border-top:1px solid var(--edulog-border-soft);padding:var(--edulog-space-3) var(--edulog-space-4);min-width:0;content-visibility:auto;contain-intrinsic-size:auto 160px}
 .ow-item h3{display:flex;flex-wrap:wrap;gap:var(--edulog-space-2);align-items:baseline;margin:0;font-size:var(--edulog-font-body);font-weight:600;color:var(--edulog-text-strong)}
 .ow-date{font-size:var(--edulog-font-caption);font-weight:400;color:var(--edulog-text-muted)}
-.ow-field{border:0;margin:0;padding:0;min-width:0;max-width:48rem}
-.ow-field legend{padding:0;margin-bottom:var(--edulog-space-1);font-size:var(--edulog-font-caption);font-weight:600;color:var(--edulog-text-secondary)}
-.ow-options{display:grid;grid-template-columns:1fr 1fr;gap:var(--edulog-space-2)}
-.ow-option{display:grid;grid-template-columns:auto 1fr;gap:var(--edulog-space-1) var(--edulog-space-2);align-content:start;min-width:0;min-height:44px;padding:var(--edulog-space-2) var(--edulog-space-3);border:1px solid var(--edulog-border);border-radius:var(--edulog-radius);cursor:pointer}
-.ow-option:hover{border-color:var(--edulog-primary-bright)}
-.ow-option:has(input:checked){border-color:var(--edulog-primary-bright);box-shadow:inset 0 0 0 1px var(--edulog-primary-bright);background:color-mix(in srgb,var(--edulog-primary-bright) 8%,transparent)}
-.ow-option:has(input:focus-visible){outline:2px solid var(--edulog-primary-bright);outline-offset:2px}
-.ow-option:has(input:disabled){cursor:default;opacity:.65}
-.ow-option input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--edulog-primary-bright)}
-.ow-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--edulog-space-1);font-size:var(--edulog-font-caption);color:var(--edulog-text-muted)}
-.ow-picked{display:none;font-weight:600;color:var(--edulog-text-strong)}
-.ow-option:has(input:checked) .ow-picked{display:inline}
-.ow-value{grid-column:2;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--edulog-text-secondary)}
-.ow-option:has(input:checked) .ow-value{color:var(--edulog-text-strong);font-weight:600}
-.ow-field.open .ow-value{-webkit-line-clamp:unset}
-.ow-field>.btn{margin-top:var(--edulog-space-1)}
-.ow-field.open>.btn .ic{transform:rotate(90deg)}
-.ow-note{margin:var(--edulog-space-1) 0 0;font-size:var(--edulog-font-caption);color:var(--edulog-text-muted)}
-@media (max-width:520px){.ow-options{grid-template-columns:1fr}}
+/* "Which value wins" control (MASTER.md §6.14). */
+.choice{border:0;margin:0;padding:0;min-width:0;max-width:48rem}
+.choice legend{padding:0;margin-bottom:var(--edulog-space-1);font-size:var(--edulog-font-caption);font-weight:600;color:var(--edulog-text-secondary)}
+.choice-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:var(--edulog-space-2)}
+.choice-option{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--edulog-space-1) var(--edulog-space-2);align-content:start;min-width:0;min-height:44px;margin:0;padding:var(--edulog-space-2) var(--edulog-space-3);border:1px solid var(--edulog-border-strong);border-radius:var(--edulog-radius);background:var(--edulog-surface);cursor:pointer}
+.choice-option:hover{border-color:var(--edulog-primary-bright)}
+.choice-option:has(input:checked){border-color:var(--edulog-primary-bright);box-shadow:inset 0 0 0 1px var(--edulog-primary-bright);background:var(--edulog-primary-soft)}
+.choice-option:has(input:focus-visible){outline:3px solid var(--edulog-focus-ring);outline-offset:2px}
+.choice-option:has(input:disabled){cursor:default;opacity:.65}
+.choice-option input{width:16px;min-height:16px;height:16px;margin:2px 0 0;padding:0;accent-color:var(--edulog-primary-bright)}
+.choice-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--edulog-space-1);font-size:var(--edulog-font-caption);color:var(--edulog-text-muted)}
+.choice-picked{display:none;font-weight:600;color:var(--edulog-primary)}
+.choice-option:has(input:checked) .choice-picked{display:inline}
+.choice-value{grid-column:2;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:var(--edulog-font-body);color:var(--edulog-text-secondary)}
+.choice-option:has(input:checked) .choice-value{color:var(--edulog-text-strong);font-weight:600}
+.choice.open .choice-value{-webkit-line-clamp:unset}
+.choice-note{margin:var(--edulog-space-1) 0 0;font-size:var(--edulog-font-caption);color:var(--edulog-text-muted)}
+.choice-more{margin-top:var(--edulog-space-1)}
