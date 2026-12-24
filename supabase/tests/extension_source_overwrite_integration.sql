@@ -99,7 +99,8 @@ DECLARE v_result jsonb;
 BEGIN
   PERFORM set_config('request.jwt.claim.role', 'service_role', true);
   SELECT public.web_extension_attendance_sync('ac000000-0000-4000-8000-000000000001', repeat('e', 64), 'apply',
-    jsonb_build_object('job_id', job, 'items', jsonb_build_array(items->2))) INTO v_result FROM source_overwrite_state;
+    jsonb_build_object('job_id', job, 'items', (SELECT jsonb_agg(x) FROM jsonb_array_elements(items) x
+      WHERE x->>'enrollment_id' = 'a9000000-0000-4000-8000-000000000003'))) INTO v_result FROM source_overwrite_state;
   IF v_result->'skipped'->0->>'reason' IS DISTINCT FROM 'PREVIEW_STALE' THEN RAISE EXCEPTION 'stale preview must be skipped: %', v_result; END IF;
 END $$;
 
