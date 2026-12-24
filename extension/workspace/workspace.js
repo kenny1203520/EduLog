@@ -18,7 +18,7 @@ import { createReviewSaveCoordinator } from './history-review-save.js'
 import { prepareStaleReviewBatchRefresh } from './history-review-batches.js'
 import { renderReviewBlockers } from './history-review-issues.js'
 import { workspaceInterfaceFailure } from './workspace-operation-errors.js'
-import { planAutoAttendance, autoDecisionKey, writableAttendance, sourceAttendanceStatus, attendanceActionLabel } from './attendance-rules.js'
+import { planAutoAttendance, autoDecisionKey, writableAttendance, sourceAttendanceStatus, attendanceActionLabel, overwritesTeacherValue } from './attendance-rules.js'
 import { h, icon } from '../shared/render.js'
 import { renderShell } from './views/shell.js'
 import { say, tr } from './views/strings.js'
@@ -231,6 +231,14 @@ const confirmView=createConfirmView({
   confirmAdmission:row=>void run(async()=>{await mappingController.confirmAdmission(row);confirmView.schedule()},{label:'正在保存對應'}),
   skip:row=>{mappingController.skipAdmission(row);confirmView.schedule();refreshDetail()},
   restore:row=>{mappingController.restoreAdmission(row);confirmView.schedule();refreshDetail()},
+  fieldLabel:field=>fieldLabels[field]||field,fieldValue:(field,value)=>displayValue(field,value),
+  toggleOverwrite:(item,field,checked)=>void run(async()=>{
+    const record=work.snapshot.records.find(r=>r.kind==='report'&&historyIdentity(r)===item.key)||item.record
+    record.historyFieldDecisions||={}
+    if(checked)delete record.historyFieldDecisions[field];else record.historyFieldDecisions[field]='keep'
+    record.historyConflictConfirmed=false
+    await historyWorkChanged();confirmView.schedule()
+  },{label:'正在保存覆蓋選擇'}),
   blocking:count=>{const button=$('sync');if(!syncing)button.disabled=busy||count>0},
   refreshDetail:()=>refreshDetail(),
   decideAllConflicts:decision=>void run(async()=>{await historyView.decideAllConflicts(decision);updateHistoryPlanLocal();confirmView.schedule()},{label:decision==='source'?'正在全部採用原站':'正在全部保留 EduLog'}),
@@ -1263,12 +1271,22 @@ async function refreshAttendanceDecisions() {
   if(!integrationCapabilities.attendance_autosync||!work.jobId||!work.snapshot?.sessionRoster)return
   // The read report wins; the class grid's attendance icon covers reports that were not read.
   const today=new Date().toLocaleDateString('en-CA')
-  const sourceStatus=(admission,date,cell)=>sourceAttendanceStatus(work.snapshot.records.find(r=>r.kind==='report'&&r.source_id===cell.report_id)?.data?.attendance_status??cell.attendance,date,today)
+  const sourceStatus=(admission,date,cell)=>{const record=work.snapshot.records.find(r=>r.kind==='report'&&r.source_id===cell.report_id)
+    // An attendance overwrite the teacher unticked is not written by this route either.
+    if(['keep','skip'].includes(record?.historyFieldDecisions?.attendance_status))return null
+    return sourceAttendanceStatus(record?.data?.attendance_status??cell.attendance,date,today)}
   const {days,skipped}=planAutoAttendance({sessionRoster:work.snapshot.sessionRoster,rosterComplete:work.snapshot.rosterComplete,targets:historyTargets(),sourceStatus,dateFrom:work.dateFrom,dateTo:work.dateTo})
   work.autoDecisions.skippedDays=skipped.filter(day=>day.reason==='unmapped')
   if(!days.length){work.autoDecisions.attendance=[];return}
   const result=await api('attendance-sync-preview',{class_session_id:work.destination.class_session_id,days:days.map(({partial:_,...day})=>day)},{jobId:work.jobId})
   work.autoDecisions.attendance=writableAttendance(result.items,days)
+}
+// Attendance changes that replace a teacher's value and are not already listed as a report
+// overwrite on the confirm step. Syncing stops so they can be read before anything is written.
+function unlistedAttendanceOverwrites() {
+  const listed=new Set(historyPlan.filter(item=>item.overwrites?.some(row=>row.field==='attendance_status'&&row.checked)).map(item=>`${item.target?.id}|${item.record?.date}`))
+  const cancelled=new Set(work?.autoDecisions?.cancelled||[])
+  return (work?.autoDecisions?.attendance||[]).filter(item=>overwritesTeacherValue(item)&&!listed.has(`${item.enrollment_id}|${String(item.date).slice(0,10)}`)&&!cancelled.has(autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id)))
 }
 function renderAutoDecisions(host) {
   const decisions=work.autoDecisions;if(!decisions)return
@@ -1293,7 +1311,10 @@ async function applyMakeupReports() {
 }
 async function applyAutoAttendance() {
   // If the refresh fails, the decisions the teacher saw are applied; the server skips stale ones.
-  if(work.autoDecisions)try{await refreshAttendanceDecisions()}catch{}
+  const keyOf=item=>autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id),seen=new Set((work.autoDecisions?.attendance||[]).map(keyOf))
+  if(work.autoDecisions)try{await refreshAttendanceDecisions()
+    // The refresh never adds a change to a teacher's value that was not on screen.
+    work.autoDecisions.attendance=work.autoDecisions.attendance.filter(item=>seen.has(keyOf(item))||!overwritesTeacherValue(item))}catch{}
   const cancelled=new Set(work.autoDecisions?.cancelled||[])
   const items=(work.autoDecisions?.attendance||[]).filter(item=>!cancelled.has(autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id))&&!item.applied)
   if(!items.length)return
@@ -1754,6 +1775,7 @@ $('work-class-filter').addEventListener('change',renderWorkRecords)
 function needsDecision() {
   if(!work)return false
   if(work.staleReviewPending?.length||work.staleReviewIssues?.length||work.blockedRows?.length||work.staleDiagnostics)return true
+  if(unlistedAttendanceOverwrites().length)return true
   return previewResults.some(result=>(result.rows||[]).some(row=>row.status==='conflict'||row.kind==='class_session'&&row.status!=='added'&&JSON.stringify(row.before?.course_ids)!==JSON.stringify(row.after?.course_ids)))
 }
 async function syncNow() {
@@ -1762,7 +1784,7 @@ async function syncNow() {
   try {
     await preview()
     // Nothing new to import: one click still applies the roster's makeups and attendance.
-    if(work&&!previewResults.length&&work.previewEvaluated&&hasAutoDecisions()){await applyAutoDecisionsNow();return}
+    if(work&&!previewResults.length&&work.previewEvaluated&&hasAutoDecisions()){if(!unlistedAttendanceOverwrites().length)await applyAutoDecisionsNow();else{show('preview-section');stage('import','apply')}return}
     if(!work||work.status!=='previewed'||work.previewDirty||!previewResults.length)return
     if(needsDecision()){show('preview-section');stage('import','apply');updateApplyAvailability();return}
     try{await apply()}

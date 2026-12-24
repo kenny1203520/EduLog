@@ -5,6 +5,7 @@
 import { h, list, icon } from '../../shared/render.js'
 import { say, tr } from './strings.js'
 import { exceptionModel } from './model.js'
+import { renderOverwrites } from './overwrite-list.js'
 import { openDrawer, closeDrawer, isDrawerOpen } from './drawer.js'
 
 const $ = id => document.getElementById(id)
@@ -326,6 +327,7 @@ export function createConfirmView(hooks) {
     try { model = compute() } catch (error) { hooks.failure?.(error); return }
     if (!model) return
     renderSummary(model); renderAuto(model); renderExceptions(model)
+    renderOverwrites($('overwrites'), hooks.plan(), hooks)
     if (isDrawerOpen($('detail-drawer')) && selected) hooks.refreshDetail?.()
   }
   const schedule = () => { if (!frame) frame = requestAnimationFrame(render) }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { AUTO_ABSENT_REASON, isOverridableAttendance, planAutoAttendance, writableAttendance, sourceAttendanceStatus, attendanceActionLabel } from '../../workspace/attendance-rules.js'
+import { AUTO_ABSENT_REASON, isOverridableAttendance, planAutoAttendance, writableAttendance, sourceAttendanceStatus, attendanceActionLabel, overwritesTeacherValue } from '../../workspace/attendance-rules.js'
 import { planHistory } from '../../workspace/history-sync.js'
 
 const record=(data)=>({kind:'report',enrollment_source_id:'301',source_id:'401',historyKey:'report:401',sourceClassId:'11',date:'2026-10-04',sourceFields:[],data})
@@ -72,4 +72,13 @@ test('each automatic attendance change shows the EduLog value and the source val
   assert.equal(attendanceActionLabel({action:'pending',attendance_status:'present'}),'出席 → 待點名（原站尚未點名）')
   assert.equal(attendanceActionLabel({action:'absent'}),`待點名 → 不出席（${AUTO_ABSENT_REASON}）`)
   assert.equal(attendanceActionLabel({action:'restore'}),'原站名單已有此學生：自動不出席 → 待點名')
+})
+
+test('only a change to a value a person entered needs confirmation before writing',()=>{
+  for(const action of ['present','source_absent','pending'])assert.equal(overwritesTeacherValue({action,attendance_status:action==='present'?'absent':'present'}),true,action)
+  assert.equal(overwritesTeacherValue({action:'present',attendance_status:'pending'}),false)
+  assert.equal(overwritesTeacherValue({action:'present',attendance_status:null}),false)
+  assert.equal(overwritesTeacherValue({action:'present',attendance_status:'absent',absence_reason:AUTO_ABSENT_REASON}),false)
+  assert.equal(overwritesTeacherValue({action:'absent',attendance_status:null}),false)
+  assert.equal(overwritesTeacherValue({action:'restore',attendance_status:'absent',absence_reason:AUTO_ABSENT_REASON}),false)
 })

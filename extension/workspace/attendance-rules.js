@@ -32,6 +32,11 @@ export function applyAttendanceOverride(item) {
   return item.attendanceOverride
 }
 
+/** True when applying the change replaces attendance a person entered. */
+export function overwritesTeacherValue(item) {
+  return ['present', 'source_absent', 'pending'].includes(item.action) && Boolean(item.attendance_status) && item.attendance_status !== 'pending' && !isAutoAbsent(item)
+}
+
 /** The source value to sync for one lesson. A later lesson also shows as not taken yet, so it is not a value. */
 export function sourceAttendanceStatus(status, date, today) {
   if (status === 'present' || status === 'absent') return status

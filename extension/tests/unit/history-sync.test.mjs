@@ -275,3 +275,13 @@ test('a lesson the EduLog course lacks holds the lesson, completion and progress
  for(const field of ['content','contact_notes','class_participation','classroom_behavior'])assert.ok(item.includedFields.includes(field),field)
  assert.ok(item.pendingMapping.some(message=>message.includes('序號 11')))
 })
+
+test('unticking a lesson or attendance locks the fields that only follow it',()=>{
+  const report={...occurrence,report:{id:'report',version:1,lesson_id:'lesson-a',primary_lesson_entry_id:'entry-a',is_completed:false,progress_letter:'B',attendance_status:'absent',absence_reason:'sick',lesson_entries:[{id:'entry-a',enrollment_id:'enrollment',course_id:'course',lesson_id:'lesson-a',is_completed:false,progress_letter:'B'},{id:'entry-b',enrollment_id:'enrollment',course_id:'course',lesson_id:'lesson-b',is_completed:false,progress_letter:'A'}]}}
+  const source=record({sourceFields:[{key:'lesson_id',label:'課次',type:'stage',value:'lesson:2',options:[]}],data:{is_completed:true,progress_letter:'C',attendance_status:'present'},historyFieldDecisions:{lesson_id:'keep',attendance_status:'keep'}})
+  const [item]=plan([source],[],[report],{...options,lessons:[{id:'lesson-b',course_id:'course',sequence:2,title:'Lesson B'}]})
+  const row=field=>item.overwrites.find(entry=>entry.field===field)
+  assert.equal(row('lesson_id').checked,false);assert.equal(row('lesson_id').locked,undefined)
+  for(const field of ['is_completed','progress_letter'])assert.deepEqual([row(field).checked,row(field).locked],[false,true],field)
+  assert.equal(row('attendance_status').checked,false);assert.equal(item.includedFields.includes('is_completed'),false)
+})

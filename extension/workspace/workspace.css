@@ -465,3 +465,14 @@ details.adv[open] .chev{transform:rotate(180deg)}
 .auto-decision{font-size:var(--edulog-font-caption);color:var(--edulog-status-info-text);background:var(--edulog-status-info-soft);padding:6px 10px;border-radius:var(--edulog-radius-sm)}
 .auto-decisions{display:grid;gap:var(--edulog-space-2);padding:var(--edulog-space-3) var(--edulog-space-4);border:1px solid var(--edulog-border);border-radius:var(--edulog-radius-sm);background:var(--edulog-status-info-soft)}
 .auto-decisions h4{margin:0;color:var(--edulog-status-info-text)}
+.ow-item{border:0;border-top:1px solid var(--edulog-border-soft);margin:0;padding:var(--edulog-space-3) var(--edulog-space-4);min-width:0;content-visibility:auto;contain-intrinsic-size:auto 120px}
+.ow-item legend{float:left;width:100%;padding:0;font-weight:600;color:var(--edulog-text-strong)}
+.ow-row{clear:both;display:grid;grid-template-columns:auto 1fr 1fr;gap:var(--edulog-space-1) var(--edulog-space-3);align-items:start;padding:var(--edulog-space-2) 0;min-height:var(--edulog-control-height);cursor:pointer}
+.ow-row input{grid-row:span 2;width:16px;height:16px;margin:2px 0 0;accent-color:var(--edulog-primary-bright)}
+.ow-row:has(input:disabled){cursor:default;opacity:.65}
+.ow-field{grid-column:2/-1;font-weight:600;font-size:var(--edulog-font-caption)}
+.ow-value{display:grid;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:8lh;overflow-y:auto;color:var(--edulog-text-secondary)}
+.ow-value b{font-size:var(--edulog-font-caption);font-weight:600;color:var(--edulog-text-muted)}
+.ow-row:has(input:checked) .ow-new{color:var(--edulog-text-strong)}
+.ow-row:has(input:not(:checked)) .ow-new>span{text-decoration:line-through}
+@media (max-width:520px){.ow-row{grid-template-columns:auto 1fr}.ow-row input{grid-row:span 3}.ow-value{grid-column:2}}
