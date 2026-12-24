@@ -14,13 +14,13 @@ export function isOverridableAttendance(report) {
 }
 
 /**
- * Lets the source attendance replace an overridable EduLog value without a conflict.
- * A source status other than absent clears an automatic reason.
+ * Lets the source attendance replace the EduLog value without a conflict.
+ * A source status other than absent clears the absence reason.
  */
 export function applyAttendanceOverride(item) {
   const report = item.comparisonReport
-  if (!report || !isOverridableAttendance(report) || !Object.hasOwn(item.data || {}, 'attendance_status')) return false
-  if (item.data.attendance_status !== 'absent' && isAutoAbsent(report)) {
+  if (!report || !Object.hasOwn(item.data || {}, 'attendance_status')) return false
+  if (item.data.attendance_status !== 'absent' && report.absence_reason) {
     item.data.absence_reason = ''
     if (item.sourceData) item.sourceData.absence_reason = ''
     if (!item.includedFields.includes('absence_reason')) item.includedFields.push('absence_reason')

@@ -28,10 +28,14 @@ test('a student back on the source roster replaces the automatic absence and cle
   assert.equal(absent.category,'bind');assert.equal(absent.data.absence_reason,'請假')
 })
 
-test('a teacher-entered status that differs stays a conflict',()=>{
-  const item=plan({attendance_status:'present'},{id:'r',version:2,attendance_status:'absent',absence_reason:'生病'})
-  assert.ok([...(item.pendingConflicts||[]),...item.conflicts].includes('attendance_status'))
-  assert.equal(item.includedFields.includes('attendance_status'),false,'the teacher value is never sent for writing')
+test('the source status replaces a teacher-entered one, including back to pending, unless unticked',()=>{
+  const teacher={id:'r',version:2,attendance_status:'absent',absence_reason:'生病'}
+  const item=plan({attendance_status:'present'},teacher)
+  assert.equal(item.category,'bind');assert.ok(item.autoOverwrite.includes('attendance_status'));assert.equal(item.data.absence_reason,'')
+  const back=plan({attendance_status:'pending'},{id:'r',version:2,attendance_status:'present'})
+  assert.ok(back.autoOverwrite.includes('attendance_status'));assert.equal(back.data.attendance_status,'pending')
+  const kept=planHistory([{...record({attendance_status:'present'}),historyFieldDecisions:{attendance_status:'keep'}}],target,new Map([['enrollment',[]]]),new Map([['enrollment',[occurrenceWith(teacher)]]]),options)[0]
+  assert.equal(kept.includedFields.includes('attendance_status'),false);assert.equal(kept.includedFields.includes('absence_reason'),false)
 })
 
 test('auto attendance days come from a complete grid; a day with an unmapped student is partial',()=>{
