@@ -4,11 +4,16 @@
             "version": "2.0.0-alpha.15",
             "date": "2026-12-24",
             "changes": {
+                "changed": [
+                    "Extension sync now treats the source site as the truth: a non-empty source value replaces the EduLog one, including attendance a teacher entered. Each replacement is listed before writing and you can keep the EduLog value."
+                ],
                 "fixed": [
-                    "Stop the database crashing and dropping every connection while EduLog is in use."
+                    "Stop the database crashing and dropping every connection while EduLog is in use.",
+                    "Write present attendance to EduLog, and import the content of every report linked from the class page."
                 ],
                 "deployment": [
-                    "Upgrade from alpha.14 as soon as possible. The database migration applies automatically at start-up."
+                    "Upgrade from alpha.14 as soon as possible. The database migration applies automatically at start-up.",
+                    "Reload the extension after upgrading."
                 ]
             }
         },

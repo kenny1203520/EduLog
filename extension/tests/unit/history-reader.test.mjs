@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readHistoryWork} from '../../workspace/history-reader.js'
+import {readClassReports,readHistoryWork} from '../../workspace/history-reader.js'
 const record=(id)=>({kind:'report',source_id:id,enrollment_source_id:'1',date:'2026-10-01',evidenceKey:id,data:{}})
 const fixture=()=>({id:'work',history:{paths:['/dt_admissions/1','/dt_admissions/2'],next:0},snapshot:{records:[]},dateFrom:'2026-01-01',dateTo:'2026-12-31'})
 test('closed source pauses at its checkpoint; resuming does not reread completed reports',async()=>{
@@ -67,4 +67,21 @@ test('verified previous-admission history creates a local source enrollment for 
  const previous=work.snapshot.records.find(row=>row.kind==='enrollment'&&row.source_id==='2')
  const storedReport=work.snapshot.records.find(row=>row.kind==='report')
  assert.ok(previous);assert.equal(previous.student_source_id,'student-7');assert.equal(previous.sourceCourseCode,'dt-python');assert.equal(previous.data.external_link,'https://corp.orangeapple.co/dt_admissions/2');assert.equal(storedReport.enrollment_source_id,'2');assert.equal(storedReport.sourceHistoryPath,'/dt_admissions/1')
+})
+
+const classReport=(id,extra={})=>({kind:'report',source_id:id,enrollment_source_id:'1',sourceClassBasis:'class-page',sourceClassId:'11',date:'2026-10-01',data:{external_link:`https://corp.orangeapple.co/dt_admissions/1/reports/${id}/edit`},...extra})
+const mergeById=(a,b)=>[...new Map([...a,...b].map(r=>[r.source_id??r,r])).values()]
+
+test('a class-page report the history list did not match is still read from its own link',async()=>{
+ const work=fixture(),calls=[];work.snapshot.records=[classReport('7001'),classReport('7002',{sourceReadStatus:'complete'}),classReport('7003',{date:'2025-01-01'})]
+ await readHistoryWork(work,{current:()=>true,paused:()=>false,save:async()=>{},progress:()=>{},merge:mergeById,source:async(action,input)=>{if(action==='history')return[];calls.push([input.historyPath,input.input.reportId]);return{...classReport(input.input.reportId),sourceReadStatus:'complete',data:{content:'原站內容'}}}})
+ assert.deepEqual(calls,[['/dt_admissions/1','7001']])
+ assert.equal(work.snapshot.records.find(r=>r.source_id==='7001').data.content,'原站內容');assert.equal(work.status,'collected')
+})
+
+test('class-page reports are read without the history option, and a failed read is kept visible',async()=>{
+ const work=fixture();delete work.history;work.snapshot.records=[classReport('7001'),classReport('7002')]
+ await readClassReports(work,{current:()=>true,paused:()=>false,save:async()=>{},progress:()=>{},merge:mergeById,source:async(action,input)=>{if(input.input.reportId==='7002')throw new Error('denied');return{...classReport('7001'),sourceReadStatus:'complete'}}})
+ assert.equal(work.snapshot.records.find(r=>r.source_id==='7001').sourceReadStatus,'complete')
+ const failed=work.snapshot.records.find(r=>r.source_id==='7002');assert.equal(failed.sourceReadStatus,'failed');assert.deepEqual(failed.needs,['denied'])
 })

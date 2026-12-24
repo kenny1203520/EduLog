@@ -188,6 +188,7 @@ function confirmStep() {
     stats,
     h('section', { class: 'panel', id: 'auto-panel' }),
     h('section', { class: 'panel', id: 'exceptions', 'aria-labelledby': 'exceptions-title' }),
+    h('section', { class: 'panel', id: 'overwrites', 'aria-labelledby': 'overwrites-title', hidden: true }),
     h('section', { id: 'history-issues', class: 'panel', hidden: true }),
     h('div', { class: 'actionbar' },
       h('button', { id: 'back-to-read', type: 'button', class: 'btn btn-secondary' }, icon('chev-left'), say(h('span'), 'ws.back')),

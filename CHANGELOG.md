@@ -9,14 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-alpha.15] - 2026-12-24
 
+### Changed
+- Extension sync treats the source site as the truth: a non-empty source value replaces the EduLog one, including attendance a teacher entered (present, absent or not yet taken), report content and the lesson. An empty source value keeps the EduLog one. The confirm step shows each difference as a choice between the EduLog value and the source value, with the source preselected, and offers one button to take all of either side.
+- The source lesson becomes the primary lesson of the report. A lesson already recorded as a secondary entry swaps places with the primary one; no entry is removed.
+- Reports of classes that are not in EduLog are kept as history without asking.
+- Apply the minor and patch updates of the web app and server dependencies.
+
 ### Fixed
 - Stop the database crashing under traffic: PostgREST's pre-request guard could not be executed by `anon`, and on `supabase/postgres:15.14.1.112` a reused prepared statement then crashed the backend with SIGSEGV about every 30 seconds. Migration `2000009` grants `anon` the guard only.
-
-### Changed
-- Apply the minor and patch updates of the web app and server dependencies.
+- Write present attendance to EduLog: the API rejected the whole batch when it contained a present change.
+- Read every report linked from the class page, so its content is imported instead of only the link.
 
 ### Deployment
 - Upgrade from alpha.14 as soon as possible. `db-migrate` applies `2000009_anon_pre_request_guard.sql` at start-up; no manual step is needed, and it is safe if you already ran its `GRANT` statements by hand.
+- Migration `2000010` also applies at start-up. Reload the extension and recheck its connection after upgrading.
 
 ## [2.0.0-alpha.14] - 2026-12-21
 
