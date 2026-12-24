@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Extension sync treats the source site as the truth: a non-empty source value replaces the EduLog one, including attendance a teacher entered (present, absent or not yet taken), report content and the lesson. An empty source value keeps the EduLog one. The confirm step lists each replacement, ticked by default, and unticking keeps the EduLog value.
+- Extension sync treats the source site as the truth: a non-empty source value replaces the EduLog one, including attendance a teacher entered (present, absent or not yet taken), report content and the lesson. An empty source value keeps the EduLog one. The confirm step shows each difference as a choice between the EduLog value and the source value, with the source preselected, and offers one button to take all of either side.
 - The source lesson becomes the primary lesson of the report. A lesson already recorded as a secondary entry swaps places with the primary one; no entry is removed.
 - Reports of classes that are not in EduLog are kept as history without asking.
 

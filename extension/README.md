@@ -24,7 +24,7 @@ Another teaching site gets its own `sites/<site>/` folder. Only these folders ar
 - Attendance is written as present, absent or not yet taken. Not yet taken counts only for lessons up to today.
 - A student missing from the source class roster is marked absent only while EduLog still shows 待點名.
 - The source lesson becomes the primary lesson. A secondary entry for it swaps places with the primary one.
-- The confirm step lists each replacement, ticked by default. Unticking keeps the EduLog value.
+- The confirm step shows each difference as a choice between the EduLog value and the source value, with the source preselected.
 - Needs migration `2000010_extension_source_overwrite.sql`; restart the server so it is applied.
 
 ## Test delivery and releases (current)

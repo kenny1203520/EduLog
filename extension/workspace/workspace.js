@@ -231,12 +231,14 @@ const confirmView=createConfirmView({
   confirmAdmission:row=>void run(async()=>{await mappingController.confirmAdmission(row);confirmView.schedule()},{label:'正在保存對應'}),
   skip:row=>{mappingController.skipAdmission(row);confirmView.schedule();refreshDetail()},
   restore:row=>{mappingController.restoreAdmission(row);confirmView.schedule();refreshDetail()},
-  fieldLabel:field=>fieldLabels[field]||field,fieldValue:(field,value)=>displayValue(field,value),
-  toggleOverwrite:(item,field,checked)=>void run(async()=>{
-    const record=work.snapshot.records.find(r=>r.kind==='report'&&historyIdentity(r)===item.key)||item.record
-    record.historyFieldDecisions||={}
-    if(checked)delete record.historyFieldDecisions[field];else record.historyFieldDecisions[field]='keep'
-    record.historyConflictConfirmed=false
+  fieldLabel:field=>fieldLabels[field]||field,fieldValue:(field,value)=>field==='attendance_status'?({present:'出席',absent:'不出席',pending:'待點名'})[value]||String(value):displayValue(field,value),
+  chooseOverwrites:(changes,useSource)=>void run(async()=>{
+    for(const {item,field} of changes){
+      const record=work.snapshot.records.find(r=>r.kind==='report'&&historyIdentity(r)===item.key)||item.record
+      record.historyFieldDecisions||={}
+      if(useSource)delete record.historyFieldDecisions[field];else record.historyFieldDecisions[field]='keep'
+      record.historyConflictConfirmed=false
+    }
     await historyWorkChanged();confirmView.schedule()
   },{label:'正在保存覆蓋選擇'}),
   blocking:count=>{const button=$('sync');if(!syncing)button.disabled=busy||count>0},
