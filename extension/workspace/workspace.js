@@ -18,7 +18,7 @@ import { createReviewSaveCoordinator } from './history-review-save.js'
 import { prepareStaleReviewBatchRefresh } from './history-review-batches.js'
 import { renderReviewBlockers } from './history-review-issues.js'
 import { workspaceInterfaceFailure } from './workspace-operation-errors.js'
-import { planAutoAttendance, autoDecisionKey, AUTO_ABSENT_REASON, writableAttendance } from './attendance-rules.js'
+import { planAutoAttendance, autoDecisionKey, writableAttendance, sourceAttendanceStatus, attendanceActionLabel } from './attendance-rules.js'
 import { h, icon } from '../shared/render.js'
 import { renderShell } from './views/shell.js'
 import { say, tr } from './views/strings.js'
@@ -1262,7 +1262,8 @@ async function previewAutoDecisions() {
 async function refreshAttendanceDecisions() {
   if(!integrationCapabilities.attendance_autosync||!work.jobId||!work.snapshot?.sessionRoster)return
   // The read report wins; the class grid's attendance icon covers reports that were not read.
-  const sourceStatus=(admission,date,cell)=>{const status=work.snapshot.records.find(r=>r.kind==='report'&&r.source_id===cell.report_id)?.data?.attendance_status??cell.attendance;return status==='present'||status==='absent'?status:null}
+  const today=new Date().toLocaleDateString('en-CA')
+  const sourceStatus=(admission,date,cell)=>sourceAttendanceStatus(work.snapshot.records.find(r=>r.kind==='report'&&r.source_id===cell.report_id)?.data?.attendance_status??cell.attendance,date,today)
   const {days,skipped}=planAutoAttendance({sessionRoster:work.snapshot.sessionRoster,rosterComplete:work.snapshot.rosterComplete,targets:historyTargets(),sourceStatus,dateFrom:work.dateFrom,dateTo:work.dateTo})
   work.autoDecisions.skippedDays=skipped.filter(day=>day.reason==='unmapped')
   if(!days.length){work.autoDecisions.attendance=[];return}
@@ -1272,7 +1273,7 @@ async function refreshAttendanceDecisions() {
 function renderAutoDecisions(host) {
   const decisions=work.autoDecisions;if(!decisions)return
   const entries=[...decisions.makeups.map(item=>({key:autoDecisionKey('makeup',item.enrollment_id,item.date),text:`${item.date} · ${item.name} · 以補課產生本班報告（不轉班）`})),
-    ...decisions.attendance.map(item=>({key:autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id),text:`${item.date} · ${item.student_name||'學生'} · ${item.action==='absent'?`待點名 → 不出席（${AUTO_ABSENT_REASON}）`:item.action==='present'?'待點名 → 出席（原站）':'原站名單已有此學生：自動不出席 → 待點名'}`}))]
+    ...decisions.attendance.map(item=>({key:autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id),text:`${item.date} · ${item.student_name||'學生'} · ${attendanceActionLabel(item)}`}))]
   if(!entries.length&&!decisions.skippedDays.length&&!decisions.error)return
   const section=node('section',undefined,'auto-decisions'),cancelled=new Set(decisions.cancelled)
   section.setAttribute('aria-label','自動判定');section.append(node('h4',`自動判定 · ${entries.length} 項`),node('p','依原站課次表逐日比對名單。取消勾選的項目不會寫入；確認同步後才會套用。','hint'))

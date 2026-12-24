@@ -32,6 +32,23 @@ export function applyAttendanceOverride(item) {
   return item.attendanceOverride
 }
 
+/** The source value to sync for one lesson. A later lesson also shows as not taken yet, so it is not a value. */
+export function sourceAttendanceStatus(status, date, today) {
+  if (status === 'present' || status === 'absent') return status
+  return status === 'pending' && date <= today ? status : null
+}
+
+const attendanceLabels = { present: '出席', absent: '不出席', pending: '待點名' }
+
+export function attendanceActionLabel(item) {
+  if (item.action === 'restore') return '原站名單已有此學生：自動不出席 → 待點名'
+  const current = attendanceLabels[item.attendance_status] || attendanceLabels.pending
+  const before = item.attendance_status === 'absent' && item.absence_reason ? `${current}（${item.absence_reason}）` : current
+  if (item.action === 'absent') return `${before} → 不出席（${AUTO_ABSENT_REASON}）`
+  if (item.action === 'pending') return `${before} → 待點名（原站尚未點名）`
+  return `${before} → ${item.action === 'present' ? '出席' : '不出席'}（原站）`
+}
+
 /**
  * Per-day input for the server's automatic attendance check.
  * The 課次報告 grid is the only class roster the source has; a day is sent only
