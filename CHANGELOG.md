@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The source lesson becomes the primary lesson of the report. A lesson already recorded as a secondary entry swaps places with the primary one; no entry is removed.
 - Reports of classes that are not in EduLog are kept as history without asking.
 - Apply the minor and patch updates of the web app and server dependencies.
+- Every place in the extension that asks which value to keep (confirm step, automatic attendance and makeup changes, the difference screen, report history conflicts) uses the same two-or-more option cards, with EduLog first and the source second. Automatic changes can be applied or left all at once.
 
 ### Fixed
 - Stop the database crashing under traffic: PostgREST's pre-request guard could not be executed by `anon`, and on `supabase/postgres:15.14.1.112` a reused prepared statement then crashed the backend with SIGSEGV about every 30 seconds. Migration `2000009` grants `anon` the guard only.
