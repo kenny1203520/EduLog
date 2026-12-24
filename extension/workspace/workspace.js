@@ -18,7 +18,8 @@ import { createReviewSaveCoordinator } from './history-review-save.js'
 import { prepareStaleReviewBatchRefresh } from './history-review-batches.js'
 import { renderReviewBlockers } from './history-review-issues.js'
 import { workspaceInterfaceFailure } from './workspace-operation-errors.js'
-import { planAutoAttendance, autoDecisionKey, writableAttendance, sourceAttendanceStatus, attendanceActionLabel, overwritesTeacherValue } from './attendance-rules.js'
+import { choiceCards } from './views/choice.js'
+import { planAutoAttendance, autoDecisionKey, writableAttendance, sourceAttendanceStatus, attendanceChange, overwritesTeacherValue } from './attendance-rules.js'
 import { h, icon } from '../shared/render.js'
 import { renderShell } from './views/shell.js'
 import { say, tr } from './views/strings.js'
@@ -983,9 +984,12 @@ function renderDifferences() {
       host.append(diff)
       if(identifierFields.includes(key))diff.append(identifierDetails(row.after[key],row.before[key]))
       if (!['report_date','source_origin','source_admission_id','source_report_id','source_key','identity_status'].includes(key) && row.status !== 'added' && JSON.stringify(row.before[key]) !== JSON.stringify(row.after[key]) && (!['student_id','course_id','classroom_id','class_session_id','course_ids','enrollment_id','class_occurrence_id','start_date','day_of_week','start_time','end_time','time_zone','occurrence_date','original_start_time','original_end_time'].includes(key) || row.kind === 'class_session' && key === 'course_ids' && context.permissions.session?.class_update)) {
-        const label = node('label', undefined, 'check'), check = node('input'); check.type = 'checkbox'; check.checked = work.batches[batchIndex].rows[rowIndex].overwrite.includes(key)
-        label.append(check, node('span', key === 'course_ids' ? '我確認追加選定課程到班級可上課程（保留原有課程與排程）' : `明確改用來源「${fieldLabels[key] || key}」`));diff.append(label);decisionResult(diff,()=>displayValue(key,check.checked?row.after[key]:row.before[key]),check.checked?'source':'keep')
-        check.addEventListener('change', () => { const target = work.batches[batchIndex].rows[rowIndex]; target.overwrite = check.checked ? [...new Set([...target.overwrite, key])] : target.overwrite.filter(k => k !== key); work.previewDirty = true; $('apply').disabled = true;decisionResult(diff,()=>displayValue(key,check.checked?row.after[key]:row.before[key]),check.checked?'source':'keep'); notice('欄位選擇已變更，請按「更新差異」。') })
+        const appending = key === 'course_ids', chosen = work.batches[batchIndex].rows[rowIndex].overwrite.includes(key)
+        const choice = choiceCards({ doc: document, name: `overwrite:${batchIndex}:${rowIndex}:${key}`, value: chosen ? 'source' : 'keep',
+          legend: appending ? '要追加選定課程到班級可上課程嗎？' : `「${fieldLabels[key] || key}」要用哪一個？`,
+          options: [{ value: 'keep', caption: appending ? '不追加' : '保留 EduLog' }, { value: 'source', caption: appending ? '追加（保留原有課程與排程）' : '改用來源' }],
+          onChange: value => { const use = value === 'source', target = work.batches[batchIndex].rows[rowIndex]; target.overwrite = use ? [...new Set([...target.overwrite, key])] : target.overwrite.filter(k => k !== key); work.previewDirty = true; $('apply').disabled = true; decisionResult(diff, () => displayValue(key, use ? row.after[key] : row.before[key]), use ? 'source' : 'keep'); notice('欄位選擇已變更，請按「更新差異」。') } })
+        diff.append(choice); decisionResult(diff, () => displayValue(key, chosen ? row.after[key] : row.before[key]), chosen ? 'source' : 'keep')
       }
     }
     if(sameFields)details.append(sameFields)
@@ -1292,12 +1296,22 @@ function unlistedAttendanceOverwrites() {
 }
 function renderAutoDecisions(host) {
   const decisions=work.autoDecisions;if(!decisions)return
-  const entries=[...decisions.makeups.map(item=>({key:autoDecisionKey('makeup',item.enrollment_id,item.date),text:`${item.date} · ${item.name} · 以補課產生本班報告（不轉班）`})),
-    ...decisions.attendance.map(item=>({key:autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id),text:`${item.date} · ${item.student_name||'學生'} · ${attendanceActionLabel(item)}`}))]
+  const entries=[...decisions.makeups.map(item=>({key:autoDecisionKey('makeup',item.enrollment_id,item.date),title:`${item.date} · ${item.name} · 補課`,before:'不建立本班報告',after:'以補課產生本班報告（不轉班）'})),
+    ...decisions.attendance.map(item=>{const change=attendanceChange(item);return {key:autoDecisionKey(item.action,item.enrollment_id,item.class_occurrence_id),title:`${item.date} · ${item.student_name||'學生'} · 出席`,before:change.before,after:`${change.after} · ${change.why}`}})]
   if(!entries.length&&!decisions.skippedDays.length&&!decisions.error)return
-  const section=node('section',undefined,'auto-decisions'),cancelled=new Set(decisions.cancelled)
-  section.setAttribute('aria-label','自動判定');section.append(node('h4',`自動判定 · ${entries.length} 項`),node('p','依原站課次表逐日比對名單。取消勾選的項目不會寫入；確認同步後才會套用。','hint'))
-  for(const entry of entries){const label=node('label',undefined,'check'),check=node('input');check.type='checkbox';check.checked=!cancelled.has(entry.key);check.addEventListener('change',()=>{if(check.checked)cancelled.delete(entry.key);else cancelled.add(entry.key);decisions.cancelled=[...cancelled];void save()});label.append(check,node('span',entry.text));section.append(label)}
+  const copy=(element,key,fallback,params)=>{if(globalThis.edulogUi)globalThis.edulogUi.text(element,key,params);else element.textContent=fallback;return element}
+  const section=node('section',undefined,'auto-decisions'),cancelled=new Set(decisions.cancelled),groups=[]
+  section.setAttribute('aria-label','自動判定')
+  const head=node('div',undefined,'decision-head'),bulk=node('span',undefined,'decision-bulk'),summary=node('p',undefined,'decision-summary')
+  summary.setAttribute('role','status');summary.setAttribute('aria-live','polite')
+  const count=()=>{const keep=entries.filter(entry=>cancelled.has(entry.key)).length,apply=entries.length-keep;copy(summary,'ws.autoSummary',`${apply} 項套用 · ${keep} 項維持現狀`,{apply,keep})}
+  const set=(entry,use)=>{if(use)cancelled.delete(entry.key);else cancelled.add(entry.key);decisions.cancelled=[...cancelled];count();void save()}
+  for(const [use,key,fallback] of [[true,'ws.autoAll','全部套用'],[false,'ws.autoNone','全部維持現狀']]){const button=copy(node('button',undefined,'btn btn-ghost btn-sm'),key,fallback);button.type='button';button.dataset.autoBulk=String(use);button.onclick=()=>{entries.forEach((entry,index)=>{groups[index].value=use?'apply':'keep';set(entry,use)})};bulk.append(button)}
+  head.append(copy(node('h4'),'ws.autoTitle','自動判定'),bulk)
+  section.append(head,copy(node('p',undefined,'hint'),'ws.autoHelp','依原站課次表逐日比對名單，預設全部套用。按下同步前不會寫入。'),summary)
+  for(const entry of entries){const group=choiceCards({doc:document,name:`auto:${entry.key}`,legend:entry.title,value:cancelled.has(entry.key)?'keep':'apply',onChange:value=>set(entry,value==='apply'),
+    options:[{value:'keep',caption:element=>copy(element,'ws.autoBefore','維持現狀'),detail:entry.before},{value:'apply',caption:element=>copy(element,'ws.autoAfter','同步後改成'),detail:entry.after}]});groups.push(group);section.append(group)}
+  if(!entries.length)bulk.hidden=summary.hidden=true;else count()
   for(const day of decisions.skippedDays)section.append(node('p',`${day.date}：原站名單有尚未對應的學生，這天只更新出席，不自動標記不出席。`,'hint'))
   if(decisions.error)section.append(node('p',`自動出缺席暫時無法核對：${decisions.error}；其他同步不受影響。`,'notice warning'))
   host.append(section)

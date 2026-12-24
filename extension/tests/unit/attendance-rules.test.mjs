@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { AUTO_ABSENT_REASON, isOverridableAttendance, planAutoAttendance, writableAttendance, sourceAttendanceStatus, attendanceActionLabel, overwritesTeacherValue } from '../../workspace/attendance-rules.js'
+import { AUTO_ABSENT_REASON, isOverridableAttendance, planAutoAttendance, writableAttendance, sourceAttendanceStatus, attendanceChange, overwritesTeacherValue } from '../../workspace/attendance-rules.js'
 import { planHistory } from '../../workspace/history-sync.js'
 
 const record=(data)=>({kind:'report',enrollment_source_id:'301',source_id:'401',historyKey:'report:401',sourceClassId:'11',date:'2026-10-04',sourceFields:[],data})
@@ -66,12 +66,12 @@ test('a not-yet-taken source status counts only for lessons up to today',()=>{
 })
 
 test('each automatic attendance change shows the EduLog value and the source value',()=>{
-  assert.equal(attendanceActionLabel({action:'present',attendance_status:'absent',absence_reason:'病假'}),'不出席（病假） → 出席（原站）')
-  assert.equal(attendanceActionLabel({action:'present',attendance_status:null}),'待點名 → 出席（原站）')
-  assert.equal(attendanceActionLabel({action:'source_absent',attendance_status:'present'}),'出席 → 不出席（原站）')
-  assert.equal(attendanceActionLabel({action:'pending',attendance_status:'present'}),'出席 → 待點名（原站尚未點名）')
-  assert.equal(attendanceActionLabel({action:'absent'}),`待點名 → 不出席（${AUTO_ABSENT_REASON}）`)
-  assert.equal(attendanceActionLabel({action:'restore'}),'原站名單已有此學生：自動不出席 → 待點名')
+  assert.deepEqual(attendanceChange({action:'present',attendance_status:'absent',absence_reason:'病假'}),{before:'不出席（病假）',after:'出席',why:'原站'})
+  assert.deepEqual(attendanceChange({action:'present',attendance_status:null}),{before:'待點名',after:'出席',why:'原站'})
+  assert.deepEqual(attendanceChange({action:'source_absent',attendance_status:'present'}),{before:'出席',after:'不出席',why:'原站'})
+  assert.deepEqual(attendanceChange({action:'pending',attendance_status:'present'}),{before:'出席',after:'待點名',why:'原站尚未點名'})
+  assert.deepEqual(attendanceChange({action:'absent'}),{before:'待點名',after:'不出席',why:AUTO_ABSENT_REASON})
+  assert.deepEqual(attendanceChange({action:'restore'}),{before:'自動不出席',after:'待點名',why:'原站名單已有此學生'})
 })
 
 test('only a change to a value a person entered needs confirmation before writing',()=>{
