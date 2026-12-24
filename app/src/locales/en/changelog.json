@@ -1,6 +1,18 @@
 {
     "entries": [
         {
+            "version": "2.0.0-alpha.15",
+            "date": "2026-12-24",
+            "changes": {
+                "fixed": [
+                    "Stop the database crashing and dropping every connection while EduLog is in use."
+                ],
+                "deployment": [
+                    "Upgrade from alpha.14 as soon as possible. The database migration applies automatically at start-up."
+                ]
+            }
+        },
+        {
             "version": "2.0.0-alpha.14",
             "date": "2026-12-21",
             "changes": {

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-alpha.15] - 2026-12-24
+
+### Fixed
+- Stop the database crashing under traffic: PostgREST's pre-request guard could not be executed by `anon`, and on `supabase/postgres:15.14.1.112` a reused prepared statement then crashed the backend with SIGSEGV about every 30 seconds. Migration `2000009` grants `anon` the guard only.
+
+### Changed
+- Apply the minor and patch updates of the web app and server dependencies.
+
+### Deployment
+- Upgrade from alpha.14 as soon as possible. `db-migrate` applies `2000009_anon_pre_request_guard.sql` at start-up; no manual step is needed, and it is safe if you already ran its `GRANT` statements by hand.
+
 ## [2.0.0-alpha.14] - 2026-12-21
 
 ### Added

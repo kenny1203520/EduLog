@@ -1,6 +1,18 @@
 {
     "entries": [
         {
+            "version": "2.0.0-alpha.15",
+            "date": "2026-12-24",
+            "changes": {
+                "fixed": [
+                    "修正使用中資料庫反覆崩潰、中斷所有連線的問題。"
+                ],
+                "deployment": [
+                    "請盡快從 alpha.14 升級。資料庫 migration 會在啟動時自動套用。"
+                ]
+            }
+        },
+        {
             "version": "2.0.0-alpha.14",
             "date": "2026-12-21",
             "changes": {
