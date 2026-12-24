@@ -1,7 +1,7 @@
 // Integration workspace (prototype v2): 匯入 (讀取 → 確認 → 完成) and 工作紀錄.
 // Views live in ./views (built with shared/render.js); this module keeps the
 // data flow: reading, mapping, history planning, preview/apply and work storage.
-import { readHistoryWork } from './history-reader.js'
+import { readClassReports, readHistoryWork } from './history-reader.js'
 import '../shared/field-mapping-ui.js'
 import { createMappingController } from './mapping-controller.js'
 import { attachImportFields } from './import-field-mappings.js'
@@ -585,13 +585,14 @@ async function collect() {
   if (!snapshot?.classId || snapshot.sourcePath !== selectedPath) throw new Error('目前來源不是可辨識的班級頁。請切換到班級頁後再擷取。')
   work = { id: crypto.randomUUID(), type: 'import', status: 'collected', sourceTab: Number($('source-tab').value), sourcePath: selectedPath, sourceClassId:String(snapshot.classId),sourceTitle:snapshot.title||'',title: snapshot.title, snapshot, ids: {}, dateFrom: $('all-history').checked?'1900-01-01':$('date-from').value, dateTo: $('all-history').checked?'9999-12-31':$('date-to').value, includeInternalNotes: $('include-internal-notes').checked, syncFieldPreferences:{...(syncPreferences.fields||{})},syncPreferencesSnapshot:{...effectiveSyncFields()},syncFieldOverrides:{...syncDraftOverrides}, done: 0 }
   if ($('read-history').checked) work.history = { paths: snapshot.admissionPaths, next: 0 }
-  activeWorks.import=work;await save();try{await saveWorkMetadata(work)}catch(error){work.metadataSyncError=error.message;notice('本機草稿已保存；跨裝置工作整理稍後可重試。',true)} if (work.history) await collectHistory()
+  activeWorks.import=work;await save();try{await saveWorkMetadata(work)}catch(error){work.metadataSyncError=error.message;notice('本機草稿已保存；跨裝置工作整理稍後可重試。',true)} await collectHistory()
   await mappingView();renderHistoryIssues(); notice(`已擷取 ${work.snapshot.records.length} 筆可辨識資料。缺少欄位仍需確認。${work.status === 'paused-extraction' ? '擷取中斷，可從工作紀錄繼續。' : ''}`)
 }
 async function collectHistory(retryPath) {
   paused=false
   const owner=work, epoch=activeReadGeneration, sourceEpoch=generation
-  try{await readHistoryWork(owner,{current:()=>owner===work&&epoch===activeReadGeneration&&sourceEpoch===generation,paused:()=>paused,save,source,merge:mergeRecords,progress:message=>{$('operation-detail').textContent=message;notice(message)},saveFailure:error=>{owner.collectionSaveError=error.code||'WORK_SAVE_FAILED';taskStatus()}},retryPath);await reportSkipController.resolve(owner)}
+  const read=owner.history?readHistoryWork:readClassReports
+  try{await read(owner,{current:()=>owner===work&&epoch===activeReadGeneration&&sourceEpoch===generation,paused:()=>paused,save,source,merge:mergeRecords,progress:message=>{$('operation-detail').textContent=message;notice(message)},saveFailure:error=>{owner.collectionSaveError=error.code||'WORK_SAVE_FAILED';taskStatus()}},retryPath);await reportSkipController.resolve(owner)}
   finally{if(owner===work)renderHistoryIssues()}
 }
 function renderHistoryIssues(){
@@ -1663,7 +1664,7 @@ async function restoreImportWork(row){
   work.submissionRoundNo=Math.max(Number(work.submissionRoundNo)||1,...serverRounds.map(round=>round.round_no||0))
   $('include-internal-notes').checked=work.includeInternalNotes!==false
   $('continue-work').hidden=true;flow('import');activeStages.import=2
-  if(work.history&&work.history.next<work.history.paths.length)await collectHistory()
+  if((work.history&&work.history.next<work.history.paths.length)||work.status==='paused-extraction')await collectHistory()
   if(!work.batches?.length){work.previewDirty=true;previewResults=[];$('apply').disabled=true;$('preview-section').hidden=true}
   await save();await mappingView();renderHistoryIssues()
   if(work.batches?.length&&work.jobId)await resumeImport()

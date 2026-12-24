@@ -31,7 +31,7 @@ test('same-day reports map to that day occurrences by reportId and lesson time; 
 })
 test('class comes from the class page or report page, never from guesses; cross-class reports are exceptions',()=>{
  const [missing]=plan([record({sourceClassId:null})]);assert.equal(missing.category,'needs');assert.equal(missing.issues[0].code,'class')
- const [other]=plan([record({sourceClassId:'99',sourceClassBasis:'report-page'})]);assert.equal(other.category,'needs');assert.equal(other.issues[0].code,'class-other');assert.match(other.reason,/99/)
+ const [other]=plan([record({sourceClassId:'99',sourceClassBasis:'report-page'})]);assert.equal(other.category,'history','another class is kept as history, not sent to review');assert.equal(other.occurrence,undefined)
  assert.equal(plan([record({sourceClassId:'99',historyOnly:true})])[0].category,'history')
  assert.equal(plan([record({sourceClassId:null})],[],[])[0].category,'history','no EduLog lesson on that date needs no class decision')
  const [chosen]=plan([record({sourceClassId:null,historyOccurrenceId:occurrence.id})]);assert.equal(chosen.category,'bind')

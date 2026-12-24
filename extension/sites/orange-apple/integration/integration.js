@@ -453,7 +453,10 @@
     for(const f of saved.fields.filter(f=>f.key==='class_notes')){const i=mergedFields.findIndex(old=>old.key==='class_notes'&&old.label==='內部紀錄');if(i<0)mergedFields.push(f);else mergedFields[i]={...mergedFields[i],...f}}
     if(sourceLearningStatusRaw&&!sourceLearningStatus)needs.push('原站學習狀態無法辨識，請選擇原站實際選項。')
     const classFromPage=record.sourceClassBasis==='class-page'&&record.sourceClassId
-    return {...record,source_id:match[2],date,dateInfo:{...dateInfo,basis:confirmedDate?'user_confirmed':dateInfo.basis},identityUnverified:false,sourceReadStatus:'complete',sourceFields:mergedFields,sourceFieldConflicts,
+    // A list row can look unfilled while its editor has teaching data, and the reverse.
+    const filled=Object.entries(data).some(([key,value])=>key!=='external_link'&&value!==undefined&&value!==null&&value!=='')||Boolean(internalNotes||sourceLearningStatusRaw)
+    const sourceRowType=record.sourceRowType==='unfilled'||!record.sourceRowType&&record.sourceClassBasis==='class-page'?(filled?'report':'unfilled'):record.sourceRowType
+    return {...record,...(sourceRowType?{sourceRowType}:{}),source_id:match[2],date,dateInfo:{...dateInfo,basis:confirmedDate?'user_confirmed':dateInfo.basis},identityUnverified:false,sourceReadStatus:'complete',sourceFields:mergedFields,sourceFieldConflicts,
       sourceReportClassId,sourceClassId:classFromPage?record.sourceClassId:sourceReportClassId||null,sourceClassBasis:classFromPage?'class-page':sourceReportClassId?'report-page':null,
       sourceLessonLabel,sourceLessonSequence:lessonStage(sourceLessonLabel||'')??record.sourceLessonSequence,sourceLearningStatus,sourceLearningStatusRaw,sourceInternalNotes:internalNotes,data,needs:[...(!date?['完整上課日期待確認']:[]),...needs],
       sourceEvidence:mergeEvidence(record.sourceEvidence||[],[{sourcePath:editPath,table:'已儲存報告欄位',row:1,capturedAt:new Date().toISOString(),fields:raw}])}

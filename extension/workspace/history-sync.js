@@ -146,7 +146,7 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
       primary: currentLessonEntry?.id === linkedRoute?.report?.primary_lesson_entry_id,
     }
     item.targetConfirmationOptions = Object.fromEntries(candidates.map(route => [route.id, occurrenceConfirmation(route, target, lessonId)]))
-    let chosen
+    let chosen, otherClass = false
     if (item.existing?.linked_report_id) {
       const changed = [...teachingFields,'source_fields'].some(f => Object.hasOwn(item.data,f) && JSON.stringify(item.data[f]) !== JSON.stringify(item.existing[f]))
       chosen=linkedRoute
@@ -167,7 +167,9 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
     else {
       chosen = candidates.find(o => o.report?.source_report_id === record.source_id)
       const assigned = chosen || record.historyOnly ? null : assignments.get(item.key)
-      if (assigned?.code) { needs(item,assigned.code,assigned.message,[{id:assigned.code,code:assigned.code,message:assigned.message,target:assigned.code==='occurrence-mismatch'?'occurrence':'class'}]); continue }
+      // Another class's report never goes to this class's lesson; it is kept as history.
+      otherClass = assigned?.code === 'class-other'
+      if (assigned?.code && !otherClass) { needs(item,assigned.code,assigned.message,[{id:assigned.code,code:assigned.code,message:assigned.message,target:assigned.code==='occurrence-mismatch'?'occurrence':'class'}]); continue }
       if (assigned?.occurrence) chosen = assigned.occurrence
     }
     if(chosen?.ambiguous_report){needs(item,'ambiguous-report-target','此課次包含多份可能的報告；請先在 EduLog 核對報告目標，避免同步到錯誤紀錄。',[{id:'ambiguous-report-target',code:'ambiguous-report-target',message:'此課次包含多份可能的報告；請先在 EduLog 核對報告目標，避免同步到錯誤紀錄。',target:'occurrence'}]);continue}
@@ -214,7 +216,7 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
     }
     if (item.conflicts.length && !(record.historyConflictConfirmed&&record.historyConflictSignature===item.conflictSignature)) { if(item.syncState==='both-changed'){const issues=item.conflicts.map(field=>({id:'conflict:'+field,code:'both-changed',message:field+' 在原站與 EduLog 自上次同步後都有修改；請選擇保留 EduLog、採用原站或混合。',target:'conflict:'+field,fieldKey:field}));needs(item,'both-changed','原站與 EduLog 自上次同步後都有修改；請逐欄選擇。',issues);continue} const issues=item.conflicts.map(field=>({id:'conflict:'+field,code:'conflict',message:(item.staleReviewFields?.includes(field)?'預覽失效後此欄位需要重新確認：':'')+field+' 有不同內容；可保留 EduLog 或明確選擇整理結果。',target:'conflict:'+field,fieldKey:field}));needs(item,'report-conflict','既有報告有不同內容或預覽失效後需要重新確認；請逐欄核對後再保存。',issues); continue }
     if (record.historyOnly) { item.reason = 'History only is selected; the lesson report will not change.'; continue }
-    if (candidates.length > 1 && !chosen) { needs(item,'occurrence','There are multiple valid lesson occurrences on this date. Choose one or save history only.',[{id:'occurrence',code:'occurrence',message:'There are multiple valid lesson occurrences on this date. Choose one or save history only.',target:'occurrence'}]); continue }
+    if (candidates.length > 1 && !chosen && !otherClass) { needs(item,'occurrence','There are multiple valid lesson occurrences on this date. Choose one or save history only.',[{id:'occurrence',code:'occurrence',message:'There are multiple valid lesson occurrences on this date. Choose one or save history only.',target:'occurrence'}]); continue }
     if (!chosen || !chosen.can_write) { if(item.boundExisting){needs(item,'linked-report-unavailable','已綁定的課次報告目前無法更新；已保留來源，請重新核對原課次與權限。',[{id:'linked-report-unavailable',code:'report-write',message:'已綁定的課次報告目前無法更新；已保留來源，請重新核對原課次與權限。',target:'report'}]);continue}if (chosen) item.reason = '無目標課次報告寫入權限，先保存歷史。'; continue }
     if (!teachingFields.some(f => !['external_link','class_notes'].includes(f) && Object.hasOwn(item.data,f))) { item.reason = '尚無已確認的教學欄位，保留來源證據。'; continue }
     item.occurrence = chosen
