@@ -57,6 +57,8 @@
     alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
   }
   const icon = (name, size = '') => `<svg class="ic${size ? ` ic-${size}` : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name] || ''}</svg>`
+  // The extension icon (icons/icon-*.png) drawn inline, so pages need no web-accessible file.
+  const brand = '<svg class="logo" viewBox="0 0 128 128" aria-hidden="true" focusable="false"><rect width="128" height="128" rx="26" fill="#1e3fae"/><path d="M36 31h56v15H50v10h31v15H50v11h42v15H36z" fill="#fff"/><path d="M79 77l14 13 20-26" fill="none" stroke="#facc15" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   const styles = `
 :host{all:initial;position:fixed;inset:0 0 auto;z-index:var(--edulog-z-toolbar,1040);color:var(--edulog-text);font:var(--edulog-font-body)/var(--edulog-leading) var(--edulog-font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 :host([data-enabled="false"]){inset:auto var(--edulog-space-4) var(--edulog-space-4) auto;max-width:calc(100vw - 2 * var(--edulog-space-4))}
@@ -69,7 +71,7 @@ button,select{font:inherit;color:inherit}
 .ic{width:var(--edulog-icon-sm);height:var(--edulog-icon-sm);flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ic-lg{width:var(--edulog-icon);height:var(--edulog-icon)}
 .spacer{flex:1}
-.logo{width:24px;height:24px;flex:none;border-radius:var(--edulog-radius-sm);background:var(--edulog-primary-bright);color:var(--edulog-text-on-primary);display:inline-grid;place-items:center;font-weight:700;font-size:var(--edulog-font-caption);line-height:1}
+.logo{width:24px;height:24px;flex:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--edulog-control-height);padding:0 14px;border:1px solid transparent;border-radius:var(--edulog-radius-sm);background:none;font-size:var(--edulog-font-button);font-weight:600;line-height:var(--edulog-leading-tight);white-space:nowrap;cursor:pointer;transition:background var(--edulog-duration),border-color var(--edulog-duration),color var(--edulog-duration)}
 .btn-primary{background:var(--edulog-primary-bright);color:var(--edulog-text-on-primary)}
 .btn-primary:hover{background:var(--edulog-primary)}
@@ -148,6 +150,7 @@ button,select{font:inherit;color:inherit}
     theme: { get name() { return tx('EduLog 清晰主題') }, get apply() { return tx('套用清晰主題') }, get original() { return tx('使用原站主題') } },
     styles,
     icon,
+    brand,
     label,
   })
 })()
