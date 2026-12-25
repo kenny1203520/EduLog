@@ -55,6 +55,7 @@
     ['content', '學習表現', '#lesson_report_feedback'],
     ['contact_notes', '聯絡欄', '#dt_admission_lesson_report_contact'],
     ['class_notes', '內部紀錄', '#lesson_report_comment'],
+    ['typing_error', '教學部使用', '#dt_admission_lesson_report_typing_error'],
   ]
   const forms = new WeakMap()
   async function digest(value) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value))))].map(b => b.toString(16).padStart(2, '0')).join('') }
@@ -83,7 +84,7 @@
       const nodes = [...form.querySelectorAll(selector)]
       if (!nodes.length) return []
       const first = nodes[0], radio = first.type === 'radio'
-      return [{ key, label, internal: key === 'class_notes', type: radio ? 'radio' : first.tagName === 'SELECT' ? 'select' : 'text', disabled: nodes.every(n => n.disabled),
+      return [{ key, label, internal: key === 'class_notes' || key === 'typing_error', type: radio ? 'radio' : first.tagName === 'SELECT' ? 'select' : 'text', disabled: nodes.every(n => n.disabled),
         value: radio ? nodes.find(n => n.checked)?.value || '' : first.value,
         options: radio ? nodes.map(n => ({ value: n.value, label: `${Number(n.value) / 2} 星`, disabled: n.disabled })) : first.tagName === 'SELECT' ? [...first.options].map(o => ({ value: o.value, label: text(o), disabled: o.disabled })) : [],
       }]
@@ -448,17 +449,19 @@
     const raw=saved.fields.map(f=>({key:f.key,label:f.label,text:(f.options||[]).find(o=>o.value===f.value)?.label||f.value})).filter(f=>f.text!==''&&f.text!==undefined)
     const internalField=saved.fields.find(f=>f.key==='class_notes'),internalNotes=internalField?.value??record.sourceInternalNotes??''
     if(internalField&&record.sourceFields.some(f=>f.label==='內部紀錄')&&internalNotes!==record.sourceInternalNotes){sourceFieldConflicts.push({key:'class_notes',label:'內部紀錄',listValue:record.sourceInternalNotes||'空白',editValue:internalNotes||'空白'});needs.push('列表與報告編輯頁的「內部紀錄」不同，請核對原站。')}
+    const staffField=saved.fields.find(f=>f.key==='typing_error')
+    const sourceStaffNote=String((staffField?.type==='select'?staffField.value&&staffField.options.find(o=>o.value===staffField.value)?.label:staffField?.value)??record.sourceStaffNote??'').trim()
     const mergedFields=[...record.sourceFields||[]]
     for(const f of saved.fields.filter(f=>f.key!=='class_notes')){const i=mergedFields.findIndex(old=>old.key===f.key);if(i<0)mergedFields.push(f);else mergedFields[i]={...mergedFields[i],...f}}
     for(const f of saved.fields.filter(f=>f.key==='class_notes')){const i=mergedFields.findIndex(old=>old.key==='class_notes'&&old.label==='內部紀錄');if(i<0)mergedFields.push(f);else mergedFields[i]={...mergedFields[i],...f}}
     if(sourceLearningStatusRaw&&!sourceLearningStatus)needs.push('原站學習狀態無法辨識，請選擇原站實際選項。')
     const classFromPage=record.sourceClassBasis==='class-page'&&record.sourceClassId
     // A list row can look unfilled while its editor has teaching data, and the reverse.
-    const filled=Object.entries(data).some(([key,value])=>key!=='external_link'&&value!==undefined&&value!==null&&value!=='')||Boolean(internalNotes||sourceLearningStatusRaw)
+    const filled=Object.entries(data).some(([key,value])=>key!=='external_link'&&value!==undefined&&value!==null&&value!=='')||Boolean(internalNotes||sourceLearningStatusRaw||sourceStaffNote)
     const sourceRowType=record.sourceRowType==='unfilled'||!record.sourceRowType&&record.sourceClassBasis==='class-page'?(filled?'report':'unfilled'):record.sourceRowType
     return {...record,...(sourceRowType?{sourceRowType}:{}),source_id:match[2],date,dateInfo:{...dateInfo,basis:confirmedDate?'user_confirmed':dateInfo.basis},identityUnverified:false,sourceReadStatus:'complete',sourceFields:mergedFields,sourceFieldConflicts,
       sourceReportClassId,sourceClassId:classFromPage?record.sourceClassId:sourceReportClassId||null,sourceClassBasis:classFromPage?'class-page':sourceReportClassId?'report-page':null,
-      sourceLessonLabel,sourceLessonSequence:lessonStage(sourceLessonLabel||'')??record.sourceLessonSequence,sourceLearningStatus,sourceLearningStatusRaw,sourceInternalNotes:internalNotes,data,needs:[...(!date?['完整上課日期待確認']:[]),...needs],
+      sourceLessonLabel,sourceLessonSequence:lessonStage(sourceLessonLabel||'')??record.sourceLessonSequence,sourceLearningStatus,sourceLearningStatusRaw,sourceInternalNotes:internalNotes,sourceStaffNote,data,needs:[...(!date?['完整上課日期待確認']:[]),...needs],
       sourceEvidence:mergeEvidence(record.sourceEvidence||[],[{sourcePath:editPath,table:'已儲存報告欄位',row:1,capturedAt:new Date().toISOString(),fields:raw}])}
   }
   async function readHistory(sourcePath,input={}) {
@@ -504,7 +507,7 @@
       const items=groups.get(record.date)||[];items.push(record);groups.set(record.date,items)
     }
     const datesDescending=[...groups.keys()].sort((a,b)=>b.localeCompare(a))
-    const hasContent=record=>['content','contact_notes','class_notes','lesson_id','progress_start','progress_end','progress_letter','class_participation','classroom_behavior'].some(key=>Object.hasOwn(record.data||{},key)&&record.data[key]!==undefined&&record.data[key]!==null&&record.data[key]!=='')||Boolean(record.sourceLessonLabel||record.sourceInternalNotes)
+    const hasContent=record=>['content','contact_notes','class_notes','lesson_id','progress_start','progress_end','progress_letter','class_participation','classroom_behavior'].some(key=>Object.hasOwn(record.data||{},key)&&record.data[key]!==undefined&&record.data[key]!==null&&record.data[key]!=='')||Boolean(record.sourceLessonLabel||record.sourceInternalNotes||record.sourceStaffNote)
     for(const date of datesDescending){
       const candidates=[]
       for(const record of groups.get(date)){

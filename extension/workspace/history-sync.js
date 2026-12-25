@@ -138,8 +138,8 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
     const targetLessonId=mapped.data.lesson_id
     for(const field of teachingFields)if(!fieldAllowed(record,field))delete mapped.data[field]
     // The reader never puts internal fields in data: compose the note before the write list is built.
-    const internalNotes=(options.includeInternal||record.syncFieldOverrides?.class_notes===true)&&fieldAllowed(record,'class_notes')&&(record.sourceInternalNotes||record.sourceLearningStatus||record.sourceLearningStatusRaw)
-      ?globalThis.edulogFieldMappings.composeClassNotes(record.sourceLearningStatus,record.sourceInternalNotes,record.sourceLearningStatusRaw&&!record.sourceLearningStatus?record.sourceLearningStatusRaw:''):undefined
+    const internalNotes=(options.includeInternal||record.syncFieldOverrides?.class_notes===true)&&fieldAllowed(record,'class_notes')&&(record.sourceInternalNotes||record.sourceLearningStatus||record.sourceLearningStatusRaw||record.sourceStaffNote)
+      ?globalThis.edulogFieldMappings.composeClassNotes(record.sourceLearningStatus,record.sourceInternalNotes,record.sourceLearningStatusRaw&&!record.sourceLearningStatus?record.sourceLearningStatusRaw:'',record.sourceStaffNote):undefined
     const includedFields=teachingFields.filter(field=>fieldAllowed(record,field)&&field!=='class_notes'&&field!=='external_link'&&Object.hasOwn(mapped.data,field));if(internalNotes!==undefined||(fieldAllowed(record,'class_notes')&&options.includeInternal&&Object.hasOwn(mapped.data,'class_notes')))includedFields.push('class_notes');if(fieldAllowed(record,'external_link'))includedFields.push('external_link');item.includedFields=[...new Set(includedFields)]
     if(!item.includedFields.length){item.category='system-excluded';item.reason='本次同步未選取任何可同步欄位；來源資料保留在本機。';continue}
     const mappingNeeds=[...mapped.needs]

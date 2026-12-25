@@ -105,3 +105,12 @@ test('two lessons on one day each fill their own source lesson, and an ambiguous
  const duplicated={...field,options:[...field.options,{value:'99',label:'Copy Lesson 12',disabled:false}]}
  assert.equal(m.suggest(duplicated,afternoon),'');assert.equal(m.suggest(duplicated,morning),'11')
 })
+
+test('the staff note keeps its own marker and never leaks into the internal notes',()=>{
+ const value=m.composeClassNotes('on_track','內部筆記','','漏填章節')
+ assert.ok(value.endsWith('\n\n[corp.typing_error]\n漏填章節\n[/corp.typing_error]'),value)
+ const parts=m.splitClassNotes(value)
+ assert.deepEqual([parts.status,parts.notes,parts.staffNote,parts.invalid],['on_track','內部筆記','漏填章節',false])
+ const only=m.splitClassNotes(m.composeClassNotes(null,'','','漏填章節'))
+ assert.deepEqual([only.notes,only.staffNote,only.marked],['','漏填章節',false])
+})
