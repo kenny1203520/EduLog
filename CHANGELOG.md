@@ -8,7 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- The workspace read settings are one row per setting, with an either-or date range; the source-tab picker shows only with several tabs open.
+- The extension shows its own icon where a placeholder "E" was.
 - Extension sync: a source lesson the report does not have now replaces the primary lesson instead of keeping the old one as a secondary entry. A lesson already recorded as a secondary entry still swaps places with the primary. The confirm step lists the completion and progress that will be cleared.
+
+### Added
+- Sync check: after a sync, or with 只核對，不寫入, EduLog is compared with the source and each short field is listed with its reason.
+- The source staff-only field (課堂紀錄填寫異常) is synced to class notes.
+
+### Fixed
+- The source internal record (learning status and notes) was not written to 課堂筆記/紀錄.
 
 ### Deployment
 - `db-migrate` applies `2000011_extension_lesson_replace.sql` at start-up. Secondary entries that earlier syncs created stay; remove them in EduLog if they are wrong.
