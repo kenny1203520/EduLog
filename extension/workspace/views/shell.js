@@ -85,6 +85,7 @@ function readStep() {
       h('span', { class: 'status', id: 'read-summary' }),
       h('span', { class: 'spacer' }),
       btn('retry-history-save', 'ws.retrySave', 'btn btn-secondary', { hidden: true }),
+      btn('check-only', 'ws.checkOnly', 'btn btn-secondary', { disabled: true }, 'check-circle'),
       h('button', { id: 'collect', type: 'button', class: 'btn btn-primary' }, icon('download'), say(h('span', { id: 'collect-label' }), 'ws.readThis'))))
 }
 
@@ -195,6 +196,7 @@ function confirmStep() {
     h('div', { class: 'ws-body', id: 'confirm-body' },
     h('div', { class: 'ws-col' },
     stats,
+    h('section', { class: 'panel', id: 'verify-confirm', hidden: true }),
     h('section', { class: 'panel', id: 'auto-panel' }),
     h('section', { class: 'panel', id: 'exceptions', 'aria-labelledby': 'exceptions-title' }),
     h('section', { class: 'panel', id: 'overwrites', 'aria-labelledby': 'overwrites-title', hidden: true }),
@@ -239,6 +241,7 @@ function doneStep() {
     h('section', { class: 'panel progress-panel', id: 'progress-panel' },
       h('div', { class: 'progress-body' }, h('progress', { id: 'progress', value: 0, max: 1 }), h('p', { id: 'progress-label', class: 'caption' }), T('p', 'ws.progressHelp', { class: 'caption' }))),
     h('div', { id: 'done-tiles', class: 'tiles' }),
+    h('section', { id: 'verify-done', class: 'panel', hidden: true }),
     h('section', { id: 'skipped-panel', class: 'panel', hidden: true }),
     h('details', { class: 'panel outcome-details', id: 'outcome-details' },
       h('summary', {}, say(h('span'), 'ws.outcomeDetails'), icon('chev-down', 'chev')),

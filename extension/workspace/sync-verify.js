@@ -23,7 +23,7 @@ function valuesOf(report) {
 }
 
 function verify(item, archives, routes, lessons, options) {
-  const { record, target } = item, base = { key: item.key, record, name: target?.name || record.enrollment_source_id, date: record.date }
+  const { record, target } = item, base = { key: item.key, record, name: target?.name || record.sourceStudentName || record.enrollment_source_id, date: record.date }
   if (!target?.id) return { ...base, status: 'unverified', reason: 'no-target', fields: [] }
   const rows = routes.get(target.id) || [], archive = (archives.get(target.id) || []).find(row => row.source_report_id === record.source_id)
   const route = rows.find(row => row.report?.source_report_id === record.source_id)
