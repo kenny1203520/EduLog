@@ -54,7 +54,7 @@ a{color:var(--edulog-primary)}
 .conn{display:inline-flex;align-items:center;gap:6px;font-size:var(--edulog-font-caption);font-weight:500;color:var(--edulog-text-muted);white-space:nowrap}
 .conn[data-tone=ok]{color:var(--edulog-status-ok-text)}.conn[data-tone=ok] .dot{background:var(--edulog-status-ok)}
 .count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:var(--edulog-radius-pill);background:var(--edulog-surface-muted);color:var(--edulog-text-secondary);font-size:var(--edulog-font-tag);font-weight:600}
-.logo{width:24px;height:24px;border-radius:var(--edulog-radius-sm);background:var(--edulog-primary-bright);color:var(--edulog-text-on-primary);display:inline-grid;place-items:center;font-weight:700;font-size:var(--edulog-font-caption);flex:none}
+.logo{width:24px;height:24px;flex:none}
 
 /* ---------- Form controls ---------- */
 .input,.select,.workbench :is(input:not([type=checkbox]):not([type=radio]),select),.drawer :is(input:not([type=checkbox]):not([type=radio]),select),#history-issues input{min-height:var(--edulog-control-height);border:1px solid var(--edulog-border-input);border-radius:var(--edulog-radius-sm);background:var(--edulog-surface);padding:0 10px;font-size:var(--edulog-font-body);min-width:0;max-width:100%}

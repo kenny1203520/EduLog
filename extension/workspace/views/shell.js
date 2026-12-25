@@ -22,7 +22,7 @@ function header() {
   const locale = h('select', { id: 'workspace-locale', class: 'select select-sm' }, h('option', { value: 'zh-TW' }, '繁體中文'), h('option', { value: 'en' }, 'English'))
   say(locale, 'ws.language', {}, 'aria-label')
   return h('header', { class: 'ws-head' },
-    h('h1', {}, h('span', { class: 'logo', 'aria-hidden': 'true' }, 'E'), say(h('span'), 'ws.title')),
+    h('h1', {}, h('img', { class: 'logo', src: '../icons/icon-48.png', alt: '' }), say(h('span'), 'ws.title')),
     h('span', { class: 'spacer' }),
     h('span', { id: 'connection-pill', class: 'conn', 'data-tone': 'ok', hidden: true }, h('span', { class: 'dot' }), say(h('span', { id: 'instance-label' }), 'ws.connected')),
     locale)
