@@ -1,5 +1,5 @@
 import { mount, flushPromises } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import SessionTeacherAssignments from './SessionTeacherAssignments.vue'
 import { createAssignmentDrafts, newAssignmentDraft, type TeacherAssignmentDraft } from '@/utils/teacherAssignmentDraft'
@@ -11,20 +11,19 @@ const today = '2026-10-10'
 const value = (teacher_id: string, effective_from: string, effective_to: string | null = null) =>
     ({ teacher_id, role_id: 'r', effective_from, effective_to })
 
+// The editor mutates rows in place, so hold them the way the view does: in a ref.
 function render(drafts: TeacherAssignmentDraft[]) {
-    const wrapper = mount(SessionTeacherAssignments, {
-        attachTo: document.body,
-        props: {
-            modelValue: drafts,
-            'onUpdate:modelValue': (next: TeacherAssignmentDraft[]) => { void wrapper.setProps({ modelValue: next }) },
+    const model = ref(drafts)
+    return mount({
+        setup: () => () => h(SessionTeacherAssignments, {
+            modelValue: model.value,
+            'onUpdate:modelValue': (next: TeacherAssignmentDraft[]) => { model.value = next },
             teacherOptions: [{ value: 'a', label: 'Amy' }, { value: 'b', label: 'Ben' }],
             roleOptions: [{ value: 'r', label: 'Lead' }],
             today,
             linkedUserId: () => 'user'
-        },
-        global: { stubs: { SearchableSelect: true } }
-    })
-    return wrapper
+        })
+    }, { attachTo: document.body, global: { stubs: { SearchableSelect: true } } })
 }
 const names = (wrapper: ReturnType<typeof render>) => wrapper.findAll('li .font-black').map(node => node.text())
 
@@ -66,7 +65,7 @@ describe('SessionTeacherAssignments', () => {
     it('stops the save at a row with no teacher and opens it', async () => {
         const drafts = [...createAssignmentDrafts([value('a', '2026-09-01')], today), newAssignmentDraft('r', '2026-10-10')]
         const wrapper = render(drafts)
-        expect((wrapper.vm as unknown as { validate(): boolean }).validate()).toBe(false)
+        expect((wrapper.findComponent(SessionTeacherAssignments).vm as unknown as { validate(): boolean }).validate()).toBe(false)
         await nextTick()
         await flushPromises()
         expect(wrapper.text()).toContain('error_teacher')
