@@ -3,6 +3,11 @@ import { mergeClearToken, mergeSignature } from './history-merge.js'
 import { applyAttendanceOverride, isOverridableAttendance } from './attendance-rules.js'
 import '../shared/field-mappings.js'
 
+/** The class note a source record stands for: learning status marker, internal notes, staff note. */
+export function composedNotes(record) {
+  if (!(record.sourceInternalNotes||record.sourceLearningStatus||record.sourceLearningStatusRaw||record.sourceStaffNote)) return undefined
+  return globalThis.edulogFieldMappings.composeClassNotes(record.sourceLearningStatus,record.sourceInternalNotes,record.sourceLearningStatusRaw&&!record.sourceLearningStatus?record.sourceLearningStatusRaw:'',record.sourceStaffNote)
+}
 export const teachingFields = ['lesson_id','is_completed','progress_letter','attendance_status','absence_reason','class_participation','classroom_behavior','content','contact_notes','class_notes','external_link']
 const lessonProgressFields = ['lesson_id','is_completed','progress_letter']
 const isBlank = value => value == null || value === ''
@@ -138,8 +143,7 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
     const targetLessonId=mapped.data.lesson_id
     for(const field of teachingFields)if(!fieldAllowed(record,field))delete mapped.data[field]
     // The reader never puts internal fields in data: compose the note before the write list is built.
-    const internalNotes=(options.includeInternal||record.syncFieldOverrides?.class_notes===true)&&fieldAllowed(record,'class_notes')&&(record.sourceInternalNotes||record.sourceLearningStatus||record.sourceLearningStatusRaw||record.sourceStaffNote)
-      ?globalThis.edulogFieldMappings.composeClassNotes(record.sourceLearningStatus,record.sourceInternalNotes,record.sourceLearningStatusRaw&&!record.sourceLearningStatus?record.sourceLearningStatusRaw:'',record.sourceStaffNote):undefined
+    const internalNotes=(options.includeInternal||record.syncFieldOverrides?.class_notes===true)&&fieldAllowed(record,'class_notes')?composedNotes(record):undefined
     const includedFields=teachingFields.filter(field=>fieldAllowed(record,field)&&field!=='class_notes'&&field!=='external_link'&&Object.hasOwn(mapped.data,field));if(internalNotes!==undefined||(fieldAllowed(record,'class_notes')&&options.includeInternal&&Object.hasOwn(mapped.data,'class_notes')))includedFields.push('class_notes');if(fieldAllowed(record,'external_link'))includedFields.push('external_link');item.includedFields=[...new Set(includedFields)]
     if(!item.includedFields.length){item.category='system-excluded';item.reason='本次同步未選取任何可同步欄位；來源資料保留在本機。';continue}
     const mappingNeeds=[...mapped.needs]
