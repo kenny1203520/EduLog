@@ -59,6 +59,36 @@ function assignOccurrences(records, enrollmentTargets, archives, routes, options
   return assignments
 }
 
+// Sync means the source wins: every non-empty source value replaces EduLog unless
+// the teacher unticked it, and an empty one never erases EduLog. Stale-preview and
+// merge-clear fields still wait for an explicit decision.
+function applySourceOverwrite(item, record, chosen, lessonId) {
+  const report = item.comparisonReport, stale = new Set(item.staleReviewFields), decisions = record.historyFieldDecisions || {}
+  const drop = fields => {
+    for (const field of fields) delete item.data[field]
+    for (const key of ['includedFields', 'conflicts', 'autoOverwrite']) if (item[key]) item[key] = item[key].filter(field => !fields.includes(field))
+  }
+  const clearsReason = field => field === 'absence_reason' && item.data.attendance_status && item.data.attendance_status !== 'absent'
+  drop(item.includedFields.filter(field => item.sourceData[field] === '' && !isBlank(report?.[field]) && !stale.has(field) && !record.historyMerge?.[field] && !clearsReason(field)))
+  const overwrites = item.includedFields.filter(field => !lessonProgressFields.includes(field) && !stale.has(field)
+    && Object.hasOwn(item.data, field) && !isBlank(report?.[field]) && JSON.stringify(item.data[field]) !== JSON.stringify(report[field]))
+    .map(field => ({ field, before: report[field], after: item.data[field] }))
+  const primary = chosen?.report?.lesson_entries?.find(entry => entry.id === chosen.report.primary_lesson_entry_id)
+  if (lessonId && item.includedFields.includes('lesson_id') && primary && primary.lesson_id !== lessonId) overwrites.push({ field: 'lesson_id', before: primary.lesson_id, after: lessonId })
+  for (const field of ['is_completed', 'progress_letter']) if (item.includedFields.includes(field) && !stale.has(field) && !isBlank(report?.[field]) && Object.hasOwn(item.data, field) && item.data[field] !== report[field]) overwrites.push({ field, before: report[field], after: item.data[field] })
+  const unticked = field => ['keep', 'skip'].includes(decisions[field]) && !stale.has(field)
+  const kept = teachingFields.filter(unticked)
+  if (kept.includes('lesson_id')) kept.push('is_completed', 'progress_letter')
+  if (kept.includes('attendance_status')) kept.push('absence_reason')
+  // A field that follows a kept one is listed as kept too and cannot be ticked on its own.
+  item.overwrites = overwrites.map(row => ({ ...row, checked: !kept.includes(row.field), ...(kept.includes(row.field) && !unticked(row.field) ? { locked: true } : {}) }))
+  drop(kept)
+  if (record.historyConflictConfirmed && record.historyConflictSignature === item.conflictSignature) return
+  const automatic = item.conflicts.filter(field => !stale.has(field) && !item.mergeClearNeeds.includes(field))
+  item.autoOverwrite = [...new Set([...(item.autoOverwrite || []), ...automatic, ...item.overwrites.filter(row => row.checked).map(row => row.field)])]
+  item.conflicts = item.conflicts.filter(field => !automatic.includes(field))
+}
+
 // This planner consumes permission-filtered, fully paginated server results.
 // It never creates a class occurrence or infers a transfer from a class name.
 export function planHistory(records, enrollmentTargets, archives, routes, options = {}) {
@@ -146,7 +176,7 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
       primary: currentLessonEntry?.id === linkedRoute?.report?.primary_lesson_entry_id,
     }
     item.targetConfirmationOptions = Object.fromEntries(candidates.map(route => [route.id, occurrenceConfirmation(route, target, lessonId)]))
-    let chosen
+    let chosen, otherClass = false
     if (item.existing?.linked_report_id) {
       const changed = [...teachingFields,'source_fields'].some(f => Object.hasOwn(item.data,f) && JSON.stringify(item.data[f]) !== JSON.stringify(item.existing[f]))
       chosen=linkedRoute
@@ -167,7 +197,9 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
     else {
       chosen = candidates.find(o => o.report?.source_report_id === record.source_id)
       const assigned = chosen || record.historyOnly ? null : assignments.get(item.key)
-      if (assigned?.code) { needs(item,assigned.code,assigned.message,[{id:assigned.code,code:assigned.code,message:assigned.message,target:assigned.code==='occurrence-mismatch'?'occurrence':'class'}]); continue }
+      // Another class's report never goes to this class's lesson; it is kept as history.
+      otherClass = assigned?.code === 'class-other'
+      if (assigned?.code && !otherClass) { needs(item,assigned.code,assigned.message,[{id:assigned.code,code:assigned.code,message:assigned.message,target:assigned.code==='occurrence-mismatch'?'occurrence':'class'}]); continue }
       if (assigned?.occurrence) chosen = assigned.occurrence
     }
     if(chosen?.ambiguous_report){needs(item,'ambiguous-report-target','此課次包含多份可能的報告；請先在 EduLog 核對報告目標，避免同步到錯誤紀錄。',[{id:'ambiguous-report-target',code:'ambiguous-report-target',message:'此課次包含多份可能的報告；請先在 EduLog 核對報告目標，避免同步到錯誤紀錄。',target:'occurrence'}]);continue}
@@ -184,27 +216,8 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
     item.conflictSignature = JSON.stringify({item:key,occurrence:record.historyOnly&&!item.boundExisting?null:(chosen?.id||null),reportVersion:item.comparisonReport?.version??null,historyVersion:item.existing?.version??null,fields:item.conflicts.map(field=>[field,item.sourceData?.[field]??item.data?.[field],item.data?.[field],item.comparisonReport?.[field],record.historyFieldDecisions?.[field],record.syncFieldOverrides?.[field]])})
     item.staleReviewFields=(record.staleReviewFields||[]).filter(field=>teachingFields.includes(field))
     for(const field of item.staleReviewFields)if(!item.conflicts.includes(field))item.conflicts.push(field)
-    // Re-sync: an untouched EduLog report takes the source; EduLog edits with an
-    // unchanged source are kept; only edits on both sides need a decision.
-    const synced = item.comparisonReport?.source_report_id === record.source_id ? item.comparisonReport : null
-    if (synced) {
-      const untouched = synced.source_synced_version != null && synced.version === synced.source_synced_version
-      // Fields without a sync baseline compare with the current EduLog value.
-      const baseline = synced.source_synced_fields || {}, differs = (a, b) => JSON.stringify(a) !== JSON.stringify(b)
-      const sourceChanged = item.includedFields.some(field => Object.hasOwn(item.sourceData, field) && (Object.hasOwn(baseline, field) ? differs(item.sourceData[field], baseline[field]) : synced[field] != null && differs(item.sourceData[field], synced[field])))
-      item.syncState = untouched ? 'untouched' : sourceChanged ? 'both-changed' : 'edulog-changed'
-      // A field the last sync left out (it differed then) has no baseline: an
-      // untouched report does not make it safe to overwrite.
-      const unsynced = untouched ? item.conflicts.filter(field => !Object.hasOwn(baseline, field)) : []
-      if (untouched) { item.autoOverwrite = item.includedFields.filter(field => Object.hasOwn(item.data, field) && !unsynced.includes(field)); item.conflicts = item.conflicts.filter(field => item.staleReviewFields.includes(field) || unsynced.includes(field)); item.mergeClearNeeds = [] }
-      else if (!sourceChanged && !item.staleReviewFields.length && !record.historyOnly && !item.attendanceOverride) {
-        // EduLog edits are kept; fields EduLog still leaves blank take the source.
-        const fill = blankFillFields(item)
-        if (!fill.length) { item.category = 'linked'; item.reason = 'EduLog 已修改，原站自上次同步後沒有變更；保留 EduLog 內容。'; continue }
-        item.includedFields = fill; item.conflicts = []
-      }
-    }
     if(item.staleReviewFields.length){item.conflictSignature=JSON.stringify({item:key,occurrence:record.historyOnly&&!item.boundExisting?null:(chosen?.id||null),reportVersion:item.comparisonReport?.version??null,historyVersion:item.existing?.version??null,fields:item.conflicts.map(field=>[field,item.sourceData?.[field]??item.data?.[field],item.data?.[field],item.comparisonReport?.[field],record.historyFieldDecisions?.[field],record.syncFieldOverrides?.[field]])})}
+    applySourceOverwrite(item, record, chosen, lessonId)
     if(record.historyOnly&&item.boundExisting){needs(item,'bound-history-reconcile','此歷史已綁定原課次；需核對並同步相同整理結果，不能只更新歷史。',[{id:'bound-history-reconcile',code:'linked-report',message:'此歷史已綁定原課次；需核對並同步相同整理結果，不能只更新歷史。',target:'history-only'}]);continue}
     if(item.mergeClearNeeds.length){needs(item,'merge-clear','混合結果會清空欄位，請明確確認後再保存。',item.mergeClearNeeds.map(field=>({id:'merge-clear:'+field,code:'merge-clear',message:field+' 的混合結果為空白；請確認是否清空。',target:'conflict:'+field,fieldKey:field})));continue}
     // Fields that differ wait for a decision; EduLog blanks and replaceable attendance are written now.
@@ -212,9 +225,9 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
       const fill = [...blankFillFields(item), ...(item.autoOverwrite || [])].filter(field => !item.conflicts.includes(field))
       if (fill.length) { item.pendingConflicts = item.conflicts; item.includedFields = item.includedFields.filter(field => !item.conflicts.includes(field)); item.autoOverwrite = (item.autoOverwrite || []).filter(field => !item.conflicts.includes(field)); item.conflicts = [] }
     }
-    if (item.conflicts.length && !(record.historyConflictConfirmed&&record.historyConflictSignature===item.conflictSignature)) { if(item.syncState==='both-changed'){const issues=item.conflicts.map(field=>({id:'conflict:'+field,code:'both-changed',message:field+' 在原站與 EduLog 自上次同步後都有修改；請選擇保留 EduLog、採用原站或混合。',target:'conflict:'+field,fieldKey:field}));needs(item,'both-changed','原站與 EduLog 自上次同步後都有修改；請逐欄選擇。',issues);continue} const issues=item.conflicts.map(field=>({id:'conflict:'+field,code:'conflict',message:(item.staleReviewFields?.includes(field)?'預覽失效後此欄位需要重新確認：':'')+field+' 有不同內容；可保留 EduLog 或明確選擇整理結果。',target:'conflict:'+field,fieldKey:field}));needs(item,'report-conflict','既有報告有不同內容或預覽失效後需要重新確認；請逐欄核對後再保存。',issues); continue }
+    if (item.conflicts.length && !(record.historyConflictConfirmed&&record.historyConflictSignature===item.conflictSignature)) { const issues=item.conflicts.map(field=>({id:'conflict:'+field,code:'conflict',message:(item.staleReviewFields?.includes(field)?'預覽失效後此欄位需要重新確認：':'')+field+' 有不同內容；可保留 EduLog 或明確選擇整理結果。',target:'conflict:'+field,fieldKey:field}));needs(item,'report-conflict','既有報告有不同內容或預覽失效後需要重新確認；請逐欄核對後再保存。',issues); continue }
     if (record.historyOnly) { item.reason = 'History only is selected; the lesson report will not change.'; continue }
-    if (candidates.length > 1 && !chosen) { needs(item,'occurrence','There are multiple valid lesson occurrences on this date. Choose one or save history only.',[{id:'occurrence',code:'occurrence',message:'There are multiple valid lesson occurrences on this date. Choose one or save history only.',target:'occurrence'}]); continue }
+    if (candidates.length > 1 && !chosen && !otherClass) { needs(item,'occurrence','There are multiple valid lesson occurrences on this date. Choose one or save history only.',[{id:'occurrence',code:'occurrence',message:'There are multiple valid lesson occurrences on this date. Choose one or save history only.',target:'occurrence'}]); continue }
     if (!chosen || !chosen.can_write) { if(item.boundExisting){needs(item,'linked-report-unavailable','已綁定的課次報告目前無法更新；已保留來源，請重新核對原課次與權限。',[{id:'linked-report-unavailable',code:'report-write',message:'已綁定的課次報告目前無法更新；已保留來源，請重新核對原課次與權限。',target:'report'}]);continue}if (chosen) item.reason = '無目標課次報告寫入權限，先保存歷史。'; continue }
     if (!teachingFields.some(f => !['external_link','class_notes'].includes(f) && Object.hasOwn(item.data,f))) { item.reason = '尚無已確認的教學欄位，保留來源證據。'; continue }
     item.occurrence = chosen

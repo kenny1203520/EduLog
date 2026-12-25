@@ -17,7 +17,7 @@ const REPORT = { id: '00000000-0000-4000-8000-000000000201', version: 3, enrollm
 
 // One local origin plays the EduLog deployment: API under /api, the web app elsewhere (as behind nginx).
 let ancestors = "'none'"
-const probes = [], editorRequests = []
+const probes = [], editorRequests = [], editorCalls = []
 const json = (res, body, status = 200) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)) }
 const cookies = req => Object.fromEntries((req.headers.cookie || '').split('; ').filter(Boolean).map(part => part.split('=')))
 const server = createServer((req, res) => {
@@ -35,6 +35,7 @@ const server = createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html', 'set-cookie': ['edulog_access=signed-in; Path=/; HttpOnly; SameSite=Lax', 'edulog_csrf=t0k3n; Path=/; SameSite=Lax'] })
     return res.end('<script>localStorage.setItem("edulog-session","signed-in");document.title="signed-in"</script>')
   }
+  if (url.pathname === '/api/auth/csrf' || url.pathname === '/api/save') editorCalls.push(url.pathname)
   if (url.pathname === '/api/auth/csrf') return json(res, { data: { csrf_token: cookies(req).edulog_csrf || '' } })
   if (url.pathname === '/api/save') { const c = cookies(req); return json(res, { saved: c.edulog_access === 'signed-in' && req.headers['x-csrf-token'] === c.edulog_csrf }, c.edulog_access === 'signed-in' && req.headers['x-csrf-token'] === c.edulog_csrf ? 200 : 403) }
   if (url.pathname === '/probe') { let body = ''; req.on('data', d => { body += d }); req.on('end', () => { probes.push(JSON.parse(body)); res.end() }); return }
@@ -54,6 +55,12 @@ const server = createServer((req, res) => {
   }
   res.writeHead(404).end()
 })
+// Polls until the condition holds. The limit only bounds a hang: a loaded machine can take tens of
+// seconds to run the side panel's frame, and a passing check returns as soon as the condition is true.
+async function waitFor(condition) {
+  const deadline = Date.now() + 60_000
+  while (!await condition() && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100))
+}
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const web = `http://127.0.0.1:${server.address().port}`
 
@@ -91,13 +98,13 @@ try {
       const tabId = await worker.evaluate(async () => (await chrome.tabs.query({ url: 'https://corp.orangeapple.co/*' }))[0].id)
       const panelState = await worker.evaluate(async key => (await chrome.storage.session.get(key))[key], `edulogPanel:${tabId}`)
       assert.equal(panelState.state, 'ready', `${name}: panel state ${JSON.stringify(panelState)}`)
-      for (let i = 0; i < 50 && !probes.length; i++) await new Promise(resolve => setTimeout(resolve, 200))
+      await waitFor(() => probes.length)
       assert.equal(editorRequests.length, 1, `${name}: the panel framed the editor once`)
       assert.deepEqual([editorRequests[0].path, editorRequests[0].date, editorRequests[0].cookie], [`/dashboard/reports/${ENROLLMENT}`, '2026-10-04', true])
       assert.match(editorRequests[0].channel, /^[a-f0-9]{32}$/)
       // 4. Inside the panel the web app is signed in and can save; 回填 reached the report form.
       const probe = probes.shift()
-      assert.ok(probe, `${name}: the framed editor reported back`)
+      assert.ok(probe, `${name}: the framed editor reported back (editor requests: ${editorRequests.length}, its calls: ${editorCalls.join(' ') || 'none'})`)
       assert.deepEqual({ signedIn: probe.signedIn, save: probe.save, panel: probe.panel, fill: probe.fill.ok }, { signedIn: 'signed-in', save: 200, panel: `chrome-extension://${id}`, fill: true }, JSON.stringify(probe))
       assert.ok(probe.fill.applied >= 1 && probe.fill.review === false, JSON.stringify(probe.fill))
       assert.equal(probe.cookieReadable, false, 'page scripts in the panel cannot read cookies; the token came from /api/auth/csrf')
@@ -122,10 +129,11 @@ try {
       await panelPage.close()
       // 5. Closing the report tab clears its panel and channel.
       await page.close()
-      await new Promise(resolve => setTimeout(resolve, 300))
-      assert.equal(await worker.evaluate(async key => (await chrome.storage.session.get(key))[key] ?? null, `edulogPanel:${tabId}`), null)
+      const panelEntry = () => worker.evaluate(async key => (await chrome.storage.session.get(key))[key] ?? null, `edulogPanel:${tabId}`)
+      await waitFor(async () => await panelEntry() === null)
+      assert.equal(await panelEntry(), null)
       assert.deepEqual(errors, [])
       console.log(`PASS ${name}: click opens the side panel; framed EduLog keeps its sign-in, saves with its CSRF token, and 回填 reaches the form for review`)
-    } finally { await context.close(); editorRequests.length = 0; probes.length = 0 }
+    } finally { await context.close(); editorRequests.length = 0; probes.length = 0; editorCalls.length = 0 }
   }
 } finally { server.close(); rmSync(temporary, { recursive: true, force: true }) }

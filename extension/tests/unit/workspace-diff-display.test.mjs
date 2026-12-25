@@ -6,6 +6,7 @@ import { JSDOM } from '../../../app/node_modules/jsdom/lib/api.js'
 import { labels } from '../../workspace/workspace-model.js'
 import { historyIdentity } from '../../workspace/history-sync.js'
 import { comparison, decisionResult, semanticValue } from '../../workspace/review-ui.js'
+import { choiceCards } from '../../workspace/views/choice.js'
 
 // Render the real preview diff list with only its page-level collaborators stubbed.
 const script = readFileSync(new URL('../../workspace/workspace.js', import.meta.url), 'utf8')
@@ -20,7 +21,7 @@ function renderFixture(row, overwrite = []) {
   const document = dom.window.document
   const work = { id: 'work', status: 'paused', needs: [], batches: [{ key: 'batch', rows: [{ source_id: row.source_id, overwrite, record: { kind: row.kind } }] }], snapshot: { records: [] } }
   const context = vm.createContext({
-    window: dom.window, document, work, labels, historyIdentity, comparison, decisionResult, semanticValue, JSON, Set,
+    window: dom.window, document, work, labels, historyIdentity, comparison, decisionResult, semanticValue, choiceCards, JSON, Set,
     node: (tag, text, className) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (className) n.className = className; return n },
     $: id => document.getElementById(id),
     previewResults: [{ batchIndex: 0, rows: [row] }], historyPlan: [], syncing: true,
@@ -74,16 +75,15 @@ test('enrollment references show names with the raw identifier in a closed discl
   dom.window.close()
 })
 
-test('the overwrite checkbox still records the chosen source field', () => {
+test('choosing keep or source records the overwrite field', () => {
   const { dom, document, work } = renderFixture(reportRow())
-  const check = document.querySelector('#diff-list > details > .review-comparison input[type=checkbox]')
-  assert.equal(check.checked, false)
-  check.checked = true
-  check.dispatchEvent(new dom.window.Event('change'))
+  const choice = document.querySelector('#diff-list > details > .review-comparison .choice')
+  const pick = value => { const input = choice.querySelector(`input[value="${value}"]`); input.checked = true; input.dispatchEvent(new dom.window.Event('change', { bubbles: true })) }
+  assert.equal(choice.value, 'keep')
+  pick('source')
   assert.deepEqual([...work.batches[0].rows[0].overwrite], ['content'])
   assert.equal(work.previewDirty, true)
-  check.checked = false
-  check.dispatchEvent(new dom.window.Event('change'))
+  pick('keep')
   assert.deepEqual([...work.batches[0].rows[0].overwrite], [])
   dom.window.close()
 })

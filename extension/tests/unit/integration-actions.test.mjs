@@ -236,6 +236,6 @@ test('the class report grid carries the source attendance from each cell icon',(
   const week=snapshot.sessionRoster['2026-10-17']
   assert.equal(week['9003'].attendance,'absent','red person icon')
   assert.equal(week['9002'].attendance,'present','green person icon')
-  assert.equal(week['9001'].attendance,undefined,'grey icon is not a source value')
+  assert.equal(week['9001'].attendance,'pending','grey icon means attendance not taken yet')
   dom.window.close()
 })
