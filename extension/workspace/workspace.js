@@ -5,7 +5,8 @@ import { readClassReports, readHistoryWork } from './history-reader.js'
 import '../shared/field-mapping-ui.js'
 import { createMappingController } from './mapping-controller.js'
 import { attachImportFields } from './import-field-mappings.js'
-import { historyIdentity, planHistory, teachingFields, bindingStillMatches } from './history-sync.js'
+import { historyIdentity, planHistory, teachingFields, openTextFields, bindingStillMatches } from './history-sync.js'
+import { buildLineMerge } from './history-merge.js'
 import { createHistoryWorkbench } from './history-workbench.js'
 import { createReportSkipController } from './report-skip-controller.js'
 import { admissionIdentity, mergeRecords, makeupEnrollment } from './mapping-core.js'
@@ -244,11 +245,31 @@ const confirmView=createConfirmView({
     for(const {item,field} of changes){
       const record=work.snapshot.records.find(r=>r.kind==='report'&&historyIdentity(r)===item.key)||item.record
       record.historyFieldDecisions||={}
-      if(useSource)delete record.historyFieldDecisions[field];else record.historyFieldDecisions[field]='keep'
+      // An explicit source choice on free text is remembered: its default may be to keep EduLog.
+      if(!useSource)record.historyFieldDecisions[field]='keep'
+      else if(openTextFields.includes(field))record.historyFieldDecisions[field]='source'
+      else delete record.historyFieldDecisions[field]
+      delete record.historyMerge?.[field]
       record.historyConflictConfirmed=false
     }
     await historyWorkChanged();confirmView.schedule()
   },{label:'正在保存覆蓋選擇'}),
+  mergeOverwrite:(item,field,text)=>void run(async()=>{
+    const record=work.snapshot.records.find(r=>r.kind==='report'&&historyIdentity(r)===item.key)||item.record
+    const row=item.overwrites.find(entry=>entry.field===field)
+    record.historyFieldDecisions||={};record.historyFieldDecisions[field]='mixed'
+    record.historyMerge||={};record.historyMerge[field]={...buildLineMerge(row.after,row.before),text,edited:true}
+    record.historyConflictConfirmed=false
+    await historyWorkChanged();confirmView.schedule()
+  },{label:'正在保存覆蓋選擇'}),
+  // Typing updates the planned value at once, so sync sends what the box shows; saving waits for blur.
+  editMerge:(item,field,text)=>{
+    const record=work.snapshot.records.find(r=>r.kind==='report'&&historyIdentity(r)===item.key)||item.record
+    if(record.historyMerge?.[field])Object.assign(record.historyMerge[field],{text,edited:true})
+    item.data[field]=text
+    const row=item.overwrites.find(entry=>entry.field===field);if(row)row.merged=text
+  },
+  saveMerge:()=>void save().catch(error=>notice(error.message,true)),
   blocking:count=>{const button=$('sync');if(!syncing)button.disabled=busy||count>0},
   refreshDetail:()=>refreshDetail(),
   decideAllConflicts:decision=>void run(async()=>{await historyView.decideAllConflicts(decision);updateHistoryPlanLocal();confirmView.schedule()},{label:decision==='source'?'正在全部採用原站':'正在全部保留 EduLog'}),

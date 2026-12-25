@@ -26,6 +26,7 @@ Another teaching site gets its own `sites/<site>/` folder. Only these folders ar
 - The source lesson becomes the primary lesson. A secondary entry for it swaps places with the primary one. A source lesson the report does not have replaces the primary entry; the old lesson’s completion and progress are cleared unless the source states its own.
 - The confirm step shows each difference as a choice between the EduLog value and the source value, with the source preselected.
 - The source internal record is saved to 課堂筆記/紀錄: `[corp.learning_status:CODE]` block, the internal notes, then a `[corp.typing_error]` block for the staff-only field. Keep the markers; back-filling reads them.
+- Free-text fields can be combined: the box starts with EduLog then the source, and what it shows is written. EduLog text holding the whole source value is kept by default.
 - After a sync, and with 只核對，不寫入, EduLog is read again and compared with the source field by field (`workspace/sync-verify.js`).
 - Needs migrations `2000010_extension_source_overwrite.sql` and `2000011_extension_lesson_replace.sql`; restart the server so they are applied.
 

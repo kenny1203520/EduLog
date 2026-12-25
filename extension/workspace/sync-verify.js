@@ -1,7 +1,7 @@
 // Checks, after a sync, that EduLog holds what the source saved. The expected values come from
 // the source records, never from the write list, so a field the writer left out is still found.
 import { mappedReport } from './import-field-mappings.js'
-import { composedNotes } from './history-sync.js'
+import { composedNotes, containsText, openTextFields } from './history-sync.js'
 
 const fields = ['attendance_status','absence_reason','lesson_id','is_completed','progress_letter','class_participation','classroom_behavior','content','contact_notes','class_notes','external_link']
 const follows = { absence_reason: 'attendance_status', is_completed: 'lesson_id', progress_letter: 'lesson_id' }
@@ -40,7 +40,7 @@ function verify(item, archives, routes, lessons, options) {
     const source = expected[field], edulog = saved[field] ?? null
     if (blank(source) || (field === 'absence_reason' && expected.attendance_status !== 'absent')) continue
     const merged = record.historyMerge?.[field]?.text
-    let state = same(source, edulog) ? 'ok' : blank(edulog) ? 'missing' : 'different', reason
+    let state = same(source, edulog) || (openTextFields.includes(field) && containsText(edulog, source)) ? 'ok' : blank(edulog) ? 'missing' : 'different', reason
     if (state !== 'ok') {
       if (kept(record, field, options) || (merged !== undefined && same(merged, edulog))) state = 'choice'
       else reason = route?.can_write === false ? 'no-write' : item.category === 'needs' || item.pendingMapping ? 'needs-review' : state === 'missing' ? 'not-written' : 'differs'

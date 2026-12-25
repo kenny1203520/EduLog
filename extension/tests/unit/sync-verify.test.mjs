@@ -47,3 +47,8 @@ test('lesson fields are read from the primary lesson entry, and history-only rep
   assert.equal(saved.status,'complete',JSON.stringify(saved));assert.equal(saved.destination,'history')
   assert.deepEqual(verifySummary([saved,run(record(),null),run(record({historyFieldDecisions:{content:'keep'}}),report({content:'x'}))]),{complete:1,missing:1,kept:1,unverified:0})
 })
+
+test('a merged field that still holds the source text counts as complete',()=>{
+  const result=run(record(),report({content:'老師觀察\n\n本週內容\n第二行'}))
+  assert.equal(states(result).content,'ok');assert.equal(result.status,'complete')
+})

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Extension sync: a source lesson the report does not have now replaces the primary lesson instead of keeping the old one as a secondary entry. A lesson already recorded as a secondary entry still swaps places with the primary. The confirm step lists the completion and progress that will be cleared.
 
 ### Added
+- The confirm step can combine both sides of 學習報告, 聯絡欄 and 課堂筆記/紀錄 in an editable box. A later sync keeps EduLog text that already holds the source value.
 - Sync check: after a sync, or with 只核對，不寫入, EduLog is compared with the source and each short field is listed with its reason.
 - The source staff-only field (課堂紀錄填寫異常) is synced to class notes.
 

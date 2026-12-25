@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { planHistory, bindingStillMatches } from '../../workspace/history-sync.js'
+import { combineText, planHistory, bindingStillMatches } from '../../workspace/history-sync.js'
 import { mergeClearToken, mergeSignature } from '../../workspace/history-merge.js'
 const record=(extra={})=>({kind:'report',enrollment_source_id:'301',source_id:'401',historyKey:'report:401',sourceClassId:'11',date:'2026-10-04',sourceFields:[{key:'content',label:'評語',type:'text',value:''}],data:{is_completed:false,class_participation:0,classroom_behavior:4.5,content:''},...extra})
 const target=new Map([['301',{id:'enrollment',courseId:'course',name:'測試學生'}]])
@@ -321,4 +321,39 @@ test('a report holding only an internal record is still written',()=>{
   const source=record({sourceFields:[],data:{},sourceInternalNotes:'只有內部紀錄'})
   const [item]=plan([source],[],[occurrence],{...options,includeInternal:true})
   assert.notEqual(item.category,'system-excluded',item.reason);assert.ok(item.includedFields.includes('class_notes'))
+})
+
+test('an open text field can be merged: the teacher text is written and both originals stay on offer',()=>{
+  const report={...occurrence,report:full({id:'report',version:2,content:'老師觀察'})}
+  const source=data=>record({data:{...record().data,content:'原站表現'},...data})
+  const merge={signature:mergeSignature('原站表現','老師觀察'),text:'老師觀察\n原站表現',edited:true,lines:[]}
+  const [item]=plan([source({historyFieldDecisions:{content:'mixed'},historyMerge:{content:merge}})],[],[report])
+  const row=item.overwrites.find(r=>r.field==='content')
+  assert.deepEqual([row.before,row.after,row.merged,row.checked],['老師觀察','原站表現','老師觀察\n原站表現',true])
+  assert.equal(item.data.content,'老師觀察\n原站表現');assert.ok(item.includedFields.includes('content'))
+})
+
+test('EduLog text that already holds the whole source value is kept unless the source is chosen',()=>{
+  const report={...occurrence,report:full({id:'report',version:2,content:'老師觀察\n\n原站表現'})}
+  const source=data=>record({data:{...record().data,content:'原站表現'},...data})
+  const [item]=plan([source({})],[],[report])
+  const row=item.overwrites.find(r=>r.field==='content')
+  assert.deepEqual([row.checked,row.contained],[false,true]);assert.equal(item.includedFields.includes('content'),false)
+  const [picked]=plan([source({historyFieldDecisions:{content:'source'}})],[],[report])
+  assert.equal(picked.overwrites.find(r=>r.field==='content').checked,true);assert.ok(picked.includedFields.includes('content'))
+  const [part]=plan([source({data:{...record().data,content:'原站'}})],[],[report])
+  assert.equal(part.overwrites.find(r=>r.field==='content').checked,true,'a fragment of a line is not the whole value')
+})
+
+test('merging class notes keeps one marker block and writes what was offered',()=>{
+  const report={...occurrence,report:full({id:'report',version:2,class_notes:'老師筆記'})}
+  const source=data=>record({sourceInternalNotes:'約14:30到教室',sourceLearningStatus:'on_track',sourceStaffNote:'未簽到',...data})
+  const settings={...options,includeInternal:true}
+  const [before]=plan([source({})],[],[report],settings)
+  const row=before.overwrites.find(r=>r.field==='class_notes'),text=combineText('class_notes',row.before,row.after)
+  assert.equal(text.match(/\[corp\.learning_status:/g).length,1)
+  assert.match(text,/老師筆記\n\n約14:30到教室\n\n\[corp\.typing_error\]\n未簽到/)
+  const merge={signature:mergeSignature(row.after,row.before),text,edited:true,lines:[]}
+  const [after]=plan([source({historyFieldDecisions:{class_notes:'mixed'},historyMerge:{class_notes:merge}})],[],[report],settings)
+  assert.equal(after.data.class_notes,text);assert.equal(after.overwrites.find(r=>r.field==='class_notes').merged,text)
 })

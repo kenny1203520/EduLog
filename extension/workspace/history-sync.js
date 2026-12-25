@@ -3,6 +3,15 @@ import { mergeClearToken, mergeSignature } from './history-merge.js'
 import { applyAttendanceOverride, isOverridableAttendance } from './attendance-rules.js'
 import '../shared/field-mappings.js'
 
+/** The starting text of a merge: EduLog first, then the source, without repeating either. */
+export function combineText(field, saved, source) {
+  const join = (a, b) => containsText(a, b) ? a : containsText(b, a) ? b : [a, b].map(part => String(part ?? '').trim()).filter(Boolean).join('\n\n')
+  if (field !== 'class_notes') return join(saved, source)
+  // Class notes carry one marker block each, so the parts are combined and written once.
+  const m = globalThis.edulogFieldMappings, old = m.splitClassNotes(saved || ''), next = m.splitClassNotes(source || '')
+  const marked = next.marked ? next : old
+  return m.composeClassNotes(marked.status, join(old.notes, next.notes), marked.status ? '' : marked.rawStatus, next.staffNote || old.staffNote)
+}
 /** The class note a source record stands for: learning status marker, internal notes, staff note. */
 export function composedNotes(record) {
   if (!(record.sourceInternalNotes||record.sourceLearningStatus||record.sourceLearningStatusRaw||record.sourceStaffNote)) return undefined
@@ -11,6 +20,11 @@ export function composedNotes(record) {
 export const teachingFields = ['lesson_id','is_completed','progress_letter','attendance_status','absence_reason','class_participation','classroom_behavior','content','contact_notes','class_notes','external_link']
 const lessonProgressFields = ['lesson_id','is_completed','progress_letter']
 const isBlank = value => value == null || value === ''
+// Free-text fields the teacher may combine instead of picking one side.
+export const openTextFields = ['content','contact_notes','class_notes']
+const lines = value => `\n${String(value ?? '').replace(/\r\n/g,'\n').trim()}\n`
+/** EduLog text already holding the whole source value, as whole lines: an earlier merge. */
+export const containsText = (saved, source) => !isBlank(source) && lines(saved).includes(lines(source))
 // Fields where EduLog has nothing (null, '', or attendance the source may replace)
 // and the source has a value: these are written without asking.
 const blankFillFields = item => item.includedFields.filter(field => Object.hasOwn(item.data || {}, field) && !isBlank(item.data[field])
@@ -75,9 +89,14 @@ function applySourceOverwrite(item, record, chosen, lessonId) {
   }
   const clearsReason = field => field === 'absence_reason' && item.data.attendance_status && item.data.attendance_status !== 'absent'
   drop(item.includedFields.filter(field => item.sourceData[field] === '' && !isBlank(report?.[field]) && !stale.has(field) && !record.historyMerge?.[field] && !clearsReason(field)))
+  const mergedText = field => openTextFields.includes(field) && decisions[field] === 'mixed' && record.historyMerge?.[field]?.signature === mergeSignature(item.sourceData[field], report?.[field]) ? item.data[field] : undefined
+  const sourceValue = field => mergedText(field) === undefined ? item.data[field] : item.sourceData[field]
   const overwrites = item.includedFields.filter(field => !lessonProgressFields.includes(field) && !stale.has(field)
-    && Object.hasOwn(item.data, field) && !isBlank(report?.[field]) && JSON.stringify(item.data[field]) !== JSON.stringify(report[field]))
-    .map(field => ({ field, before: report[field], after: item.data[field] }))
+    && Object.hasOwn(item.data, field) && !isBlank(report?.[field]) && JSON.stringify(sourceValue(field)) !== JSON.stringify(report[field]))
+    .map(field => ({ field, before: report[field], after: sourceValue(field), ...(mergedText(field) === undefined ? {} : { merged: mergedText(field) }) }))
+  // Source wins by default, except over EduLog text that already contains it: that would undo a merge.
+  const contained = new Set(overwrites.filter(row => openTextFields.includes(row.field) && !decisions[row.field] && containsText(row.before, row.after)).map(row => row.field))
+  for (const row of overwrites) if (contained.has(row.field)) row.contained = true
   const primary = chosen?.report?.lesson_entries?.find(entry => entry.id === chosen.report.primary_lesson_entry_id)
   if (lessonId && item.includedFields.includes('lesson_id') && primary && primary.lesson_id !== lessonId) overwrites.push({ field: 'lesson_id', before: primary.lesson_id, after: lessonId })
   for (const field of ['is_completed', 'progress_letter']) if (item.includedFields.includes(field) && !stale.has(field) && !isBlank(report?.[field]) && Object.hasOwn(item.data, field) && item.data[field] !== report[field]) overwrites.push({ field, before: report[field], after: item.data[field] })
@@ -87,13 +106,13 @@ function applySourceOverwrite(item, record, chosen, lessonId) {
     for (const field of ['is_completed', 'progress_letter']) if (primary[field] && item.data[field] !== primary[field] && !overwrites.some(row => row.field === field)) overwrites.push({ field, before: primary[field], after: item.data[field] ?? null, follows: 'lesson_id' })
   }
   const unticked = field => ['keep', 'skip'].includes(decisions[field]) && !stale.has(field)
-  const kept = teachingFields.filter(unticked)
+  const kept = teachingFields.filter(field => unticked(field) || contained.has(field))
   if (kept.includes('lesson_id')) kept.push('is_completed', 'progress_letter')
   if (kept.includes('attendance_status')) kept.push('absence_reason')
   // A field that follows a kept one is listed as kept too and cannot be ticked on its own.
   item.overwrites = overwrites.map(({ follows, ...row }) => follows
     ? { ...row, checked: !kept.includes(follows), locked: true }
-    : { ...row, checked: !kept.includes(row.field), ...(kept.includes(row.field) && !unticked(row.field) ? { locked: true } : {}) })
+    : { ...row, checked: !kept.includes(row.field), ...(kept.includes(row.field) && !unticked(row.field) && !row.contained ? { locked: true } : {}) })
   drop(kept)
   if (record.historyConflictConfirmed && record.historyConflictSignature === item.conflictSignature) return
   const automatic = item.conflicts.filter(field => !stale.has(field) && !item.mergeClearNeeds.includes(field))
