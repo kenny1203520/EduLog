@@ -14,6 +14,6 @@ describe('class staffing permission flow', () => {
 
     it('saves class staffing only when it changed so unrelated class edits do not require role management', () => {
         expect(source).toContain('if (teacherAssignmentsChanged.value && teacherRoleManageAllowed.value !== true)')
-        expect(source).toContain('if (teacherAssignmentsChanged.value) {\n            const assignmentsToSave')
+        expect(source).toContain('if (teacherAssignmentsChanged.value) {\n            const values = assignmentsToSave')
     })
 })

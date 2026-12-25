@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Teacher assignments in the class editor are one summary line each, opened one at a time. Removed rows stay, with undo, until the class is saved. The classroom role list uses the same layout.
 - The workspace read settings are one row per setting, with an either-or date range; the source-tab picker shows only with several tabs open.
 - The extension shows its own icon where a placeholder "E" was.
 - Extension sync: a source lesson the report does not have now replaces the primary lesson instead of keeping the old one as a secondary entry. A lesson already recorded as a secondary entry still swaps places with the primary. The confirm step lists the completion and progress that will be cleared.
@@ -18,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The source staff-only field (課堂紀錄填寫異常) is synced to class notes.
 
 ### Fixed
+- Editing a teacher assignment no longer reorders the list, drops focus or moves the row to history while typing. Rows without a teacher are now reported instead of being silently discarded on save.
 - The source internal record (learning status and notes) was not written to 課堂筆記/紀錄.
 
 ### Deployment
