@@ -296,3 +296,29 @@ test('a source lesson EduLog lacks lists the progress it will clear, locked to t
   const [kept]=plan([source({lesson_id:'keep'})],[],[report],settings)
   assert.deepEqual(rows(kept).map(row=>row.slice(3)),[[false,false],[false,true],[false,true]])
 })
+
+test('the source internal record is written to class notes, and only when internal records are imported',()=>{
+  const source=record({sourceInternalNotes:'約14:30到教室\n第一課飛簷走壁',sourceLearningStatus:'on_track'})
+  const [item]=plan([source],[],[occurrence],{...options,includeInternal:true})
+  assert.ok(item.includedFields.includes('class_notes'),JSON.stringify(item.includedFields))
+  assert.match(item.data.class_notes,/^\[corp\.learning_status:on_track\][\s\S]*約14:30到教室\n第一課飛簷走壁$/)
+  const [off]=plan([source],[],[occurrence],{...options,includeInternal:false})
+  assert.equal(off.includedFields.includes('class_notes'),false)
+  const [unticked]=plan([{...source,syncFieldOverrides:{class_notes:false}}],[],[occurrence],{...options,includeInternal:true})
+  assert.equal(unticked.includedFields.includes('class_notes'),false)
+})
+
+test('a report already synced without its internal record gets it on the next sync, and a differing note is listed',()=>{
+  const report=notes=>({...occurrence,report:full({id:'report',version:2,source_report_id:'401',source_synced_version:2,content:'本週內容',contact_notes:'聯絡',class_notes:notes})})
+  const source=record({data:{...record().data,content:'本週內容',contact_notes:'聯絡'},sourceInternalNotes:'原站紀錄'})
+  const [blank]=plan([source],[],[report(null)],{...options,includeInternal:true})
+  assert.equal(blank.category,'bind');assert.ok(blank.includedFields.includes('class_notes'))
+  const [differs]=plan([source],[],[report('老師自己的筆記')],{...options,includeInternal:true})
+  assert.ok(differs.overwrites.some(row=>row.field==='class_notes'&&row.checked&&row.before==='老師自己的筆記'),JSON.stringify(differs.overwrites))
+})
+
+test('a report holding only an internal record is still written',()=>{
+  const source=record({sourceFields:[],data:{},sourceInternalNotes:'只有內部紀錄'})
+  const [item]=plan([source],[],[occurrence],{...options,includeInternal:true})
+  assert.notEqual(item.category,'system-excluded',item.reason);assert.ok(item.includedFields.includes('class_notes'))
+})
