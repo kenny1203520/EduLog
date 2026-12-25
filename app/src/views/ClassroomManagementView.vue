@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { safeExternalHref } from '@/utils/safeExternalHref'
 import { useCapabilityStore } from '@/stores/useCapabilityStore'
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, computed, nextTick, watch } from 'vue'
 import { CourseCatalogService } from '@/services/course/CourseCatalogService'
 import { ClassroomService } from '@/services/classroom/ClassroomService'
 import { AggregateService } from '@/services/api/AggregateService'
@@ -28,10 +28,10 @@ import { useI18n } from 'vue-i18n'
 import { useFeedback } from '@/composables/useFeedback'
 import Pagination from '@/components/ui/Pagination.vue'
 import SearchableSelect from '@/components/ui/SearchableSelect.vue'
-import EffectiveTeachingRoles from '@/components/rbac/EffectiveTeachingRoles.vue'
+import SessionTeacherAssignments from '@/components/classroom/SessionTeacherAssignments.vue'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
 import { DateUtils } from '@/utils/dateUtils'
-import { paginateTeacherAssignments, partitionTeacherAssignments } from '@/utils/teacherAssignmentHistory'
+import { assignmentsToSave, createAssignmentDrafts, newAssignmentDraft, type TeacherAssignmentDraft, type TeacherAssignmentValue } from '@/utils/teacherAssignmentDraft'
 import { buildSessionScheduleDisplayItems } from '@/utils/sessionScheduleDisplay'
 
 import AppDialog from '@/components/ui/AppDialog.vue'
@@ -148,36 +148,20 @@ const roomSessions = ref<ClassSessionDTO[]>([])
 const returnToRoomAfterSession = ref(false)
 const roomPanelInitialTab = ref<'details' | 'notifications' | 'sessions' | 'role_assignments'>('details')
 
-interface SessionTeacherConfig {
-    teacher_id: string
-    role_id: string
-    effective_from: string
-    effective_to?: string | null
-}
-const selectedTeacherConfigs = ref<SessionTeacherConfig[]>([])
-const teacherAssignmentBaseline = ref<SessionTeacherConfig[]>([])
+const selectedTeacherConfigs = ref<TeacherAssignmentDraft[]>([])
+const teacherAssignmentBaseline = ref<TeacherAssignmentValue[]>([])
+const teacherAssignmentEditor = ref<InstanceType<typeof SessionTeacherAssignments> | null>(null)
+// Remounts the editor whenever the rows are read again, so its tab, page and open row start over.
+const teacherAssignmentLoad = ref(0)
 const teacherAssignmentSaveError = ref(false)
 const teacherAssignmentsLoadError = ref(false)
 const teacherAssignmentsChanged = computed(() => {
-    const normalize = (items: SessionTeacherConfig[]) => items
-        .filter(item => item.teacher_id)
+    const normalize = (items: TeacherAssignmentValue[]) => items
         .map(item => ({ teacher_id: item.teacher_id, role_id: item.role_id, effective_from: item.effective_from, effective_to: item.effective_to || null }))
         .sort((a, b) => `${a.teacher_id}:${a.effective_from}:${a.role_id}`.localeCompare(`${b.teacher_id}:${b.effective_from}:${b.role_id}`))
-    return JSON.stringify(normalize(selectedTeacherConfigs.value)) !== JSON.stringify(normalize(teacherAssignmentBaseline.value))
+    return JSON.stringify(normalize(assignmentsToSave(selectedTeacherConfigs.value))) !== JSON.stringify(normalize(teacherAssignmentBaseline.value))
 })
-const teacherAssignmentsPerPage = 10
-const currentUpcomingAssignmentsPage = ref(1)
-const pastAssignmentsPage = ref(1)
-const showPastAssignments = ref(false)
-const teacherAssignmentPartitions = computed(() => partitionTeacherAssignments(
-    selectedTeacherConfigs.value,
-    DateUtils.todayString(newSession.value.time_zone || preferences.timeZone)
-))
-const currentUpcomingTeacherAssignments = computed(() => teacherAssignmentPartitions.value.currentAndUpcoming)
-const pastTeacherAssignments = computed(() => teacherAssignmentPartitions.value.past)
-const currentUpcomingAssignmentsView = computed(() => paginateTeacherAssignments(currentUpcomingTeacherAssignments.value, currentUpcomingAssignmentsPage.value, teacherAssignmentsPerPage))
-const pastAssignmentsView = computed(() => paginateTeacherAssignments(pastTeacherAssignments.value, pastAssignmentsPage.value, teacherAssignmentsPerPage))
-const visibleTeacherAssignments = computed(() => showPastAssignments.value ? pastAssignmentsView.value : currentUpcomingAssignmentsView.value)
+const teacherAssignmentToday = computed(() => DateUtils.todayString(newSession.value.time_zone || preferences.timeZone))
 
 const roomsPagination = ref({ page: 1, perPage: 10, total: 0 })
 const sessionsPagination = ref({ page: 1, perPage: 10, total: 0 })
@@ -401,13 +385,15 @@ async function loadSessionTeacherAssignments(sessionId: string) {
     teacherAssignmentsLoadError.value = false
     try {
         const assignedTeachers = await TeacherService.getSessionTeachers(sessionId)
-        selectedTeacherConfigs.value = assignedTeachers.map(teacher => ({
+        const values = assignedTeachers.map(teacher => ({
             teacher_id: teacher.id!,
             role_id: teacher.role_id,
             effective_from: teacher.effective_from,
             effective_to: teacher.effective_to
         }))
-        teacherAssignmentBaseline.value = selectedTeacherConfigs.value.map(item => ({ ...item }))
+        selectedTeacherConfigs.value = createAssignmentDrafts(values, teacherAssignmentToday.value)
+        teacherAssignmentBaseline.value = values
+        teacherAssignmentLoad.value++
     } catch (error) {
         clearTeacherSelection()
         teacherAssignmentBaseline.value = []
@@ -788,6 +774,7 @@ async function saveSession() {
         teacherAssignmentSaveError.value = true
         return
     }
+    if (teacherRoleManageAllowed.value === true && teacherAssignmentEditor.value && !teacherAssignmentEditor.value.validate()) return
     const payload = {
         ...newSession.value,
         schedule_rules: (newSession.value.schedule_rules || []).map(rule => ({
@@ -813,9 +800,11 @@ async function saveSession() {
         newSession.value = { ...newSession.value, id: saved.id }
         const sessionId = saved.id!
         if (teacherAssignmentsChanged.value) {
-            const assignmentsToSave = selectedTeacherConfigs.value.filter(c => c.teacher_id)
-            await TeacherService.replaceTeachersForSession(sessionId, assignmentsToSave)
-            teacherAssignmentBaseline.value = assignmentsToSave.map(item => ({ ...item }))
+            const values = assignmentsToSave(selectedTeacherConfigs.value)
+            await TeacherService.replaceTeachersForSession(sessionId, values)
+            teacherAssignmentBaseline.value = values
+            // Read back what the server kept: removed rows may now be history.
+            await loadSessionTeacherAssignments(sessionId)
         }
         await saveScopePolicies({ type: 'class_session', id: sessionId }, sessionPolicySelections.value, sessionScheduleSelections.value)
         let preserved = 0
@@ -845,9 +834,6 @@ async function openEditSession(session: ClassSessionDTO) {
     teacherAssignmentBaseline.value = []
     teacherAssignmentsLoadError.value = false
     editingSession.value = session
-    currentUpcomingAssignmentsPage.value = 1
-    pastAssignmentsPage.value = 1
-    showPastAssignments.value = false
     sessionPolicySelections.value = policySelectionsFor('class_session', session.id)
     sessionScheduleSelections.value = scheduleSelectionsFor('class_session', session.id)
     newSession.value = {
@@ -865,10 +851,8 @@ async function openEditSession(session: ClassSessionDTO) {
 async function openCreateSessionModal() {
     await ensureEditorDependencies()
     returnToRoomAfterSession.value = false
-    currentUpcomingAssignmentsPage.value = 1
-    pastAssignmentsPage.value = 1
-    showPastAssignments.value = false
     clearTeacherSelection()
+    teacherAssignmentLoad.value++
     teacherRoleCatalog.value = []
     teacherRoleCatalogError.value = false
     teacherRoleManageAllowed.value = null
@@ -965,20 +949,12 @@ function toggleCourseSelection(courseId: string) {
 }
 
 function addTeacherAssignment() {
-    showPastAssignments.value = false
-    currentUpcomingAssignmentsPage.value = Math.max(1, Math.ceil((currentUpcomingTeacherAssignments.value.length + 1) / teacherAssignmentsPerPage))
-    selectedTeacherConfigs.value.push({
-        teacher_id: '',
-        role_id: teacherRoleCatalog.value.find(role => role.code === 'teacher')?.id || '',
-        effective_from: newSession.value.start_date || DateUtils.todayString(newSession.value.time_zone || preferences.timeZone),
-        effective_to: null
-    })
-}
-
-function removeTeacherAssignment(index: number) {
-    selectedTeacherConfigs.value.splice(index, 1)
-    currentUpcomingAssignmentsPage.value = currentUpcomingAssignmentsView.value.page
-    pastAssignmentsPage.value = pastAssignmentsView.value.page
+    const draft = newAssignmentDraft(
+        teacherRoleCatalog.value.find(role => role.code === 'teacher')?.id || '',
+        newSession.value.start_date || teacherAssignmentToday.value
+    )
+    selectedTeacherConfigs.value = [...selectedTeacherConfigs.value, draft]
+    void nextTick(() => teacherAssignmentEditor.value?.open(draft))
 }
 
 function clearTeacherSelection() {
@@ -1573,108 +1549,12 @@ function clearTeacherSelection() {
                     <p v-else-if="teacherRoleManageAllowed === null" role="status" aria-live="polite" class="mb-3 text-xs text-ink-muted">{{ $t('rbac.teacher_assignment_permission_loading') }}</p>
                     <p v-else-if="teacherRoleManageAllowed === false" role="status" class="mb-3 rounded-xl bg-warning-soft px-3 py-2 text-xs font-semibold text-warning-ink">{{ $t('rbac.teacher_assignment_manage_required') }}</p>
                     <p v-if="teacherAssignmentSaveError" role="alert" class="mb-3 rounded-xl bg-danger-soft px-3 py-2 text-xs font-semibold text-danger-ink">{{ $t('rbac.teacher_assignment_manage_required') }}</p>
-                    <div class="mb-3 flex flex-wrap gap-2 rounded-xl bg-surface-muted p-1">
-                        <button type="button" @click="showPastAssignments = false; currentUpcomingAssignmentsPage = 1"
-                            class="rounded-lg px-3 py-2 text-xs font-bold transition-colors"
-                            :class="!showPastAssignments ? 'bg-surface-raised text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink'">
-                            {{ $t('classroom.teacher_assignments_current_upcoming') }} ({{ currentUpcomingTeacherAssignments.length }})
-                        </button>
-                        <button v-if="pastTeacherAssignments.length" type="button"
-                            @click="showPastAssignments = true; pastAssignmentsPage = 1"
-                            class="rounded-lg px-3 py-2 text-xs font-bold transition-colors"
-                            :class="showPastAssignments ? 'bg-surface-raised text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink'">
-                            {{ $t('classroom.teacher_assignments_history') }} ({{ pastTeacherAssignments.length }})
-                        </button>
-                    </div>
-                    <div class="space-y-3">
-                        <div v-for="entry in visibleTeacherAssignments.items" :key="`${entry.config.teacher_id}:${entry.config.effective_from}:${entry.index}`"
-                            class="p-3 border border-line rounded-xl bg-surface/50 space-y-3">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="flex-1">
-                                    <label
-                                        class="block text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-1" :for="`teacher-assignment-teacher-${entry.index}`">{{
-                                            $t('classroom.teacher') }}</label>
-                                    <SearchableSelect v-model="entry.config.teacher_id" :options="teacherOptions"
-                                        :placeholder="$t('classroom.teacher_search_placeholder')" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" :id="`teacher-assignment-teacher-${entry.index}`"/>
-                                </div>
-                                <div class="flex-1">
-                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-1" :for="`teacher-assignment-role-${entry.index}`">
-                                        {{ $t('classroom.teacher_role') }}</label>
-                                    <SearchableSelect v-model="entry.config.role_id" :options="teacherRoleOptions"
-                                        :placeholder="$t('classroom.teacher_role_placeholder')"
-                                        :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError || teacherRoleCatalogError || !teacherRoleCatalog.length" :id="`teacher-assignment-role-${entry.index}`"/>
-                                </div>
-                                <button @click="removeTeacherAssignment(entry.index)" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError"
-                                    class="mt-6 p-2 text-ink-muted hover:text-danger-ink transition-colors">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
-                            </div>
-                            <div v-if="teacherRoleCatalogError" role="alert" class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-danger-ink">
-                                <span>{{ $t('rbac.teacher_assignment_role_catalog_failed') }}</span>
-                                <button type="button" class="min-h-11 rounded-lg px-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink" @click="retryTeacherRoleCatalog">{{ $t('rbac.platform_teaching_assignments.retry') }}</button>
-                            </div>
-                            <p v-else-if="entry.config.teacher_id && !linkedTeacherUserId(entry.config.teacher_id)" role="status" class="text-xs leading-5 text-warning-ink">{{ $t('rbac.teacher_assignment_unlinked') }}</p>
-                            <template v-else>
-                                <p class="text-xs leading-5 text-ink-muted">{{ $t('rbac.teacher_assignment_role_grant_notice') }}</p>
-                                <EffectiveTeachingRoles v-if="editingSession?.id && linkedTeacherUserId(entry.config.teacher_id)" :user-id="linkedTeacherUserId(entry.config.teacher_id)" scope-type="class_session" :scope-id="editingSession.id" :effective-date="entry.config.effective_from" />
-                            </template>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label
-                                        class="block text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-1" :for="`teacher-assignment-start-${entry.index}`">{{
-                                            $t('common.start_date') }}</label>
-                                    <input type="date" v-model="entry.config.effective_from"
-                                        :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" class="w-full text-sm border-line-strong rounded-lg focus:ring-brand-500 focus:border-brand-500 disabled:bg-surface-muted" :id="`teacher-assignment-start-${entry.index}`"/>
-                                </div>
-                                <div>
-                                    <div class="flex items-center justify-between mb-1">
-                                        <label :for="`teacher-assignment-end-${entry.index}`"
-                                            class="block text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-                                            {{ $t('common.end_date') }}
-                                            <span v-if="!entry.config.effective_to"
-                                                class="ml-1 text-[9px] text-brand-ink bg-brand-soft px-1.5 py-0.5 rounded">{{
-                                                    $t('classroom.default_teacher') }}</span>
-                                        </label>
-                                        <button v-if="entry.config.effective_to" @click="entry.config.effective_to = null"
-                                            class="text-[9px] text-ink-muted hover:text-danger-ink font-bold uppercase transition-colors">
-                                            {{ $t('common.clear') }}
-                                        </button>
-                                    </div>
-                                    <input :id="`teacher-assignment-end-${entry.index}`" type="date" v-model="entry.config.effective_to"
-                                        :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError" class="w-full text-sm border-line-strong rounded-lg focus:ring-brand-500 focus:border-brand-500 disabled:bg-surface-muted" />
-                                </div>
-                            </div>
-                        </div>
-                        <div v-if="visibleTeacherAssignments.items.length === 0"
-                            class="rounded-xl border border-dashed border-line px-4 py-6 text-center text-xs font-bold text-ink-muted">
-                            {{ $t('classroom.no_teachers_assigned') }}
-                        </div>
-                        <div v-if="visibleTeacherAssignments.pageCount > 1"
-                            class="flex items-center justify-between border-t border-line pt-3 text-xs font-bold text-ink-muted">
-                            <button type="button" class="rounded-lg px-3 py-2 hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
-                                :disabled="visibleTeacherAssignments.page <= 1"
-                                @click="showPastAssignments ? pastAssignmentsPage-- : currentUpcomingAssignmentsPage--">
-                                {{ $t('classroom.teacher_assignments_previous_page') }}
-                            </button>
-                            <span>{{ $t('classroom.teacher_assignments_page', { page: visibleTeacherAssignments.page, pages: visibleTeacherAssignments.pageCount }) }}</span>
-                            <button type="button" class="rounded-lg px-3 py-2 hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
-                                :disabled="visibleTeacherAssignments.page >= visibleTeacherAssignments.pageCount"
-                                @click="showPastAssignments ? pastAssignmentsPage++ : currentUpcomingAssignmentsPage++">
-                                {{ $t('classroom.teacher_assignments_next_page') }}
-                            </button>
-                        </div>
-                        <button @click="addTeacherAssignment" :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError || teacherRoleCatalogError || !teacherRoleCatalog.length"
-                            class="w-full py-2.5 border-2 border-dashed border-line-strong rounded-xl text-sm font-bold text-ink-muted hover:border-brand-500 hover:text-brand-ink hover:bg-brand-soft/30 transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 4v16m8-8H4" />
-                            </svg>
-                            {{ $t('classroom.copy.add_teacher_assignment') }}
-                        </button>
-                    </div>
+                    <SessionTeacherAssignments ref="teacherAssignmentEditor" :key="teacherAssignmentLoad" v-model="selectedTeacherConfigs"
+                        :teacher-options="teacherOptions" :role-options="teacherRoleOptions" :today="teacherAssignmentToday"
+                        :disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError"
+                        :add-disabled="teacherRoleManageAllowed !== true || teacherAssignmentsLoadError || teacherRoleCatalogError || !teacherRoleCatalog.length"
+                        :session-id="editingSession?.id" :linked-user-id="linkedTeacherUserId" :role-catalog-error="teacherRoleCatalogError"
+                        @add="addTeacherAssignment" @retry-catalog="retryTeacherRoleCatalog" />
                 </div>
             </div>
 

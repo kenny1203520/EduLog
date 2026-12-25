@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import StatusBadge from '@/components/ui/StatusBadge.vue'
+import AssignmentRow from '@/components/rbac/AssignmentRow.vue'
 import { useFeedback } from '@/composables/useFeedback'
 import { confirmAction } from '@/composables/useConfirm'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -58,6 +58,15 @@ const roleOptions = computed(() => roles.value.map(role => ({
     description: role.is_builtin ? t('rbac.builtin') : undefined
 })))
 const assignmentStart = computed(() => (page.value - 1) * pageSize)
+
+/** The listed assignments, led by an empty entry while one is being added. */
+const entries = computed(() => [
+    ...(isFormOpen.value && !editingAssignment.value ? [null] : []),
+    ...(loading.value ? [] : assignments.value)
+])
+const isEditing = (assignment: ClassroomRoleAssignmentDTO | null) =>
+    isFormOpen.value && (assignment ? editingAssignment.value?.id === assignment.id : !editingAssignment.value)
+const statusTone = { active: 'brand', scheduled: 'info', expired: 'neutral' } as const
 
 function localToday() {
     const now = new Date()
@@ -261,7 +270,7 @@ async function revokeAssignment(assignment: ClassroomRoleAssignmentDTO) {
     }
 }
 
-watch(page, () => { void loadAssignments() })
+watch(page, () => { clearForm(); void loadAssignments() })
 watch(() => props.classroomId, () => { void loadPanel() })
 onMounted(() => { void loadPanel() })
 onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer) })
@@ -283,39 +292,7 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer) })
         <p v-else-if="!canRead" class="rounded-xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-bold leading-6 text-warning-ink">{{ t('errors.permission_required_for_settings') }}</p>
         <p v-else-if="canManage && !canListUsers" class="rounded-xl border border-warning-ink/30 bg-warning-soft px-4 py-3 text-sm font-bold leading-6 text-warning-ink">{{ t('classroom.role_assignments.directory_permission_required') }}</p>
 
-        <form v-if="isFormOpen && canManage && canListUsers" class="space-y-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-sm sm:p-5" @submit.prevent="submitAssignment">
-            <div class="flex items-center justify-between gap-3">
-                <h5 class="font-black text-ink">{{ t(editingAssignment ? 'classroom.role_assignments.edit_title' : 'classroom.role_assignments.add_title') }}</h5>
-                <button type="button" class="min-h-11 min-w-11 rounded-lg px-3 text-sm font-bold text-ink-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600" @click="clearForm">{{ t('common.cancel') }}</button>
-            </div>
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div class="min-w-0 space-y-2">
-                    <span class="text-sm font-bold text-ink-muted">{{ t('classroom.role_assignments.account') }}</span>
-                    <SearchableSelect v-model="selectedUserId" :options="userOptions.map(user => ({ value: user.id, label: userLabel(user), searchText: `${user.email} ${user.display_name ?? ''}` }))" remote-search :loading="userSearchLoading" :no-results-text="!userSearchQuery ? t('classroom.role_assignments.user_search_hint') : userSearchError ? t('classroom.role_assignments.user_search_failed') : t('classroom.role_assignments.no_users_found')" :loading-text="t('common.loading')" :placeholder="t('classroom.role_assignments.search_account')" :aria-label="t('classroom.role_assignments.account')" @search="searchAccounts" />
-                    <span class="block text-xs leading-5 text-ink-muted">{{ t('classroom.role_assignments.account_search_hint') }}</span>
-                </div>
-                <div class="min-w-0 space-y-2">
-                    <span class="text-sm font-bold text-ink-muted">{{ t('classroom.role_assignments.role') }}</span>
-                    <SearchableSelect v-model="selectedRoleId" :options="roleOptions" :placeholder="t('classroom.role_assignments.select_role')" :aria-label="t('classroom.role_assignments.role')" :no-results-text="t('classroom.role_assignments.no_roles')" />
-                </div>
-                <label class="space-y-2">
-                    <span class="text-sm font-bold text-ink-muted">{{ t('classroom.role_assignments.effective_from') }}</span>
-                    <input v-model="effectiveFrom" type="date" required class="min-h-11 w-full rounded-xl border-line-strong focus:border-brand-600 focus:ring-brand-600">
-                </label>
-                <label class="space-y-2">
-                    <span class="text-sm font-bold text-ink-muted">{{ t('classroom.role_assignments.effective_to') }}</span>
-                    <input v-model="effectiveTo" type="date" class="min-h-11 w-full rounded-xl border-line-strong focus:border-brand-600 focus:ring-brand-600">
-                </label>
-            </div>
-            <EffectiveTeachingRoles v-if="selectedUserId && classroomId" :user-id="selectedUserId" scope-type="classroom" :scope-id="classroomId" />
-            <p v-if="formError" role="alert" class="rounded-xl border border-danger-ink/30 bg-danger-soft px-3 py-2 text-sm font-bold text-danger-ink">{{ t(formError) }} <span v-if="formRequestId">{{ t('errors.request_reference', { id: formRequestId }) }}</span></p>
-            <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
-                <button type="button" class="min-h-11 rounded-xl px-4 py-2 text-sm font-bold text-ink-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-strong" :disabled="saving" @click="clearForm">{{ t('common.cancel') }}</button>
-                <button type="submit" class="min-h-11 rounded-xl bg-brand-700 px-5 py-2 text-sm font-black text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50" :disabled="saving || !selectedUserId || !selectedRoleId || !effectiveFrom">
-                    {{ saving ? t('common.loading') : t('common.save') }}
-                </button>
-            </div>
-        </form>
+        <p v-if="formError && !isFormOpen" role="alert" class="rounded-xl border border-danger-ink/30 bg-danger-soft px-3 py-2 text-sm font-bold text-danger-ink">{{ t(formError) }} <span v-if="formRequestId">{{ t('errors.request_reference', { id: formRequestId }) }}</span></p>
 
         <div v-if="canRead" class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -323,29 +300,57 @@ onBeforeUnmount(() => { if (searchTimer) clearTimeout(searchTimer) })
                 <span class="text-xs font-bold text-ink-muted">{{ t('classroom.role_assignments.assignment_count', { count: assignmentTotal }) }}</span>
             </div>
             <div v-if="loading" class="rounded-2xl border border-line bg-surface p-8 text-center text-sm font-bold text-ink-muted" role="status" aria-live="polite">{{ t('common.loading') }}</div>
-            <div v-else-if="!assignments.length" class="rounded-2xl border border-dashed border-line-strong bg-surface px-4 py-10 text-center">
+            <div v-else-if="!entries.length" class="rounded-2xl border border-dashed border-line-strong bg-surface px-4 py-10 text-center">
                 <p class="font-bold text-ink-muted">{{ t('classroom.role_assignments.empty_title') }}</p>
                 <p class="mt-1 text-sm text-ink-muted">{{ t(canManage ? 'classroom.role_assignments.empty_manage_hint' : 'classroom.role_assignments.empty_read_hint') }}</p>
             </div>
-            <ul v-else class="space-y-2" :aria-label="t('classroom.role_assignments.list_title')">
-                <li v-for="assignment in assignments" :key="assignment.id" class="flex flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex min-w-0 items-start gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-muted text-sm font-black text-brand-ink" aria-hidden="true">{{ assignmentUserLabel(assignment).slice(0, 1).toLocaleUpperCase() }}</span>
-                        <div class="min-w-0">
-                            <p class="truncate font-black text-ink">{{ assignmentUserLabel(assignment) }}</p>
-                            <p v-if="assignment.user?.email && assignment.user?.display_name" class="truncate text-xs text-ink-muted">{{ assignment.user.email }}</p>
-                            <div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                                <span class="rounded-full bg-surface-muted px-2.5 py-1 font-bold text-ink-muted">{{ assignmentRoleLabel(assignment) }}</span>
-                                <StatusBadge :tone="assignmentStatus(assignment) === 'active' ? 'brand' : assignmentStatus(assignment) === 'scheduled' ? 'info' : 'neutral'">{{ statusLabel(assignmentStatus(assignment)) }}</StatusBadge>
-                            </div>
-                            <p class="mt-1 text-xs text-ink-muted">{{ t('classroom.role_assignments.validity', { from: formatDate(assignment.effective_from), to: assignment.effective_to ? formatDate(assignment.effective_to) : t('classroom.role_assignments.no_end_date') }) }}</p>
+            <ul v-if="entries.length" class="space-y-2" :aria-label="t('classroom.role_assignments.list_title')">
+                <template v-for="assignment in entries" :key="assignment?.id ?? 'new'">
+                    <AssignmentRow :blank="!assignment" :name="assignment ? assignmentUserLabel(assignment) : ''" :role="assignment ? assignmentRoleLabel(assignment) : ''"
+                        :period="assignment ? t('classroom.role_assignments.validity', { from: formatDate(assignment.effective_from), to: assignment.effective_to ? formatDate(assignment.effective_to) : t('classroom.role_assignments.no_end_date') }) : ''"
+                        :status="assignment ? statusLabel(assignmentStatus(assignment)) : ''" :tone="assignment ? statusTone[assignmentStatus(assignment)] : 'neutral'">
+                        <template v-if="assignment?.user?.email && assignment.user.display_name" #note>
+                            <p class="truncate text-xs text-ink-muted">{{ assignment.user.email }}</p>
+                        </template>
+                        <template v-if="assignment && canManage && canListUsers" #actions>
+                            <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-sm font-bold text-ink-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:opacity-50" :disabled="saving" :aria-expanded="isEditing(assignment)" @click="isEditing(assignment) ? clearForm() : openEditForm(assignment)">{{ t(isEditing(assignment) ? 'classroom.assignment_editor.collapse' : 'common.edit') }}</button>
+                            <button type="button" class="min-h-11 rounded-xl border border-danger-ink/30 px-3 text-sm font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink disabled:opacity-50" :disabled="saving" @click="revokeAssignment(assignment)">{{ t('classroom.role_assignments.revoke') }}</button>
+                        </template>
+                <form v-if="isEditing(assignment) && canManage && canListUsers" class="space-y-4 p-4 sm:p-5" :class="{ 'border-t border-line': assignment }" @submit.prevent="submitAssignment">
+                    <div class="flex items-center justify-between gap-3">
+                        <h5 class="font-black text-ink">{{ t(editingAssignment ? 'classroom.role_assignments.edit_title' : 'classroom.role_assignments.add_title') }}</h5>
+                        <button type="button" class="min-h-11 min-w-11 rounded-lg px-3 text-sm font-bold text-ink-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600" @click="clearForm">{{ t('common.cancel') }}</button>
+                    </div>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="min-w-0 space-y-2">
+                            <span class="text-sm font-bold text-ink-muted">{{ t('classroom.role_assignments.account') }}</span>
+                            <SearchableSelect v-model="selectedUserId" :options="userOptions.map(user => ({ value: user.id, label: userLabel(user), searchText: `${user.email} ${user.display_name ?? ''}` }))" remote-search :loading="userSearchLoading" :no-results-text="!userSearchQuery ? t('classroom.role_assignments.user_search_hint') : userSearchError ? t('classroom.role_assignments.user_search_failed') : t('classroom.role_assignments.no_users_found')" :loading-text="t('common.loading')" :placeholder="t('classroom.role_assignments.search_account')" :aria-label="t('classroom.role_assignments.account')" @search="searchAccounts" />
+                            <span class="block text-xs leading-5 text-ink-muted">{{ t('classroom.role_assignments.account_search_hint') }}</span>
                         </div>
+                        <div class="min-w-0 space-y-2">
+                            <span class="text-sm font-bold text-ink-muted">{{ t('classroom.role_assignments.role') }}</span>
+                            <SearchableSelect v-model="selectedRoleId" :options="roleOptions" :placeholder="t('classroom.role_assignments.select_role')" :aria-label="t('classroom.role_assignments.role')" :no-results-text="t('classroom.role_assignments.no_roles')" />
+                        </div>
+                        <label class="space-y-2">
+                            <span class="text-sm font-bold text-ink-muted">{{ t('classroom.role_assignments.effective_from') }}</span>
+                            <input v-model="effectiveFrom" type="date" required class="min-h-11 w-full rounded-xl border-line-strong focus:border-brand-600 focus:ring-brand-600">
+                        </label>
+                        <label class="space-y-2">
+                            <span class="text-sm font-bold text-ink-muted">{{ t('classroom.role_assignments.effective_to') }}</span>
+                            <input v-model="effectiveTo" type="date" class="min-h-11 w-full rounded-xl border-line-strong focus:border-brand-600 focus:ring-brand-600">
+                        </label>
                     </div>
-                    <div v-if="canManage && canListUsers" class="flex shrink-0 gap-2 sm:pl-3">
-                        <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-sm font-bold text-ink-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:opacity-50" :disabled="saving" @click="openEditForm(assignment)">{{ t('common.edit') }}</button>
-                        <button type="button" class="min-h-11 rounded-xl border border-danger-ink/30 px-3 text-sm font-bold text-danger-ink hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-ink disabled:opacity-50" :disabled="saving" @click="revokeAssignment(assignment)">{{ t('classroom.role_assignments.revoke') }}</button>
+                    <EffectiveTeachingRoles v-if="selectedUserId && classroomId" :user-id="selectedUserId" scope-type="classroom" :scope-id="classroomId" />
+                    <p v-if="formError" role="alert" class="rounded-xl border border-danger-ink/30 bg-danger-soft px-3 py-2 text-sm font-bold text-danger-ink">{{ t(formError) }} <span v-if="formRequestId">{{ t('errors.request_reference', { id: formRequestId }) }}</span></p>
+                    <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
+                        <button type="button" class="min-h-11 rounded-xl px-4 py-2 text-sm font-bold text-ink-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-strong" :disabled="saving" @click="clearForm">{{ t('common.cancel') }}</button>
+                        <button type="submit" class="min-h-11 rounded-xl bg-brand-700 px-5 py-2 text-sm font-black text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50" :disabled="saving || !selectedUserId || !selectedRoleId || !effectiveFrom">
+                            {{ saving ? t('common.loading') : t('common.save') }}
+                        </button>
                     </div>
-                </li>
+                </form>
+                    </AssignmentRow>
+                </template>
             </ul>
             <Pagination v-if="assignmentTotal > pageSize" v-model="page" :totalItems="assignmentTotal" :perPage="pageSize" />
         </div>

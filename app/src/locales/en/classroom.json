@@ -424,5 +424,29 @@
     "teacher_roster_failed": "Could not load the teacher roster.",
     "session_sync_failed": "The class was saved. Its lessons could not be synchronized.",
     "retry_occurrence_data": "Retry",
-    "teacher_leave_failed": "Could not check teacher leave."
+    "teacher_leave_failed": "Could not check teacher leave.",
+    "assignment_editor": {
+        "edit": "Edit",
+        "collapse": "Collapse",
+        "undo": "Undo",
+        "edit_named": "Edit {name}",
+        "collapse_named": "Collapse {name}",
+        "remove_named": "Remove {name}",
+        "undo_named": "Undo removing {name}",
+        "no_teacher": "No teacher selected",
+        "no_role": "No role selected",
+        "state_new": "New",
+        "state_active": "Active",
+        "state_scheduled": "Upcoming",
+        "state_ended": "Ended",
+        "state_ending": "Moves to history when saved",
+        "state_removing_end": "Ends yesterday when saved",
+        "state_removing_delete": "Removed when saved",
+        "error_teacher": "Choose a teacher, or this row cannot be saved.",
+        "error_start": "Enter a start date.",
+        "error_range": "The end date cannot be before the start date.",
+        "error_duplicate": "This teacher already has an assignment with this start date.",
+        "warning_overlap": "Overlaps another assignment for this teacher.",
+        "warning_splits": "This assignment has started: the old record is kept up to yesterday and a new one is added."
+    }
 }
