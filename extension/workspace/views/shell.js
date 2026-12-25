@@ -57,15 +57,24 @@ function stepper() {
   return h('div', { class: 'stepper-wrap' }, steps, h('p', { id: 'stepper-compact', class: 'stepper-compact', 'aria-hidden': 'true' }))
 }
 
+// One segment of an either-or control: a real radio, styled by .seg.
+const segment = (id, key, checked = false) => h('label', {}, h('input', { id, type: 'radio', name: 'read-range', checked }), say(h('span'), key))
+const advRow = (title, help, ...controls) => h('div', { class: 'adv-row' },
+  h('div', { class: 'adv-label' }, say(h('span', { class: 'lbl', ...(title === 'ws.range' ? { id: 'adv-range' } : {}) }), title), T('p', help, { class: 'caption' })),
+  h('div', { class: 'adv-control' }, ...controls))
+
 function readStep() {
   const advanced = h('details', { class: 'adv', id: 'import-advanced' },
-    h('summary', {}, icon('sliders'), say(h('span'), 'ws.advanced'), say(h('span', { class: 'caption adv-hint' }), 'ws.advancedHint'), icon('chev-down', 'chev')),
+    h('summary', {}, icon('sliders'), say(h('span'), 'ws.advanced'), h('span', { class: 'caption adv-hint', id: 'advanced-summary' }), icon('chev-down', 'chev')),
     h('div', { class: 'adv-body' },
-      h('div', { class: 'field' }, say(h('span', { class: 'lbl' }), 'ws.range'), check('all-history', 'ws.allHistory', true),
-        h('div', { class: 'date-range' }, field('ws.dateFrom', 'date-from', input('date-from', 'date', { required: true, disabled: true })), field('ws.dateTo', 'date-to', input('date-to', 'date', { required: true, disabled: true })))),
-      h('div', { class: 'field' }, say(h('span', { class: 'lbl' }), 'ws.historyLabel'), check('read-history', 'ws.readHistory', true)),
-      h('div', { class: 'field' }, say(h('span', { class: 'lbl' }), 'ws.internalLabel'), check('include-internal-notes', 'ws.internalNotes', true)),
-      h('div', { class: 'field', id: 'source-picker' }, label('ws.sourceTab', 'source-tab'), select('source-tab'), h('p', { id: 'source-label', class: 'caption', 'data-source-raw': '' }))))
+      advRow('ws.range', 'ws.rangeHelp',
+        h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': 'adv-range' }, segment('all-history', 'ws.rangeAll', true), segment('range-custom', 'ws.rangeCustom')),
+        h('div', { class: 'date-range', id: 'date-range', hidden: true }, field('ws.dateFrom', 'date-from', input('date-from', 'date', { required: true, disabled: true })), field('ws.dateTo', 'date-to', input('date-to', 'date', { required: true, disabled: true })))),
+      advRow('ws.contentLabel', 'ws.contentHelp',
+        check('read-history', 'ws.readHistory', true),
+        check('include-internal-notes', 'ws.internalNotes', true)),
+      h('div', { class: 'adv-row', id: 'source-picker' }, h('div', { class: 'adv-label' }, label('ws.sourceTab', 'source-tab'), T('p', 'ws.sourceHelp', { class: 'caption' })),
+        h('div', { class: 'adv-control' }, select('source-tab'), h('p', { id: 'source-label', class: 'caption', 'data-source-raw': '' })))))
   return h('section', { id: 'import-scope', class: 'step-body' },
     h('section', { class: 'panel', 'aria-labelledby': 'read-title' },
       h('div', { class: 'panel-head' }, T('h2', 'ws.pickTitle', { id: 'read-title' }), T('p', 'ws.pickHelp', { id: 'read-help' })),

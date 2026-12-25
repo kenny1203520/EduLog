@@ -177,6 +177,8 @@ let syncedWorkId='',classList=[],localWorks=[],serverSync=[],serverSyncReady=fal
 function selectedClass(){const id=sourceContext?.classId?String(sourceContext.classId):'';return classList.find(item=>item.classId===id)||classList.find(item=>item.tabId===Number($('source-tab').value))||null}
 function renderClasses(){
   const current=selectedClass(),here=Boolean(current?.current&&sourceContext?.classId)
+  // With one source tab the class list already says where the read comes from.
+  $('source-picker').hidden=tabs.length<2&&Boolean($('source-tab').value||classList.length)
   renderClassList($('class-list'),classList,{selected:current?.classId,onPick:item=>void runLatest(()=>pickClass(item),{label:'正在讀取來源班級'})})
   say($('read-help'),here||!classList.length?'ws.pickHelp':'ws.pickHelpNone')
   const summary=$('read-summary');summary.replaceChildren()
@@ -482,6 +484,15 @@ const loadedLessonCourses=new Set(),lessonCatalogLoads=new Map()
 // The synced source class maps to the selected EduLog class session; reports
 // of other source classes become class exceptions in the planner.
 function sourceClassSessions(){const classId=work?.snapshot?.classId,session=$('class-session')?.value;if(!classId||!session)return new Map();return new Map([[String(classId),session==='new'?idFor('class_session',classId):session]])}
+// The read settings: dates show only for a chosen range, and the closed panel states what is set.
+function renderReadOptions(){
+  const all=$('all-history').checked;$('range-custom').checked=!all;$('date-range').hidden=all
+  for(const id of ['date-from','date-to'])$(id).disabled=all
+  const parts=[all?say(h('span'),'ws.rangeAll'):h('span',{},`${$('date-from').value} – ${$('date-to').value}`)]
+  if($('read-history').checked)parts.push(say(h('span'),'ws.summaryHistory'))
+  if($('include-internal-notes').checked)parts.push(say(h('span'),'ws.summaryInternal'))
+  $('advanced-summary').replaceChildren(...parts)
+}
 function historyOptions(){return {dateFrom:work?.dateFrom,dateTo:work?.dateTo,includeInternal:$('include-internal-notes').checked,lessons:context?.lessons||[],syncFields:effectiveSyncFields(),sourceClassSessions:sourceClassSessions()}}
 function effectiveSyncFields(record){const base={lesson_id:true,is_completed:true,progress_letter:true,attendance_status:true,absence_reason:true,class_participation:true,classroom_behavior:true,content:true,contact_notes:true,class_notes:true,external_link:true};Object.assign(base,syncPreferences.fields||{},syncDraftOverrides,work?.syncFieldPreferences||{},work?.syncFieldOverrides||{});if(record)Object.assign(base,record.syncFieldOverrides||{});return base}
 function refreshHistoryAfterWorkChange(){void historyWorkChanged().then(()=>historyView.refreshEditor(historyPlan)).catch(error=>notice(error.message,true))}
@@ -1700,7 +1711,7 @@ async function restoreImportWork(row){
   const serverRounds=workHistory.metadata.find(item=>item.work_id===work.id)?.submission_rounds||[]
   work.submissionRounds ||= serverRounds.map(round=>({roundNo:round.round_no,jobId:round.job_id,status:round.status,done:round.applied_batches||0,batchCount:round.batch_count||0,appliedBatchKeys:[],batchSummaries:{}}))
   work.submissionRoundNo=Math.max(Number(work.submissionRoundNo)||1,...serverRounds.map(round=>round.round_no||0))
-  $('include-internal-notes').checked=work.includeInternalNotes!==false
+  $('include-internal-notes').checked=work.includeInternalNotes!==false;renderReadOptions()
   $('continue-work').hidden=true;flow('import');activeStages.import=2
   if((work.history&&work.history.next<work.history.paths.length)||work.status==='paused-extraction')await collectHistory()
   if(!work.batches?.length){work.previewDirty=true;previewResults=[];$('apply').disabled=true;$('preview-section').hidden=true}
@@ -1716,7 +1727,7 @@ async function openWorkRecord(item){
   if(row.type==='import'){await restoreImportWork(row);return}
   selectWorkRecord(item)
 }
-async function repeatWork(row){await setSourceForWork(row);$('date-from').value=row.dateFrom||$('date-from').value;$('date-to').value=row.dateTo||$('date-to').value;$('all-history').checked=row.dateFrom==='1900-01-01'&&row.dateTo==='9999-12-31';work=null;activeWorks.import=null;continuation=null;flow('import');await collect();notice('已建立新工作；身份對應與欄位偏好會重新驗證，逐筆覆寫及略過選擇不會沿用。')}
+async function repeatWork(row){await setSourceForWork(row);$('date-from').value=row.dateFrom||$('date-from').value;$('date-to').value=row.dateTo||$('date-to').value;$('all-history').checked=row.dateFrom==='1900-01-01'&&row.dateTo==='9999-12-31';renderReadOptions();work=null;activeWorks.import=null;continuation=null;flow('import');await collect();notice('已建立新工作；身份對應與欄位偏好會重新驗證，逐筆覆寫及略過選擇不會沿用。')}
 function renderWorkDetail(item){
   const drawer=$('work-detail'),row=item.local||item.remote||{},locale=globalThis.edulogUi?.locale||'zh-TW'
   const back=say(h('button',{type:'button',class:'btn btn-icon back',id:'work-detail-back','data-close-drawer':'work'},icon('chev-left','ic-lg')),'ws.backList',{},'aria-label')
@@ -1859,7 +1870,9 @@ $('cancel-work').addEventListener('click', () => { paused = true; cancelRequeste
 $('open-connection').addEventListener('click', () => void run(async () => { await bridge.call(() => chrome.action.openPopup()); notice('請在擴充套件視窗完成連線。') }))
 const today = new Date(), yearAgo = new Date(today); yearAgo.setFullYear(today.getFullYear() - 1)
 $('date-from').value = yearAgo.toISOString().slice(0, 10); $('date-to').value = today.toISOString().slice(0, 10)
-$('all-history').addEventListener('change',()=>{for(const id of ['date-from','date-to'])$(id).disabled=$('all-history').checked})
+for(const id of ['all-history','range-custom'])$(id).addEventListener('change',renderReadOptions)
+for(const id of ['read-history','include-internal-notes','date-from','date-to'])$(id).addEventListener('change',renderReadOptions)
+renderReadOptions()
 $('include-internal-notes').addEventListener('change',()=>{if(!work)return;work.includeInternalNotes=$('include-internal-notes').checked;void historyWorkChanged().catch(error=>notice(error.message,true))})
 $('check-history').addEventListener('click',()=>void runLatest(async()=>{const state=historyView.capture();await refreshHistoryPlan();historyView.refreshEditor(historyPlan,state)},{label:'正在重新核對完整歷史'}))
 $('save-sync-preferences')?.addEventListener('click',()=>void run(saveSyncPreferences,{label:'正在保存同步欄位預設'}))
