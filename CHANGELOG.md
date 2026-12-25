@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Extension sync: a source lesson the report does not have now replaces the primary lesson instead of keeping the old one as a secondary entry. A lesson already recorded as a secondary entry still swaps places with the primary. The confirm step lists the completion and progress that will be cleared.
+
+### Deployment
+- `db-migrate` applies `2000011_extension_lesson_replace.sql` at start-up. Secondary entries that earlier syncs created stay; remove them in EduLog if they are wrong.
+
 ## [2.0.0-alpha.15] - 2026-12-25
 
 ### Changed

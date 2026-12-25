@@ -285,3 +285,14 @@ test('unticking a lesson or attendance locks the fields that only follow it',()=
   for(const field of ['is_completed','progress_letter'])assert.deepEqual([row(field).checked,row(field).locked],[false,true],field)
   assert.equal(row('attendance_status').checked,false);assert.equal(item.includedFields.includes('is_completed'),false)
 })
+
+test('a source lesson EduLog lacks lists the progress it will clear, locked to the lesson choice',()=>{
+  const report={...occurrence,report:{id:'report',version:1,lesson_id:'lesson-a',primary_lesson_entry_id:'entry-a',lesson_entries:[{id:'entry-a',enrollment_id:'enrollment',course_id:'course',lesson_id:'lesson-a',is_completed:true,progress_letter:'B'}]}}
+  const settings={...options,lessons:[{id:'lesson-b',course_id:'course',sequence:2,title:'Lesson B'}]}
+  const source=decisions=>record({sourceFields:[{key:'lesson_id',label:'課次',type:'stage',value:'lesson:2',options:[]}],data:{content:'x'},historyFieldDecisions:decisions})
+  const rows=item=>item.overwrites.filter(row=>row.field!=='content').map(row=>[row.field,row.before,row.after,row.checked,Boolean(row.locked)])
+  const [item]=plan([source({})],[],[report],settings)
+  assert.deepEqual(rows(item),[['lesson_id','lesson-a','lesson-b',true,false],['is_completed',true,null,true,true],['progress_letter','B',null,true,true]])
+  const [kept]=plan([source({lesson_id:'keep'})],[],[report],settings)
+  assert.deepEqual(rows(kept).map(row=>row.slice(3)),[[false,false],[false,true],[false,true]])
+})

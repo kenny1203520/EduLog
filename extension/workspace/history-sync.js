@@ -76,16 +76,23 @@ function applySourceOverwrite(item, record, chosen, lessonId) {
   const primary = chosen?.report?.lesson_entries?.find(entry => entry.id === chosen.report.primary_lesson_entry_id)
   if (lessonId && item.includedFields.includes('lesson_id') && primary && primary.lesson_id !== lessonId) overwrites.push({ field: 'lesson_id', before: primary.lesson_id, after: lessonId })
   for (const field of ['is_completed', 'progress_letter']) if (item.includedFields.includes(field) && !stale.has(field) && !isBlank(report?.[field]) && Object.hasOwn(item.data, field) && item.data[field] !== report[field]) overwrites.push({ field, before: report[field], after: item.data[field] })
+  // A lesson the report does not have replaces the primary one, so the old lesson's
+  // completion and progress go with it: listed, and decided by the lesson choice alone.
+  if (primary && overwrites.some(row => row.field === 'lesson_id') && !chosen.report.lesson_entries.some(entry => entry.enrollment_id === item.target?.id && entry.lesson_id === lessonId)) {
+    for (const field of ['is_completed', 'progress_letter']) if (primary[field] && item.data[field] !== primary[field] && !overwrites.some(row => row.field === field)) overwrites.push({ field, before: primary[field], after: item.data[field] ?? null, follows: 'lesson_id' })
+  }
   const unticked = field => ['keep', 'skip'].includes(decisions[field]) && !stale.has(field)
   const kept = teachingFields.filter(unticked)
   if (kept.includes('lesson_id')) kept.push('is_completed', 'progress_letter')
   if (kept.includes('attendance_status')) kept.push('absence_reason')
   // A field that follows a kept one is listed as kept too and cannot be ticked on its own.
-  item.overwrites = overwrites.map(row => ({ ...row, checked: !kept.includes(row.field), ...(kept.includes(row.field) && !unticked(row.field) ? { locked: true } : {}) }))
+  item.overwrites = overwrites.map(({ follows, ...row }) => follows
+    ? { ...row, checked: !kept.includes(follows), locked: true }
+    : { ...row, checked: !kept.includes(row.field), ...(kept.includes(row.field) && !unticked(row.field) ? { locked: true } : {}) })
   drop(kept)
   if (record.historyConflictConfirmed && record.historyConflictSignature === item.conflictSignature) return
   const automatic = item.conflicts.filter(field => !stale.has(field) && !item.mergeClearNeeds.includes(field))
-  item.autoOverwrite = [...new Set([...(item.autoOverwrite || []), ...automatic, ...item.overwrites.filter(row => row.checked).map(row => row.field)])]
+  item.autoOverwrite = [...new Set([...(item.autoOverwrite || []), ...automatic, ...item.overwrites.filter(row => row.checked && item.includedFields.includes(row.field)).map(row => row.field)])]
   item.conflicts = item.conflicts.filter(field => !automatic.includes(field))
 }
 

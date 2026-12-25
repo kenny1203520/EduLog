@@ -23,7 +23,7 @@ Another teaching site gets its own `sites/<site>/` folder. Only these folders ar
 - A non-empty source value replaces the EduLog one, including a value a teacher entered. An empty source value keeps the EduLog one.
 - Attendance is written as present, absent or not yet taken. Not yet taken counts only for lessons up to today.
 - A student missing from the source class roster is marked absent only while EduLog still shows 待點名.
-- The source lesson becomes the primary lesson. A secondary entry for it swaps places with the primary one.
+- The source lesson becomes the primary lesson. A secondary entry for it swaps places with the primary one. A source lesson the report does not have replaces the primary entry; the old lesson’s completion and progress are cleared unless the source states its own.
 - The confirm step shows each difference as a choice between the EduLog value and the source value, with the source preselected.
 - Needs migration `2000010_extension_source_overwrite.sql`; restart the server so it is applied.
 
