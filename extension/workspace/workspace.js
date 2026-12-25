@@ -5,7 +5,8 @@ import { readClassReports, readHistoryWork } from './history-reader.js'
 import '../shared/field-mapping-ui.js'
 import { createMappingController } from './mapping-controller.js'
 import { attachImportFields } from './import-field-mappings.js'
-import { historyIdentity, planHistory, teachingFields, bindingStillMatches } from './history-sync.js'
+import { historyIdentity, planHistory, teachingFields, openTextFields, bindingStillMatches } from './history-sync.js'
+import { buildLineMerge } from './history-merge.js'
 import { createHistoryWorkbench } from './history-workbench.js'
 import { createReportSkipController } from './report-skip-controller.js'
 import { admissionIdentity, mergeRecords, makeupEnrollment } from './mapping-core.js'
@@ -27,6 +28,8 @@ import { classEntries } from './views/model.js'
 import { renderClassList } from './views/import-read.js'
 import { createConfirmView, renderEnrollmentDetail } from './views/import-confirm.js'
 import { renderDoneView } from './views/import-done.js'
+import { renderVerify } from './views/verify-list.js'
+import { verifySync, verifySummary } from './sync-verify.js'
 import { renderWorkList } from './views/work-log.js'
 import { openDrawer, closeDrawer, isDrawerOpen, installDrawers } from './views/drawer.js'
 renderShell(document.body)
@@ -175,8 +178,13 @@ function importSteps(state){
 // 讀取: "my classes" are open class tabs plus classes synced in this browser.
 let syncedWorkId='',classList=[],localWorks=[],serverSync=[],serverSyncReady=false,classSyncRun=0,tabsRun=0,tabsRetry,syncPoll
 function selectedClass(){const id=sourceContext?.classId?String(sourceContext.classId):'';return classList.find(item=>item.classId===id)||classList.find(item=>item.tabId===Number($('source-tab').value))||null}
+const reviewFieldLabel=field=>fieldLabels[field]||field
+const reviewFieldValue=(field,value)=>field==='attendance_status'?({present:'出席',absent:'不出席',pending:'待點名'})[value]||String(value):displayValue(field,value)
 function renderClasses(){
+  $('check-only').disabled=$('collect').disabled
   const current=selectedClass(),here=Boolean(current?.current&&sourceContext?.classId)
+  // With one source tab the class list already says where the read comes from.
+  $('source-picker').hidden=tabs.length<2&&Boolean($('source-tab').value||classList.length)
   renderClassList($('class-list'),classList,{selected:current?.classId,onPick:item=>void runLatest(()=>pickClass(item),{label:'正在讀取來源班級'})})
   say($('read-help'),here||!classList.length?'ws.pickHelp':'ws.pickHelpNone')
   const summary=$('read-summary');summary.replaceChildren()
@@ -232,16 +240,36 @@ const confirmView=createConfirmView({
   confirmAdmission:row=>void run(async()=>{await mappingController.confirmAdmission(row);confirmView.schedule()},{label:'正在保存對應'}),
   skip:row=>{mappingController.skipAdmission(row);confirmView.schedule();refreshDetail()},
   restore:row=>{mappingController.restoreAdmission(row);confirmView.schedule();refreshDetail()},
-  fieldLabel:field=>fieldLabels[field]||field,fieldValue:(field,value)=>field==='attendance_status'?({present:'出席',absent:'不出席',pending:'待點名'})[value]||String(value):displayValue(field,value),
+  fieldLabel:reviewFieldLabel,fieldValue:reviewFieldValue,
   chooseOverwrites:(changes,useSource)=>void run(async()=>{
     for(const {item,field} of changes){
       const record=work.snapshot.records.find(r=>r.kind==='report'&&historyIdentity(r)===item.key)||item.record
       record.historyFieldDecisions||={}
-      if(useSource)delete record.historyFieldDecisions[field];else record.historyFieldDecisions[field]='keep'
+      // An explicit source choice on free text is remembered: its default may be to keep EduLog.
+      if(!useSource)record.historyFieldDecisions[field]='keep'
+      else if(openTextFields.includes(field))record.historyFieldDecisions[field]='source'
+      else delete record.historyFieldDecisions[field]
+      delete record.historyMerge?.[field]
       record.historyConflictConfirmed=false
     }
     await historyWorkChanged();confirmView.schedule()
   },{label:'正在保存覆蓋選擇'}),
+  mergeOverwrite:(item,field,text)=>void run(async()=>{
+    const record=work.snapshot.records.find(r=>r.kind==='report'&&historyIdentity(r)===item.key)||item.record
+    const row=item.overwrites.find(entry=>entry.field===field)
+    record.historyFieldDecisions||={};record.historyFieldDecisions[field]='mixed'
+    record.historyMerge||={};record.historyMerge[field]={...buildLineMerge(row.after,row.before),text,edited:true}
+    record.historyConflictConfirmed=false
+    await historyWorkChanged();confirmView.schedule()
+  },{label:'正在保存覆蓋選擇'}),
+  // Typing updates the planned value at once, so sync sends what the box shows; saving waits for blur.
+  editMerge:(item,field,text)=>{
+    const record=work.snapshot.records.find(r=>r.kind==='report'&&historyIdentity(r)===item.key)||item.record
+    if(record.historyMerge?.[field])Object.assign(record.historyMerge[field],{text,edited:true})
+    item.data[field]=text
+    const row=item.overwrites.find(entry=>entry.field===field);if(row)row.merged=text
+  },
+  saveMerge:()=>void save().catch(error=>notice(error.message,true)),
   blocking:count=>{const button=$('sync');if(!syncing)button.disabled=busy||count>0},
   refreshDetail:()=>refreshDetail(),
   decideAllConflicts:decision=>void run(async()=>{await historyView.decideAllConflicts(decision);updateHistoryPlanLocal();confirmView.schedule()},{label:decision==='source'?'正在全部採用原站':'正在全部保留 EduLog'}),
@@ -433,7 +461,7 @@ async function initialize() {
   loadedLessonCourses.clear(); lessonCatalogLoads.clear()
   context = { classrooms: [], courses: [], class_sessions: [], students: [], enrollments: [], occurrences: [], report_targets: [], lessons: [], source_links: [], permissions: {} }
   if ($('source-tab').value) await changeSource()
-  else { $('source-label').textContent = ''; $('collect').disabled = true; notice(tr('ws.noSource')) }
+  else { $('source-label').textContent = ''; $('collect').disabled = true;$('check-only').disabled=$('collect').disabled; notice(tr('ws.noSource')) }
   try { await loadSyncPreferences() } catch (error) { $('sync-preferences-status').textContent=`同步偏好讀取失敗；使用本機預設，可重試保存。 ${error.message}` }
   if(!integrationCapabilities.sync_field_preferences){$('sync-preferences-status').textContent='目前連線不支援跨裝置同步偏好；本次工作仍可調整欄位。';$('save-sync-preferences').disabled=true} renderSyncFields()
   flow(params.get('flow') === 'work' ? 'work' : 'import')
@@ -453,10 +481,10 @@ async function changeSource() {
   const current = ++generation; delete $('source-picker').dataset.workId; previewResults = []; work = null;activeWorks.import=null;activeStages.import=1;continuation=null;$('continue-work').hidden=true
   const tab = tabs.find(t => t.id === Number($('source-tab').value)); selectedPath = tab?.path || ''
   sourceContext = null; classSourceReady = false
-  if (!tab) { $('source-label').textContent = ''; $('collect').disabled = true; renderClasses(); return }
+  if (!tab) { $('source-label').textContent = ''; $('collect').disabled = true;$('check-only').disabled=$('collect').disabled; renderClasses(); return }
   const c = await source('context'); if (current !== generation) return
   sourceContext = c; classSourceReady = Boolean(c?.classId); renderClasses()
-  $('collect').disabled = !classSourceReady
+  $('collect').disabled = !classSourceReady;$('check-only').disabled=$('collect').disabled
   if (!classSourceReady) { $('source-label').textContent = `${tab.title || tab.path} · 來源班級尚未辨識；請在來源分頁開啟班級頁後重試。`; notice('目前來源沒有可讀取的班級；請從清單挑一個班級。'); return }
   $('source-label').textContent = `${c.sourceOrigin} · ${c.title || c.sourcePath || selectedPath} · ${c.sourcePath || selectedPath}`
   notice('已辨識來源班級，可開始擷取。')
@@ -464,7 +492,7 @@ async function changeSource() {
   restoreStage()
   const saved=await send({type:'workspace-store',action:'list'});if(current!==generation)return
   continuation=(saved||[]).find(row=>row.type==='import'&&row.snapshot?.classId===c.classId&&row.sourcePath===(c.sourcePath||selectedPath)&&!['complete','cancelled'].includes(row.status))||null
-  $('continue-work').hidden=!continuation;if(continuation)$('collect').disabled=true
+  $('continue-work').hidden=!continuation;if(continuation)$('collect').disabled=true;$('check-only').disabled=$('collect').disabled
 }
 function linked(kind, id) { const row = context.source_links.find(l => l.source_origin === 'https://corp.orangeapple.co' && l.source_kind === kind && l.source_id === id); return row?.valid === false ? undefined : row?.edulog_id || row?.target_id }
 function idFor(kind, id) { const key = `${kind}:${id}`; return linked(kind, id) || (work.ids[key] ||= crypto.randomUUID()) }
@@ -482,6 +510,15 @@ const loadedLessonCourses=new Set(),lessonCatalogLoads=new Map()
 // The synced source class maps to the selected EduLog class session; reports
 // of other source classes become class exceptions in the planner.
 function sourceClassSessions(){const classId=work?.snapshot?.classId,session=$('class-session')?.value;if(!classId||!session)return new Map();return new Map([[String(classId),session==='new'?idFor('class_session',classId):session]])}
+// The read settings: dates show only for a chosen range, and the closed panel states what is set.
+function renderReadOptions(){
+  const all=$('all-history').checked;$('range-custom').checked=!all;$('date-range').hidden=all
+  for(const id of ['date-from','date-to'])$(id).disabled=all
+  const parts=[all?say(h('span'),'ws.rangeAll'):h('span',{},`${$('date-from').value} – ${$('date-to').value}`)]
+  if($('read-history').checked)parts.push(say(h('span'),'ws.summaryHistory'))
+  if($('include-internal-notes').checked)parts.push(say(h('span'),'ws.summaryInternal'))
+  $('advanced-summary').replaceChildren(...parts)
+}
 function historyOptions(){return {dateFrom:work?.dateFrom,dateTo:work?.dateTo,includeInternal:$('include-internal-notes').checked,lessons:context?.lessons||[],syncFields:effectiveSyncFields(),sourceClassSessions:sourceClassSessions()}}
 function effectiveSyncFields(record){const base={lesson_id:true,is_completed:true,progress_letter:true,attendance_status:true,absence_reason:true,class_participation:true,classroom_behavior:true,content:true,contact_notes:true,class_notes:true,external_link:true};Object.assign(base,syncPreferences.fields||{},syncDraftOverrides,work?.syncFieldPreferences||{},work?.syncFieldOverrides||{});if(record)Object.assign(base,record.syncFieldOverrides||{});return base}
 function refreshHistoryAfterWorkChange(){void historyWorkChanged().then(()=>historyView.refreshEditor(historyPlan)).catch(error=>notice(error.message,true))}
@@ -536,14 +573,8 @@ function historyTargets() {
   }
   return targets
 }
-async function refreshHistoryPlan({admissions:admissionFilter}={}) {
-  if(!work?.snapshot)return
-  const owner=work,epoch=generation,sequence=++historyCheckSequence,targets=historyTargets(),archives=new Map(admissionFilter?historyArchives:[]),routes=new Map(admissionFilter?historyRoutes:[])
-  const current=()=>owner===work&&epoch===generation&&sequence===historyCheckSequence
-  $('history-sync-summary').textContent='正在核對歷史與有效名單；既有選擇保留…'
-  const selectedAdmissions=admissionFilter?new Set(admissionFilter):null
-  const lessonCourses=new Set(owner.snapshot.records.filter(r=>r.kind==='report'&&(!selectedAdmissions||selectedAdmissions.has(r.enrollment_source_id))&&(r.sourceFields||[]).some(f=>f.key==='lesson_id'&&f.type==='stage')).map(r=>targets.get(r.enrollment_source_id)?.courseId).filter(id=>id&&id!=='new'))
-  for(const courseId of lessonCourses){await ensureLessonCatalog(courseId);if(!current())return}
+// Reads EduLog's saved history and lesson reports into the two maps; false when the work changed meanwhile.
+async function readSavedHistory(owner,targets,archives,routes,selectedAdmissions,current) {
   if(integrationCapabilities.enrollment_history_reports) {
     for(const [admission,target] of targets) {
       if(!target.id||target.isNew||(selectedAdmissions&&!selectedAdmissions.has(admission)))continue
@@ -562,6 +593,17 @@ async function refreshHistoryPlan({admissions:admissionFilter}={}) {
       routes.set(target.id,[...byId.values()])
     }
   }
+  return true
+}
+async function refreshHistoryPlan({admissions:admissionFilter}={}) {
+  if(!work?.snapshot)return
+  const owner=work,epoch=generation,sequence=++historyCheckSequence,targets=historyTargets(),archives=new Map(admissionFilter?historyArchives:[]),routes=new Map(admissionFilter?historyRoutes:[])
+  const current=()=>owner===work&&epoch===generation&&sequence===historyCheckSequence
+  $('history-sync-summary').textContent='正在核對歷史與有效名單；既有選擇保留…'
+  const selectedAdmissions=admissionFilter?new Set(admissionFilter):null
+  const lessonCourses=new Set(owner.snapshot.records.filter(r=>r.kind==='report'&&(!selectedAdmissions||selectedAdmissions.has(r.enrollment_source_id))&&(r.sourceFields||[]).some(f=>f.key==='lesson_id'&&f.type==='stage')).map(r=>targets.get(r.enrollment_source_id)?.courseId).filter(id=>id&&id!=='new'))
+  for(const courseId of lessonCourses){await ensureLessonCatalog(courseId);if(!current())return}
+  if(!await readSavedHistory(owner,targets,archives,routes,selectedAdmissions,current))return
   if(!current())return
   historyArchives=archives;historyRoutes=routes
   historyPlan=planHistory(owner.snapshot.records,targets,archives,routes,historyOptions())
@@ -1182,6 +1224,35 @@ function displayValue(key, value) {
   if (resource) return (Array.isArray(value) ? value : [value]).map(id => { const item = context[resource].find(r => r.id === id); if(key==='lesson_id'&&item)return globalThis.edulogFieldMappings.lessonLabel(item);return item?.name || item?.display_name || item?.title || (item?.subject ? `${item.subject} ${item.stage}` : `待建立／對應 ${String(id).slice(0, 8)}`) }).join('、')
   return String(value)
 }
+// After a sync (or a check-only read) EduLog is read again and compared with the source. Full values
+// stay in memory; the saved work keeps only which fields are short, like the rest of a finished work.
+let verification=null
+async function verifyWork({checkOnly=false}={}){
+  const owner=work
+  if(!owner?.snapshot||!integrationCapabilities.enrollment_history_reports)return
+  try{
+    const targets=historyTargets(),archives=new Map(),routes=new Map(),options=historyOptions()
+    if(!await readSavedHistory(owner,targets,archives,routes,null,()=>owner===work))return
+    const results=verifySync({items:planHistory(owner.snapshot.records,targets,archives,routes,options),archives,routes,lessons:options.lessons,options})
+    verification={workId:owner.id,checkOnly,results,summary:verifySummary(results)}
+    if(!checkOnly)owner.verification={at:new Date().toISOString(),summary:verification.summary,short:results.filter(row=>['missing','unverified'].includes(row.status)).map(row=>({name:row.name,date:row.date,fields:row.fields.filter(field=>field.state!=='ok'&&field.state!=='choice').map(field=>field.field)}))}
+  }catch(error){verification={workId:owner.id,checkOnly,results:[],error:error.message}}
+}
+function renderVerification(){
+  const mine=work&&verification?.workId===work.id?verification:null,hooks={fieldLabel:reviewFieldLabel,fieldValue:reviewFieldValue}
+  renderVerify($('verify-confirm'),{...(mine?.checkOnly?mine:{}),...hooks})
+  renderVerify($('verify-done'),{...(mine&&!mine.checkOnly?mine:{summary:work?.verification?.summary}),...hooks,onResync:()=>void run(resync,{label:'正在重新讀取原站'})})
+}
+// Reading again is the resync: the confirm step then lists only what still differs, before any write.
+async function resync(){
+  work=null;activeWorks.import=null;previewResults=[];verification=null;stage('import','collect');renderClasses()
+  await collect()
+}
+async function checkOnly(){
+  await collect()
+  await verifyWork({checkOnly:true});renderVerification()
+  notice(tr('ws.verifyOnlyDone'))
+}
 // 完成 view: tiles, skipped items (each 重新處理), result actions.
 function skippedItems(row=work) {
   const items=new Map(),add=(key,item)=>{if(key&&!items.has(key))items.set(key,{key,...item})}
@@ -1211,6 +1282,7 @@ function renderDone() {
     {key:'ws.tile.skipped',value:skippedCount,tone:skippedCount?'warn':''}]:[]
   renderDoneView({tilesHost:$('done-tiles'),skippedHost:$('skipped-panel'),tiles,skipped,onReprocess:item=>void run(()=>reprocess(item),{label:'正在開啟原工作待處理清單'})})
   $('done-tiles').hidden=!tiles.length
+  renderVerification()
 }
 async function reprocess(item) {
   if(!work?.snapshot)throw new Error('此工作已完成，原始資料已清除；請重新讀取來源後處理。')
@@ -1371,6 +1443,7 @@ async function finalizeImport() {
   const completed = await api('complete', { expected_batch_keys: keys }, { jobId: work.jobId })
   work.status = completed.verified === true && !work.blockedRows?.length && !issueCounts.pending && !issueCounts.skipped ? 'complete' : 'partial_complete'
   work.appliedBatchKeys = [...new Set([...(work.appliedBatchKeys||[]),...keys])]
+  await verifyWork()
   try {
     const checks=[...new Map((work.historyBindings||[]).filter(b=>b.status==='done').map(b=>[`${b.occurrence.class_session_id}:${b.occurrence.occurrence_date}`,{session:b.occurrence.class_session_id,date:b.occurrence.occurrence_date,name:b.occurrence.class_name}])).values()]
     work.rosterChecks=[]
@@ -1690,7 +1763,7 @@ async function setSourceForWork(row){
   if(switching){historyPlan=[];historyArchives.clear();historyRoutes.clear()}
   sourceContext=c;classSourceReady=Boolean(c.classId)
   $('source-label').textContent=[c.sourceOrigin||'https://corp.orangeapple.co',c.title||candidate.title||candidate.path,c.sourcePath||candidate.path].join(' · ')
-  $('collect').disabled=!classSourceReady;renderClasses()
+  $('collect').disabled=!classSourceReady;$('check-only').disabled=$('collect').disabled;renderClasses()
   return candidate
 }
 async function restoreImportWork(row){
@@ -1700,7 +1773,7 @@ async function restoreImportWork(row){
   const serverRounds=workHistory.metadata.find(item=>item.work_id===work.id)?.submission_rounds||[]
   work.submissionRounds ||= serverRounds.map(round=>({roundNo:round.round_no,jobId:round.job_id,status:round.status,done:round.applied_batches||0,batchCount:round.batch_count||0,appliedBatchKeys:[],batchSummaries:{}}))
   work.submissionRoundNo=Math.max(Number(work.submissionRoundNo)||1,...serverRounds.map(round=>round.round_no||0))
-  $('include-internal-notes').checked=work.includeInternalNotes!==false
+  $('include-internal-notes').checked=work.includeInternalNotes!==false;renderReadOptions()
   $('continue-work').hidden=true;flow('import');activeStages.import=2
   if((work.history&&work.history.next<work.history.paths.length)||work.status==='paused-extraction')await collectHistory()
   if(!work.batches?.length){work.previewDirty=true;previewResults=[];$('apply').disabled=true;$('preview-section').hidden=true}
@@ -1716,7 +1789,7 @@ async function openWorkRecord(item){
   if(row.type==='import'){await restoreImportWork(row);return}
   selectWorkRecord(item)
 }
-async function repeatWork(row){await setSourceForWork(row);$('date-from').value=row.dateFrom||$('date-from').value;$('date-to').value=row.dateTo||$('date-to').value;$('all-history').checked=row.dateFrom==='1900-01-01'&&row.dateTo==='9999-12-31';work=null;activeWorks.import=null;continuation=null;flow('import');await collect();notice('已建立新工作；身份對應與欄位偏好會重新驗證，逐筆覆寫及略過選擇不會沿用。')}
+async function repeatWork(row){await setSourceForWork(row);$('date-from').value=row.dateFrom||$('date-from').value;$('date-to').value=row.dateTo||$('date-to').value;$('all-history').checked=row.dateFrom==='1900-01-01'&&row.dateTo==='9999-12-31';renderReadOptions();work=null;activeWorks.import=null;continuation=null;flow('import');await collect();notice('已建立新工作；身份對應與欄位偏好會重新驗證，逐筆覆寫及略過選擇不會沿用。')}
 function renderWorkDetail(item){
   const drawer=$('work-detail'),row=item.local||item.remote||{},locale=globalThis.edulogUi?.locale||'zh-TW'
   const back=say(h('button',{type:'button',class:'btn btn-icon back',id:'work-detail-back','data-close-drawer':'work'},icon('chev-left','ic-lg')),'ws.backList',{},'aria-label')
@@ -1818,8 +1891,9 @@ document.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click'
 $('source-tab').addEventListener('change', () => void runLatest(changeSource, { label: '正在讀取來源班級' }))
 $('back-to-read').addEventListener('click',()=>{if(busy)return;stage('import','collect');if(work)void save().catch(error=>notice(error.message,true))})
 $('back-to-review').addEventListener('click',()=>{if(busy)return;stage('import','preview');if(work)void save().catch(error=>notice(error.message,true))})
+$('check-only').addEventListener('click',()=>void run(checkOnly,{label:'正在讀取並核對'}))
 $('return-source-import').addEventListener('click',()=>void run(async()=>{await send({type:'workspace-return',tabId:work?.sourceTab||Number($('source-tab').value),sourcePath:work?.sourcePath||selectedPath});notice('已開啟來源分頁。')}))
-$('import-other').addEventListener('click',()=>{if(busy)return;work=null;activeWorks.import=null;previewResults=[];stage('import','collect');renderClasses();$('collect').disabled=!classSourceReady;taskStatus()})
+$('import-other').addEventListener('click',()=>{if(busy)return;work=null;activeWorks.import=null;previewResults=[];stage('import','collect');renderClasses();$('collect').disabled=!classSourceReady;$('check-only').disabled=$('collect').disabled;taskStatus()})
 $('open-advanced').addEventListener('click',()=>openAdvanced('students'))
 $('advanced-apply').addEventListener('click',()=>closeDrawer($('advanced-drawer')))
 $('detail-done').addEventListener('click',()=>closeDrawer($('detail-drawer')))
@@ -1849,7 +1923,7 @@ $('classroom').addEventListener('change', () => void runLatest(async () => { awa
 $('course').addEventListener('change', () => void runLatest(async () => { await updateDestinations(); await loadScopedMappingData(); updateMappingOptions() }, { label: '正在查詢班級候選' }))
 $('class-session').addEventListener('change', () => void runLatest(async () => { $('new-session').hidden = $('class-session').value !== 'new'; await loadScopedMappingData(); updateMappingOptions() }, { label: '正在查詢學生報名與課次' }))
 $('course-source-id').addEventListener('change', updateMappingOptions)
-$('start-new-work').onclick=()=>{continuation=null;$('continue-work').hidden=true;work=null;activeWorks.import=null;activeStages.import=1;flow('import');$('collect').disabled=!classSourceReady;taskStatus()}
+$('start-new-work').onclick=()=>{continuation=null;$('continue-work').hidden=true;work=null;activeWorks.import=null;activeStages.import=1;flow('import');$('collect').disabled=!classSourceReady;$('check-only').disabled=$('collect').disabled;taskStatus()}
 $('resume-source-work').onclick=()=>void run(async()=>{const row=continuation;if(!row)return;await restoreImportWork(row)},{label:'正在恢復未完成工作'})
 for (const [id, action] of Object.entries({ collect, sync: syncNow, repreview: () => preview(work.continuationMode?false:!work.mappingDirty), apply, resume: resumeImport, 'refresh-work': loadWork, reconnect: initialize })) $(id).addEventListener('click', () => void run(action, { label: ({ collect:'正在讀取來源班級與學習紀錄', sync:'正在比對 EduLog 目標並同步', repreview:'正在重新檢查資料差異', apply:'正在寫入匯入批次', resume:'正在檢查未完成批次', 'refresh-work':'正在更新工作紀錄', reconnect:'正在重新驗證連線' })[id] || '正在處理工作', readOnly: ['collect','refresh-work','reconnect'].includes(id) }))
 $('retry-history-save').addEventListener('click',()=>void run(async()=>{const owner=work;if(!owner)return;await save();if(owner!==work)return;if(owner.jobId){await preview(true);return}if(owner.history)await collectHistory();await mappingView();renderHistoryIssues()},{label:'正在重試保存草稿並繼續核對',saveBeforeAction:false}))
@@ -1859,7 +1933,9 @@ $('cancel-work').addEventListener('click', () => { paused = true; cancelRequeste
 $('open-connection').addEventListener('click', () => void run(async () => { await bridge.call(() => chrome.action.openPopup()); notice('請在擴充套件視窗完成連線。') }))
 const today = new Date(), yearAgo = new Date(today); yearAgo.setFullYear(today.getFullYear() - 1)
 $('date-from').value = yearAgo.toISOString().slice(0, 10); $('date-to').value = today.toISOString().slice(0, 10)
-$('all-history').addEventListener('change',()=>{for(const id of ['date-from','date-to'])$(id).disabled=$('all-history').checked})
+for(const id of ['all-history','range-custom'])$(id).addEventListener('change',renderReadOptions)
+for(const id of ['read-history','include-internal-notes','date-from','date-to'])$(id).addEventListener('change',renderReadOptions)
+renderReadOptions()
 $('include-internal-notes').addEventListener('change',()=>{if(!work)return;work.includeInternalNotes=$('include-internal-notes').checked;void historyWorkChanged().catch(error=>notice(error.message,true))})
 $('check-history').addEventListener('click',()=>void runLatest(async()=>{const state=historyView.capture();await refreshHistoryPlan();historyView.refreshEditor(historyPlan,state)},{label:'正在重新核對完整歷史'}))
 $('save-sync-preferences')?.addEventListener('click',()=>void run(saveSyncPreferences,{label:'正在保存同步欄位預設'}))

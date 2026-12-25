@@ -60,7 +60,7 @@
       section{border:1px solid var(--edulog-border,#cbd5e1);border-radius:var(--edulog-radius,10px);background:var(--edulog-surface,#fff);box-shadow:0 1px 2px rgb(15 23 42/.06);min-width:0;overflow:hidden}
       header{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--edulog-surface-subtle,#f8fafc);border-bottom:1px solid var(--edulog-border-soft,#e2e8f0)}
       :host([data-collapsed=true]) header{border-bottom:0}
-      .mark{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--edulog-primary,#2449bb);color:#fff;font-weight:700;font-size:14px}
+      .logo{flex:none;width:28px;height:28px}
       .heading{flex:1;min-width:0}h2{font-size:15px;line-height:1.3;margin:0}.target{margin:0;font-size:13px;color:var(--edulog-text-muted,#475569);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       button,input,select,textarea{font:inherit}button{min-height:44px;padding:8px 14px;border:1px solid var(--edulog-border-strong,#b9c6db);border-radius:var(--edulog-radius-sm,7px);background:var(--edulog-surface,#fff);color:inherit;cursor:pointer;touch-action:manipulation}
       button:hover:not(:disabled){background:var(--edulog-surface-muted,#f1f5f9)}button:disabled{opacity:.55;cursor:not-allowed}
@@ -94,7 +94,7 @@
       a{color:var(--edulog-primary,#1e40af);min-height:44px;display:inline-flex;align-items:center}
       @media(max-width:560px){.diff{grid-template-columns:1fr;padding-left:0}.diff .arrow{display:none}.field-body{padding-left:0}.actions button{flex:1 1 100%}}
       @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-    </style><section data-state="loading"><header><span class="mark" aria-hidden="true">E</span><div class="heading"><h2>${tx('EduLog 報告助手')}</h2><p class="target">${tx('正在查詢已記住的學生與日期…')}</p></div><button class="refresh ghost" type="button">${tx('重新核對')}</button><button class="collapse ghost" type="button">${tx('收合助手')}</button></header>
+    </style><section data-state="loading"><header>${globalThis.edulogIntegrationUi?.brand||''}<div class="heading"><h2>${tx('EduLog 報告助手')}</h2><p class="target">${tx('正在查詢已記住的學生與日期…')}</p></div><button class="refresh ghost" type="button">${tx('重新核對')}</button><button class="collapse ghost" type="button">${tx('收合助手')}</button></header>
       <div class="assistant-body"><p role="status" aria-live="polite" aria-atomic="true">${tx('正在驗證擴充套件連線…')}</p><div class="date-step" hidden></div><div class="editor-step" hidden></div><div class="waiting" aria-hidden="true"><span class="pulse"></span><span>${tx('等待 EduLog 回填…')}</span></div><div class="review" hidden></div><div class="actions sync-actions"><button class="sync-class primary" type="button" hidden>${tx('同步本班')}</button></div><details class="more"><summary>${tx('更多選項')}</summary><div class="more-body"></div></details></div></section>`
     if(globalThis.edulogUi){const style=document.createElement('style');style.textContent=globalThis.edulogUi.styles;root.prepend(style);globalThis.edulogUi.text(root.querySelector('.sync-class'),'assistant.syncClass');globalThis.edulogUi.text(root.querySelector('.refresh'),'assistant.refresh');globalThis.edulogUi.text(root.querySelector('h2'),'assistant.title')}
     stopLocale=globalThis.edulogUiLegacy?.watch(root)

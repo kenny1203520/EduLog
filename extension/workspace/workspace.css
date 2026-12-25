@@ -54,7 +54,7 @@ a{color:var(--edulog-primary)}
 .conn{display:inline-flex;align-items:center;gap:6px;font-size:var(--edulog-font-caption);font-weight:500;color:var(--edulog-text-muted);white-space:nowrap}
 .conn[data-tone=ok]{color:var(--edulog-status-ok-text)}.conn[data-tone=ok] .dot{background:var(--edulog-status-ok)}
 .count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:var(--edulog-radius-pill);background:var(--edulog-surface-muted);color:var(--edulog-text-secondary);font-size:var(--edulog-font-tag);font-weight:600}
-.logo{width:24px;height:24px;border-radius:var(--edulog-radius-sm);background:var(--edulog-primary-bright);color:var(--edulog-text-on-primary);display:inline-grid;place-items:center;font-weight:700;font-size:var(--edulog-font-caption);flex:none}
+.logo{width:24px;height:24px;flex:none}
 
 /* ---------- Form controls ---------- */
 .input,.select,.workbench :is(input:not([type=checkbox]):not([type=radio]),select),.drawer :is(input:not([type=checkbox]):not([type=radio]),select),#history-issues input{min-height:var(--edulog-control-height);border:1px solid var(--edulog-border-input);border-radius:var(--edulog-radius-sm);background:var(--edulog-surface);padding:0 10px;font-size:var(--edulog-font-body);min-width:0;max-width:100%}
@@ -207,9 +207,26 @@ details.adv{border-top:1px solid var(--edulog-border-soft)}
 details.adv summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;font-size:var(--edulog-font-button);font-weight:600;color:var(--edulog-text-secondary);min-height:var(--edulog-control-height)}
 details.adv summary::-webkit-details-marker{display:none}
 details.adv .adv-hint{font-weight:400}
+details.adv summary>span:not(.caption){white-space:nowrap}
+details.adv .adv-hint>span+span::before{content:"·";margin:0 6px}
 details.adv .chev{margin-left:auto;transition:transform var(--edulog-duration)}
 details.adv[open] .chev{transform:rotate(180deg)}
-.adv-body{padding:0 16px 16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.adv-body{padding:0 16px 8px;display:grid}
+.adv-row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px 24px;padding:12px 0;border-top:1px solid var(--edulog-border-soft)}
+.adv-row[hidden]{display:none}
+.adv-label{display:grid;gap:2px;align-content:start}
+.adv-label .lbl,.adv-label label{font-size:var(--edulog-font-body);font-weight:600;color:var(--edulog-text-secondary)}
+.adv-label p{margin:0}
+.adv-control{display:grid;gap:8px;justify-items:start;min-width:0}
+.adv-control .date-range{width:min(100%,360px)}
+.adv-control .date-range[hidden]{display:none}
+.adv-control .select{width:min(100%,360px)}
+.seg label{display:inline-flex;align-items:center;min-height:var(--edulog-control-height);padding:0 16px;font-size:var(--edulog-font-button);font-weight:500;color:var(--edulog-text-secondary);cursor:pointer}
+.seg label+label{border-left:1px solid var(--edulog-border-strong)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--edulog-primary-soft-strong);color:var(--edulog-primary);font-weight:600}
+.seg label:has(input:focus-visible){outline:2px solid var(--edulog-primary-bright);outline-offset:-2px}
+@media(max-width:600px){.adv-row{grid-template-columns:minmax(0,1fr)}}
 #source-label:empty{display:none}
 
 /* Done step */
@@ -491,3 +508,25 @@ details.adv[open] .chev{transform:rotate(180deg)}
 .choice.open .choice-value{-webkit-line-clamp:unset}
 .choice-note{margin:var(--edulog-space-1) 0 0;font-size:var(--edulog-font-caption);color:var(--edulog-text-muted)}
 .choice-more{margin-top:var(--edulog-space-1)}
+
+/* Checked against the source */
+.verify-summary{margin:0}
+.verify-item{padding:12px 16px;border-top:1px solid var(--edulog-border-soft);display:grid;gap:8px;min-width:0}
+.verify-item h3{display:flex;gap:8px;align-items:baseline;margin:0;font-size:var(--edulog-font-body)}
+.verify-field{display:grid;gap:4px;min-width:0}
+.verify-reason{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;font-size:var(--edulog-font-caption);color:var(--edulog-text-secondary)}
+.verify-field:not([data-state=choice]) .verify-reason .ic{color:var(--edulog-status-warn-text)}
+.verify-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.verify-side{display:grid;gap:2px;align-content:start;padding:8px;border:1px solid var(--edulog-border-soft);border-radius:var(--edulog-radius-sm);white-space:pre-wrap;overflow-wrap:anywhere}
+.verify-kept summary{padding:12px 16px;cursor:pointer;font-size:var(--edulog-font-button)}
+.verify-actions{padding:12px 16px;border-top:1px solid var(--edulog-border-soft);display:flex;justify-content:flex-end}
+@media(max-width:600px){.verify-pair{grid-template-columns:minmax(0,1fr)}}
+
+/* Combine both: the text that will be written, under its choice cards */
+.ow-merge{display:grid;gap:var(--edulog-space-2);max-width:48rem;min-width:0}
+.ow-merge-editor{display:grid;gap:var(--edulog-space-1);min-width:0}
+.ow-merge-editor label{font-size:var(--edulog-font-caption);font-weight:600;color:var(--edulog-text-secondary)}
+.ow-merge-text{width:100%;box-sizing:border-box;field-sizing:content;min-block-size:5lh;max-block-size:18lh;padding:var(--edulog-space-2);line-height:1.6;resize:vertical}
+.ow-merge-error{margin:0;font-size:var(--edulog-font-caption);color:var(--edulog-status-danger-text)}
+.ow-merge-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--edulog-space-2)}
+.ow-merge-foot p{margin:0}

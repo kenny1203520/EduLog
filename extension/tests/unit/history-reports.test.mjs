@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { webcrypto } from 'node:crypto'
 import { JSDOM } from '../../../app/node_modules/jsdom/lib/api.js'
+import { planHistory } from '../../workspace/history-sync.js'
 function fixture(){
  const dom=new JSDOM('<body></body>',{url:'https://corp.orangeapple.co/courses/dt/11',runScripts:'outside-only'}),w=dom.window
  Object.defineProperty(w,'crypto',{value:webcrypto});w.TextEncoder=TextEncoder;w.AbortSignal.timeout=()=>undefined
@@ -158,5 +159,30 @@ test('the editor lesson select keeps "Lesson N" as a stage, so the confirmed cou
  const {mappedReport}=await import('../../workspace/import-field-mappings.js')
  const mapped=mappedReport(full,'course',[{id:'l9',course_id:'course',sequence:9},{id:'l10',course_id:'course',sequence:10}])
  assert.equal(mapped.data.lesson_id,'l10');assert.equal(mapped.needs.some(n=>n.includes('教材')),false)
+ dom.window.close()
+})
+test('a filled contact field in the source editor is read and stays on the list of fields to write',async()=>{
+ const {api,pages,dom}=fixture(),note='請家長協助複習\n下週帶筆電'
+ pages.set('/dt_admissions/301',table(row('401','2026/10/01')))
+ pages.set('/dt_admissions/301/reports/401/edit',editor('401','2026-10-01').replace('</form>',`<textarea id="dt_admission_lesson_report_contact">${note}</textarea></form>`))
+ const [read]=await api.readHistory('/dt_admissions/301',{dateFrom:'2026-01-01',dateTo:'2026-12-31'})
+ assert.equal(read.data.contact_notes,note)
+ assert.equal(read.sourceFields.find(f=>f.key==='contact_notes').value,note)
+ const target=new Map([['301',{id:'e1',courseId:'c1',name:'林同學'}]])
+ const [item]=planHistory([read],target,new Map([['e1',[]]]),new Map([['e1',[{id:'o1',class_session_id:'s1',class_name:'週四班',occurrence_date:'2026-10-01',can_write:true}]]]),{dateFrom:'2026-01-01',dateTo:'2026-12-31',sourceClassSessions:new Map([['11','s1']])})
+ assert.ok(item.includedFields?.includes('contact_notes'),JSON.stringify(item))
+ assert.equal(item.data.contact_notes,note)
+ dom.window.close()
+})
+test('the staff-only field is read with the internal record and carried in its own marker',async()=>{
+ const {api,pages,dom}=fixture()
+ pages.set('/dt_admissions/301',table(row('401','2026/10/01')))
+ pages.set('/dt_admissions/301/reports/401/edit',editor('401','2026-10-01').replace('</form>','<textarea id="lesson_report_comment">課堂紀錄</textarea><textarea id="dt_admission_lesson_report_typing_error">漏填章節</textarea></form>'))
+ const [read]=await api.readHistory('/dt_admissions/301',{dateFrom:'2026-01-01',dateTo:'2026-12-31'})
+ assert.equal(read.sourceStaffNote,'漏填章節');assert.equal(read.sourceInternalNotes,'課堂紀錄');assert.equal('typing_error' in read.data,false)
+ const target=new Map([['301',{id:'e1',courseId:'c1',name:'林同學'}]])
+ const [item]=planHistory([read],target,new Map([['e1',[]]]),new Map([['e1',[{id:'o1',class_session_id:'s1',class_name:'週四班',occurrence_date:'2026-10-01',can_write:true}]]]),{dateFrom:'2026-01-01',dateTo:'2026-12-31',sourceClassSessions:new Map([['11','s1']]),includeInternal:true})
+ assert.equal(item.data.class_notes,'課堂紀錄\n\n[corp.typing_error]\n漏填章節\n[/corp.typing_error]')
+ assert.ok(item.includedFields.includes('class_notes'))
  dom.window.close()
 })

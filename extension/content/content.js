@@ -112,7 +112,7 @@
   function toolbar(page) {
     const ownerDocument = document
     const shell = globalThis.edulogIntegrationUi, presentation = globalThis.edulogConnectionUi
-    const { icon, label } = shell
+    const { icon, label, brand } = shell
     const toolbarHost = document.createElement('div')
     host = toolbarHost
     toolbarHost.id = 'edulog-extension-root'
@@ -126,14 +126,14 @@
     const opener = 'aria-haspopup="dialog" aria-expanded="false" aria-controls="edulog-panel" data-focus="integration"'
     const conn = extra => `<span class="conn" data-tone="neutral"><span class="dot" aria-hidden="true"></span><span class="conn-text${extra}"></span></span>`
     const trigger = shown
-      ? `<div class="bar"><button class="menu btn btn-icon" type="button" aria-expanded="false" data-focus="menu">${icon('menu', 'lg')}</button><span class="logo" aria-hidden="true">E</span>
+      ? `<div class="bar"><button class="menu btn btn-icon" type="button" aria-expanded="false" data-focus="menu">${icon('menu', 'lg')}</button>${brand}
         <div class="tb-title"><b class="title"></b><span class="tb-sub"></span></div>
         <div class="tb-actions">${conn(' conn-label')}<button class="primary btn btn-primary btn-sm" type="button" data-focus="primary" hidden><span class="primary-icon"></span><span class="primary-text"></span></button>
         <button class="integration btn btn-icon" type="button" ${opener}>${icon('more', 'lg')}</button></div></div><div class="notice" role="status" hidden></div>`
-      : `<div class="dock"><div class="notice" role="status" hidden></div><button class="integration fab" type="button" ${opener}><span class="logo" aria-hidden="true">E</span><span class="fab-dot" data-tone="neutral" aria-hidden="true"></span></button></div>`
+      : `<div class="dock"><div class="notice" role="status" hidden></div><button class="integration fab" type="button" ${opener}>${brand}<span class="fab-dot" data-tone="neutral" aria-hidden="true"></span></button></div>`
     root.innerHTML = `<style>${shell.styles}</style>${trigger}
     <section class="panel" id="edulog-panel" role="dialog" aria-labelledby="edulog-panel-title" tabindex="-1" data-place="${shown ? 'top' : 'bottom'}" hidden>
-      <div class="fp-head"><span class="logo" aria-hidden="true">E</span><b class="panel-title" id="edulog-panel-title">EduLog</b><span class="spacer"></span>${conn('')}<button class="panel-close btn btn-icon" type="button">${icon('x', 'lg')}</button></div>
+      <div class="fp-head">${brand}<b class="panel-title" id="edulog-panel-title">EduLog</b><span class="spacer"></span>${conn('')}<button class="panel-close btn btn-icon" type="button">${icon('x', 'lg')}</button></div>
       <div class="fp-body"><div class="switch-slot"></div>
         <button class="panel-primary btn btn-primary btn-block" type="button" data-focus="panel-primary" hidden><span class="primary-icon"></span><span class="primary-text"></span></button>
         <div class="links"${shown ? '' : ' hidden'}><button class="linkrow open-workspace" type="button">${icon('dashboard')}<span class="open-workspace-text"></span></button><button class="linkrow open-work" type="button">${icon('history')}<span class="open-work-text"></span></button></div>

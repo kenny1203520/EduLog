@@ -1,7 +1,7 @@
 \set ON_ERROR_STOP on
 
 -- Behavioural test for 2000010: the source site's attendance replaces EduLog's,
--- and the source lesson becomes the primary one without losing any entry.
+-- and the source lesson becomes the primary one replacing the primary entry when EduLog does not have it.
 -- Transactional, so it leaves nothing behind.
 BEGIN;
 
@@ -150,8 +150,8 @@ BEGIN
     RAISE EXCEPTION 'a secondary source lesson must only swap places with the primary: %', pg_temp.lesson_state();
   END IF;
   PERFORM pg_temp.bind_source_lesson('ae000000-0000-4000-8000-000000000002', 'a5000000-0000-4000-8000-000000000003', 'af000000-0000-4000-8000-000000000002');
-  IF pg_temp.lesson_state() IS DISTINCT FROM '1B,2+,3*+ primary=3' THEN
-    RAISE EXCEPTION 'a new source lesson becomes primary and keeps the others: %', pg_temp.lesson_state();
+  IF pg_temp.lesson_state() IS DISTINCT FROM '1B,3*+ primary=3' THEN
+    RAISE EXCEPTION 'a new source lesson replaces the primary entry and keeps the secondary one: %', pg_temp.lesson_state();
   END IF;
 END $$;
 
@@ -181,8 +181,38 @@ END $$;
 RESET ROLE;
 DO $$
 BEGIN
-  IF pg_temp.lesson_state() IS DISTINCT FROM '1*B,2+,3+ primary=1' THEN
+  IF pg_temp.lesson_state() IS DISTINCT FROM '1*B,3+ primary=1' THEN
     RAISE EXCEPTION 'reconciliation must swap the primary entry back to Lesson 1: %', pg_temp.lesson_state();
+  END IF;
+END $$;
+
+SET LOCAL ROLE service_role;
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
+DO $$
+DECLARE v_batch jsonb; v_job uuid;
+BEGIN
+  SELECT job INTO v_job FROM source_overwrite_state;
+  v_batch := jsonb_build_object('job_id', v_job, 'key', 'af000000-0000-4000-8000-000000000005', 'fingerprint', repeat('5', 64), 'rows', jsonb_build_array(jsonb_build_object(
+    'source_id', 'history:evidence:lesson-1', 'target_id', 'ae000000-0000-4000-8000-000000000003', 'overwrite', '[]'::jsonb,
+    'record', jsonb_build_object('kind', 'history_report', 'data', jsonb_build_object(
+      'enrollment_id', 'a9000000-0000-4000-8000-000000000001', 'report_date', '2026-01-05', 'source_origin', 'https://corp.orangeapple.co',
+      'source_admission_id', '6332', 'source_key', 'evidence:lesson-1', 'identity_status', 'verified', 'source_report_id', '401', 'external_link', 'https://corp.orangeapple.co/dt_admissions/6332/reports/401/edit', 'source_evidence', '[]'::jsonb, 'source_fields', '[]'::jsonb,
+      'lesson_id', 'a5000000-0000-4000-8000-000000000002')),
+    'history_reconciliation', jsonb_build_object('key', 'af000000-0000-4000-8000-000000000006', 'class_occurrence_id', 'aa000000-0000-4000-8000-000000000001',
+      'include_fields', jsonb_build_array('lesson_id'), 'overwrite', jsonb_build_array('lesson_id'), 'include_internal', false,
+      'lesson_entry', jsonb_build_object('enrollment_id', 'a9000000-0000-4000-8000-000000000001', 'course_id', 'a4000000-0000-4000-8000-000000000001',
+        'lesson_id', 'a5000000-0000-4000-8000-000000000002', 'entry_id', NULL)))));
+  PERFORM set_config('request.jwt.claim.role', 'service_role', true);
+  PERFORM public.web_extension_workspace('ac000000-0000-4000-8000-000000000001', repeat('e', 64), 'preview', v_batch);
+  PERFORM set_config('request.jwt.claim.role', 'service_role', true);
+  PERFORM public.web_extension_workspace('ac000000-0000-4000-8000-000000000001', repeat('e', 64), 'apply', v_batch);
+END $$;
+
+RESET ROLE;
+DO $$
+BEGIN
+  IF pg_temp.lesson_state() IS DISTINCT FROM '2*,3+ primary=2' THEN
+    RAISE EXCEPTION 'reconciliation must replace the primary entry without keeping its lesson or progress: %', pg_temp.lesson_state();
   END IF;
 END $$;
 
