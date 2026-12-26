@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The source staff-only field (課堂紀錄填寫異常) is synced to class notes.
 
 ### Fixed
+- Courses, classrooms and classes created before teaching workspaces were removed could keep the old id, which left reports with no lessons to choose and refused their saves (422). Migration `2000012` moves them to the current id.
 - When a report’s enrollment can no longer take lesson progress (withdrawn, or an inconsistent course record), the editor says so instead of showing a locked, empty lesson list. The 課次 list’s placeholder no longer reads 請選擇課程.
 - Opening a report or student from a class list no longer reloads the whole app.
 - A report save refused for its lesson entries now says why (withdrawn or mismatched enrollment, lesson of another course, or a lesson recorded twice); the server log records which database rule refused any other write.
