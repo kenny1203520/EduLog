@@ -59,3 +59,14 @@ describe('database error taxonomy', () => {
     expect(status.value).toBe(400)
   })
 })
+
+describe('report lesson refusals', () => {
+  it('names the rule to the client and keeps it for the log', () => {
+    for (const rule of ['REPORT_LESSON_ENROLLMENT_MISMATCH', 'REPORT_LESSON_COURSE_MISMATCH', 'DUPLICATE_REPORT_LESSON_ENTRY']) {
+      expect(mapDatabaseError({ code: 'P0001', message: rule })).toMatchObject({ status: 422, code: rule, databaseRule: rule })
+    }
+    expect(mapDatabaseError({ code: 'P0001', message: 'INVALID_REPORT_PATCH' })).toMatchObject({ code: 'BUSINESS_VALIDATION_FAILED', databaseRule: 'INVALID_REPORT_PATCH' })
+    expect(mapDatabaseError({ code: '23514', message: 'new row violates check constraint "occurrence_reports_progress_letter_check"' }).databaseRule).toBe('occurrence_reports_progress_letter_check')
+    expect(mapDatabaseError({ code: 'P0001', message: 'Amy Chen may not do that' }).databaseRule).toBeUndefined()
+  })
+})

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OccurrenceReportDTO, ReportLessonEntryDTO } from '@/models/OccurrenceReport'
 import { ReportCommandService, toReportPatch } from './ReportCommandService'
+import { ApiV1Error } from '@/services/api/ApiV1Client'
 
 const { patchMock } = vi.hoisted(() => ({ patchMock: vi.fn() }))
 
@@ -80,5 +81,16 @@ describe('ReportCommandService lesson entry serialization', () => {
             expected_version: 5,
         })
         expect(patchMock.mock.calls[0]?.[1]).not.toHaveProperty('lesson_entries')
+    })
+})
+
+describe('ReportCommandService lesson refusals', () => {
+    const refusal = (code: string) => new ApiV1Error(422, { error: { code, message: 'Refused' } } as never)
+
+    it('says which lesson rule refused the save', async () => {
+        patchMock.mockRejectedValueOnce(refusal('REPORT_LESSON_ENROLLMENT_MISMATCH'))
+        expect(await ReportCommandService.saveReport('report-a', 4, undefined, {})).toMatchObject({ success: false, messageKey: 'report.editor.refused_report_lesson_enrollment_mismatch' })
+        patchMock.mockRejectedValueOnce(refusal('BUSINESS_VALIDATION_FAILED'))
+        expect(await ReportCommandService.saveReport('report-a', 4, undefined, {})).toMatchObject({ messageKey: 'errors.unknown' })
     })
 })

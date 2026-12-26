@@ -130,6 +130,7 @@
             "remove": "Remove course progress {index}",
             "removed": "Course progress removed",
             "select_course": "Select a course",
+            "anchor_unavailable": "Lesson progress cannot be recorded for this report’s enrollment: it is withdrawn, or its course belongs to another teaching organization than this class. Check the enrollment on the student’s page.",
             "select_lesson_required": "Select a course and lesson before saving this entry."
         },
         "progress_check": {
@@ -360,7 +361,10 @@
         "collaboration_offline": "You are offline. Collaboration will reconnect when the network returns. You can keep editing and saving.",
         "collaboration_forbidden": "You do not have permission to collaborate on this report.",
         "collaboration_auth_expired": "Your sign-in session has expired. Sign in again to resume live collaboration.",
-        "collaboration_account_disabled": "This account is disabled and cannot use live collaboration."
+        "collaboration_account_disabled": "This account is disabled and cannot use live collaboration.",
+        "refused_report_lesson_enrollment_mismatch": "Not saved: a lesson entry uses an enrollment that is withdrawn, or that does not match this report’s student or class.",
+        "refused_report_lesson_course_mismatch": "Not saved: a lesson does not belong to that entry’s course. Choose the lesson again.",
+        "refused_duplicate_report_lesson_entry": "Not saved: the same lesson is recorded twice."
     },
     "conflict": {
         "title": "Conflict Detected",

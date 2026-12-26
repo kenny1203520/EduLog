@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useCrumbContext } from '@/composables/useBreadcrumbs'
 import { useI18n } from 'vue-i18n'
 import { useStudentStore } from '@/stores/useStudentStore'
 import { STUDENT_SENSITIVE_SECTIONS } from '@/models/Student'
@@ -14,6 +15,8 @@ const route = useRoute()
 const studentStore = useStudentStore()
 
 const studentId = computed(() => route.params.id as string)
+// The store may still hold the previous student while this one loads.
+useCrumbContext(() => ({ studentName: studentStore.currentStudent?.id === studentId.value ? studentStore.currentStudent?.name : undefined }))
 const { t } = useI18n()
 
 /** Localized names of the sensitive sections this user cannot read. */
@@ -41,18 +44,7 @@ async function refreshData() {
 <template>
     <div class="min-h-screen bg-surface-raised">
         <!-- Minimal Navigation Bar -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between border-b border-line">
-            <router-link to="/dashboard"
-                class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold transition-colors cursor-pointer group">
-                <div class="p-1.5 bg-surface rounded-lg group-hover:bg-surface-muted transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                        stroke="currentColor" class="w-4 h-4">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                    </svg>
-                </div>
-                <span class="text-sm tracking-tight uppercase">{{ $t('common.back_to_dashboard') }}</span>
-            </router-link>
-
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-end border-b border-line">
             <button type="button" @click="refreshData" :disabled="studentStore.loading" :aria-label="$t('common.refresh')" :title="$t('common.refresh')"
                 class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted hover:text-brand-ink hover:bg-brand-soft transition-all cursor-pointer">
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"

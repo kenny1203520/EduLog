@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import BasePageHeader from '@/components/ui/BasePageHeader.vue'
 
-const router = useRouter()
 const { tm } = useI18n()
 
 // Get changelog data from i18n
@@ -32,11 +30,6 @@ function getChangeTypeClass(type: string) {
         >
             <template #overline>
                 <div class="flex items-center gap-2">
-                    <button type="button" @click="router.back()" :aria-label="$t('common.back')" :title="$t('common.back')" class="flex min-h-11 min-w-11 items-center justify-center hover:bg-brand-soft rounded-lg transition-colors text-brand-ink">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                        </svg>
-                    </button>
                     <span class="text-xs font-semibold uppercase tracking-[0.35em] text-brand-ink">{{ $t('nav.about') }}</span>
                 </div>
             </template>

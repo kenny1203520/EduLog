@@ -130,6 +130,7 @@
             "remove": "移除課程進度 {index}",
             "removed": "已移除課程進度",
             "select_course": "選擇課程",
+            "anchor_unavailable": "這份報告的選課目前無法記錄課程進度：選課已退班，或課程與這堂課分屬不同的教學組織。請到學生資料確認選課狀態。",
             "select_lesson_required": "請先選擇課程與課次，再儲存這筆進度。"
         },
         "progress_check": {
@@ -152,7 +153,7 @@
         "formatting_toggle": "格式",
         "formatting_toggle_label": "顯示或隱藏 {field} 的格式工具列",
         "lesson_selector_label": "課次",
-        "select_lesson": "請選擇課程",
+        "select_lesson": "請選擇課次",
         "lesson_completed": "課程已完成",
         "view_external_report": "外部報告總覽連結",
         "report_link_label": "報告連結",
@@ -360,7 +361,10 @@
         "collaboration_offline": "目前離線，網路恢復後會自動重新連線。您仍可繼續編輯及儲存。",
         "collaboration_forbidden": "您目前沒有檢視此報告即時協作的權限。",
         "collaboration_auth_expired": "登入狀態已失效，請重新登入後繼續使用即時協作。",
-        "collaboration_account_disabled": "此帳號已停用，無法使用即時協作。"
+        "collaboration_account_disabled": "此帳號已停用，無法使用即時協作。",
+        "refused_report_lesson_enrollment_mismatch": "無法儲存：課次紀錄使用的選課已退班，或與這份報告的學生、班級不符。",
+        "refused_report_lesson_course_mismatch": "無法儲存：課次不屬於該筆紀錄的課程，請重新選擇課次。",
+        "refused_duplicate_report_lesson_entry": "無法儲存：同一個課次重複記錄了兩次。"
     },
     "conflict": {
         "title": "偵測到版本衝突",

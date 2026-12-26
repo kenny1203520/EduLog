@@ -2,14 +2,6 @@
     <div class="student-all-reports-view p-6 max-w-7xl mx-auto">
         <!-- Header -->
         <div class="mb-6">
-            <button @click="router.back()"
-                class="mb-4 text-ink-muted hover:text-brand-ink font-medium flex items-center gap-2 transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-                {{ $t('common.back') }}
-            </button>
             <h1 class="text-3xl font-black text-ink tracking-tight">{{ student?.name }} - {{
                 $t('report.list_title') }}</h1>
             <p class="text-ink-muted mt-1">{{ $t('report.select_course_to_view') }}</p>
@@ -87,15 +79,16 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
+import { useCrumbContext } from '@/composables/useBreadcrumbs'
 import { Enrollment } from '@/models/Enrollment'
 import { PageApiService } from '@/services/api/PageApiService'
 
 const route = useRoute()
-const router = useRouter()
 
 const loading = ref(true)
 const student = ref<{ id: string; name: string } | null>(null)
+useCrumbContext(() => ({ studentName: student.value?.id === route.params.id ? student.value?.name : undefined }))
 const enrollments = ref<Enrollment[]>([])
 
 onMounted(async () => {

@@ -1,3 +1,4 @@
+import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import StudentRosterPanel, { type StudentRosterItem } from './StudentRosterPanel.vue'
@@ -9,8 +10,8 @@ vi.mock('vue-i18n', () => ({
 const item: StudentRosterItem = {
     id: 'enrollment-1',
     studentId: 'student-1',
-    reportHref: '/dashboard/students/enrollment-1/reports',
-    profileHref: '/dashboard/student/student-1',
+    reportTo: '/dashboard/students/enrollment-1/reports',
+    profileTo: '/dashboard/student/student-1',
     name: '王小明',
     initials: '王',
     currentCourse: 'HTML5 網頁程式開發班',
@@ -33,8 +34,12 @@ const item: StudentRosterItem = {
     isEditing: false
 }
 
+// Renders the target as the link's address, which is all these tests read.
+const RouterLink = defineComponent({ props: ['to'], setup: (props, { slots }) => () => h('a', { href: props.to }, slots.default?.()) })
+
 function mountPanel(overrides: Record<string, unknown> = {}) {
     return mount(StudentRosterPanel, {
+        global: { stubs: { RouterLink } },
         props: {
             items: [item],
             resultCount: 1,
@@ -85,7 +90,7 @@ describe('StudentRosterPanel', () => {
         expect(protectedOccurrence.find('[data-enrollment-id="enrollment-1"] button[aria-label]').attributes('disabled')).toBeDefined()
     })
 
-    it('uses native same-tab links for reports and profiles while actions keep emitting identifiers', async () => {
+    it('uses same-tab links for reports and profiles while actions keep emitting identifiers', async () => {
         const wrapper = mountPanel()
         const card = wrapper.find('.roster-cards [data-enrollment-id="enrollment-1"]')
         const buttons = card.findAll('button')
@@ -136,7 +141,7 @@ describe('StudentRosterPanel', () => {
     })
 
     it('does not create an empty profile link when no student account is available', () => {
-        const wrapper = mountPanel({ items: [{ ...item, studentId: '', profileHref: null }] })
+        const wrapper = mountPanel({ items: [{ ...item, studentId: '', profileTo: null }] })
         const card = wrapper.find('.roster-cards [data-enrollment-id="enrollment-1"]')
 
         expect(card.findAll('a')).toHaveLength(1)

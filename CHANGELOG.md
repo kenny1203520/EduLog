@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Pages below a top-level page show their place in the site (for example 學生列表 › 王小明 › 報告總覽) in a bar that stays on screen, replacing each page’s own back and 返回儀表板 buttons. A 上一頁 button appears beside it when there is a previous page in the app. On a narrow screen the trail shows the parent and current page, with … for the rest.
 - Teacher assignments in the class editor are one summary line each, opened one at a time. Removed rows stay, with undo, until the class is saved. The classroom role list uses the same layout.
 - The workspace read settings are one row per setting, with an either-or date range; the source-tab picker shows only with several tabs open.
 - The extension shows its own icon where a placeholder "E" was.
@@ -19,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The source staff-only field (課堂紀錄填寫異常) is synced to class notes.
 
 ### Fixed
+- When a report’s enrollment can no longer take lesson progress (withdrawn, or in another teaching organization), the editor says so instead of showing a locked, empty lesson list. The 課次 list’s placeholder no longer reads 請選擇課程.
+- Opening a report or student from a class list no longer reloads the whole app.
+- A report save refused for its lesson entries now says why (withdrawn or mismatched enrollment, lesson of another course, or a lesson recorded twice); the server log records which database rule refused any other write.
 - Editing a teacher assignment no longer reorders the list, drops focus or moves the row to history while typing. Rows without a teacher are now reported instead of being silently discarded on save.
 - Extension sync: a blank part of the source class note keeps EduLog’s, combining keeps both staff notes, a combined text is no longer replaced by the source when EduLog changes first, the sync check no longer reports rows that were never meant to be written or passes unreadable ones, and reading again keeps your choices.
 - Teacher assignments: making two saved rows identical is now blocked instead of losing one of them.

@@ -817,9 +817,9 @@ export function useSessionWorkspace(quickReportEditorRef: Readonly<Ref<ReportEdi
         return {
             id: enrollment.id!,
             studentId: enrollment.studentId || '',
-            reportHref: router.resolve({ name: 'lesson-reports', params: { enrollmentId: enrollment.id } }).href,
-            profileHref: enrollment.studentId
-                ? router.resolve({ name: 'student-profile', params: { id: enrollment.studentId } }).href
+            reportTo: { name: 'lesson-reports', params: { enrollmentId: enrollment.id } },
+            profileTo: enrollment.studentId
+                ? { name: 'student-profile', params: { id: enrollment.studentId } }
                 : null,
             name: enrollment.studentName || t('classroom.koding_unnamed_account'),
             initials: enrollment.studentName?.trim().charAt(0) || '?',

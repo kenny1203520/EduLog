@@ -29,10 +29,10 @@ describe('native internal navigation contract', () => {
         expectNativeInternalLinks(tagsContaining(studentManagement, 'router-link', "name: 'student-all-reports'"))
 
         const roster = source('src/components/classroom/StudentRosterPanel.vue')
-        expect(tagsContaining(roster, 'a', 'item.profileHref')).toHaveLength(2)
-        expect(tagsContaining(roster, 'a', 'item.reportHref')).toHaveLength(2)
-        expectNativeInternalLinks(tagsContaining(roster, 'a', 'item.profileHref'))
-        expectNativeInternalLinks(tagsContaining(roster, 'a', 'item.reportHref'))
+        expect(tagsContaining(roster, 'router-link', 'item.profileTo')).toHaveLength(2)
+        expect(tagsContaining(roster, 'router-link', 'item.reportTo')).toHaveLength(2)
+        expectNativeInternalLinks(tagsContaining(roster, 'router-link', 'item.profileTo'))
+        expectNativeInternalLinks(tagsContaining(roster, 'router-link', 'item.reportTo'))
 
         const incompleteReports = source('src/views/GlobalIncompleteReportsView.vue')
         expectNativeInternalLinks(tagsContaining(incompleteReports, 'router-link', 'selectedReport.fullStudent.id'))
@@ -57,9 +57,9 @@ describe('native internal navigation contract', () => {
         const classrooms = source('src/views/ClassroomManagementView.vue')
         expectNativeInternalLinks(tagsContaining(classrooms, 'router-link', "name: 'session-details'"))
 
-        // The class page's header and teacher modal are their own components.
+        // The class page's way back is the layout's breadcrumb, not a button of its own.
         const sessionHeader = source('src/components/classroom/SessionHeader.vue')
-        expectNativeInternalLinks(tagsContaining(sessionHeader, 'router-link', "name: 'classrooms'"))
+        expect(sessionHeader).not.toContain("name: 'classrooms'")
         const teacherModal = source('src/components/classroom/TeacherAssignmentModal.vue')
         expectNativeInternalLinks(tagsContaining(teacherModal, 'router-link', '/dashboard/teachers'))
     })
@@ -77,7 +77,7 @@ describe('native internal navigation contract', () => {
         expect(login).toContain('router.replace(')
 
         const profile = source('src/views/StudentProfileView.vue')
-        expect(tagsContaining(profile, 'router-link', 'to="/dashboard"')).toHaveLength(2)
+        expect(tagsContaining(profile, 'router-link', 'to="/dashboard"')).toHaveLength(1)
         expectNativeInternalLinks(tagsContaining(profile, 'router-link', 'to="/dashboard"'))
 
         expect(source('src/layouts/MainLayout.vue')).toContain("router.push('/login')")
