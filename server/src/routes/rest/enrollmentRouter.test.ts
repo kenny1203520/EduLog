@@ -7,6 +7,9 @@ import { createEnrollmentRouter, enrollmentBodySchema, trialReportTargetAfterSta
 import { errorHandler } from '../../http/errors.js'
 import { expectPriorAttendedReportScope, routeSource } from '../../test/routeSource.js'
 
+const source = readFileSync(new URL('./enrollmentRouter.ts', import.meta.url), 'utf8')
+const transferHandler = source.slice(source.indexOf('async function transferClass'), source.indexOf('async function enrollmentClassTimeline'))
+
 describe('enrollment API contract', () => {
   it('keeps enrollment fields explicit and excludes mutation-only options', () => {
     const definition = resources.enrollments
@@ -17,7 +20,6 @@ describe('enrollment API contract', () => {
   })
 
   it('uses the canonical permission RPC and preserves session/course alignment', () => {
-    const source = readFileSync(new URL('./enrollmentRouter.ts', import.meta.url), 'utf8')
     expect(source).toContain("rpc('can_access_enrollment'")
     expect(source).toContain("rpc('has_teaching_permission'")
     expect(source).toContain("rpc('can_access_enrollment_scope'")
@@ -30,7 +32,6 @@ describe('enrollment API contract', () => {
   })
 
   it('returns a created enrollment without requiring the separate read/list policy', () => {
-    const source = readFileSync(new URL('./enrollmentRouter.ts', import.meta.url), 'utf8')
     const authorization = source.indexOf("await authorizeScope(req, 'create', aligned)")
     const privilegedInsert = source.indexOf("req.adminDb.from('enrollments').insert(payload).select(fields).single()")
     expect(authorization).toBeGreaterThanOrEqual(0)
@@ -56,7 +57,6 @@ describe('enrollment report provisioning rules', () => {
   it('accepts a regular lesson count of at least one when a trial becomes regular', () => {
     expect(enrollmentBodySchema.safeParse({ status: 'regular', target_regular_reports: 11 }).success).toBe(true)
     expect(enrollmentBodySchema.safeParse({ status: 'regular', target_regular_reports: 0 }).success).toBe(false)
-    const source = readFileSync(new URL('./enrollmentRouter.ts', import.meta.url), 'utf8')
     expect(source).toContain('targetCount: (recorded.fixed_count ?? 0) + input.target_regular_reports')
   })
 })
@@ -234,7 +234,6 @@ describe('enrollment report-progress context contract', () => {
 
 describe('linked lesson report history contract', () => {
   it('checks access on the target enrollment and returns only its linked progress plus shared comments', () => {
-    const source = readFileSync(new URL('./enrollmentRouter.ts', import.meta.url), 'utf8')
     const handler = source.slice(source.indexOf('async function linkedLessonReportHistory'), source.indexOf('/** Course lessons in order'))
     expect(source).toContain("router.get('/enrollments/:id/linked-lesson-report-history'")
     expect(handler).toContain("permission(req, 'teaching.reports.list', targetEnrollment.class_session_id)")
@@ -248,7 +247,6 @@ describe('linked lesson report history contract', () => {
   })
 
   it('blocks changing or deleting enrollments that own or are referenced by shared lesson progress', () => {
-    const source = readFileSync(new URL('./enrollmentRouter.ts', import.meta.url), 'utf8')
     expect(source).toContain('async function hasCrossEnrollmentReportReferences')
     expect(source).toContain("'ENROLLMENT_HAS_LINKED_REPORT_PROGRESS'")
     expect(source).toContain("contains('lesson_entries', JSON.stringify([{ enrollment_id: enrollmentId }]))")
@@ -258,8 +256,7 @@ describe('linked lesson report history contract', () => {
 
 describe('class transfer contract', () => {
   it('generates the target lessons before the transfer and forwards the note', () => {
-    const source = readFileSync(new URL('./enrollmentRouter.ts', import.meta.url), 'utf8')
-    const handler = source.slice(source.indexOf('async function transferClass'), source.indexOf('async function enrollmentClassTimeline'))
+    const handler = transferHandler
     expect(handler).toContain('note: z.string().trim().max(200)')
     expect(handler).not.toContain('original_last_date')
     expect(handler.indexOf('await ensurePlannedLessons(')).toBeGreaterThan(0)
@@ -269,7 +266,6 @@ describe('class transfer contract', () => {
   })
 
   it('exposes the class timeline and roster flags read models behind read permissions', () => {
-    const source = readFileSync(new URL('./enrollmentRouter.ts', import.meta.url), 'utf8')
     expect(source).toContain("router.get('/enrollments/:id/class-timeline', wrap(enrollmentClassTimeline))")
     expect(source).toContain("router.get('/class-sessions/:id/roster-flags', wrap(classSessionRosterFlags))")
     expect(source).toContain("permission(req, 'teaching.enrollments.read', enrollment.data.class_session_id)")
@@ -277,12 +273,9 @@ describe('class transfer contract', () => {
     expect(source).toContain("rpc('get_enrollment_class_timeline'")
     expect(source).toContain("rpc('get_class_session_roster_flags'")
   })
-})
 
-describe('class transfer contract', () => {
   it('moves the enrollment through the date-effective RPC instead of a direct update', () => {
-    const source = readFileSync(new URL('./enrollmentRouter.ts', import.meta.url), 'utf8')
-    const handler = source.slice(source.indexOf('async function transferClass'), source.indexOf('async function enrollmentClassTimeline'))
+    const handler = transferHandler
     expect(handler).toContain("rpc('transfer_enrollment_class'")
     expect(handler).toContain('p_effective_date: input.transfer_date')
     expect(handler).toContain('retained_reports')

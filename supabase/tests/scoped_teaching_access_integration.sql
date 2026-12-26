@@ -23,17 +23,9 @@ INSERT INTO public.user_role_assignments(user_id, role_id, scope_type, scope_id,
 SELECT '15800000-0000-4000-8000-000000000007', id, 'system', NULL, DATE '2020-01-01', 'active'
 FROM public.roles WHERE code = 'teacher' AND domain = 'teaching' AND is_builtin;
 
-INSERT INTO public.classrooms(id, name) VALUES
-  ('15800000-0000-4000-8000-0000000000c1', 'Scope Classroom One'),
-  ('15800000-0000-4000-8000-0000000000c2', 'Scope Classroom Two');
-INSERT INTO public.courses(id, subject, stage) VALUES
-  ('15800000-0000-4000-8000-0000000000d1', 'Scope Course One', 'primary'),
-  ('15800000-0000-4000-8000-0000000000d2', 'Scope Course Two', 'primary');
-INSERT INTO public.class_sessions(id, name, classroom_id, course_ids, start_time, end_time, start_date) VALUES
-  ('15800000-0000-4000-8000-0000000000e1', 'Scope Session One', '15800000-0000-4000-8000-0000000000c1',
-   ARRAY['15800000-0000-4000-8000-0000000000d1']::uuid[], '09:00', '10:00', CURRENT_DATE - 30),
-  ('15800000-0000-4000-8000-0000000000e2', 'Scope Session Two', '15800000-0000-4000-8000-0000000000c2',
-   ARRAY['15800000-0000-4000-8000-0000000000d2']::uuid[], '11:00', '12:00', CURRENT_DATE - 30);
+\set prefix '15800000'
+\set label 'Scope'
+\ir fixtures/two_classroom_scope.sql
 
 -- Classroom-level teacher role for user 3 in classroom two.
 INSERT INTO public.user_role_assignments(user_id, role_id, scope_type, scope_id, effective_from, status)
@@ -58,24 +50,6 @@ FROM (VALUES
 CROSS JOIN public.roles role
 WHERE role.code = 'teacher' AND role.domain = 'teaching' AND role.is_builtin;
 SELECT set_config('request.jwt.claim.sub', '', true);
-
-INSERT INTO public.students(id, name) VALUES
-  ('15800000-0000-4000-8000-0000000000a1', 'Scope Student One'),
-  ('15800000-0000-4000-8000-0000000000a2', 'Scope Student Two');
-INSERT INTO public.enrollments(id, student_id, course_id, classroom_id, class_session_id, status, start_date, lesson_number) VALUES
-  ('15800000-0000-4000-8000-0000000000b1', '15800000-0000-4000-8000-0000000000a1', '15800000-0000-4000-8000-0000000000d1',
-   '15800000-0000-4000-8000-0000000000c1', '15800000-0000-4000-8000-0000000000e1', 'regular', CURRENT_DATE - 30, 1),
-  ('15800000-0000-4000-8000-0000000000b2', '15800000-0000-4000-8000-0000000000a2', '15800000-0000-4000-8000-0000000000d2',
-   '15800000-0000-4000-8000-0000000000c2', '15800000-0000-4000-8000-0000000000e2', 'regular', CURRENT_DATE - 30, 1);
-INSERT INTO public.class_occurrences(id, class_session_id, occurrence_date, status, is_conducted) VALUES
-  ('15800000-0000-4000-8000-000000000011', '15800000-0000-4000-8000-0000000000e1', CURRENT_DATE - 1, 'completed', true),
-  ('15800000-0000-4000-8000-000000000012', '15800000-0000-4000-8000-0000000000e2', CURRENT_DATE - 1, 'completed', true);
-INSERT INTO public.occurrence_reports(id, enrollment_id, class_occurrence_id, content, version, is_completed, attendance_status) VALUES
-  ('15800000-0000-4000-8000-000000000021', '15800000-0000-4000-8000-0000000000b1', '15800000-0000-4000-8000-000000000011', '', 1, false, 'present'),
-  ('15800000-0000-4000-8000-000000000022', '15800000-0000-4000-8000-0000000000b2', '15800000-0000-4000-8000-000000000012', '', 1, false, 'present')
-ON CONFLICT (enrollment_id, class_occurrence_id) DO UPDATE SET attendance_status = 'present', content = '', is_completed = false;
-INSERT INTO public.holidays(id, name, start_date, end_date) VALUES
-  ('15800000-0000-4000-8000-000000000031', 'Scope Platform Holiday', CURRENT_DATE + 10, CURRENT_DATE + 11);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.role', 'authenticated', true);
