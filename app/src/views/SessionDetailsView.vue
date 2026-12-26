@@ -18,6 +18,8 @@ import CopyClipboardFeedback from '@/components/ui/CopyClipboardFeedback.vue'
 import KodingCodeCheckModal from '@/components/enrollment/KodingCodeCheckModal.vue'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
 import { DateUtils } from '@/utils/dateUtils'
+import { useCrumbContext } from '@/composables/useBreadcrumbs'
+import { useRoute } from 'vue-router'
 import { useSessionWorkspace } from '@/composables/session/useSessionWorkspace'
 import type { ReportEditorExpose } from '@/composables/session/useSessionReportEditor'
 import { useAttendanceCopyTemplate } from '@/composables/session/useAttendanceCopyTemplate'
@@ -55,6 +57,8 @@ const {
     showConflictModal, conflictServerVersion, conflictLocalVersion, conflictServerReport, conflictLocalReport,
     closeConflictModal, resolveConflict,
 } = useSessionWorkspace(quickReportEditorRef)
+const route = useRoute()
+useCrumbContext(() => ({ sessionName: session.value?.id === route.params.id ? session.value?.name : undefined }))
 
 const {
     clipboard: { loading: attendanceCopyLoading, loadFailed: attendanceCopyLoadFailed, manualText: attendanceCopyManualText,

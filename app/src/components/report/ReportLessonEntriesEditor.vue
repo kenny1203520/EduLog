@@ -9,7 +9,7 @@
             </div>
             <button
                 type="button"
-                :disabled="disabled"
+                :disabled="disabled || (anchorUnavailable && !options.length)"
                 class="inline-flex min-h-11 items-center rounded-lg border border-warning-ink/30 bg-surface-raised px-3 text-sm font-semibold text-warning-ink hover:bg-warning-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning-ink disabled:cursor-not-allowed disabled:opacity-50"
                 @click="addEntry"
             >
@@ -26,6 +26,10 @@
                 {{ $t('report.editor.progress_check.retry') }}
             </button>
         </div>
+
+        <p v-if="anchorUnavailable" data-test="anchor-unavailable" class="mb-3 rounded-md border border-danger-ink/30 bg-surface-raised p-3 text-sm text-danger-ink" role="status">
+            {{ $t('report.editor.lesson_entries.anchor_unavailable') }}
+        </p>
 
         <div v-if="!displayedEntries.length" class="rounded-lg border border-dashed border-warning-ink/30 bg-surface-raised/70 p-4 text-sm text-ink-muted">
             {{ $t('report.editor.lesson_entries.empty') }}
@@ -181,6 +185,8 @@ const props = withDefaults(defineProps<{
     options?: LessonEntryOption[]
     optionsLoading?: boolean
     optionsError?: string
+    /** The options for this report have arrived, so a missing enrollment is real. */
+    optionsLoaded?: boolean
     disabled?: boolean
 }>(), {
     defaultCourseName: '',
@@ -188,6 +194,7 @@ const props = withDefaults(defineProps<{
     options: () => [],
     optionsLoading: false,
     optionsError: '',
+    optionsLoaded: false,
     disabled: false,
 })
 
@@ -217,15 +224,20 @@ const enrollmentOptions = computed(() => {
     return options
 })
 
+// The server offers no lessons for a withdrawn enrollment, or one outside this
+// class's teaching organization, and refuses to save it.
+const anchorUnavailable = computed(() => props.optionsLoaded && !props.disabled
+    && !props.options.some(option => option.id === props.defaultEnrollmentId))
+
 const initialDraft = ref<ReportLessonEntryDTO | null>(null)
 const draftDismissed = ref(false)
 watch(() => props.reportId, () => {
     initialDraft.value = null
     draftDismissed.value = false
 })
-watch(() => [props.entries.length, props.defaultEnrollmentId, props.disabled, draftDismissed.value, props.reportId] as const,
-    ([count, enrollmentId, disabled, dismissed]) => {
-        if (count) {
+watch(() => [props.entries.length, props.defaultEnrollmentId, props.disabled, draftDismissed.value, props.reportId, anchorUnavailable.value] as const,
+    ([count, enrollmentId, disabled, dismissed, , unavailable]) => {
+        if (count || unavailable) {
             initialDraft.value = null
         } else if (enrollmentId && !disabled && !dismissed && !initialDraft.value) {
             initialDraft.value = { id: createLessonEntryId(), enrollment_id: enrollmentId, lesson_id: null, is_completed: false, progress_letter: null }
@@ -316,7 +328,7 @@ function changeProgress(entry: ReportLessonEntryDTO, edge: 'start' | 'end', lett
 }
 
 function addEntry() {
-    const enrollmentId = props.defaultEnrollmentId || enrollmentOptions.value[0]?.id || ''
+    const enrollmentId = (anchorUnavailable.value ? props.options[0]?.id : props.defaultEnrollmentId) || enrollmentOptions.value[0]?.id || ''
     const option = enrollmentOptions.value.find(item => item.id === enrollmentId)
     const entry: ReportLessonEntryDTO = {
         id: createLessonEntryId(),

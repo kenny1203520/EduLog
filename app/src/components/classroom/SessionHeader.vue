@@ -31,15 +31,6 @@ const preferences = usePreferencesStore()
     <div class="flex min-w-0 flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <div class="min-w-0 flex-1">
             <div class="flex min-w-0 items-start gap-3 sm:gap-4">
-                <router-link :to="{ name: 'classrooms' }"
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-line bg-surface-raised text-ink-muted shadow-sm transition-all hover:border-brand-100 hover:bg-brand-soft hover:text-brand-ink active:scale-90 sm:h-12 sm:w-12"
-                    :aria-label="$t('common.back')">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                            d="M15 19l-7-7 7-7" />
-                    </svg>
-                </router-link>
 
                 <div class="min-w-0 flex-1" v-if="session">
                     <h1 class="break-words text-2xl font-black leading-tight tracking-tight text-ink sm:text-3xl">
