@@ -23,7 +23,8 @@ for attempt in {1..45}; do
   if [[ "$attempt" == 45 ]]; then docker logs "$network-db"; exit 1; fi
   sleep 1
 done
-sql() { docker exec -i -e 'PGOPTIONS=-c client_min_messages=warning' "$network-db" psql -U postgres -v ON_ERROR_STOP=1 "$@"; }
+# -w: the test fixture piped below includes files relative to its directory.
+sql() { docker exec -i -w /edulog/tests -e 'PGOPTIONS=-c client_min_messages=warning' "$network-db" psql -U postgres -v ON_ERROR_STOP=1 "$@"; }
 sql < supabase/tests/postgres_bootstrap.sql
 docker exec -e PGUSER=postgres -e PGPASSWORD=postgres -e PGHOST=127.0.0.1 -e PGDATABASE=postgres "$network-db" sh /edulog/migrate/migrate.sh >/dev/null
 {
