@@ -357,3 +357,10 @@ test('merging class notes keeps one marker block and writes what was offered',()
   const [after]=plan([source({historyFieldDecisions:{class_notes:'mixed'},historyMerge:{class_notes:merge}})],[],[report],settings)
   assert.equal(after.data.class_notes,text);assert.equal(after.overwrites.find(r=>r.field==='class_notes').merged,text)
 })
+
+test('another course holding the primary entry is added to, never listed as cleared',()=>{
+  const report={...occurrence,report:{id:'report',version:1,lesson_id:'other-lesson',primary_lesson_entry_id:'entry-x',lesson_entries:[{id:'entry-x',enrollment_id:'other-enrollment',course_id:'other-course',lesson_id:'other-lesson',is_completed:true,progress_letter:'C'}]}}
+  const settings={...options,lessons:[{id:'lesson-b',course_id:'course',sequence:2,title:'Lesson B'}]}
+  const [item]=plan([record({sourceFields:[{key:'lesson_id',label:'課次',type:'stage',value:'lesson:2',options:[]}],data:{content:'x'}})],[],[report],settings)
+  assert.deepEqual(item.overwrites.filter(row=>row.locked),[])
+})
