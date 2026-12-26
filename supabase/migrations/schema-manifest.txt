@@ -2365,7 +2365,7 @@ routine public.create_teacher_with_profile(uuid,jsonb) kind=f volatility=v secur
 routine public.current_rbac_policy_epoch() kind=f volatility=s security_definer=t leakproof=f strict=f returns=bigint config=search_path=pg_catalog, public body=2d7aaadf574cfd831a14bca2a069ab39
 routine public.current_user_teacher_id() kind=f volatility=s security_definer=t leakproof=f strict=f returns=uuid config=search_path=pg_catalog, public body=787e01e5451b726f35882955c5b02212
 routine public.end_class_session_teacher_assignments(uuid,uuid,date) kind=f volatility=v security_definer=f leakproof=f strict=f returns=SETOF public.class_session_teachers config=search_path="" body=981e709bfdf128ccdf0db3d1cd39e621
-routine public.enrollment_history_access(text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=d665e564b6080f8fabfe9bb2c634f74b
+routine public.enrollment_history_access(text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=f89f53d9ffbba21938251849b198f74b
 routine public.extension_history_enrollment_remap_allowed(jsonb,uuid,jsonb,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=c01cfcadf489cb3f6fe1cbde6225fdb1
 routine public.get_class_report_completion(uuid,date,date) kind=f volatility=s security_definer=t leakproof=f strict=f returns=TABLE(occurrence_id uuid, occurrence_date date, total bigint, completed bigint) config=search_path="" body=9ada1a42ba6f3f5f424e3a960a54cafa
 routine public.get_class_session_occupancy(uuid,date,date) kind=f volatility=s security_definer=f leakproof=f strict=f returns=jsonb config=search_path="" body=906d59003e35447c2e53f687b3382e5a
@@ -2441,6 +2441,7 @@ routine public.rbac_upsert_role_assignment_exclusion(uuid,uuid,uuid,text,uuid,da
 routine public.rbac_upsert_scoped_teaching_assignment(uuid,uuid,uuid,text,uuid,date,date,bigint) kind=f volatility=v security_definer=t leakproof=f strict=f returns=public.user_role_assignments config=search_path=pg_catalog, public body=17403331f7f8804a1423d31c5ea87d19
 routine public.rbac_upsert_system_assignment(uuid,uuid,uuid,date,date,bigint) kind=f volatility=v security_definer=t leakproof=f strict=f returns=public.user_role_assignments config=search_path=pg_catalog, public body=9390bc53226af254e72ae22f8a4c3b78
 routine public.recalculate_enrollment_lesson_number(uuid) kind=f volatility=v security_definer=t leakproof=f strict=f returns=void config=search_path=public body=f61dc162f134b9edbc9618a962d108dc
+routine public.reference_report_page(uuid,uuid,uuid,uuid,text,boolean,integer,integer) kind=f volatility=s security_definer=t leakproof=f strict=f returns=TABLE(report_ids uuid[], total bigint) config=search_path=pg_catalog, public body=cf8e15eb299165a970bacb4db2b824f0
 routine public.repair_single_lesson_transfer_report(uuid,uuid) kind=f volatility=v security_definer=t leakproof=f strict=f returns=uuid config=search_path="" body=ec8d9f29753867902b72677e4a022cdc
 routine public.replace_class_session_teacher_assignments(uuid,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=SETOF public.class_session_teachers config=search_path="" body=44edbc8947e545957035ce28f242a151
 routine public.replace_role_permission_policies(text,text,uuid,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=void config=search_path=pg_catalog, public body=ed78bff2bc61896e7da8a01bbb4c59f6
@@ -2507,7 +2508,7 @@ routine public.web_extension_workspace(uuid,text,text,jsonb) kind=f volatility=v
 routine public.web_extension_workspace_before_consistent_stale_diagnostics(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=public, pg_temp body=9ae6506b2413bc76adbd020ca5a57b1c
 routine public.web_extension_workspace_before_history_reconciliation(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=41bf86c1c46de2382a32f56a7060eb20
 routine public.web_extension_workspace_before_source_identity(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=public, pg_temp body=e1ae86ca192cf4c91aa6863c8ec92437
-routine public.web_extension_workspace_before_stale_diagnostics(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=e55fc1a23648f9617df033727ebfbc47
+routine public.web_extension_workspace_before_stale_diagnostics(uuid,text,text,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=a953a998baaa0fdaa69a77a58348294c
 routine-grant edulog_auth.reject_external_oauth() anon EXECUTE
 routine-grant edulog_auth.reject_external_oauth() authenticated EXECUTE
 routine-grant edulog_auth.reject_external_oauth() service_role EXECUTE
@@ -2697,6 +2698,8 @@ routine-grant public.rbac_upsert_scoped_teaching_assignment(uuid,uuid,uuid,text,
 routine-grant public.rbac_upsert_system_assignment(uuid,uuid,uuid,date,date,bigint) authenticated EXECUTE
 routine-grant public.rbac_upsert_system_assignment(uuid,uuid,uuid,date,date,bigint) service_role EXECUTE
 routine-grant public.recalculate_enrollment_lesson_number(uuid) service_role EXECUTE
+routine-grant public.reference_report_page(uuid,uuid,uuid,uuid,text,boolean,integer,integer) authenticated EXECUTE
+routine-grant public.reference_report_page(uuid,uuid,uuid,uuid,text,boolean,integer,integer) service_role EXECUTE
 routine-grant public.repair_single_lesson_transfer_report(uuid,uuid) authenticated EXECUTE
 routine-grant public.repair_single_lesson_transfer_report(uuid,uuid) service_role EXECUTE
 routine-grant public.replace_class_session_teacher_assignments(uuid,jsonb) authenticated EXECUTE

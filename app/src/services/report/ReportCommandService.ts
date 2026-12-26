@@ -181,6 +181,8 @@ export function toReportPatch(report: OccurrenceReportDTO): Record<string, unkno
     }
     return patch
 }
+/** Refusals the teacher can act on; each has its own sentence. */
+const LESSON_REFUSALS = new Set(['REPORT_LESSON_ENROLLMENT_MISMATCH', 'REPORT_LESSON_COURSE_MISMATCH', 'DUPLICATE_REPORT_LESSON_ENTRY'])
 /** Generic save failure; connection problems get a retryable `network_error` code. */
 function saveFailure(error: unknown, message: string): SaveReportResult {
     if (isNetworkError(error) || isBrowserOffline()) {
@@ -191,6 +193,9 @@ function saveFailure(error: unknown, message: string): SaveReportResult {
             message,
             messageKey: isBrowserOffline() ? 'report.editor.save_failed_offline' : 'report.editor.save_failed_network'
         }
+    }
+    if (error instanceof ApiV1Error && LESSON_REFUSALS.has(error.code)) {
+        return { success: false, conflict: false, message, messageKey: `report.editor.refused_${error.code.toLowerCase()}` }
     }
     return { success: false, conflict: false, message, messageKey: 'errors.unknown' }
 }

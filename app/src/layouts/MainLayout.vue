@@ -7,6 +7,8 @@ import { usePreferencesStore } from '@/stores/usePreferencesStore'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
 import ThemeSwitcher from '@/components/ui/ThemeSwitcher.vue'
 import { useFeedback } from '@/composables/useFeedback'
+import { useBreadcrumbs } from '@/composables/useBreadcrumbs'
+import Breadcrumbs from '@/components/ui/Breadcrumbs.vue'
 import { useAccountIdentity } from '@/composables/useAccountIdentity'
 import { inExtensionPanel } from '@/composables/useExtensionPanel'
 import { usePendingAccounts } from '@/composables/usePendingAccounts'
@@ -42,6 +44,7 @@ const pendingRequests = ref(0)
 const { accountDisplayName, accountInitial } = useAccountIdentity()
 // In the extension side panel the panel page supplies its own header; only the content is shown.
 const panel = inExtensionPanel()
+const breadcrumbs = useBreadcrumbs()
 /** The drawer is open over the page: everything behind it is inert until it closes. */
 const drawerModal = computed(() => !panel && isCompact.value && isSidebarOpen.value)
 /** A closed drawer (off screen) or a collapsed sidebar keeps its links out of the Tab order. */
@@ -395,17 +398,19 @@ async function handleLogout() {
         <!-- Main Content -->
         <main class="relative min-w-0 flex-1 overflow-auto bg-surface transition-all duration-300 lg:pt-0" :class="panel ? 'pt-0' : 'pt-16'">
             <TutorialBanner v-if="tutorial.active" />
-            <div v-if="!isOnline" class="sticky top-0 z-40 border-b border-warning-ink/30 bg-warning-soft px-4 py-2 text-center text-sm font-bold text-warning-ink" role="status" aria-live="polite">{{ $t('common.offline_notice') }}</div>
-            <div v-else-if="pendingRequests > 0" class="fixed left-0 right-0 top-0 z-[70] h-1 bg-brand-muted lg:left-64" role="status" aria-live="polite">
+            <div v-if="isOnline && pendingRequests > 0" class="fixed left-0 right-0 top-0 z-[70] h-1 bg-brand-muted lg:left-64" role="status" aria-live="polite">
                 <div class="h-full w-1/3 motion-safe:animate-pulse rounded-full bg-brand-700" aria-hidden="true"></div>
                 <span class="sr-only">{{ $t('common.processing') }}</span>
             </div>
-            <!-- Desktop Toggle Bar (Sticky) -->
-            <div v-if="!panel" class="hidden lg:flex sticky top-0 z-20 px-8 py-4 bg-surface/90 backdrop-blur-sm items-center gap-2">
+            <div class="sticky top-0 z-20">
+            <div v-if="!isOnline" class="border-b border-warning-ink/30 bg-warning-soft px-4 py-2 text-center text-sm font-bold text-warning-ink" role="status" aria-live="polite">{{ $t('common.offline_notice') }}</div>
+            <!-- Top bar: on a narrow screen it shows only for pages that have a trail. -->
+            <div v-if="!panel" class="items-center gap-2 bg-surface/90 py-1 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] backdrop-blur-sm lg:flex lg:px-8 lg:py-4"
+                :class="breadcrumbs.items.value.length ? 'flex' : 'hidden'">
                 <button type="button" @click="isDesktopSidebarOpen = !isDesktopSidebarOpen"
                     :aria-expanded="isDesktopSidebarOpen" aria-controls="app-sidebar"
                     :aria-label="isDesktopSidebarOpen ? $t('nav.collapse') : $t('nav.expand')"
-                    class="min-h-11 min-w-11 p-2 -ml-2 text-ink-muted hover:text-brand-ink hover:bg-brand-soft rounded-lg transition-all flex items-center gap-2 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
+                    class="hidden min-h-11 min-w-11 p-2 -ml-2 text-ink-muted hover:text-brand-ink hover:bg-brand-soft rounded-lg transition-all items-center gap-2 group lg:flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                     :title="isDesktopSidebarOpen ? $t('nav.collapse') : $t('nav.expand')">
                     <div
                         class="p-1 rounded-md border border-line bg-surface-raised group-hover:border-brand-200 transition-colors shadow-sm">
@@ -422,10 +427,12 @@ async function handleLogout() {
                         {{ $t('nav.expand') || 'Expand Menu' }}
                     </span>
                 </button>
-                <button v-if="pageLesson" type="button" class="ml-auto flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-bold text-ink-muted hover:bg-brand-soft hover:text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" data-testid="page-help" @click="startPageLesson">
+                <Breadcrumbs v-if="breadcrumbs.items.value.length" :items="breadcrumbs.items.value" :can-go-back="breadcrumbs.canGoBack.value" @back="breadcrumbs.back" />
+                <button v-if="pageLesson" type="button" class="ml-auto hidden min-h-9 lg:flex shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-bold text-ink-muted hover:bg-brand-soft hover:text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600" data-testid="page-help" @click="startPageLesson">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
                     {{ $t('tour.page_help') }}
                 </button>
+            </div>
             </div>
 
             <div class="min-w-0 px-3 pb-4 lg:px-6 lg:pb-6">

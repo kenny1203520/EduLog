@@ -12,18 +12,22 @@
   const stageNumber = label => { const m = String(label || '').match(/(?:Lesson|L)\s*(\d+)/i); return m ? Number(m[1]) : undefined }
   const sameStage = (option, report) => { const n = stageNumber(option?.label), seq = Number(report.lesson_sequence); return n !== undefined && Number.isInteger(seq) && n === seq }
   const learningStatus = Object.freeze({on_track:'能跟上進度',hard_to_follow:'跟不上進度 (太難)',distracted:'跟不上進度 (分心)'})
+  // The staff-only source field travels in its own block at the end of the notes.
+  const staffBlock=/(?:^|\r?\n)\[corp\.typing_error\]\r?\n([\s\S]*?)\r?\n\[\/corp\.typing_error\]\s*$/
   function splitClassNotes(value='') {
-    const text=String(value),matches=[...text.matchAll(/^\[corp\.learning_status:([^\]\r\n]+)\]\r?\n([\s\S]*?)\r?\n\[\/corp\.learning_status\](?:\r?\n\r?\n|$)/gm)]
-    if(!matches.length)return {status:null,notes:text,marked:false,invalid:false}
-    if(matches.length!==1)return {status:null,notes:text,marked:true,invalid:true}
+    const staff=String(value).match(staffBlock),staffNote=staff?staff[1].trim():''
+    const text=staff?String(value).slice(0,staff.index).trimEnd():String(value),matches=[...text.matchAll(/^\[corp\.learning_status:([^\]\r\n]+)\]\r?\n([\s\S]*?)\r?\n\[\/corp\.learning_status\](?:\r?\n\r?\n|$)/gm)]
+    if(!matches.length)return {status:null,notes:text,...(staffNote?{staffNote}:{}),marked:false,invalid:false}
+    if(matches.length!==1)return {status:null,notes:text,...(staffNote?{staffNote}:{}),marked:true,invalid:true}
     const match=matches[0],status=Object.hasOwn(learningStatus,match[1])&&match[2].trim()===learningStatus[match[1]]?match[1]:null
     const notes=(text.slice(0,match.index)+text.slice(match.index+match[0].length)).trim()
-    return {status,rawStatus:match[2].trim(),notes,marked:true,invalid:!status}
+    return {status,rawStatus:match[2].trim(),notes,...(staffNote?{staffNote}:{}),marked:true,invalid:!status}
   }
-  function composeClassNotes(status, notes='', rawStatus='') {
+  function composeClassNotes(status, notes='', rawStatus='', staffNote='') {
     const label=learningStatus[status]
     const value=label?`[corp.learning_status:${status}]\n${label}\n[/corp.learning_status]`:rawStatus?`[corp.learning_status:unmapped]\n${String(rawStatus).trim()}\n[/corp.learning_status]`:''
-    return [value,String(notes||'').trim()].filter(Boolean).join('\n\n')
+    const staff=String(staffNote||'').trim()
+    return [value,String(notes||'').trim(),staff?`[corp.typing_error]\n${staff}\n[/corp.typing_error]`:''].filter(Boolean).join('\n\n')
   }
   function scalar(field, option) {
     const label = (option?.label || '').trim(), value = option?.value

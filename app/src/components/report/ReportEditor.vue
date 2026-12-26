@@ -176,6 +176,7 @@
                     :options="currentLessonEntryOptions"
                     :options-loading="lessonEntryOptionsLoading"
                     :options-error="lessonEntryOptionsError"
+                    :options-loaded="lessonEntryOptionsReportId === props.reportId && !lessonEntryOptionsLoading && !lessonEntryOptionsError"
                     :disabled="props.disabled"
                     @retry-options="loadLessonEntryOptions"
                 />

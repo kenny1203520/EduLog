@@ -102,3 +102,25 @@ describe('ReportLessonEntriesEditor', () => {
         expect(wrapper.emitted('update:primaryEntryId')?.at(-1)?.[0]).toBe(added[1]?.id)
     })
 })
+
+describe('ReportLessonEntriesEditor with an enrollment that cannot take progress', () => {
+    const render = (props: Record<string, unknown>) => mount(ReportLessonEntriesEditor, {
+        props: { entries: [], primaryEntryId: null, editorId: 'gone', defaultEnrollmentId: 'enrollment-gone', defaultCourseName: 'Course Gone', ...props },
+        global: { mocks: { $t: (key: string) => key } },
+    })
+
+    it('says so once the options arrive, instead of offering a locked row', async () => {
+        const wrapper = render({ options: [] })
+        expect(wrapper.find('[data-test="anchor-unavailable"]').exists()).toBe(false)
+        await wrapper.setProps({ optionsLoaded: true })
+        expect(wrapper.find('[data-test="anchor-unavailable"]').exists()).toBe(true)
+        expect(wrapper.find('select').exists()).toBe(false)
+        expect(wrapper.find('button').attributes('disabled')).toBeDefined()
+    })
+
+    it('adds progress for another enrollment the report can take', async () => {
+        const wrapper = render({ options, optionsLoaded: true })
+        await wrapper.find('button').trigger('click')
+        expect(wrapper.emitted('update:entries')?.[0]?.[0]).toEqual([expect.objectContaining({ enrollment_id: 'enrollment-a' })])
+    })
+})

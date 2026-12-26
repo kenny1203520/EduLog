@@ -1,17 +1,9 @@
 <template>
     <div class="student-reports-view max-w-7xl mx-auto" :class="panel ? 'p-3' : 'p-6'">
         <!-- In the extension side panel only the lesson switcher and the editor are shown. -->
-        <!-- Header with Back Button and Actions -->
+        <!-- Header and Actions -->
         <div v-if="!panel" class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-                <button @click="router.back()"
-                    class="mb-4 text-ink-muted hover:text-brand-ink font-medium flex items-center gap-2 transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                    </svg>
-                    {{ $t('common.back') }}
-                </button>
                 <h1 class="text-2xl font-bold text-ink">
                     <span v-if="enrollmentInfo">{{ enrollmentInfo.studentName }} - {{ enrollmentInfo.courseDisplay }}</span>
                     <span v-else>{{ $t('report.list_title') }}</span>
@@ -667,12 +659,13 @@
 </template>
 
 <script setup lang="ts">
+import { useCrumbContext } from '@/composables/useBreadcrumbs'
 import { pickOccurrenceForDate } from '@/utils/pickOccurrenceForDate'
 import UnscheduledReportDialog from '@/components/report/UnscheduledReportDialog.vue'
 import { useUnscheduledReports } from '@/composables/useUnscheduledReports'
 import { useReportListSelection } from '@/composables/report/useReportListSelection'
 import { computed, ref, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/useAuthStore'
 import OccurrenceCalendar from '@/components/occurrence/OccurrenceCalendar.vue'
@@ -713,7 +706,6 @@ type ReportEditorExpose = {
 }
 
 const route = useRoute()
-const router = useRouter()
 const { t, locale } = useI18n()
 const authStore = useAuthStore()
 const feedback = useFeedback()
@@ -769,6 +761,10 @@ const sourceFillAvailable = computed(() => Boolean(sourceFillChannel(route.query
 // In the extension side panel the page shows only the lesson switcher and the editor, and opens
 // scrolled to the editor; what the panel keeps open is remembered in this browser.
 const panel = inExtensionPanel()
+if (!panel) useCrumbContext(() => {
+    const info = enrollmentInfo.value
+    return info && info.id === route.params.enrollmentId ? { studentId: info.studentId, studentName: info.studentName, courseName: info.courseDisplay || info.courseName } : {}
+})
 const panelUi = usePanelUiState()
 const editorAnchor = ref<HTMLElement | null>(null)
 watch(() => [loading.value, selectedReport.value?.id] as const, async ([isLoading, reportId]) => {

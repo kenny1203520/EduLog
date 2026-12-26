@@ -21,8 +21,8 @@ describe('student roster responsive contract', () => {
 
     it('retains scroll targeting and visible named actions in both layouts', () => {
         expect(component).toContain(':data-enrollment-id="item.id"')
-        expect(component).toContain(':href="item.reportHref"')
-        expect(component).toContain(':href="item.profileHref"')
+        expect(component).toContain(':to="item.reportTo!"')
+        expect(component).toContain(':to="item.profileTo!"')
         expect(component).toContain("t('classroom.view_reports')")
         expect(component).not.toContain('target="_blank"')
         expect(component).not.toContain('rel="noopener noreferrer"')

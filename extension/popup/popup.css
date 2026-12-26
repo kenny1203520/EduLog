@@ -12,7 +12,7 @@ button, input, select { font:inherit; color:inherit; }
 .ic-lg { width:var(--edulog-icon); height:var(--edulog-icon); }
 
 .popup-head { display:flex; align-items:center; gap:8px; min-height:52px; padding:8px 8px 8px 14px; border-bottom:1px solid var(--edulog-border-soft); }
-.logo { display:grid; place-items:center; flex:none; width:24px; height:24px; border-radius:var(--edulog-radius-sm); background:var(--edulog-primary-bright); color:var(--edulog-text-on-primary); font-weight:700; font-size:var(--edulog-font-caption); }
+.logo { flex:none; width:24px; height:24px; }
 .brand { font-size:var(--edulog-font-heading); font-weight:600; color:var(--edulog-text-strong); line-height:var(--edulog-leading-tight); }
 .spacer { flex:1; }
 .conn { display:inline-flex; align-items:center; gap:6px; color:var(--edulog-status-neutral-text); font-size:var(--edulog-font-caption); font-weight:500; white-space:nowrap; }

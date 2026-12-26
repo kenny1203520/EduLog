@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RouteLocationRaw } from 'vue-router'
 import StatusBadge, { type StatusTone } from '@/components/ui/StatusBadge.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -10,8 +11,8 @@ export type RosterProgressTone = 'completed' | 'incomplete' | 'empty'
 export interface StudentRosterItem {
     id: string
     studentId: string
-    reportHref: string
-    profileHref: string | null
+    reportTo: RouteLocationRaw
+    profileTo: RouteLocationRaw | null
     name: string
     initials: string
     currentCourse: string
@@ -205,12 +206,12 @@ function requestAttendance(item: StudentRosterItem) {
                 </div>
 
                 <div class="mt-auto grid grid-cols-2 gap-2 pt-4 sm:grid-cols-4">
-                    <a v-if="item.reportAvailable !== false" :href="item.reportHref"
+                    <router-link v-if="item.reportAvailable !== false" :to="item.reportTo!"
                         class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-3 py-2.5 text-xs font-black text-white transition hover:bg-brand-800"
                         :aria-label="`${t('classroom.view_reports')}: ${item.name}`">
                         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                         <span>{{ t('classroom.view_reports') }}</span>
-                    </a>
+                    </router-link>
                     <span v-else class="inline-flex cursor-not-allowed items-center justify-center rounded-xl bg-surface-muted px-3 py-2.5 text-xs font-black text-ink-muted" :title="t('classroom.trial_report_unavailable')" aria-disabled="true">{{ t('classroom.view_reports') }}</span>
                     <button type="button" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink enabled:cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-50"
                         :class="item.isEditing ? 'border-info-fill bg-info-fill text-white' : 'border-info-ink/30 bg-info-soft text-info-ink hover:bg-info-soft'"
@@ -224,12 +225,12 @@ function requestAttendance(item: StudentRosterItem) {
                         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l-3 3 3 3m8-6l3 3-3 3m-3.5-9L11.5 18" /></svg>
                         <span>{{ t('classroom.koding_check') }}</span>
                     </button>
-                    <a v-if="item.profileHref" :href="item.profileHref"
+                    <router-link v-if="item.profileTo" :to="item.profileTo!"
                         class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-raised px-3 py-2.5 text-xs font-black text-ink-muted transition hover:bg-surface">
                         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0" /></svg>
                         <span>{{ t('common.profile') }}</span>
                         <svg class="h-3.5 w-3.5 shrink-0 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
+                    </router-link>
                     <span v-else class="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-xs font-black text-ink-muted" aria-disabled="true">
                         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0" /></svg>
                         <span>{{ t('common.profile') }}</span>
@@ -300,14 +301,14 @@ function requestAttendance(item: StudentRosterItem) {
                         </td>
                         <td class="px-6 py-5">
                             <div class="grid grid-cols-2 gap-2">
-                                <a v-if="item.reportAvailable !== false" :href="item.reportHref" class="inline-flex items-center justify-center gap-1 rounded-xl bg-brand-700 px-2 py-2 text-[10px] font-black text-white hover:bg-brand-800">
+                                <router-link v-if="item.reportAvailable !== false" :to="item.reportTo!" class="inline-flex items-center justify-center gap-1 rounded-xl bg-brand-700 px-2 py-2 text-[10px] font-black text-white hover:bg-brand-800">
                                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                                     <span>{{ t('classroom.view_reports') }}</span>
-                                </a>
+                                </router-link>
                                 <span v-else class="inline-flex cursor-not-allowed items-center justify-center rounded-xl bg-surface-muted px-2 py-2 text-[10px] font-black text-ink-muted" :title="t('classroom.trial_report_unavailable')" aria-disabled="true">{{ t('classroom.view_reports') }}</span>
                                 <button type="button" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink enabled:cursor-pointer inline-flex items-center justify-center gap-1 rounded-xl border border-info-ink/30 disabled:cursor-not-allowed disabled:opacity-50 bg-info-soft px-2 py-2 text-[10px] font-black text-info-ink hover:bg-info-soft" :disabled="item.reportAvailable === false" :title="item.reportAvailable === false ? t('classroom.trial_report_unavailable') : undefined" @click="emit('quick-edit', item.id)"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M4 20h3.5L19.268 8.232a2.5 2.5 0 10-3.536-3.536L4 16.428V20z" /></svg><span>{{ t('classroom.quick_edit') }}</span></button>
                                 <button type="button" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink enabled:cursor-pointer inline-flex items-center justify-center gap-1 rounded-xl border border-warning-ink/30 bg-warning-soft px-2 py-2 text-[10px] font-black text-warning-ink hover:bg-warning-soft" @click="emit('koding-check', item.id)"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l-3 3 3 3m8-6l3 3-3 3m-3.5-9L11.5 18" /></svg><span>{{ t('classroom.koding_check') }}</span></button>
-                                <a v-if="item.profileHref" :href="item.profileHref" class="inline-flex items-center justify-center gap-1 rounded-xl border border-line bg-surface-raised px-2 py-2 text-[10px] font-black text-ink-muted hover:bg-surface"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0" /></svg><span>{{ t('common.profile') }}</span><svg class="h-3 w-3 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg></a><span v-else class="inline-flex cursor-not-allowed items-center justify-center gap-1 rounded-xl border border-line bg-surface px-2 py-2 text-[10px] font-black text-ink-muted" aria-disabled="true">{{ t('common.profile') }}</span>
+                                <router-link v-if="item.profileTo" :to="item.profileTo!" class="inline-flex items-center justify-center gap-1 rounded-xl border border-line bg-surface-raised px-2 py-2 text-[10px] font-black text-ink-muted hover:bg-surface"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0" /></svg><span>{{ t('common.profile') }}</span><svg class="h-3 w-3 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg></router-link><span v-else class="inline-flex cursor-not-allowed items-center justify-center gap-1 rounded-xl border border-line bg-surface px-2 py-2 text-[10px] font-black text-ink-muted" aria-disabled="true">{{ t('common.profile') }}</span>
                             </div>
                         </td>
                     </tr>

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { planHistory, bindingStillMatches } from '../../workspace/history-sync.js'
+import { carryChoices, combineText, planHistory, bindingStillMatches } from '../../workspace/history-sync.js'
 import { mergeClearToken, mergeSignature } from '../../workspace/history-merge.js'
 const record=(extra={})=>({kind:'report',enrollment_source_id:'301',source_id:'401',historyKey:'report:401',sourceClassId:'11',date:'2026-10-04',sourceFields:[{key:'content',label:'評語',type:'text',value:''}],data:{is_completed:false,class_participation:0,classroom_behavior:4.5,content:''},...extra})
 const target=new Map([['301',{id:'enrollment',courseId:'course',name:'測試學生'}]])
@@ -284,4 +284,113 @@ test('unticking a lesson or attendance locks the fields that only follow it',()=
   assert.equal(row('lesson_id').checked,false);assert.equal(row('lesson_id').locked,undefined)
   for(const field of ['is_completed','progress_letter'])assert.deepEqual([row(field).checked,row(field).locked],[false,true],field)
   assert.equal(row('attendance_status').checked,false);assert.equal(item.includedFields.includes('is_completed'),false)
+})
+
+test('a source lesson EduLog lacks lists the progress it will clear, locked to the lesson choice',()=>{
+  const report={...occurrence,report:{id:'report',version:1,lesson_id:'lesson-a',primary_lesson_entry_id:'entry-a',lesson_entries:[{id:'entry-a',enrollment_id:'enrollment',course_id:'course',lesson_id:'lesson-a',is_completed:true,progress_letter:'B'}]}}
+  const settings={...options,lessons:[{id:'lesson-b',course_id:'course',sequence:2,title:'Lesson B'}]}
+  const source=decisions=>record({sourceFields:[{key:'lesson_id',label:'課次',type:'stage',value:'lesson:2',options:[]}],data:{content:'x'},historyFieldDecisions:decisions})
+  const rows=item=>item.overwrites.filter(row=>row.field!=='content').map(row=>[row.field,row.before,row.after,row.checked,Boolean(row.locked)])
+  const [item]=plan([source({})],[],[report],settings)
+  assert.deepEqual(rows(item),[['lesson_id','lesson-a','lesson-b',true,false],['is_completed',true,null,true,true],['progress_letter','B',null,true,true]])
+  const [kept]=plan([source({lesson_id:'keep'})],[],[report],settings)
+  assert.deepEqual(rows(kept).map(row=>row.slice(3)),[[false,false],[false,true],[false,true]])
+})
+
+test('the source internal record is written to class notes, and only when internal records are imported',()=>{
+  const source=record({sourceInternalNotes:'約14:30到教室\n第一課飛簷走壁',sourceLearningStatus:'on_track'})
+  const [item]=plan([source],[],[occurrence],{...options,includeInternal:true})
+  assert.ok(item.includedFields.includes('class_notes'),JSON.stringify(item.includedFields))
+  assert.match(item.data.class_notes,/^\[corp\.learning_status:on_track\][\s\S]*約14:30到教室\n第一課飛簷走壁$/)
+  const [off]=plan([source],[],[occurrence],{...options,includeInternal:false})
+  assert.equal(off.includedFields.includes('class_notes'),false)
+  const [unticked]=plan([{...source,syncFieldOverrides:{class_notes:false}}],[],[occurrence],{...options,includeInternal:true})
+  assert.equal(unticked.includedFields.includes('class_notes'),false)
+})
+
+test('a report already synced without its internal record gets it on the next sync, and a differing note is listed',()=>{
+  const report=notes=>({...occurrence,report:full({id:'report',version:2,source_report_id:'401',source_synced_version:2,content:'本週內容',contact_notes:'聯絡',class_notes:notes})})
+  const source=record({data:{...record().data,content:'本週內容',contact_notes:'聯絡'},sourceInternalNotes:'原站紀錄'})
+  const [blank]=plan([source],[],[report(null)],{...options,includeInternal:true})
+  assert.equal(blank.category,'bind');assert.ok(blank.includedFields.includes('class_notes'))
+  const [differs]=plan([source],[],[report('老師自己的筆記')],{...options,includeInternal:true})
+  assert.ok(differs.overwrites.some(row=>row.field==='class_notes'&&row.checked&&row.before==='老師自己的筆記'),JSON.stringify(differs.overwrites))
+})
+
+test('a report holding only an internal record is still written',()=>{
+  const source=record({sourceFields:[],data:{},sourceInternalNotes:'只有內部紀錄'})
+  const [item]=plan([source],[],[occurrence],{...options,includeInternal:true})
+  assert.notEqual(item.category,'system-excluded',item.reason);assert.ok(item.includedFields.includes('class_notes'))
+})
+
+test('an open text field can be merged: the teacher text is written and both originals stay on offer',()=>{
+  const report={...occurrence,report:full({id:'report',version:2,content:'老師觀察'})}
+  const source=data=>record({data:{...record().data,content:'原站表現'},...data})
+  const merge={signature:mergeSignature('原站表現','老師觀察'),text:'老師觀察\n原站表現',edited:true,lines:[]}
+  const [item]=plan([source({historyFieldDecisions:{content:'mixed'},historyMerge:{content:merge}})],[],[report])
+  const row=item.overwrites.find(r=>r.field==='content')
+  assert.deepEqual([row.before,row.after,row.merged,row.checked],['老師觀察','原站表現','老師觀察\n原站表現',true])
+  assert.equal(item.data.content,'老師觀察\n原站表現');assert.ok(item.includedFields.includes('content'))
+})
+
+test('EduLog text that already holds the whole source value is kept unless the source is chosen',()=>{
+  const report={...occurrence,report:full({id:'report',version:2,content:'老師觀察\n\n原站表現'})}
+  const source=data=>record({data:{...record().data,content:'原站表現'},...data})
+  const [item]=plan([source({})],[],[report])
+  const row=item.overwrites.find(r=>r.field==='content')
+  assert.deepEqual([row.checked,row.contained],[false,true]);assert.equal(item.includedFields.includes('content'),false)
+  const [picked]=plan([source({historyFieldDecisions:{content:'source'}})],[],[report])
+  assert.equal(picked.overwrites.find(r=>r.field==='content').checked,true);assert.ok(picked.includedFields.includes('content'))
+  const [part]=plan([source({data:{...record().data,content:'原站'}})],[],[report])
+  assert.equal(part.overwrites.find(r=>r.field==='content').checked,true,'a fragment of a line is not the whole value')
+})
+
+test('merging class notes keeps one marker block and writes what was offered',()=>{
+  const report={...occurrence,report:full({id:'report',version:2,class_notes:'老師筆記'})}
+  const source=data=>record({sourceInternalNotes:'約14:30到教室',sourceLearningStatus:'on_track',sourceStaffNote:'未簽到',...data})
+  const settings={...options,includeInternal:true}
+  const [before]=plan([source({})],[],[report],settings)
+  const row=before.overwrites.find(r=>r.field==='class_notes'),text=combineText('class_notes',row.before,row.after)
+  assert.equal(text.match(/\[corp\.learning_status:/g).length,1)
+  assert.match(text,/老師筆記\n\n約14:30到教室\n\n\[corp\.typing_error\]\n未簽到/)
+  const merge={signature:mergeSignature(row.after,row.before),text,edited:true,lines:[]}
+  const [after]=plan([source({historyFieldDecisions:{class_notes:'mixed'},historyMerge:{class_notes:merge}})],[],[report],settings)
+  assert.equal(after.data.class_notes,text);assert.equal(after.overwrites.find(r=>r.field==='class_notes').merged,text)
+})
+
+test('another course holding the primary entry is added to, never listed as cleared',()=>{
+  const report={...occurrence,report:{id:'report',version:1,lesson_id:'other-lesson',primary_lesson_entry_id:'entry-x',lesson_entries:[{id:'entry-x',enrollment_id:'other-enrollment',course_id:'other-course',lesson_id:'other-lesson',is_completed:true,progress_letter:'C'}]}}
+  const settings={...options,lessons:[{id:'lesson-b',course_id:'course',sequence:2,title:'Lesson B'}]}
+  const [item]=plan([record({sourceFields:[{key:'lesson_id',label:'課次',type:'stage',value:'lesson:2',options:[]}],data:{content:'x'}})],[],[report],settings)
+  assert.deepEqual(item.overwrites.filter(row=>row.locked),[])
+})
+
+const compose=(status,notes,staff)=>globalThis.edulogFieldMappings.composeClassNotes(status,notes,'',staff)
+const boundTo=fields=>({...occurrence,report:full({id:'report',version:1,content:'',...fields})})
+const internal=extra=>plan([record(extra)],[],[boundTo({class_notes:compose('on_track','老師筆記','舊教務備註')})],{...options,includeInternal:true})[0]
+
+test('a part of the class note the source leaves blank keeps the EduLog one',()=>{
+  assert.equal(internal({sourceStaffNote:'新教務備註'}).data.class_notes,compose('on_track','老師筆記','新教務備註'))
+  assert.equal(internal({sourceInternalNotes:'原站紀錄'}).data.class_notes,compose('on_track','原站紀錄','舊教務備註'))
+})
+
+test('combining class notes keeps both staff notes',()=>{
+  const merged=combineText('class_notes',compose(null,'甲','舊教務備註'),compose(null,'乙','新教務備註'))
+  assert.equal(merged,compose(null,'甲\n\n乙','舊教務備註\n\n新教務備註'))
+})
+
+test('a merge made before EduLog changed keeps EduLog and can still be overruled',()=>{
+  const source=decisions=>record({sourceFields:[{key:'content',label:'評語',type:'text',value:'原站'}],data:{content:'原站'},
+    historyFieldDecisions:decisions,historyMerge:{content:{signature:mergeSignature('原站','舊內容'),text:'舊內容\n\n原站'}}})
+  const [item]=plan([source({content:'mixed'})],[],[boundTo({content:'別人剛改的內容'})])
+  assert.equal(item.includedFields.includes('content'),false)
+  const row=item.overwrites.find(entry=>entry.field==='content')
+  assert.deepEqual([row.checked,Boolean(row.locked),row.outdated],[false,false,true])
+})
+
+test('reading again keeps the choices made on the same reports',()=>{
+  const before=[record({historyFieldDecisions:{content:'keep'},historyOnly:true})]
+  const after=[record(),record({source_id:'402'})]
+  carryChoices(before,after)
+  assert.deepEqual([after[0].historyFieldDecisions,after[0].historyOnly,after[1].historyFieldDecisions],[{content:'keep'},true,undefined])
 })

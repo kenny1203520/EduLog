@@ -41,7 +41,7 @@ jobs:
       PGUSER: postgres
       PGDATABASE: edulog_test
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.ref }}
       - name: Bootstrap Supabase-compatible schemas
@@ -91,6 +91,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/external_oauth_boundary_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/koding_comparison_candidates_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/extension_source_overwrite_integration.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/reference_report_page_integration.sql
 
   # A fresh database built from the baseline and a database built by the
   # v2.0.0-alpha.12 chain plus the later changes must end with the same schema;
@@ -99,7 +100,7 @@ jobs:
   schema-equivalence:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.ref }}
           fetch-depth: 0
@@ -113,7 +114,7 @@ jobs:
   backup-restore-upgrade:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.ref }}
           fetch-depth: 0

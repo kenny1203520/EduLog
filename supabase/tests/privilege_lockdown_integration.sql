@@ -95,6 +95,7 @@ DECLARE
     'public.rbac_upsert_scoped_teaching_assignment(uuid,uuid,uuid,text,uuid,date,date,bigint)',
     'public.rbac_upsert_system_assignment(uuid,uuid,uuid,date,date,bigint)',
     'public.repair_single_lesson_transfer_report(uuid,uuid)',
+    'public.reference_report_page(uuid,uuid,uuid,uuid,text,boolean,integer,integer)',
     'public.replace_class_session_teacher_assignments(uuid,jsonb)',
     'public.replace_role_permission_policies(text,text,uuid,jsonb)',
     'public.resolve_dashboard_schedule_modes(uuid,uuid[],date)',

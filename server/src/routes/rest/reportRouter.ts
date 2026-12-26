@@ -52,21 +52,30 @@ async function referenceReports(req: Request, res: Response) {
   setAuditContext(req, { resource: 'reports', action: 'list' })
   await authorizeCollection(req, resources.reports, 'teaching.reports.list', query)
   if (!req.db) throw new ApiError(503, 'RESOURCE_SERVICE_UNAVAILABLE', 'The report service is unavailable')
-  // Quote PostgREST logic-tree values, including each embedded JSON quote.
-  const entries = JSON.stringify(JSON.stringify([{ lesson_id: query.lesson_id }]))
-  let builder = req.db.from('occurrence_reports').select(
+  // The database picks the page: filtering by lesson under row security checks
+  // permission on every report first and runs past the statement timeout.
+  const page = await req.db.rpc('reference_report_page', {
+    p_lesson_id: query.lesson_id,
+    p_exclude_report_id: query.exclude_report_id ?? null,
+    p_classroom_id: query.classroom_id ?? null,
+    p_class_session_id: query.class_session_id ?? null,
+    p_search: query.search || null,
+    p_ascending: query.sort === 'occurrence_date',
+    p_limit: query.limit,
+    p_offset: query.offset,
+  }).single()
+  if (page.error) throw mapDatabaseError(page.error)
+  const { report_ids: ids, total } = page.data as { report_ids: string[]; total: number }
+  const meta = { limit: query.limit, offset: query.offset, total: Number(total), sort: query.sort }
+  if (!ids.length) return res.json(envelope(req, [], meta))
+  const ascending = query.sort === 'occurrence_date'
+  const builder = req.db.from('occurrence_reports').select(
     'id,lesson_id,lesson_entries,is_completed,progress_letter,content,contact_notes,class_notes,external_link,updated_at,' +
     'lessons(id,title,sequence),enrollments(id,course_id,students(id,name),courses(id,display_name)),' +
     'class_occurrences!inner(id,occurrence_date,actual_start_time,original_start_time,time_zone,class_session_id,class_sessions!inner(id,name,classroom_id,classrooms(id,name)))',
-    { count: 'exact' },
-  ).or(`lesson_entries.cs.${entries},and(lesson_entries.eq.[],lesson_id.eq.${query.lesson_id})`).neq('content', '')
-  if (query.exclude_report_id) builder = builder.neq('id', query.exclude_report_id)
-  if (query.classroom_id) builder = builder.eq('class_occurrences.class_sessions.classroom_id', query.classroom_id)
-  if (query.class_session_id) builder = builder.eq('class_occurrences.class_session_id', query.class_session_id)
-  if (query.search) builder = builder.ilike('content', `%${query.search}%`)
-  const ascending = query.sort === 'occurrence_date'
-  const { data, error, count } = await orderByRelation(builder, 'class_occurrences', 'occurrence_date', ascending)
-    .order('id', { ascending }).range(query.offset, query.offset + query.limit - 1)
+  ).in('id', ids)
+  const { data, error } = await orderByRelation(builder, 'class_occurrences', 'occurrence_date', ascending)
+    .order('id', { ascending })
     .overrideTypes<Array<Record<string, unknown> & { lesson_entries: Array<{ lesson_id: string }> }>, { merge: false }>()
   if (error) throw mapDatabaseError(error)
   const matching = (data ?? []).map(row => ({
@@ -75,7 +84,7 @@ async function referenceReports(req: Request, res: Response) {
       ? row.lesson_entries.filter(entry => entry?.lesson_id === query.lesson_id)
       : [],
   }))
-  return res.json(envelope(req, matching, { limit: query.limit, offset: query.offset, total: count ?? 0, sort: query.sort }))
+  return res.json(envelope(req, matching, meta))
 }
 type Body = z.infer<typeof reportBodySchema>
 type MutationContext = {
