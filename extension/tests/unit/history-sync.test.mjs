@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { combineText, planHistory, bindingStillMatches } from '../../workspace/history-sync.js'
+import { carryChoices, combineText, planHistory, bindingStillMatches } from '../../workspace/history-sync.js'
 import { mergeClearToken, mergeSignature } from '../../workspace/history-merge.js'
 const record=(extra={})=>({kind:'report',enrollment_source_id:'301',source_id:'401',historyKey:'report:401',sourceClassId:'11',date:'2026-10-04',sourceFields:[{key:'content',label:'評語',type:'text',value:''}],data:{is_completed:false,class_participation:0,classroom_behavior:4.5,content:''},...extra})
 const target=new Map([['301',{id:'enrollment',courseId:'course',name:'測試學生'}]])
@@ -363,4 +363,34 @@ test('another course holding the primary entry is added to, never listed as clea
   const settings={...options,lessons:[{id:'lesson-b',course_id:'course',sequence:2,title:'Lesson B'}]}
   const [item]=plan([record({sourceFields:[{key:'lesson_id',label:'課次',type:'stage',value:'lesson:2',options:[]}],data:{content:'x'}})],[],[report],settings)
   assert.deepEqual(item.overwrites.filter(row=>row.locked),[])
+})
+
+const compose=(status,notes,staff)=>globalThis.edulogFieldMappings.composeClassNotes(status,notes,'',staff)
+const boundTo=fields=>({...occurrence,report:full({id:'report',version:1,content:'',...fields})})
+const internal=extra=>plan([record(extra)],[],[boundTo({class_notes:compose('on_track','老師筆記','舊教務備註')})],{...options,includeInternal:true})[0]
+
+test('a part of the class note the source leaves blank keeps the EduLog one',()=>{
+  assert.equal(internal({sourceStaffNote:'新教務備註'}).data.class_notes,compose('on_track','老師筆記','新教務備註'))
+  assert.equal(internal({sourceInternalNotes:'原站紀錄'}).data.class_notes,compose('on_track','原站紀錄','舊教務備註'))
+})
+
+test('combining class notes keeps both staff notes',()=>{
+  const merged=combineText('class_notes',compose(null,'甲','舊教務備註'),compose(null,'乙','新教務備註'))
+  assert.equal(merged,compose(null,'甲\n\n乙','舊教務備註\n\n新教務備註'))
+})
+
+test('a merge made before EduLog changed keeps EduLog and can still be overruled',()=>{
+  const source=decisions=>record({sourceFields:[{key:'content',label:'評語',type:'text',value:'原站'}],data:{content:'原站'},
+    historyFieldDecisions:decisions,historyMerge:{content:{signature:mergeSignature('原站','舊內容'),text:'舊內容\n\n原站'}}})
+  const [item]=plan([source({content:'mixed'})],[],[boundTo({content:'別人剛改的內容'})])
+  assert.equal(item.includedFields.includes('content'),false)
+  const row=item.overwrites.find(entry=>entry.field==='content')
+  assert.deepEqual([row.checked,Boolean(row.locked),row.outdated],[false,false,true])
+})
+
+test('reading again keeps the choices made on the same reports',()=>{
+  const before=[record({historyFieldDecisions:{content:'keep'},historyOnly:true})]
+  const after=[record(),record({source_id:'402'})]
+  carryChoices(before,after)
+  assert.deepEqual([after[0].historyFieldDecisions,after[0].historyOnly,after[1].historyFieldDecisions],[{content:'keep'},true,undefined])
 })

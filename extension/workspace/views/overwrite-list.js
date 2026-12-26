@@ -56,7 +56,7 @@ function choice(item, field, hooks) {
   const open = openTextFields.includes(field.field) && !field.locked
   const merging = field.merged !== undefined
   const combined = open ? combineText(field.field, field.before, field.after) : ''
-  const note = field.locked ? caption('ws.overwriteLocked') : field.contained ? caption('ws.overwriteContained') : undefined
+  const note = field.locked ? caption('ws.overwriteLocked') : field.contained ? caption('ws.overwriteContained') : field.outdated ? caption('ws.overwriteOutdated') : undefined
   const group = choiceCards({
     name: key, legend: field.label, value: merging ? 'merge' : field.checked ? 'source' : 'keep',
     disabled: Boolean(field.locked), note, expanded: opened,

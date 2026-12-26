@@ -10,7 +10,23 @@ export function combineText(field, saved, source) {
   // Class notes carry one marker block each, so the parts are combined and written once.
   const m = globalThis.edulogFieldMappings, old = m.splitClassNotes(saved || ''), next = m.splitClassNotes(source || '')
   const marked = next.marked ? next : old
-  return m.composeClassNotes(marked.status, join(old.notes, next.notes), marked.status ? '' : marked.rawStatus, next.staffNote || old.staffNote)
+  return m.composeClassNotes(marked.status, join(old.notes, next.notes), marked.status ? '' : marked.rawStatus, join(old.staffNote, next.staffNote))
+}
+/** The source note over the saved one: a part the source leaves blank keeps EduLog's. */
+export function overlayNotes(saved, source) {
+  const m = globalThis.edulogFieldMappings, old = m.splitClassNotes(saved || ''), next = m.splitClassNotes(source || '')
+  const marked = next.marked ? next : old
+  return m.composeClassNotes(marked.status, next.notes || old.notes, marked.status ? '' : marked.rawStatus, next.staffNote || old.staffNote)
+}
+// What the teacher decided about a report, carried over when the source is read again.
+const choiceKeys = ['historyFieldDecisions','historyMerge','historyMergeClearConfirmed','syncFieldOverrides','historyOnly','historyOccurrenceId','historyOccurrenceConfirmation','sourceSkipped']
+export function carryChoices(previous, records) {
+  const reports = list => (list || []).filter(record => record.kind === 'report')
+  const chosen = new Map(reports(previous).map(record => [historyIdentity(record), record]))
+  for (const record of reports(records)) {
+    const before = chosen.get(historyIdentity(record))
+    for (const key of choiceKeys) if (before?.[key] !== undefined) record[key] = before[key]
+  }
 }
 /** The class note a source record stands for: learning status marker, internal notes, staff note. */
 export function composedNotes(record) {
@@ -105,14 +121,16 @@ function applySourceOverwrite(item, record, chosen, lessonId) {
   if (primary && primary.enrollment_id === item.target?.id && overwrites.some(row => row.field === 'lesson_id') && !chosen.report.lesson_entries.some(entry => entry.enrollment_id === item.target?.id && entry.lesson_id === lessonId)) {
     for (const field of ['is_completed', 'progress_letter']) if (primary[field] && item.data[field] !== primary[field] && !overwrites.some(row => row.field === field)) overwrites.push({ field, before: primary[field], after: item.data[field] ?? null, follows: 'lesson_id' })
   }
+  const outdated = new Set(overwrites.filter(row => openTextFields.includes(row.field) && decisions[row.field] === 'mixed' && record.historyMerge?.[row.field] && row.merged === undefined).map(row => row.field))
+  for (const row of overwrites) if (outdated.has(row.field)) row.outdated = true
   const unticked = field => ['keep', 'skip'].includes(decisions[field]) && !stale.has(field)
-  const kept = teachingFields.filter(field => unticked(field) || contained.has(field))
+  const kept = teachingFields.filter(field => unticked(field) || contained.has(field) || outdated.has(field))
   if (kept.includes('lesson_id')) kept.push('is_completed', 'progress_letter')
   if (kept.includes('attendance_status')) kept.push('absence_reason')
   // A field that follows a kept one is listed as kept too and cannot be ticked on its own.
   item.overwrites = overwrites.map(({ follows, ...row }) => follows
     ? { ...row, checked: !kept.includes(follows), locked: true }
-    : { ...row, checked: !kept.includes(row.field), ...(kept.includes(row.field) && !unticked(row.field) && !row.contained ? { locked: true } : {}) })
+    : { ...row, checked: !kept.includes(row.field), ...(kept.includes(row.field) && !unticked(row.field) && !row.contained && !row.outdated ? { locked: true } : {}) })
   drop(kept)
   if (record.historyConflictConfirmed && record.historyConflictSignature === item.conflictSignature) return
   const automatic = item.conflicts.filter(field => !stale.has(field) && !item.mergeClearNeeds.includes(field))
@@ -238,9 +256,10 @@ export function planHistory(records, enrollmentTargets, archives, routes, option
     if(chosen?.ambiguous_report){needs(item,'ambiguous-report-target','此課次包含多份可能的報告；請先在 EduLog 核對報告目標，避免同步到錯誤紀錄。',[{id:'ambiguous-report-target',code:'ambiguous-report-target',message:'此課次包含多份可能的報告；請先在 EduLog 核對報告目標，避免同步到錯誤紀錄。',target:'occurrence'}]);continue}
     if(lessonId){const syncEntry=matchingLessonEntry(chosen?.report,target,lessonId),lessonName=lesson?.title||lesson?.name||record.sourceLessonLabel||record.sourceCourseLabel||lessonId;item.lessonSyncTarget={enrollment_id:target.id,enrollment_name:target.name||'',course_id:target.courseId,lesson_id:lessonId,lesson_name:lessonName,entry_id:syncEntry?.id||null,primary:syncEntry?.id===chosen?.report?.primary_lesson_entry_id};const primaryEntry=chosen?.report?.lesson_entries?.find(entry=>entry.id===chosen.report.primary_lesson_entry_id);if(primaryEntry){const labels=chosen.report.lesson_entry_labels?.find(entry=>entry.id===primaryEntry.id);item.primaryLessonEntry={...primaryEntry,lesson_name:labels?.lesson_name||(primaryEntry.lesson_id===lessonId?lessonName:primaryEntry.lesson_id),enrollment_name:labels?.enrollment_name||(primaryEntry.enrollment_id===target.id?target.name||'':'報名 '+primaryEntry.enrollment_id)}}else item.primaryLessonEntry=item.lessonSyncTarget}
     if (mappingNeeds.length) { const issues=mappingNeeds.map((message,index)=>{const field=record.sourceFields?.find(f=>message.includes(f.label));const target=field?.key?`field:${field.key}`:message.includes('學生身份')?'enrollment':message.includes('列表與報告')?'source-conflict':message.includes('學習狀態標記')?'internal':'source';return{id:`mapping:${field?.key||index}`,code:'mapping',message,target,fieldKey:field?.key}});needs(item,'mapping',`${mappingNeeds.join('；')}。選擇確認、重讀或略過後再同步。`,issues);continue }
-    item.sourceData={...item.data}
     item.comparisonReport=item.boundExisting?chosen?.report:(record.historyOnly?item.existing:(chosen?.report||item.existing))
     if(lessonId&&chosen?.report){item.comparisonReport={...chosen.report};for(const field of lessonProgressFields)delete item.comparisonReport[field];const entry=matchingLessonEntry(chosen.report,target,lessonId);if(entry)Object.assign(item.comparisonReport,{lesson_id:entry.lesson_id,is_completed:entry.is_completed,progress_letter:entry.progress_letter})}
+    if(item.data.class_notes&&item.comparisonReport?.class_notes)item.data.class_notes=overlayNotes(item.comparisonReport.class_notes,item.data.class_notes)
+    item.sourceData={...item.data}
     if(item.comparisonReport)for(const field of ['content','contact_notes','class_notes']){const merge=record.historyMerge?.[field];if(merge?.signature===mergeSignature(item.sourceData?.[field],item.comparisonReport?.[field])&&typeof merge.text==='string')item.data[field]=merge.text}
     item.conflicts = teachingFields.filter(f => Object.hasOwn(item.sourceData,f) && !isBlank(item.comparisonReport?.[f]) && JSON.stringify(item.sourceData[f]) !== JSON.stringify(item.comparisonReport[f]))
     applyAttendanceOverride(item)

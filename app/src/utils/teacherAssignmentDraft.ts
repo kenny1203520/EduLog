@@ -60,7 +60,7 @@ export function assignmentIssues(draft: TeacherAssignmentDraft, all: TeacherAssi
     // Two rows for one teacher and start date are one record on the server: the later one wins.
     if (others.some(other => other.effective_from === draft.effective_from)) {
         // Report it on the added row only, so the saved one is not blamed.
-        if (!draft.saved) errors.push('duplicate')
+        if (draft.saved?.teacher_id !== draft.teacher_id || draft.saved?.effective_from !== draft.effective_from) errors.push('duplicate')
     } else if (!errors.length && others.some(other => (!other.effective_to || other.effective_to >= draft.effective_from)
         && (!draft.effective_to || draft.effective_to >= other.effective_from))) {
         warnings.push('overlap')

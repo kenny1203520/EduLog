@@ -3,7 +3,7 @@
 import { h, icon } from '../../shared/render.js'
 import { say } from './strings.js'
 
-const reasons = { 'not-written': 'ws.verifyNotWritten', differs: 'ws.verifyDiffers', 'no-write': 'ws.verifyNoWrite', 'needs-review': 'ws.verifyNeedsReview', unmapped: 'ws.verifyUnmapped', 'no-target': 'ws.verifyNoTarget' }
+const reasons = { 'not-written': 'ws.verifyNotWritten', differs: 'ws.verifyDiffers', 'no-write': 'ws.verifyNoWrite', 'needs-review': 'ws.verifyNeedsReview', unmapped: 'ws.verifyUnmapped', 'no-target': 'ws.verifyNoTarget', 'source-read': 'ws.verifySourceRead' }
 
 /** results: verifySync rows, or null when there is only the saved summary. */
 export function renderVerify(host, { summary, results = [], error, fieldLabel, fieldValue, onResync }) {

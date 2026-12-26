@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Teacher assignments in the class editor are one summary line each, opened one at a time. Removed rows stay, with undo, until the class is saved. The classroom role list uses the same layout.
 - The workspace read settings are one row per setting, with an either-or date range; the source-tab picker shows only with several tabs open.
 - The extension shows its own icon where a placeholder "E" was.
-- Extension sync: a source lesson the report does not have now replaces the primary lesson instead of keeping the old one as a secondary entry. A lesson already recorded as a secondary entry still swaps places with the primary. The confirm step lists the completion and progress that will be cleared.
+- Extension sync: a source lesson the report does not have now replaces that course’s primary lesson instead of keeping the old one as a secondary entry. Another course’s lesson on the same report is never replaced. A lesson already recorded as a secondary entry still swaps places with the primary. The confirm step lists the completion and progress that will be cleared.
 
 ### Added
 - The confirm step can combine both sides of 學習報告, 聯絡欄 and 課堂筆記/紀錄 in an editable box. A later sync keeps EduLog text that already holds the source value.
@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Editing a teacher assignment no longer reorders the list, drops focus or moves the row to history while typing. Rows without a teacher are now reported instead of being silently discarded on save.
+- Extension sync: a blank part of the source class note keeps EduLog’s, combining keeps both staff notes, a combined text is no longer replaced by the source when EduLog changes first, the sync check no longer reports rows that were never meant to be written or passes unreadable ones, and reading again keeps your choices.
+- Teacher assignments: making two saved rows identical is now blocked instead of losing one of them.
 - The source internal record (learning status and notes) was not written to 課堂筆記/紀錄.
 
 ### Deployment
