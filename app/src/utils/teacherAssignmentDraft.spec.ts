@@ -42,6 +42,13 @@ describe('teacher assignment drafts', () => {
         expect(assignmentIssues(later, [first, later], today)).toEqual({ errors: [], warnings: ['overlap'] })
     })
 
+    it('blocks turning one saved row into a copy of another', () => {
+        const rows = createAssignmentDrafts([saved('a', '2026-09-01'), saved('b', '2026-09-01')], today)
+        rows[1].teacher_id = 'a'
+        expect(assignmentIssues(rows[1], rows, today).errors).toEqual(['duplicate'])
+        expect(assignmentIssues(rows[0], rows, today).errors).toEqual([])
+    })
+
     it('warns that moving the start of a started assignment keeps the old one', () => {
         const [row] = createAssignmentDrafts([saved('a', '2026-09-01')], today)
         row.effective_from = '2026-09-08'

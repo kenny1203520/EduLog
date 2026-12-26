@@ -198,7 +198,7 @@ BEGIN
    SELECT COALESCE(jsonb_agg(x.value ORDER BY x.n),'[]'::jsonb) INTO v_entries FROM jsonb_array_elements(r.lesson_entries) WITH ORDINALITY x(value,n);
    SELECT (x.value->>'id')::uuid INTO v_entry_id FROM jsonb_array_elements(v_entries) x(value)
      WHERE x.value->>'enrollment_id'=h.enrollment_id::text AND x.value->>'lesson_id'=v_patch->>'lesson_id';
-   IF v_entry_id IS NULL AND EXISTS(SELECT 1 FROM jsonb_array_elements(v_entries) x(value) WHERE x.value->>'id'=r.primary_lesson_entry_id::text) THEN
+   IF v_entry_id IS NULL AND EXISTS(SELECT 1 FROM jsonb_array_elements(v_entries) x(value) WHERE x.value->>'id'=r.primary_lesson_entry_id::text AND x.value->>'enrollment_id'=h.enrollment_id::text) THEN
      v_entry_id:=r.primary_lesson_entry_id;
      SELECT jsonb_agg(CASE WHEN x.value->>'id'<>v_entry_id::text THEN x.value ELSE jsonb_build_object('id',v_entry_id,'enrollment_id',h.enrollment_id,
          'course_id',(SELECT e.course_id FROM public.enrollments e WHERE e.id=h.enrollment_id),'lesson_id',v_patch->'lesson_id','is_completed',false,'progress_letter',NULL) END ORDER BY x.n)
@@ -410,8 +410,9 @@ BEGIN
       END LOOP;
       IF (v_entry_found AND v_entry_id IS DISTINCT FROM v_expected_entry_id) OR (NOT v_entry_found AND v_expected_entry_id IS NOT NULL) THEN RAISE EXCEPTION 'PREVIEW_STALE'; END IF;
       IF NOT v_entry_found THEN
-        -- A source lesson EduLog does not have takes the primary entry's place.
-        IF v_meta->'include_fields' ? 'lesson_id' AND EXISTS(SELECT 1 FROM jsonb_array_elements(v_entries) x(value) WHERE x.value->>'id'=v_report.primary_lesson_entry_id::text) THEN
+        -- A source lesson EduLog does not have takes the primary entry's place, when that
+        -- entry is this enrollment's. Another course's record is kept and the lesson added.
+        IF v_meta->'include_fields' ? 'lesson_id' AND EXISTS(SELECT 1 FROM jsonb_array_elements(v_entries) x(value) WHERE x.value->>'id'=v_report.primary_lesson_entry_id::text AND x.value->>'enrollment_id'=v_enrollment.id::text) THEN
           v_entry_id:=v_report.primary_lesson_entry_id;v_entry_replaced:=true;
         ELSE v_entry_id:=gen_random_uuid(); END IF;
         v_entry_data:=jsonb_build_object('id',v_entry_id,'enrollment_id',v_enrollment.id,'course_id',v_target_course_id,'lesson_id',v_target_lesson_id,'is_completed',false,'progress_letter',NULL);v_entry_changed:=true;

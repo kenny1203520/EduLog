@@ -5,7 +5,7 @@ import { readClassReports, readHistoryWork } from './history-reader.js'
 import '../shared/field-mapping-ui.js'
 import { createMappingController } from './mapping-controller.js'
 import { attachImportFields } from './import-field-mappings.js'
-import { historyIdentity, planHistory, teachingFields, openTextFields, bindingStillMatches } from './history-sync.js'
+import {carryChoices, historyIdentity, planHistory, teachingFields, openTextFields, bindingStillMatches } from './history-sync.js'
 import { buildLineMerge } from './history-merge.js'
 import { createHistoryWorkbench } from './history-workbench.js'
 import { createReportSkipController } from './report-skip-controller.js'
@@ -1234,6 +1234,8 @@ async function verifyWork({checkOnly=false}={}){
     const targets=historyTargets(),archives=new Map(),routes=new Map(),options=historyOptions()
     if(!await readSavedHistory(owner,targets,archives,routes,null,()=>owner===work))return
     const results=verifySync({items:planHistory(owner.snapshot.records,targets,archives,routes,options),archives,routes,lessons:options.lessons,options})
+    // A student whose history list failed to load has no report rows to compare at all.
+    for(const issue of owner.history?.issues||[])if(issue.listFailed&&!issue.skipped)results.push({key:issue.evidenceKey||issue.admissionPath,name:owner.snapshot.records.find(r=>r.kind==='enrollment'&&r.source_id===issue.enrollment_source_id)?.sourceStudentName||issue.admissionPath,date:issue.date||'',status:'unverified',reason:'source-read',fields:[]})
     verification={workId:owner.id,checkOnly,results,summary:verifySummary(results)}
     if(!checkOnly)owner.verification={at:new Date().toISOString(),summary:verification.summary,short:results.filter(row=>['missing','unverified'].includes(row.status)).map(row=>({name:row.name,date:row.date,fields:row.fields.filter(field=>field.state!=='ok'&&field.state!=='choice').map(field=>field.field)}))}
   }catch(error){verification={workId:owner.id,checkOnly,results:[],error:error.message}}
@@ -1245,13 +1247,21 @@ function renderVerification(){
 }
 // Reading again is the resync: the confirm step then lists only what still differs, before any write.
 async function resync(){
+  const previous=work
   work=null;activeWorks.import=null;previewResults=[];verification=null;stage('import','collect');renderClasses()
+  // Same range and same choices, or the confirm step would offer to overwrite what was kept.
+  if(previous){$('date-from').value=previous.dateFrom;$('date-to').value=previous.dateTo;$('all-history').checked=previous.dateFrom==='1900-01-01'&&previous.dateTo==='9999-12-31'}
   await collect()
+  if(!previous||!work)return
+  carryChoices(previous.snapshot?.records,work.snapshot.records)
+  if(previous.autoDecisions?.cancelled?.length)work.autoDecisions={attendance:[],makeups:[],skippedDays:[],cancelled:[...previous.autoDecisions.cancelled]}
+  await historyWorkChanged()
 }
 async function checkOnly(){
   await collect()
   await verifyWork({checkOnly:true});renderVerification()
-  notice(tr('ws.verifyOnlyDone'))
+  if(!verification)notice(tr('ws.verifyUnavailable'),true)
+  else if(!verification.error)notice(tr('ws.verifyOnlyDone'))
 }
 // 完成 view: tiles, skipped items (each 重新處理), result actions.
 function skippedItems(row=work) {

@@ -1,7 +1,7 @@
 // Checks, after a sync, that EduLog holds what the source saved. The expected values come from
 // the source records, never from the write list, so a field the writer left out is still found.
 import { mappedReport } from './import-field-mappings.js'
-import { composedNotes, containsText, openTextFields } from './history-sync.js'
+import { composedNotes, containsText, openTextFields, overlayNotes } from './history-sync.js'
 
 const fields = ['attendance_status','absence_reason','lesson_id','is_completed','progress_letter','class_participation','classroom_behavior','content','contact_notes','class_notes','external_link']
 const follows = { absence_reason: 'attendance_status', is_completed: 'lesson_id', progress_letter: 'lesson_id' }
@@ -25,6 +25,7 @@ function valuesOf(report) {
 function verify(item, archives, routes, lessons, options) {
   const { record, target } = item, base = { key: item.key, record, name: target?.name || record.sourceStudentName || record.enrollment_source_id, date: record.date }
   if (!target?.id) return { ...base, status: 'unverified', reason: 'no-target', fields: [] }
+  if (record.sourceReadStatus === 'failed') return { ...base, status: 'unverified', reason: 'source-read', fields: [] }
   const rows = routes.get(target.id) || [], archive = (archives.get(target.id) || []).find(row => row.source_report_id === record.source_id)
   const route = rows.find(row => row.report?.source_report_id === record.source_id)
     || (archive?.linked_report_id && rows.find(row => row.report?.id === archive.linked_report_id))
@@ -40,7 +41,7 @@ function verify(item, archives, routes, lessons, options) {
     const source = expected[field], edulog = saved[field] ?? null
     if (blank(source) || (field === 'absence_reason' && expected.attendance_status !== 'absent')) continue
     const merged = record.historyMerge?.[field]?.text
-    let state = same(source, edulog) || (openTextFields.includes(field) && containsText(edulog, source)) ? 'ok' : blank(edulog) ? 'missing' : 'different', reason
+    let state = same(source, edulog) || (field === 'class_notes' && !blank(edulog) && same(overlayNotes(edulog, source), overlayNotes(edulog, ''))) || (openTextFields.includes(field) && containsText(edulog, source)) ? 'ok' : blank(edulog) ? 'missing' : 'different', reason
     if (state !== 'ok') {
       if (kept(record, field, options) || (merged !== undefined && same(merged, edulog))) state = 'choice'
       else reason = route?.can_write === false ? 'no-write' : item.category === 'needs' || item.pendingMapping ? 'needs-review' : state === 'missing' ? 'not-written' : 'differs'
@@ -53,8 +54,14 @@ function verify(item, archives, routes, lessons, options) {
     ...(item.reason ? { note: item.reason } : {}) }
 }
 
+// Rows the sync writes nothing for by design: there is nothing to compare.
+function untouched({ category, record }, options) {
+  return ['unfilled','other-admission','skipped'].includes(category)
+    || (category === 'system-excluded' && (record.sourceRowType === 'system-excluded' || record.date < options.dateFrom || record.date > options.dateTo))
+}
+
 export function verifySync({ items, archives = new Map(), routes = new Map(), lessons = [], options = {} }) {
-  return items.filter(item => item.record?.kind === 'report' && item.record.source_id && item.record.date)
+  return items.filter(item => item.record?.kind === 'report' && item.record.source_id && item.record.date && !untouched(item, options))
     .map(item => verify(item, archives, routes, lessons, options))
 }
 

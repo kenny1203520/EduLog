@@ -52,3 +52,20 @@ test('a merged field that still holds the source text counts as complete',()=>{
   const result=run(record(),report({content:'老師觀察\n\n本週內容\n第二行'}))
   assert.equal(states(result).content,'ok');assert.equal(result.status,'complete')
 })
+
+test('rows the sync leaves alone on purpose are not reported',()=>{
+  for(const category of ['unfilled','other-admission','skipped'])assert.equal(run(record(),null,{item:{category}}),undefined,category)
+  assert.equal(run(record({sourceRowType:'system-excluded'}),null,{item:{category:'system-excluded'}}),undefined)
+})
+
+test('a report whose source page could not be read is never complete',()=>{
+  const result=run(record({sourceReadStatus:'failed'}),report())
+  assert.deepEqual([result.status,result.reason],['unverified','source-read'])
+})
+
+test('class note parts the source leaves blank may stay in EduLog',()=>{
+  const compose=(notes,staff)=>globalThis.edulogFieldMappings.composeClassNotes(null,notes,'',staff)
+  const staffOnly=record({sourceInternalNotes:'',sourceStaffNote:'教務備註'})
+  assert.equal(states(run(staffOnly,report({class_notes:compose('老師筆記','教務備註')}))).class_notes,'ok')
+  assert.equal(states(run(staffOnly,report({class_notes:compose('老師筆記','')}))).class_notes,'different')
+})
