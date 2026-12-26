@@ -1,6 +1,30 @@
 {
     "entries": [
         {
+            "version": "2.0.0-alpha.16",
+            "date": "2026-12-26",
+            "changes": {
+                "added": [
+                    "Combine both sides of the learning report, contact note and class notes when confirming a sync.",
+                    "Check EduLog against the source after a sync, or without writing."
+                ],
+                "changed": [
+                    "A breadcrumb bar replaces each page’s back button, with a previous-page button when the app has one to return to.",
+                    "Extension sync: the source lesson replaces that course’s primary lesson, listing the completion and progress it will clear."
+                ],
+                "fixed": [
+                    "Fixed courses that offered no lessons and reports that could not be saved.",
+                    "Fixed the report reference panel timing out once there were many reports.",
+                    "A refused progress save now says why.",
+                    "Teacher assignments no longer move while you type."
+                ],
+                "deployment": [
+                    "Back up the database first. Migrations are applied automatically at start-up.",
+                    "Reload the extension after upgrading."
+                ]
+            }
+        },
+        {
             "version": "2.0.0-alpha.15",
             "date": "2026-12-25",
             "changes": {
