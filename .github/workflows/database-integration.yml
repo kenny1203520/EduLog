@@ -91,6 +91,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/external_oauth_boundary_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/koding_comparison_candidates_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/extension_source_overwrite_integration.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/reference_report_page_integration.sql
 
   # A fresh database built from the baseline and a database built by the
   # v2.0.0-alpha.12 chain plus the later changes must end with the same schema;

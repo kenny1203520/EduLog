@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Opening the report reference panel could fail with a database timeout once there were many reports. It now finds the lesson’s reports before checking access (migration `2000013`).
+
 ### Changed
 - Pages below a top-level page show their place in the site (for example 學生列表 › 王小明 › 報告總覽) in a bar that stays on screen, replacing each page’s own back and 返回儀表板 buttons. A 上一頁 button appears beside it when there is a previous page in the app. On a narrow screen the trail shows the parent and current page, with … for the rest.
 - Teacher assignments in the class editor are one summary line each, opened one at a time. Removed rows stay, with undo, until the class is saved. The classroom role list uses the same layout.
