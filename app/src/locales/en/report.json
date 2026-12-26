@@ -130,7 +130,7 @@
             "remove": "Remove course progress {index}",
             "removed": "Course progress removed",
             "select_course": "Select a course",
-            "anchor_unavailable": "Lesson progress cannot be recorded for this report’s enrollment: it is withdrawn, or its course belongs to another teaching organization than this class. Check the enrollment on the student’s page.",
+            "anchor_unavailable": "Lesson progress cannot be recorded for this report’s enrollment: it is withdrawn, or the course record is inconsistent. Check the enrollment on the student’s page; if it is still active, tell an administrator.",
             "select_lesson_required": "Select a course and lesson before saving this entry."
         },
         "progress_check": {

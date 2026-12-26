@@ -130,7 +130,7 @@
             "remove": "移除課程進度 {index}",
             "removed": "已移除課程進度",
             "select_course": "選擇課程",
-            "anchor_unavailable": "這份報告的選課目前無法記錄課程進度：選課已退班，或課程與這堂課分屬不同的教學組織。請到學生資料確認選課狀態。",
+            "anchor_unavailable": "這份報告的選課目前無法記錄課程進度：選課已退班，或課程資料有誤。請到學生資料確認選課狀態；若選課仍在，請通知管理員。",
             "select_lesson_required": "請先選擇課程與課次，再儲存這筆進度。"
         },
         "progress_check": {
