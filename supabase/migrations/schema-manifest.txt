@@ -2441,6 +2441,7 @@ routine public.rbac_upsert_role_assignment_exclusion(uuid,uuid,uuid,text,uuid,da
 routine public.rbac_upsert_scoped_teaching_assignment(uuid,uuid,uuid,text,uuid,date,date,bigint) kind=f volatility=v security_definer=t leakproof=f strict=f returns=public.user_role_assignments config=search_path=pg_catalog, public body=17403331f7f8804a1423d31c5ea87d19
 routine public.rbac_upsert_system_assignment(uuid,uuid,uuid,date,date,bigint) kind=f volatility=v security_definer=t leakproof=f strict=f returns=public.user_role_assignments config=search_path=pg_catalog, public body=9390bc53226af254e72ae22f8a4c3b78
 routine public.recalculate_enrollment_lesson_number(uuid) kind=f volatility=v security_definer=t leakproof=f strict=f returns=void config=search_path=public body=f61dc162f134b9edbc9618a962d108dc
+routine public.reference_report_page(uuid,uuid,uuid,uuid,text,boolean,integer,integer) kind=f volatility=s security_definer=t leakproof=f strict=f returns=TABLE(report_ids uuid[], total bigint) config=search_path=pg_catalog, public body=cf8e15eb299165a970bacb4db2b824f0
 routine public.repair_single_lesson_transfer_report(uuid,uuid) kind=f volatility=v security_definer=t leakproof=f strict=f returns=uuid config=search_path="" body=ec8d9f29753867902b72677e4a022cdc
 routine public.replace_class_session_teacher_assignments(uuid,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=SETOF public.class_session_teachers config=search_path="" body=44edbc8947e545957035ce28f242a151
 routine public.replace_role_permission_policies(text,text,uuid,jsonb) kind=f volatility=v security_definer=t leakproof=f strict=f returns=void config=search_path=pg_catalog, public body=ed78bff2bc61896e7da8a01bbb4c59f6
@@ -2697,6 +2698,8 @@ routine-grant public.rbac_upsert_scoped_teaching_assignment(uuid,uuid,uuid,text,
 routine-grant public.rbac_upsert_system_assignment(uuid,uuid,uuid,date,date,bigint) authenticated EXECUTE
 routine-grant public.rbac_upsert_system_assignment(uuid,uuid,uuid,date,date,bigint) service_role EXECUTE
 routine-grant public.recalculate_enrollment_lesson_number(uuid) service_role EXECUTE
+routine-grant public.reference_report_page(uuid,uuid,uuid,uuid,text,boolean,integer,integer) authenticated EXECUTE
+routine-grant public.reference_report_page(uuid,uuid,uuid,uuid,text,boolean,integer,integer) service_role EXECUTE
 routine-grant public.repair_single_lesson_transfer_report(uuid,uuid) authenticated EXECUTE
 routine-grant public.repair_single_lesson_transfer_report(uuid,uuid) service_role EXECUTE
 routine-grant public.replace_class_session_teacher_assignments(uuid,jsonb) authenticated EXECUTE

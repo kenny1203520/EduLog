@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The source staff-only field (課堂紀錄填寫異常) is synced to class notes.
 
 ### Fixed
+- Opening the report reference panel could fail with a database timeout once there were many reports. It now finds the lesson’s reports before checking access (migration `2000013`).
 - Courses, classrooms and classes created before teaching workspaces were removed could keep the old id, which left reports with no lessons to choose and refused their saves (422). Migration `2000012` moves them to the current id.
 - When a report’s enrollment can no longer take lesson progress (withdrawn, or an inconsistent course record), the editor says so instead of showing a locked, empty lesson list. The 課次 list’s placeholder no longer reads 請選擇課程.
 - Opening a report or student from a class list no longer reloads the whole app.
@@ -32,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The source internal record (learning status and notes) was not written to 課堂筆記/紀錄.
 
 ### Deployment
-- `db-migrate` applies `2000011_extension_lesson_replace.sql` at start-up. Secondary entries that earlier syncs created stay; remove them in EduLog if they are wrong.
+- `db-migrate` applies `2000011_extension_lesson_replace.sql`, `2000012_normalize_legacy_teaching_scope.sql` and `2000013_reference_report_page.sql` at start-up. Secondary entries that earlier syncs created stay; remove them in EduLog if they are wrong.
 
 ## [2.0.0-alpha.15] - 2026-12-25
 
