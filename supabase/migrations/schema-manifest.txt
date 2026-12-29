@@ -2304,9 +2304,11 @@ routine private.rbac_caller_assigns(text,text,uuid) kind=f volatility=s security
 routine private.rbac_caller_holds(text,text,uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=06d002ebfdecffe76bef56e2ac4c4437
 routine private.rbac_caller_owns_domain(text) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=53c8124920509ce3139545cadfe4c598
 routine private.rbac_grant_exceeding_caller(uuid,text,uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=text config=search_path=pg_catalog, public body=9bdee2b126a78a38932181f7f37956a2
+routine private.readable_class_session_ids(text[]) kind=f volatility=s security_definer=t leakproof=f strict=f returns=uuid[] config=search_path=pg_catalog, public body=2eb0da03a27c311c8b1f8b5ed8970a61
 routine private.reject_archived_teacher_assignment() kind=f volatility=v security_definer=f leakproof=f strict=f returns=trigger config=search_path=pg_catalog, public body=258a75610233eec0285171d89cd1fa65
 routine private.reject_enrollment_class_transfer_change() kind=f volatility=v security_definer=f leakproof=f strict=f returns=trigger config=search_path="" body=5bc6cfcbc8c4f034b679cb41c4ee23bb
 routine private.reject_protected_default_role() kind=f volatility=v security_definer=f leakproof=f strict=f returns=trigger config=search_path=pg_catalog, public body=4a3fbb29de01a0b94806bd0c8863025a
+routine private.report_class_session_id(uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=uuid config=search_path=pg_catalog, public body=bb6428a0134c88a978a2e7b1451d480e
 routine private.report_placement(uuid,uuid) kind=f volatility=s security_definer=f leakproof=f strict=f returns=text config=search_path="" body=fe7cfa9aec63e88b8cf51d95dcce7893
 routine private.revoke_extension_tokens_on_deactivation() kind=f volatility=v security_definer=t leakproof=f strict=f returns=trigger config=search_path=pg_catalog, public body=eb9b50251a3e202c91bf51f0c7431461
 routine private.student_current_school_summary(uuid,boolean) kind=f volatility=s security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=9bff5e749fdc78332d975ef2a0efa1fe
@@ -2337,7 +2339,7 @@ routine public.can_access_occurrence_report(uuid) kind=f volatility=s security_d
 routine public.can_access_report(uuid,text) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=b1793a0d242368a0e9f19f054c5496f0
 routine public.can_access_sensitive_student(uuid,text) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=f94b11d42115e431bacd2eb59262f577
 routine public.can_access_single_lesson_transfer(uuid,text) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=public body=0388caad924b18006430403f4509f38a
-routine public.can_access_student(uuid,text) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=5a573795e6dd0c3f6642f004881b5371
+routine public.can_access_student(uuid,text) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=048d81f720aac6e96a6efd9d406c9aa1
 routine public.can_access_teacher(uuid,text) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=fa496fbb7a276bae061f3683c6b6909d
 routine public.can_create_makeup_report(uuid,uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path="" body=374d15243b92714d183218fc2c07d2ed
 routine public.can_create_occurrence_report(uuid,uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=b0f123670e7c72d800234dde29d3f7cf
@@ -2513,7 +2515,9 @@ routine-grant edulog_auth.reject_external_oauth() anon EXECUTE
 routine-grant edulog_auth.reject_external_oauth() authenticated EXECUTE
 routine-grant edulog_auth.reject_external_oauth() service_role EXECUTE
 routine-grant private.insert_provisioned_occurrence_report(uuid,uuid) authenticated EXECUTE
+routine-grant private.readable_class_session_ids(text[]) authenticated EXECUTE
 routine-grant private.reject_protected_default_role() PUBLIC EXECUTE
+routine-grant private.report_class_session_id(uuid) authenticated EXECUTE
 routine-grant public.accessible_class_session_ids(uuid,text) authenticated EXECUTE
 routine-grant public.accessible_class_session_ids(uuid,text) service_role EXECUTE
 routine-grant public.accessible_classroom_ids(uuid,text) authenticated EXECUTE
