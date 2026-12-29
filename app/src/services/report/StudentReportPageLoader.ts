@@ -152,7 +152,9 @@ export class StudentReportPageLoader {
 
     /** The enrollment start, or the first report's date when that is earlier. */
     private visibleFrom(enrollmentStart: string | undefined, historical: ClassOccurrence[]): string | undefined {
-        const first = historical.map(o => o.formatDate(o.occurrenceDate)).sort()[0]
+        const first = historical
+            .map(o => o.formatDate(o.occurrenceDate))
+            .reduce<string | undefined>((earliest, date) => earliest === undefined || date < earliest ? date : earliest, undefined)
         return first && (!enrollmentStart || first < enrollmentStart) ? first : enrollmentStart
     }
 

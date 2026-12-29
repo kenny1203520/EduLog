@@ -1408,7 +1408,7 @@ async function selectInitialLesson(currentSessionId?: string | null) {
         if (pastOccurrences.length > 0) {
             // Find the latest occurrence that is today or in the past
             // pastOccurrences is sorted descending (latest first)
-            // But verify sorting logic in occurrences.value list just in case
+            // But verify sorting logic in the merged list just in case
             const sortedPast = [...pastOccurrences].sort((a, b) =>
                 new Date(b.occurrenceDate).getTime() - new Date(a.occurrenceDate).getTime()
             )

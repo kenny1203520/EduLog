@@ -118,7 +118,7 @@ CROSS JOIN public.roles role WHERE role.code = 'teacher' AND role.domain = 'teac
 -- ---- Comparison ------------------------------------------------------------
 
 CREATE TEMP TABLE seen(kind text, id uuid);
-GRANT SELECT, INSERT, DELETE ON seen TO authenticated;
+GRANT SELECT, INSERT ON seen TO authenticated;
 
 -- p_branch is how the set function must answer: 'all' classes, the grant
 -- 'targets' only, or 'row' (NULL: the policy checks each row). Visible counts
@@ -131,7 +131,7 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', pg_temp.id(p_user)::text, true);
   PERFORM set_config('request.jwt.claim.role', 'authenticated', true);
 
-  DELETE FROM seen;
+  TRUNCATE seen;
   SET LOCAL ROLE authenticated;
   INSERT INTO seen SELECT 'occurrences', id FROM public.class_occurrences;
   INSERT INTO seen SELECT 'reports', id FROM public.occurrence_reports;
