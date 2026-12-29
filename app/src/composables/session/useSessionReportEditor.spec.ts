@@ -68,6 +68,14 @@ describe('session report editor', () => {
         expect(savingMap.value.has('e1')).toBe(false)
     })
 
+    it('asks for the report while the lessons are still loading', async () => {
+        getLessonsForCourse.mockReturnValue(new Promise(() => {}))
+        reports.getReport.mockResolvedValue(new OccurrenceReport(dto()))
+        void setup().toggleSplitView('e1')
+        await vi.waitFor(() => expect(reports.getReport).toHaveBeenCalledWith('e1', 'occ'))
+        expect(getLessonsForCourse).toHaveBeenCalled()
+    })
+
     it('does not open when the date changed while the report was loading', async () => {
         let finish: (value: OccurrenceReport) => void = () => {}
         reports.getReport.mockImplementation(() => new Promise(resolve => { finish = resolve }))

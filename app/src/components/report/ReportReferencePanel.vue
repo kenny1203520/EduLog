@@ -396,7 +396,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, nextTick, useId } from 'vue'
+import { ref, computed, watch, nextTick, useId } from 'vue'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import { CourseCatalogService } from '@/services/course/CourseCatalogService'
 import { ClassroomService } from '@/services/classroom/ClassroomService'
@@ -520,9 +520,18 @@ const filteredSessions = computed(() => {
 })
 
 // Lifecycle
-onMounted(async () => {
-    await loadFilterOptions()
-})
+let filterOptions: Promise<void> | null = null
+/** Loads the filter options the first time the panel is shown; a failure is retried the next time. */
+function ensureFilterOptions() {
+    filterOptions ??= loadFilterOptions().catch(e => {
+        filterOptions = null
+        console.error('Failed to load filters:', e)
+        reportError(e)
+    })
+}
+watch(() => props.show, isOpen => {
+    if (isOpen) ensureFilterOptions()
+}, { immediate: true })
 
 let refreshRequestId = 0
 watch(() => [props.show, props.focusedReportId] as const, ([isOpen, reportId]) => {
@@ -560,25 +569,20 @@ async function viewAllHistory() {
 }
 
 async function loadFilterOptions() {
-    try {
-        const crsP = CourseCatalogService.getCourseOptions(1, 1000)
-        const sessionsP = SessionService.getAllClassSessionOptions()
+    const crsP = CourseCatalogService.getCourseOptions(1, 1000)
+    const sessionsP = SessionService.getAllClassSessionOptions()
 
-        // Try aggregate for classrooms first
-        try {
-            const [crs, agg, sessions] = await Promise.all([crsP, AggregateService.getAllClassroomsOverview(''), sessionsP])
-            courses.value = crs.data
-            classrooms.value = (agg.classrooms || []).map((d: any) => d)
-            allSessions.value = sessions.data
-        } catch (e) {
-            const [crs, cls, sessions] = await Promise.all([crsP, ClassroomService.getAllClassrooms(), sessionsP])
-            courses.value = crs.data
-            classrooms.value = cls.data
-            allSessions.value = sessions.data
-        }
+    // Try aggregate for classrooms first
+    try {
+        const [crs, agg, sessions] = await Promise.all([crsP, AggregateService.getAllClassroomsOverview(''), sessionsP])
+        courses.value = crs.data
+        classrooms.value = (agg.classrooms || []).map((d: any) => d)
+        allSessions.value = sessions.data
     } catch (e) {
-        console.error('Failed to load filters:', e)
-        reportError(e)
+        const [crs, cls, sessions] = await Promise.all([crsP, ClassroomService.getAllClassrooms(), sessionsP])
+        courses.value = crs.data
+        classrooms.value = cls.data
+        allSessions.value = sessions.data
     }
 }
 

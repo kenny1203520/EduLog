@@ -96,36 +96,35 @@ export function useSessionReportEditor(source: SessionReportEditorSource) {
         const occurrenceDate = todayOccurrence.value?.occurrenceDate
         const dateKey = occurrenceDate ? DateUtils.formatLocalDate(occurrenceDate) : null
 
-        // Resolve course lessons without allowing a slow request to change the
-        // editor after the user selected another student or occurrence.
         const enrollment = enrollments.value.find(e => e.id === enrollmentId)
-        if (enrollment?.courseId) {
-            const lessons = await source.getLessonsForCourse(enrollment.courseId)
-            if (isStaleSelection(selectionRequest, occurrenceId, dateKey)) return
-            courseLessons.value = lessons
+        if (occurrenceId) savingMap.value.set(enrollmentId, true)
+        // The lessons and the current persisted version are needed before the editor
+        // mounts. Once mounted, background refreshes only replace the card snapshot.
+        let lessons: Awaited<ReturnType<typeof source.getLessonsForCourse>> | undefined
+        let fetched: OccurrenceReport | null | undefined
+        try {
+            [lessons, fetched] = await Promise.all([
+                enrollment?.courseId ? source.getLessonsForCourse(enrollment.courseId) : undefined,
+                occurrenceId
+                    ? ReportQueryService.getReport(enrollmentId, occurrenceId).catch(error => {
+                        console.error('Failed to sync report on quick edit open', error)
+                        return null
+                    })
+                    : undefined,
+            ])
+        } finally {
+            if (occurrenceId) savingMap.value.delete(enrollmentId)
         }
+        // A slow answer must not change the editor after the user selected
+        // another student or occurrence.
+        if (isStaleSelection(selectionRequest, occurrenceId, dateKey)) return
+        if (lessons) courseLessons.value = lessons
 
         let editorReport = reportMap.value.get(enrollmentId) as OccurrenceReport | null | undefined
-        // Resolve the current persisted version before mounting the editor. Once
-        // mounted, background refreshes only replace the card snapshot.
-        if (occurrenceId) {
-            savingMap.value.set(enrollmentId, true)
-            try {
-                const fetched = await ReportQueryService.getReport(enrollmentId, occurrenceId)
-                if (isStaleSelection(selectionRequest, occurrenceId, dateKey)) return
-                if (fetched) {
-                    const cardReport = reportMap.value.get(enrollmentId) as OccurrenceReport | null | undefined
-                    editorReport = cardReport && cardReport.id === fetched.id && cardReport.version > fetched.version ? cardReport : fetched
-                    reportMap.value = new Map(reportMap.value).set(enrollmentId, editorReport)
-                }
-            } catch (error) {
-                console.error('Failed to sync report on quick edit open', error)
-            } finally {
-                savingMap.value.delete(enrollmentId)
-            }
+        if (fetched) {
+            editorReport = editorReport && editorReport.id === fetched.id && editorReport.version > fetched.version ? editorReport : fetched
+            reportMap.value = new Map(reportMap.value).set(enrollmentId, editorReport)
         }
-
-        if (isStaleSelection(selectionRequest, occurrenceId, dateKey)) return
 
         selectedEnrollmentId.value = enrollmentId
         selectedEditorEnrollmentSnapshot.value = enrollment || null

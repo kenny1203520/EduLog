@@ -537,13 +537,16 @@ export function useSessionWorkspace(quickReportEditorRef: Readonly<Ref<ReportEdi
             reportMap.value = new Map()
             progress.studentProgressSummaries.value = {}
 
-            const workspace = (await PageApiService.getClassSessionWorkspace(sessionId)).data
+            // The permission check answers false when it fails, so it never grants attendance management.
+            const [{ data: workspace }, canManageAttendance] = await Promise.all([
+                PageApiService.getClassSessionWorkspace(sessionId),
+                PermissionPolicyService.canManageSessionTeachers(sessionId),
+            ])
             const rawSession = workspace.session as any
             session.value = normalizeWorkspaceSession(rawSession)
             const allEnrollments = workspace.enrollments.map(enrollment => new Enrollment(enrollment))
             enrollments.value = allEnrollments
             workspaceRosterDate = typeof rawSession.roster_date === 'string' ? rawSession.roster_date : null
-            const canManageAttendance = await PermissionPolicyService.canManageSessionTeachers(sessionId)
             teachers.canManageTeacherAttendance.value = canManageAttendance
             teachers.allTeachersList.value = workspace.teachers
 
@@ -563,7 +566,10 @@ export function useSessionWorkspace(quickReportEditorRef: Readonly<Ref<ReportEdi
             } else {
                 await ensureTodayOccurrence(today)
                 initialOccurrence = await OccurrenceQueryService.getPreferredOccurrence(sessionId, today)
-                if (initialOccurrence) await loadSessionOccurrences(initialOccurrence.occurrenceDate)
+                // The calendar loads its own month; only fetch a lesson that is not here yet.
+                if (initialOccurrence && !findOccurrenceByDate(initialOccurrence.occurrenceDate)) {
+                    await loadSessionOccurrences(initialOccurrence.occurrenceDate)
+                }
             }
             if (initialOccurrence?.occurrenceDate) {
                 selectedDateKey.value = DateUtils.formatLocalDate(initialOccurrence.occurrenceDate)

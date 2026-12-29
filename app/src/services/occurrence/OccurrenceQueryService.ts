@@ -1,11 +1,14 @@
 import { ClassOccurrence } from '@/models/ClassOccurrence'
 import { DateUtils } from '@/utils/dateUtils'
 import { apiV1Client } from '@/services/api/ApiV1Client'
+import { fetchAllPages } from '@/services/api/fetchAllPages'
 
 export class OccurrenceQueryService {
     /** The API's maximum page size for /occurrences. */
     private static readonly PAGE_SIZE = 100
     private static readonly MAX_PAGES = 50
+    /** Kept small: the API limits how many requests a user may make a minute. */
+    private static readonly PAGE_CONCURRENCY = 3
 
     /** Report totals and completed counts per lesson date (YYYY-MM-DD) for one class. */
     static async getReportCompletionByDate(sessionId: string, from: string, to: string): Promise<Record<string, { total: number; completed: number }>> {
@@ -55,16 +58,13 @@ export class OccurrenceQueryService {
         endDate: Date,
         sessionIds?: string[]
     ): Promise<ClassOccurrence[]> {
-        const rows: any[] = []
-        for (let page = 0; page < this.MAX_PAGES; page++) {
-            const params = new URLSearchParams({ start: this.formatDate(startDate), end: this.formatDate(endDate), limit: String(this.PAGE_SIZE), offset: String(page * this.PAGE_SIZE), sort: 'occurrence_date' })
+        const rows = await fetchAllPages<any>(async offset => {
+            const params = new URLSearchParams({ start: this.formatDate(startDate), end: this.formatDate(endDate), limit: String(this.PAGE_SIZE), offset: String(offset), sort: 'occurrence_date' })
             if (sessionIds?.length) params.set('session_ids', sessionIds.join(','))
             const response = await apiV1Client.get<any[]>(`/occurrences?${params}`)
-            const batch = response.data || []
-            rows.push(...batch)
             const total = Number((response.meta as any)?.total)
-            if (batch.length < this.PAGE_SIZE || (Number.isFinite(total) && rows.length >= total)) break
-        }
+            return { rows: response.data || [], total: Number.isFinite(total) ? total : undefined }
+        }, { pageSize: this.PAGE_SIZE, maxPages: this.MAX_PAGES, concurrency: this.PAGE_CONCURRENCY })
         return rows.map((row) => this.fromApi(row))
     }
 

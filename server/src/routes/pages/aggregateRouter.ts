@@ -115,14 +115,14 @@ async function studentReportsPage(req: Request, res: Response) {
   if (!enrollmentId || !z.string().uuid().safeParse(enrollmentId).success) throw new ApiError(400, 'INVALID_ID', 'Enrollment id is invalid')
   const query = z.object({ limit: z.coerce.number().int().min(1).max(100).default(50), offset: z.coerce.number().int().min(0).max(1000000).default(0), sort: z.enum(['occurrence_date', '-occurrence_date', 'updated_at', '-updated_at']).default('-occurrence_date') }).strict().parse(req.query)
   await requireEnrollmentReportsPermission(req, enrollmentId)
-  const enrollment = await db.from('enrollments').select('id,student_id,course_id,classroom_id,class_session_id,status,start_date,lesson_number,external_link,time_zone,koding_admission_id,created_at,updated_at,students(id,name),courses(id,subject,stage,display_name),classrooms(id,name)').eq('id', enrollmentId).maybeSingle()
+  const enrollmentQuery = db.from('enrollments').select('id,student_id,course_id,classroom_id,class_session_id,status,start_date,lesson_number,external_link,time_zone,koding_admission_id,created_at,updated_at,students(id,name),courses(id,subject,stage,display_name),classrooms(id,name)').eq('id', enrollmentId).maybeSingle()
   let reportsQuery = db.from('occurrence_reports').select(`${reportFields},class_occurrences(id,occurrence_date,actual_start_time,actual_end_time,original_start_time,original_end_time,time_zone,class_session_id,class_sessions(id,name,classroom_id,classrooms(id,name))),lessons(id,title,sequence)`, { count: 'exact' }).eq('enrollment_id', enrollmentId)
   const descending = query.sort.startsWith('-')
   const sortField = query.sort.replace(/^-/, '')
   reportsQuery = sortField === 'occurrence_date'
     ? orderByRelation(reportsQuery, 'class_occurrences', 'occurrence_date', !descending)
     : reportsQuery.order(sortField, { ascending: !descending })
-  const reports = await reportsQuery.range(query.offset, query.offset + query.limit - 1)
+  const [enrollment, reports] = await Promise.all([enrollmentQuery, reportsQuery.range(query.offset, query.offset + query.limit - 1)])
   if (enrollment.error) throw mapDatabaseError(enrollment.error); if (reports.error) throw mapDatabaseError(reports.error)
   return sendData(req, res, { enrollment: enrollment.data ?? null, reports: reports.data ?? [], count: reports.count ?? 0 }, { limit: query.limit, offset: query.offset, total: reports.count ?? 0, sort: query.sort })
 }
