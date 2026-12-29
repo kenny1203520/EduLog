@@ -16,13 +16,13 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.125",
-    "@ai-sdk/google": "^4.0.146",
-    "@ai-sdk/openai": "^4.0.141",
+    "@ai-sdk/anthropic": "^4.0.128",
+    "@ai-sdk/google": "^4.0.149",
+    "@ai-sdk/openai": "^4.0.144",
     "@openrouter/ai-sdk-provider": "^3.1.0",
-    "@supabase/supabase-js": "^2.120.1",
-    "ai": "^7.1.15",
-    "ai-sdk-ollama": "^4.7.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "ai": "^7.1.20",
+    "ai-sdk-ollama": "^4.7.2",
     "cookie-parser": "^1.4.7",
     "diff-match-patch": "^1.0.5",
     "express": "^5.3.0",
@@ -37,7 +37,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite": "^0.6.4",
     "@types/cookie-parser": "^1.4.10",
     "@types/diff-match-patch": "^1.0.36",
     "@types/express": "^5.0.3",
