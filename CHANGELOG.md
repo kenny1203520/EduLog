@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Opening a student’s report page no longer rewrites existing lessons. It used to set cancelled or changed lessons back to scheduled. Lessons already overwritten are not restored; `supabase/utils/find-overwritten-occurrences.sql` lists the ones on holidays.
+- Teachers can create a report again. The database refused it with a permission error for everyone except administrators, even with the right to create reports in that class (migration `2000016`). Who can see or create which report does not change.
 
 ### Changed
 - The report, quick edit, class and student pages load faster, most of all for teachers with roles in some classes only. Migration `2000014` replaces the slow access checks without changing who can see what; back up the database before upgrading.

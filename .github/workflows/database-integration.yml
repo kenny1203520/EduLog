@@ -104,6 +104,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/extension_source_overwrite_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/reference_report_page_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/faster_access_checks_integration.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/api_insert_returning_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/access_cost_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/access_sets_random_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/rate_limit_integration.sql

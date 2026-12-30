@@ -1,6 +1,6 @@
 \set ON_ERROR_STOP on
 
--- Rollback-only fixture for 2000014 and 2000015: for each kind of account, the rows RLS
+-- Rollback-only fixture for 2000014 to 2000016: for each kind of account, the rows RLS
 -- returns now must be exactly the rows the previous predicates allow. The old
 -- predicates are written out here from their 2000001/2000003 definitions.
 BEGIN;
@@ -405,7 +405,8 @@ DECLARE v_table text;
 BEGIN
   IF has_schema_privilege('anon', 'private', 'USAGE')
      OR has_function_privilege('anon', 'private.readable_class_session_ids(text[])', 'EXECUTE')
-     OR has_function_privilege('anon', 'private.report_class_session_id(uuid)', 'EXECUTE') THEN
+     OR has_function_privilege('anon', 'private.occurrence_class_session_id(uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'private.can_access_occurrence_class(uuid,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'anon must not reach the new helpers';
   END IF;
   SET LOCAL ROLE anon;
