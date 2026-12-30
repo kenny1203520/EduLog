@@ -12,7 +12,22 @@
 }
 
 {$PROXY_DOMAIN} {
-    @supabase_api path /auth/v1/* /rest/v1/* /graphql/v1 /realtime/v1/* /storage/v1/* /mcp /sso/* /.well-known/oauth-authorization-server/auth/v1
+    # Application data is reachable only through EduLog's own API, so the data
+    # routes are refused here. /sso has no gateway route: Envoy would pass it to
+    # Studio without a login.
+    @closed path /rest /rest/* /graphql /graphql/* /realtime /realtime/* /mcp /mcp/* /sso /sso/*
+    # Envoy reads a backslash as a path separator, which would let a forwarded
+    # prefix climb back into Studio.
+    @backslash path_regexp \\
+    @supabase_api path /auth/v1/* /storage/v1/* /.well-known/oauth-authorization-server/auth/v1
+
+    handle @closed {
+        respond 404
+    }
+
+    handle @backslash {
+        respond 404
+    }
 
     handle @supabase_api {
         reverse_proxy api-gw:8000
