@@ -32,8 +32,8 @@ $$;
 -- or NULL when only the resolver can tell. A policy treats NULL as "check this
 -- row the old way", so those accounts read exactly as they did before.
 --
--- The resolver is never called once per class here: a single-row read pays for
--- the whole set, so its cost must not grow with the classes a teacher has.
+-- A single-row read pays for the whole set, so the resolver is not called once
+-- per class here: the set comes from one query over the user's grants.
 CREATE OR REPLACE FUNCTION private.readable_class_session_ids(p_permission_keys text[]) RETURNS uuid[]
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'

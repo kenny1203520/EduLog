@@ -1,31 +1,42 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { OccurrenceCommandService } from './OccurrenceCommandService'
 import { OccurrenceQueryService } from './OccurrenceQueryService'
-import { ScheduleTopUpService } from './ScheduleTopUpService'
+import { ScheduleTopUpService, type ScheduleTopUpRequest } from './ScheduleTopUpService'
 import { ClassOccurrence } from '@/models/ClassOccurrence'
 import { DateUtils } from '@/utils/dateUtils'
 
 const now = new Date(2026, 0, 10, 15, 30)
 const day = (offset: number) => DateUtils.addDays(new Date(2026, 0, 10), offset)
-const plan = (last: Date | undefined, start?: string) => ScheduleTopUpService.planRange(last, start, now)
+const iso = (offset: number) => DateUtils.formatLocalDate(day(offset))
+const plan = (request: ScheduleTopUpRequest) => ScheduleTopUpService.planRange(request, now)
 
 afterEach(() => { vi.restoreAllMocks() })
 
 describe('ScheduleTopUpService.planRange', () => {
-    it('continues after the last lesson when it is less than 60 days ahead', () => {
-        expect(plan(day(59), '2025-01-01')).toEqual({ start: day(60), end: day(90) })
-        expect(plan(day(-200), '2025-01-01')).toEqual({ start: day(-199), end: day(90) })
+    const enrollmentStart = iso(-300)
+
+    it('continues after the last lesson when the lessons ended before today', () => {
+        expect(plan({ lastLesson: day(-200), enrollmentStart })).toEqual({ start: day(-199), end: day(90) })
+        expect(plan({ lastLesson: day(-1), enrollmentStart })).toEqual({ start: day(0), end: day(90) })
     })
 
-    it('does nothing once the schedule reaches 60 days ahead', () => {
-        expect(plan(day(60), '2025-01-01')).toBeNull()
+    it.each([0, 45, 70, 200])('still checks the weeks before a lesson %i days ahead', (offset) => {
+        expect(plan({ lastLesson: day(offset), enrollmentStart })).toEqual({ start: day(0), end: day(90) })
     })
 
-    it('starts a class without lessons at the later of today and the enrollment start', () => {
-        expect(plan(undefined, '2025-01-01')).toEqual({ start: day(0), end: day(90) })
-        expect(plan(undefined, DateUtils.formatLocalDate(day(14)))).toEqual({ start: day(14), end: day(90) })
-        expect(plan(undefined)).toEqual({ start: day(0), end: day(90) })
-        expect(plan(undefined, DateUtils.formatLocalDate(day(91)))).toBeNull()
+    it('starts a class without lessons at the enrollment start, at most five years back', () => {
+        expect(plan({ enrollmentStart: iso(-60) })).toEqual({ start: day(-60), end: day(90) })
+        expect(plan({ enrollmentStart: iso(14) })).toEqual({ start: day(14), end: day(90) })
+        expect(plan({ enrollmentStart: '2001-01-01' })).toEqual({ start: new Date(2021, 0, 10), end: day(90) })
+        expect(plan({})).toEqual({ start: day(0), end: day(90) })
+        expect(plan({ enrollmentStart: iso(91) })).toBeNull()
+    })
+
+    it('reaches back to a missing date the page was asked for, unless it would not be shown', () => {
+        const request = { lastLesson: day(20), enrollmentStart, visibleFrom: enrollmentStart }
+        expect(plan({ ...request, missingDate: iso(-30) })).toEqual({ start: day(-30), end: day(90) })
+        expect(plan({ ...request, missingDate: iso(-301) })).toEqual({ start: day(0), end: day(90) })
+        expect(plan({ ...request, missingDate: iso(30) })).toEqual({ start: day(0), end: day(90) })
     })
 })
 

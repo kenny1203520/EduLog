@@ -1,4 +1,4 @@
-import { defineComponent, h, onMounted } from 'vue'
+import { defineComponent, h, onMounted, ref } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import StudentReportsView from './StudentReportsView.vue'
@@ -44,15 +44,17 @@ function weekly(start: Date, end: Date) {
 }
 
 let editorMounts = 0
+const autoSaveStatus = ref('idle')
 const ReportEditor = defineComponent({
     name: 'ReportEditor',
     setup(_, { expose }) {
         onMounted(() => editorMounts++)
-        expose({ saveNow: async () => true })
-        return () => h('div')
+        expose({ saveNow: async () => true, autoSaveStatus })
+        return () => h('div', [h('input')])
     },
 })
-const mountView = () => mount(StudentReportsView, {
+const mountView = (attachTo?: HTMLElement) => mount(StudentReportsView, {
+    attachTo,
     global: {
         mocks: { $t: (key: string) => key },
         stubs: { ReportEditor, OccurrenceCalendar: true, ConflictModal: true, ConfirmModal: true, KodingCodeCheckModal: true, UnscheduledReportDialog: true },
@@ -67,6 +69,7 @@ beforeEach(() => {
     route.params.enrollmentId = 'enrollment'
     route.query = {}
     editorMounts = 0
+    autoSaveStatus.value = 'idle'
     schedule = [lesson(-7)]
     enrollment = { id: 'enrollment', status: 'regular', classSessionId: 'session', startDate: day(-30) }
     vi.spyOn(CourseService, 'getEnrollmentById').mockImplementation(async () => enrollment as never)
@@ -114,14 +117,52 @@ describe('StudentReportsView schedule top-up', () => {
         expect(editorMounts).toBe(1)
     })
 
-    it('does not run again on the next visit', async () => {
-        mountView().unmount()
-        await flushPromises()
+    it('adds nothing on the next visit', async () => {
         mountView()
         await flushPromises()
+        const complete = schedule
+        range.mockClear()
         mountView()
         await flushPromises()
-        expect(generate).toHaveBeenCalledTimes(1)
+        expect(schedule).toEqual(complete)
+        expect(range).toHaveBeenCalledTimes(1)
+    })
+
+    it('fills the weeks before a lesson that was created far ahead', async () => {
+        schedule = [lesson(-7), lesson(70)]
+        const wrapper = mountView()
+        await flushPromises()
+        expect(state(wrapper).occurrences.map(o => o.id)).toEqual(
+            [-7, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84].map(offset => `lesson-${offset}`))
+    })
+
+    it('creates a past lesson the link asked for', async () => {
+        schedule = [lesson(0), lesson(7)]
+        vi.mocked(ReportQueryService.getReportsWithDetails).mockResolvedValue([])
+        route.query = { date: day(-7) }
+        mountView()
+        await flushPromises()
+        expect(DateUtils.formatLocalDate(generate.mock.calls[0]![1])).toBe(day(-7))
+        expect(schedule.map(o => o.id)).toContain('lesson--7')
+    })
+
+    it.each(['unsaved changes', 'focus in the editor', 'an open create prompt'])('does not switch lessons under %s', async (reason) => {
+        route.query = { date: day(0) }
+        if (reason === 'an open create prompt') vi.mocked(ReportQueryService.getReportsWithDetails).mockResolvedValue([])
+        const gate = Promise.withResolvers<void>()
+        generate.mockImplementation(async (_session, start, end) => { await gate.promise; return weekly(start, end) })
+        const wrapper = mountView(document.body)
+        await flushPromises()
+        expect(state(wrapper).requestedDateMissing).toBe(true)
+        if (reason === 'unsaved changes') autoSaveStatus.value = 'dirty'
+        if (reason === 'focus in the editor') wrapper.get('input').element.focus()
+        const before = [state(wrapper).selectedOccurrence?.id, state(wrapper).pendingOccurrence?.id]
+        expect(before).toContain('lesson--7')
+        gate.resolve()
+        await flushPromises()
+        expect(state(wrapper).occurrences.length).toBeGreaterThan(1)
+        expect([state(wrapper).selectedOccurrence?.id, state(wrapper).pendingOccurrence?.id]).toEqual(before)
+        wrapper.unmount()
     })
 
     it('does not refetch when nothing was generated', async () => {

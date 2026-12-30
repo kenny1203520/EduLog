@@ -698,6 +698,7 @@ import { inExtensionPanel } from '@/composables/useExtensionPanel'
 import { usePanelUiState } from '@/composables/usePanelUiState'
 import PanelOccurrenceBar from '@/components/report/PanelOccurrenceBar.vue'
 import { EnrollmentTransferQueryService } from '@/services/enrollment/EnrollmentTransferQueryService'
+import type { AutoSaveStatus } from '@/composables/useAutoSave'
 import { ScheduleTopUpService, type ScheduleTopUpRequest } from '@/services/occurrence/ScheduleTopUpService'
 import { ReportCommandService } from '@/services/report/ReportCommandService'
 import { ReportQueryService } from '@/services/report/ReportQueryService'
@@ -706,7 +707,11 @@ import { StudentReportPageLoader } from '@/services/report/StudentReportPageLoad
 type ReportEditorExpose = {
     saveNow: (options?: { reason?: 'manual' | 'switch' }) => Promise<boolean>
     replaceWithCanonicalReport: (report: OccurrenceReportDTO) => void
+    autoSaveStatus?: AutoSaveStatus
+    $el?: Element
 }
+/** Autosave states in which the editor holds something the server does not. */
+const UNSAVED_STATES: ReadonlySet<AutoSaveStatus> = new Set(['scheduled', 'dirty', 'saving', 'error', 'conflict', 'disabled'])
 
 const route = useRoute()
 const { t, locale } = useI18n()
@@ -1368,10 +1373,18 @@ async function topUpSchedule(enrollmentId: string, request: ScheduleTopUpRequest
         const { sessionId } = request
         const userHasSelected = reportSelectionRequest > automaticSelection
         const foundRequested = requestedDateMissing.value && findRequestedLesson(sessionId)
-        if (!userHasSelected && (!hadLessons || foundRequested)) await selectInitialLesson(sessionId)
+        if (!userHasSelected && !isEditingReport() && (!hadLessons || foundRequested)) await selectInitialLesson(sessionId)
     } catch (error) {
         console.error('Failed to top up the class schedule:', error)
     }
+}
+
+/** Whether the user is in the report editor or answering the create prompt. */
+function isEditingReport() {
+    const editor = reportEditorRef.value
+    return showCreateConfirm.value
+        || Boolean(editor?.$el?.contains(document.activeElement))
+        || UNSAVED_STATES.has(editor?.autoSaveStatus ?? 'idle')
 }
 
 /** The lesson on the date the link asked for, if the schedule has it. */
@@ -1489,6 +1502,7 @@ async function loadOccurrences() {
             lastLesson: page.lastClassLesson,
             enrollmentStart: enrollment.startDate,
             visibleFrom: page.visibleFrom,
+            missingDate: requestedDate.value && !findRequestedLesson(enrollment.classSessionId) ? requestedDate.value : undefined,
         })
 
         await selectInitialLesson(enrollment.classSessionId)
