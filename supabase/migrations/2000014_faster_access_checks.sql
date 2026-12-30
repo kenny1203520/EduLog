@@ -29,87 +29,81 @@ $$;
 
 -- The class sessions where the current user holds any of the keys: exactly
 --   { s : has_api_permission(auth.uid(), key, s.classroom_id, s.id) },
--- or NULL when working the set out would mean checking every class. A policy
--- treats NULL as "check this row the old way", so that case costs what it did
--- before instead of one check per class on every single-row read.
+-- or NULL when only the resolver can tell. A policy treats NULL as "check this
+-- row the old way", so those accounts read exactly as they did before.
+--
+-- The resolver is never called once per class here: a single-row read pays for
+-- the whole set, so its cost must not grow with the classes a teacher has.
 CREATE OR REPLACE FUNCTION private.readable_class_session_ids(p_permission_keys text[]) RETURNS uuid[]
     LANGUAGE plpgsql STABLE SECURITY DEFINER
-    SET search_path TO 'pg_catalog', 'public'
+    SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
 DECLARE
   v_user uuid := auth.uid();
   v_keys text[];
+  v_roles uuid[];
 BEGIN
-  -- has_api_permission allows service_role everything, before any other rule.
-  IF auth.role() = 'service_role' THEN
-    RETURN ARRAY(SELECT session.id FROM public.class_sessions session);
-  END IF;
+  -- The old checks treat a service_role claim each in their own way.
+  IF auth.role() = 'service_role' THEN RETURN NULL; END IF;
   -- Every grant has_api_permission counts requires an active account.
   IF v_user IS NULL OR NOT private.account_is_active(v_user) THEN RETURN '{}'; END IF;
   -- A system.* key is never held in a class.
   v_keys := ARRAY(SELECT key FROM unnest(p_permission_keys) key WHERE key NOT LIKE 'system.%');
 
-  -- Outside the grant targets a user holds only system-assigned roles (less any
-  -- exclusion). If none of those, or a parent, allows the key at any scope, no
-  -- class outside the targets is readable and no class shortcut applies.
+  -- An exclusion can take a role away in one class, and a class-level policy or a
+  -- deny can change what a role means there. Without them a role allows a key
+  -- wherever it is held, which is what the rest of this function relies on.
   IF EXISTS (
-    WITH RECURSIVE role_tree(role_id) AS (
-      SELECT assignment.role_id FROM public.user_role_assignments assignment
-      JOIN public.roles role ON role.id = assignment.role_id AND role.domain = 'teaching'
-      WHERE assignment.user_id = v_user AND assignment.status = 'active' AND assignment.scope_type = 'system'
-        AND assignment.effective_from <= CURRENT_DATE
-        AND (assignment.effective_to IS NULL OR assignment.effective_to >= CURRENT_DATE)
-      UNION
-      SELECT inheritance.parent_role_id FROM public.role_inheritance inheritance
-      JOIN role_tree child ON child.role_id = inheritance.role_id
-    )
-    SELECT 1 FROM role_tree
-    JOIN public.role_permission_policies policy ON policy.role_id = role_tree.role_id AND policy.effect = 'allow'
+    SELECT 1 FROM public.user_role_assignment_exclusions exclusion
+    WHERE exclusion.user_id = v_user AND exclusion.effective_from <= CURRENT_DATE
+      AND (exclusion.effective_to IS NULL OR exclusion.effective_to >= CURRENT_DATE)
+  ) OR EXISTS (
+    SELECT 1 FROM public.role_permission_policies policy
     JOIN public.permissions permission ON permission.id = policy.permission_id
-    WHERE permission.key = ANY (v_keys)
+    WHERE permission.key = ANY (v_keys) AND (policy.scope_type <> 'system' OR policy.effect = 'deny')
   ) THEN
-    -- Every class: a system role allows the key, no exclusion can take that role
-    -- away anywhere, and no class-level policy or deny exists for the key. A deny
-    -- counts even at system scope, because a role held in one class only can carry it.
-    IF NOT EXISTS (
-         SELECT 1 FROM public.user_role_assignment_exclusions exclusion
-         WHERE exclusion.user_id = v_user AND exclusion.effective_from <= CURRENT_DATE
-           AND (exclusion.effective_to IS NULL OR exclusion.effective_to >= CURRENT_DATE)
-       ) AND EXISTS (
-         SELECT 1 FROM unnest(v_keys) wanted(key)
-         WHERE public.has_api_permission(v_user, wanted.key, NULL, NULL)
-           AND NOT EXISTS (
-             SELECT 1 FROM public.role_permission_policies policy
-             JOIN public.permissions permission ON permission.id = policy.permission_id
-             WHERE permission.key = wanted.key AND (policy.scope_type <> 'system' OR policy.effect = 'deny')
-           )
-       ) THEN
-      RETURN ARRAY(SELECT session.id FROM public.class_sessions session);
-    END IF;
-    -- A class outside the targets may or may not be readable: check each row.
     RETURN NULL;
   END IF;
 
-  -- No allow can exist outside the grant targets, so checking them is complete.
-  -- MATERIALIZED keeps the planner from running the check on every class first.
+  -- The roles that allow a key, themselves or through a role they inherit from.
+  v_roles := ARRAY(
+    WITH RECURSIVE allowing(role_id) AS (
+      SELECT policy.role_id FROM public.role_permission_policies policy
+      JOIN public.permissions permission ON permission.id = policy.permission_id
+      WHERE permission.key = ANY (v_keys)
+      UNION
+      SELECT inheritance.role_id FROM public.role_inheritance inheritance
+      JOIN allowing parent ON parent.role_id = inheritance.parent_role_id
+    )
+    SELECT allowing.role_id FROM allowing
+    JOIN public.roles role ON role.id = allowing.role_id AND role.domain = 'teaching'
+  );
+
+  IF EXISTS (
+    SELECT 1 FROM public.user_role_assignments assignment
+    WHERE assignment.user_id = v_user AND assignment.status = 'active' AND assignment.scope_type = 'system'
+      AND assignment.role_id = ANY (v_roles) AND assignment.effective_from <= CURRENT_DATE
+      AND (assignment.effective_to IS NULL OR assignment.effective_to >= CURRENT_DATE)
+  ) THEN
+    RETURN ARRAY(SELECT session.id FROM public.class_sessions session);
+  END IF;
+
   RETURN ARRAY(
-    WITH candidate AS MATERIALIZED (
-      SELECT DISTINCT session.id, session.classroom_id
-      FROM private.teaching_grant_targets(v_user) target
-      JOIN public.class_sessions session
-        ON session.id = target.class_session_id
-        OR (target.class_session_id IS NULL AND session.classroom_id = target.classroom_id)
-    )
-    SELECT candidate.id FROM candidate
-    -- For a signed-in user and an existing class this is what has_api_permission
-    -- returns. Calling the resolver here plans it once, not once per class,
-    -- which keeps single-row reads fast for a teacher of many classes.
-    WHERE EXISTS (
-      SELECT 1 FROM unnest(v_keys) wanted(key)
-      CROSS JOIN LATERAL public.resolve_scoped_permission(
-        v_user, wanted.key, candidate.classroom_id, candidate.id, CURRENT_DATE) resolved
-      WHERE resolved.is_allowed AND NOT resolved.is_denied
-    )
+    SELECT session.id FROM public.user_role_assignments assignment
+    JOIN public.class_sessions session ON session.classroom_id = assignment.scope_id
+    WHERE assignment.user_id = v_user AND assignment.status = 'active' AND assignment.scope_type = 'classroom'
+      AND assignment.role_id = ANY (v_roles) AND assignment.effective_from <= CURRENT_DATE
+      AND (assignment.effective_to IS NULL OR assignment.effective_to >= CURRENT_DATE)
+    UNION
+    SELECT assignment.scope_id FROM public.user_role_assignments assignment
+    WHERE assignment.user_id = v_user AND assignment.status = 'active' AND assignment.scope_type = 'class_session'
+      AND assignment.role_id = ANY (v_roles) AND assignment.effective_from <= CURRENT_DATE
+      AND (assignment.effective_to IS NULL OR assignment.effective_to >= CURRENT_DATE)
+    UNION
+    SELECT grant_row.class_session_id FROM public.class_session_teacher_role_grants grant_row
+    WHERE grant_row.user_id = v_user AND grant_row.role_id = ANY (v_roles)
+      AND grant_row.effective_from <= CURRENT_DATE
+      AND (grant_row.effective_to IS NULL OR grant_row.effective_to >= CURRENT_DATE)
   );
 END;
 $$;
@@ -120,7 +114,7 @@ $$;
 -- RETURNING) still gives no class. In private, which PostgREST does not expose.
 CREATE OR REPLACE FUNCTION private.report_class_session_id(p_report_id uuid) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO 'pg_catalog', 'public'
+    SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
   SELECT occurrence.class_session_id FROM public.occurrence_reports report
   JOIN public.class_occurrences occurrence ON occurrence.id = report.class_occurrence_id
@@ -131,6 +125,24 @@ REVOKE ALL ON FUNCTION private.readable_class_session_ids(text[]) FROM PUBLIC, a
 REVOKE ALL ON FUNCTION private.report_class_session_id(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.readable_class_session_ids(text[]) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.report_class_session_id(uuid) TO authenticated;
+
+-- Take both table locks together, or neither, and give up waiting after two
+-- seconds: a queued ALTER POLICY would otherwise stall every later reader, or
+-- deadlock with a transaction that read the tables in the other order.
+DO $$
+BEGIN
+  FOR attempt IN 1..30 LOOP
+    BEGIN
+      SET LOCAL lock_timeout = '2s';
+      LOCK TABLE public.class_occurrences, public.occurrence_reports IN ACCESS EXCLUSIVE MODE;
+      RETURN;
+    EXCEPTION WHEN lock_not_available OR deadlock_detected THEN
+      PERFORM pg_sleep(0.5);
+    END;
+  END LOOP;
+  RAISE EXCEPTION 'class_occurrences or occurrence_reports stayed in use; stop the API and run the migration again';
+END;
+$$;
 
 -- "x = ANY (NULL)" is NULL, so COALESCE runs the old check only when the set is NULL.
 ALTER POLICY "Teaching occurrences read" ON public.class_occurrences USING (

@@ -2304,11 +2304,11 @@ routine private.rbac_caller_assigns(text,text,uuid) kind=f volatility=s security
 routine private.rbac_caller_holds(text,text,uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=06d002ebfdecffe76bef56e2ac4c4437
 routine private.rbac_caller_owns_domain(text) kind=f volatility=s security_definer=t leakproof=f strict=f returns=boolean config=search_path=pg_catalog, public body=53c8124920509ce3139545cadfe4c598
 routine private.rbac_grant_exceeding_caller(uuid,text,uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=text config=search_path=pg_catalog, public body=9bdee2b126a78a38932181f7f37956a2
-routine private.readable_class_session_ids(text[]) kind=f volatility=s security_definer=t leakproof=f strict=f returns=uuid[] config=search_path=pg_catalog, public body=2eb0da03a27c311c8b1f8b5ed8970a61
+routine private.readable_class_session_ids(text[]) kind=f volatility=s security_definer=t leakproof=f strict=f returns=uuid[] config=search_path=pg_catalog, public, pg_temp body=8295278f6787f9b5a170d7c6d5e16215
 routine private.reject_archived_teacher_assignment() kind=f volatility=v security_definer=f leakproof=f strict=f returns=trigger config=search_path=pg_catalog, public body=258a75610233eec0285171d89cd1fa65
 routine private.reject_enrollment_class_transfer_change() kind=f volatility=v security_definer=f leakproof=f strict=f returns=trigger config=search_path="" body=5bc6cfcbc8c4f034b679cb41c4ee23bb
 routine private.reject_protected_default_role() kind=f volatility=v security_definer=f leakproof=f strict=f returns=trigger config=search_path=pg_catalog, public body=4a3fbb29de01a0b94806bd0c8863025a
-routine private.report_class_session_id(uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=uuid config=search_path=pg_catalog, public body=bb6428a0134c88a978a2e7b1451d480e
+routine private.report_class_session_id(uuid) kind=f volatility=s security_definer=t leakproof=f strict=f returns=uuid config=search_path=pg_catalog, public, pg_temp body=bb6428a0134c88a978a2e7b1451d480e
 routine private.report_placement(uuid,uuid) kind=f volatility=s security_definer=f leakproof=f strict=f returns=text config=search_path="" body=fe7cfa9aec63e88b8cf51d95dcce7893
 routine private.revoke_extension_tokens_on_deactivation() kind=f volatility=v security_definer=t leakproof=f strict=f returns=trigger config=search_path=pg_catalog, public body=eb9b50251a3e202c91bf51f0c7431461
 routine private.student_current_school_summary(uuid,boolean) kind=f volatility=s security_definer=t leakproof=f strict=f returns=jsonb config=search_path=pg_catalog, public body=9bff5e749fdc78332d975ef2a0efa1fe
