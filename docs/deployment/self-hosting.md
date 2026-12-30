@@ -58,7 +58,7 @@ Supabase Studio 與 `/rest/v1/` 在標準 production 部署（不含 overlay）�
 
 `/rest`、`/graphql`、`/realtime`、`/mcp` 與 `/sso` 一律回應 404，因此 Studio 的 Realtime Inspector 無法透過公開網域使用。若有外部整合原本直接呼叫這些路由，請改用 EduLog API。SAML 端點位於 `/auth/v1/sso/saml/*`，不受影響。
 
-> **安全性：** 舊版 nginx overlay 搭配預設的 Envoy gateway，未登入者可用含反斜線的路徑繞過 Studio 登入，直接呼叫 Studio 的資料庫 API。使用 `supabase/docker-compose.nginx.yml` 的部署請儘快更新設定檔，並執行 `docker compose -f docker-compose.yml -f docker-compose.prod.yml -f supabase/docker-compose.nginx.yml up -d --force-recreate nginx`，同時檢查 nginx 存取記錄中是否有對 `/sso`、`/auth`、`/storage` 開頭且含 `\` 的請求。
+> **安全性：** 舊版 nginx overlay 搭配預設的 Envoy gateway，未登入者可用含反斜線的路徑繞過 Studio 登入，直接呼叫 Studio 的資料庫 API。使用 `supabase/docker-compose.nginx.yml` 的部署請儘快更新設定檔，並執行 `docker compose -f docker-compose.yml -f docker-compose.prod.yml -f supabase/docker-compose.nginx.yml up -d --force-recreate nginx`，同時檢查 nginx 存取記錄中是否有對 `/sso`、`/auth`、`/storage` 開頭且含反斜線的請求（nginx 記錄中顯示為 `\x5C`，也可能是 `%5C`）。
 
 需要直接操作資料庫時，請在本機使用 `supabase/dev/docker-compose.dev.yml` 或另建只限本機的 override，不要在正式環境公開這些 port。
 
