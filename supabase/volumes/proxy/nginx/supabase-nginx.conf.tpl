@@ -3,6 +3,14 @@ upstream api_gw_upstream {
     keepalive 2;
 }
 
+# Envoy reads a backslash as a path separator and nginx does not, so a forwarded
+# prefix such as /auth/v1/..\ could climb back into Studio without a login.
+# Forwarded paths must not contain one, or an encoded slash or dot segment.
+map $request_uri $gateway_path_unsafe {
+    default 0;
+    "~^[^?]*(\\\\|%5[Cc]|%2[Ff]|%2[Ee])" 1;
+}
+
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
@@ -42,35 +50,40 @@ server {
         proxy_pass http://studio:3000;
     }
 
-    location /auth {
-        proxy_pass http://api_gw_upstream;
-    }
-
+    # Application data is reachable only through EduLog's own API, so the data
+    # routes are refused. /sso has no gateway route: Envoy would pass it to
+    # Studio without a login.
     location /rest {
-        proxy_pass http://api_gw_upstream;
+        return 404;
     }
 
     location /graphql {
+        return 404;
+    }
+
+    location /realtime {
+        return 404;
+    }
+
+    location /mcp {
+        return 404;
+    }
+
+    location /sso {
+        return 404;
+    }
+
+    # Sign-in: GoTrue callbacks, the OAuth server and SAML.
+    location /auth/v1/ {
+        if ($gateway_path_unsafe) { return 404; }
+        if ($request_uri !~ "^/auth/v1/") { return 404; }
         proxy_pass http://api_gw_upstream;
     }
 
-    location /realtime/v1/ {
-        proxy_pass http://api_gw_upstream;
-
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-Host $http_host;
-        proxy_set_header X-Forwarded-Port $server_port;
-
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-
-        proxy_read_timeout 3600s;
-    }
-
+    # Studio's browser file manager uploads and previews through this route.
     location /storage/v1/ {
+        if ($gateway_path_unsafe) { return 404; }
+        if ($request_uri !~ "^/storage/v1/") { return 404; }
         proxy_pass http://api_gw_upstream;
 
         proxy_buffering off;
@@ -81,15 +94,8 @@ server {
         client_max_body_size 0;
     }
 
-    location /mcp {
-        proxy_pass http://api_gw_upstream;
-    }
-
-    location /sso {
-        proxy_pass http://api_gw_upstream;
-    }
-
     location = /.well-known/oauth-authorization-server/auth/v1 {
+        if ($gateway_path_unsafe) { return 404; }
         proxy_pass http://api_gw_upstream;
     }
 }

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- The optional nginx TLS overlay, with the default Envoy gateway, let anyone reach Studio’s internal API (including its SQL endpoint) without a login, using a path such as `/sso/..\api/…`. Forwarded paths containing a backslash, an encoded slash or an encoded dot are now refused. If you use `supabase/docker-compose.nginx.yml`, update the config, recreate the `nginx` container and check its access log for such requests.
+- The Caddy and nginx overlays no longer forward `/sso/*`, which Envoy passed to Studio without a login.
+
+### Changed
+- The Caddy and nginx overlays answer `/rest`, `/graphql`, `/realtime`, `/mcp` and `/sso` on `PROXY_DOMAIN` with 404, so application data is reachable only through EduLog’s own API. If you called one of these routes directly, move to the EduLog API. Studio’s Realtime inspector no longer works through the public domain. Sign-in (`/auth/v1/*`) and Studio’s file manager (`/storage/v1/*`) are still forwarded.
+
 ## [2.0.0-alpha.16] - 2026-12-26
 
 ### Changed
