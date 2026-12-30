@@ -610,6 +610,12 @@
                     </button>
                 </div>
 
+                <div v-else-if="reportLoading" role="status" data-testid="report-loading"
+                    class="flex min-h-[400px] flex-col items-center justify-center text-ink-muted">
+                    <svg class="mb-4 h-8 w-8 animate-spin text-brand-ink" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+                    <p class="font-medium">{{ $t('report.loading_full') }}</p>
+                </div>
+
                 <!-- Empty State -->
                 <div v-else
                     class="bg-surface rounded-2xl border-2 border-dashed border-line p-12 text-center h-full flex flex-col items-center justify-center min-h-[400px]">
@@ -673,11 +679,8 @@ import ReportEditor from '@/components/report/ReportEditor.vue'
 import ConflictModal from '@/components/report/ConflictModal.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import KodingCodeCheckModal from '@/components/enrollment/KodingCodeCheckModal.vue'
-import { CourseCatalogService } from '@/services/course/CourseCatalogService'
-import { CourseService } from '@/services/course/CourseService'
 import { ClassOccurrence } from '@/models/ClassOccurrence'
 import { OccurrenceReport } from '@/models/OccurrenceReport'
-import { SuspensionService } from '@/services/suspension/SuspensionService'
 import { Suspension } from '@/models/Suspension'
 import type { OccurrenceReportDTO } from '@/models/OccurrenceReport'
 import { useFeedback } from '@/composables/useFeedback'
@@ -695,10 +698,10 @@ import { inExtensionPanel } from '@/composables/useExtensionPanel'
 import { usePanelUiState } from '@/composables/usePanelUiState'
 import PanelOccurrenceBar from '@/components/report/PanelOccurrenceBar.vue'
 import { EnrollmentTransferQueryService } from '@/services/enrollment/EnrollmentTransferQueryService'
-import { OccurrenceQueryService } from '@/services/occurrence/OccurrenceQueryService'
-import { OccurrenceCommandService } from '@/services/occurrence/OccurrenceCommandService'
+import { ScheduleTopUpService, type ScheduleTopUpRequest } from '@/services/occurrence/ScheduleTopUpService'
 import { ReportCommandService } from '@/services/report/ReportCommandService'
 import { ReportQueryService } from '@/services/report/ReportQueryService'
+import { StudentReportPageLoader } from '@/services/report/StudentReportPageLoader'
 
 type ReportEditorExpose = {
     saveNow: (options?: { reason?: 'manual' | 'switch' }) => Promise<boolean>
@@ -808,6 +811,8 @@ const isCreatingReport = ref(false)
 const pendingOccurrence = ref<ClassOccurrence | null>(null)
 const showKodingCheckModal = ref(false)
 let reportSelectionRequest = 0
+let disposed = false
+const pageLoader = new StudentReportPageLoader()
 
 const missingTransferredOccurrenceIds = computed(() => new Set(
     effectiveTransferTargets.value
@@ -1341,299 +1346,172 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+    disposed = true
     reportSelectionRequest++
     handleCancelCreate()
 })
 
 // Methods
+/** Adds the lessons the class schedule lacks to the list. Never changes the selection, never rejects. */
+async function topUpSchedule(enrollmentId: string, request: ScheduleTopUpRequest) {
+    try {
+        const added = await ScheduleTopUpService.topUp(request)
+        if (!added.length || disposed || route.params.enrollmentId !== enrollmentId) return
+        occurrences.value = StudentReportPageLoader.arrangeSchedule([...added, ...occurrences.value], allReports.value, effectiveTransferTargets.value)
+    } catch (error) {
+        console.error('Failed to top up the class schedule:', error)
+    }
+}
+
+/** Whether the list has a lesson in the past week, so the one nearest to today is not an old one. */
+function hasRecentLesson() {
+    const today = DateUtils.formatLocalDate(new Date())
+    const weekAgo = DateUtils.formatLocalDate(DateUtils.addDays(new Date(), -7))
+    return occurrences.value.some(o => {
+        const date = DateUtils.formatLocalDate(o.occurrenceDate)
+        return date >= weekAgo && date <= today
+    })
+}
+
+/** Whether the link asked for a date on which the schedule has no lesson. */
+function isRequestedDateMissing(currentSessionId?: string | null) {
+    return Boolean(requestedDate.value && !findRequestedLesson(currentSessionId))
+}
+
+/** The lesson on the date the link asked for, if the schedule has it. */
+function findRequestedLesson(currentSessionId?: string | null) {
+    return requestedDate.value
+        ? pickOccurrenceForDate(occurrences.value, requestedDate.value, {
+            reportOccurrenceIds: new Set(allReports.value.map(r => r.class_occurrence_id).filter(Boolean)),
+            transferTargetIds: new Set(effectiveTransferTargets.value.filter(t => t.is_effective_target).map(t => t.target_occurrence_id)),
+            currentSessionId,
+            requestedOccurrenceId: allReports.value.find(r => r.id === requestedReportId.value)?.class_occurrence_id ?? null,
+            requestedSessionId: requestedSessionId.value,
+            requestedStartTime: requestedStartTime.value,
+            formatDate: DateUtils.formatLocalDate,
+        })
+        : undefined
+}
+
+/** Selects the lesson the link asked for, or else the one nearest to today. */
+async function selectInitialLesson(currentSessionId?: string | null) {
+    const requested = findRequestedLesson(currentSessionId)
+    requestedDateMissing.value = isRequestedDateMissing(currentSessionId)
+    if (requested) {
+        await selectOccurrence(requested, { allowCreatePrompt: isEnrollmentActive.value })
+    } else if (occurrences.value.length > 0) {
+
+        // Find the occurrence with the smallest absolute difference from today (Date + Time)
+        const now = new Date()
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+
+        const pastOccurrences = occurrences.value.filter(occ => occ.occurrenceDate.getTime() <= todayStart)
+        const futureOccurrences = occurrences.value.filter(occ => occ.occurrenceDate.getTime() > todayStart)
+
+        if (pastOccurrences.length > 0) {
+            // Find the latest occurrence that is today or in the past
+            // pastOccurrences is sorted descending (latest first)
+            // But verify sorting logic in the merged list just in case
+            const sortedPast = [...pastOccurrences].sort((a, b) =>
+                new Date(b.occurrenceDate).getTime() - new Date(a.occurrenceDate).getTime()
+            )
+
+            // Prefer the one closest to now but ONLY in the past/today
+            // Actually usually we just want "Latest Past" which is index 0 of sorted descending
+            const latestPast = sortedPast[0]
+
+            if (latestPast) {
+                await selectOccurrence(latestPast, { allowCreatePrompt: isEnrollmentActive.value })
+            }
+        } else if (futureOccurrences.length > 0) {
+            // Only if no past history at all (new student?), revert to earliest upcoming
+            const earliestFuture = futureOccurrences[0]
+            if (earliestFuture) {
+                await selectOccurrence(earliestFuture, { allowCreatePrompt: isEnrollmentActive.value })
+            }
+        }
+    }
+}
+
 async function loadOccurrences() {
+    const enrollmentId = route.params.enrollmentId as string
+    if (!enrollmentId) {
+        loading.value = false
+        return
+    }
+    const load = pageLoader.load(enrollmentId, {
+        requestedSessionId: requestedSessionId.value,
+        stillWanted: () => !disposed && route.params.enrollmentId === enrollmentId,
+        onEnrollment: enrollment => {
+            // Store enrollment info for display
+            enrollmentInfo.value = {
+                id: enrollment.id || '',
+                courseId: enrollment.courseId,
+                studentName: enrollment.studentName || 'Student',
+                courseName: enrollment.courseSubject || 'Course',
+                courseStage: enrollment.courseStage,
+                courseDisplay: enrollment.courseDisplayName,
+                classroomName: enrollment.classroomName,
+                sessionName: enrollment.classSessionName,
+                status: enrollment.status,
+                externalLink: enrollment.externalLink,
+                studentId: enrollment.studentId,
+                kodingAdmissionId: enrollment.kodingAdmissionId
+            }
+            isEnrollmentActive.value = enrollment.status === 'regular'
+        },
+    })
     try {
         loading.value = true
         loadError.value = null
-        const enrollmentId = route.params.enrollmentId as string
-        if (!enrollmentId) return
+        // A selection still in flight belongs to the data being replaced.
+        reportSelectionRequest++
+        reportLoading.value = false
 
-        // 1. Fetch enrollment to get CURRENT session ID (for future)
-        const enrollment = await CourseService.getEnrollmentById(enrollmentId)
-        if (!enrollment) {
+        const page = await load.page
+        if (!load.isCurrent()) return
+        if (!page) {
             console.warn('Enrollment not found')
-            loading.value = false
             return
         }
+        const { enrollment } = page
+        courseLessons.value = page.lessons
+        allReports.value = page.reports
+        effectiveTransferTargets.value = page.transferTargets
+        suspensions.value = page.suspensions
+        occurrences.value = page.occurrences
+        // The list is ready; the editor shows its own progress from here. An earlier
+        // report is dropped so it is never edited while the current one loads.
+        selectedOccurrence.value = null
+        selectedReport.value = null
+        loading.value = false
 
-        // Store enrollment info for display
-        enrollmentInfo.value = {
-            id: enrollment.id || '',
-            courseId: enrollment.courseId,
-            studentName: enrollment.studentName || 'Student',
-            courseName: enrollment.courseSubject || 'Course',
-            courseStage: enrollment.courseStage,
-            courseDisplay: enrollment.courseDisplayName,
-            classroomName: enrollment.classroomName,
-            sessionName: enrollment.classSessionName,
-            status: enrollment.status,
-            externalLink: enrollment.externalLink,
-            studentId: enrollment.studentId,
-            kodingAdmissionId: enrollment.kodingAdmissionId
-        }
-        isEnrollmentActive.value = enrollment.status === 'regular'
-
-        // 2. Load lessons for this course (needed for editor)
-        if (enrollment.courseId) {
-            const lessons = await CourseCatalogService.getLessonsByCourse(enrollment.courseId)
-            courseLessons.value = lessons
-        }
-
-        // 3. Load HISTORICAL occurrences from existing reports
-        // This ensures we see past classes even if the student transferred sessions
-        const reportsWithDetails = await ReportQueryService.getReportsWithDetails(enrollmentId)
-        allReports.value = reportsWithDetails
-
-        // Active transfer targets must be visible even before they have a report.
-        // Their source occurrences are removed later so a one-off move never appears twice.
-        // This is enrichment, not required data: a failure here must never blank out
-        // the report list, so it is isolated from the main load.
-        try {
-            effectiveTransferTargets.value = await EnrollmentTransferQueryService.getEffectiveSingleLessonTransferTargets(enrollmentId)
-        } catch (transferTargetsError) {
-            console.error('Failed to load effective transfer targets:', transferTargetsError)
-            effectiveTransferTargets.value = []
-        }
-        const transferredTargetOccurrences = await OccurrenceQueryService.getOccurrencesByIds(
-            effectiveTransferTargets.value
-                .filter(target => target.is_effective_target)
-                .map(target => target.target_occurrence_id)
-        )
-
-        // Map reports to ClassOccurrence objects
-        const historicalOccurrences: ClassOccurrence[] = reportsWithDetails.map((r: any) => {
-            const occData = r.class_occurrence || {}
-            const occ = new ClassOccurrence({
-                id: r.class_occurrence_id,
-                class_session_id: occData.class_session?.id || occData.class_session_id,
-                occurrence_date: occData.occurrence_date || '',
-                status: occData.status || 'scheduled',
-                original_start_time: occData.original_start_time || null,
-                original_end_time: occData.original_end_time || null,
-                actual_start_time: occData.actual_start_time || null,
-                actual_end_time: occData.actual_end_time || null,
-                notes: occData.notes || null,
-                created_at: occData.created_at || r.created_at,
-                updated_at: occData.updated_at || r.updated_at
-            })
-
-            if (occData.class_session) {
-                occ.sessionName = occData.class_session.name
-                if (occData.class_session.classroom) {
-                    occ.classroomName = occData.class_session.classroom.name
-                }
-            }
-            return occ
+        const sessionId = enrollment.classSessionId
+        const toppedUp = topUpSchedule(enrollmentId, {
+            enrollmentStatus: enrollment.status,
+            sessionId,
+            lessonDates: page.lessonDates,
+            visibleFrom: page.visibleFrom,
         })
-
-        // 4. Load FUTURE/CURRENT occurrences for the active session
-        // This shows the schedule going forward
-        let futureOccurrences: ClassOccurrence[] = []
-
-        if (enrollment.classSessionId) {
-            const today = new Date()
-            const startDate = new Date(today)
-            // Fix: Increase fetch range to 5 years back to ensure the absolute beginning of history is captured
-            startDate.setFullYear(startDate.getFullYear() - 5)
-
-            const endDate = new Date(today)
-            endDate.setFullYear(endDate.getFullYear() + 1) // 1 year forward
-
-            // Collect all session IDs: Current + Historical
-            // This ensures we see schedule gaps for previous classes too (if reports exist)
-            const relevantSessionIds = new Set<string>([enrollment.classSessionId])
-            if (requestedSessionId.value) relevantSessionIds.add(requestedSessionId.value)
-            historicalOccurrences.forEach(occ => {
-                if (occ.classSessionId) relevantSessionIds.add(occ.classSessionId)
-            })
-
-            futureOccurrences = await OccurrenceQueryService.getOccurrencesByDateRange(
-                startDate,
-                endDate,
-                Array.from(relevantSessionIds)
-            )
-
-            // 4a. Auto-Repair Schedule (Gap Filling)
-            // If enrollment is active but schedule ran out (e.g. paused for months), generate it now.
-            if (enrollment.status === 'regular' && enrollment.classSessionId) {
-                const currentSessionOccs = futureOccurrences.filter(o => o.classSessionId === enrollment.classSessionId)
-
-                // Find latest date in the window
-                let lastDate = startDate // Default to start of window
-                if (currentSessionOccs.length > 0) {
-                    const sorted = [...currentSessionOccs].sort((a, b) => b.occurrenceDate.getTime() - a.occurrenceDate.getTime())
-                    if (sorted[0]) {
-                        lastDate = sorted[0].occurrenceDate
-                    }
-                }
-
-                // If last scheduled date is "too soon" OR if we have very active occurrences (gap detection)
-                // We check if "Last Date" is less than "Today + 90 Days" to provide a larger buffer for booking
-                const today = new Date()
-                const thresholdDate = new Date(today)
-                thresholdDate.setDate(thresholdDate.getDate() + 90)
-
-                // Robustness: If we have very few occurrences in this huge window, strictly backfill.
-                // Or if the schedule cuts off early.
-                if (lastDate < thresholdDate || currentSessionOccs.length < 12) {
-                    console.log('⚡ Schedule sparse, exhausted, or gaps detected. Auto-generating occurrences...')
-
-                    // Generate from the VIEW window start to ensure backfilling gaps
-                    // upsert ensures we don't duplicate existing ones
-                    const genStart = new Date(startDate)
-
-                    await OccurrenceCommandService.generateOccurrences(
-                        enrollment.classSessionId,
-                        genStart,
-                        thresholdDate
-                    )
-
-                    // Re-fetch to populate the view
-                    futureOccurrences = await OccurrenceQueryService.getOccurrencesByDateRange(
-                        startDate,
-                        endDate,
-                        Array.from(relevantSessionIds)
-                    )
-                }
-            }
-
-            // Filter by Enrollment Start Date (if exists)
-            // But be careful: if the student transferred, startDate might be the transfer date.
-            // We should not hide legitimate history (existing reports) that occurred before this date.
-            let effectiveStartDate = enrollment.startDate as string
-
-            if (historicalOccurrences.length > 0) {
-                // Find the earliest report date
-                const sortedHistory = [...historicalOccurrences].sort((a, b) =>
-                    new Date(a.occurrenceDate).getTime() - new Date(b.occurrenceDate).getTime()
-                )
-                if (sortedHistory[0]) {
-                    const firstReportDate = sortedHistory[0].formatDate(sortedHistory[0].occurrenceDate)
-
-                    // If we have a report BEFORE the official start date, expand the window
-                    if (!effectiveStartDate || firstReportDate < effectiveStartDate) {
-                        effectiveStartDate = firstReportDate
-                    }
-                }
-            }
-
-            if (effectiveStartDate) {
-                futureOccurrences = futureOccurrences.filter(o => o.formatDate(o.occurrenceDate) >= effectiveStartDate)
-            }
+        requestedDateMissing.value = isRequestedDateMissing(sessionId)
+        if (requestedDate.value ? requestedDateMissing.value : !hasRecentLesson()) {
+            // The lesson to open may be about to be created. Opening another one first
+            // would invite the user to write in the wrong report.
+            const selection = reportSelectionRequest
+            reportLoading.value = true
+            await toppedUp
+            if (!load.isCurrent()) return
+            requestedDateMissing.value = isRequestedDateMissing(sessionId)
+            if (selection !== reportSelectionRequest) return
+            reportLoading.value = false
         }
-
-        // Load Suspensions
-        if (enrollment.id) {
-            suspensions.value = await SuspensionService.getSuspensions(enrollment.id)
-        }
-
-        // 5. Merge and Sort
-        // We prioritize historical (report-based) occurrences because they represent confirmed attendance
-        const occurrenceMap = new Map<string, ClassOccurrence>()
-
-        // Add future ones first
-        futureOccurrences.forEach(o => {
-            if (o.id) occurrenceMap.set(o.id, o)
-        })
-
-        // Overwrite/Add historical ones (they are the source of truth for the past)
-        historicalOccurrences.forEach(o => {
-            if (o.id) occurrenceMap.set(o.id, o)
-        })
-
-        transferredTargetOccurrences.forEach(o => {
-            if (o.id) occurrenceMap.set(o.id, o)
-        })
-
-        // 5a. Filter out "Rescheduled" stubs
-        // We look at allReports (the source data for reportsWithDetails)
-        // 5a. Filter out "Rescheduled" stubs
-        // We look at allReports (the source data for reportsWithDetails)
-        const rescheduledOccIds = new Set(
-            allReports.value
-                .filter(r => r.absence_reason === 'rescheduled' || (r.attendance_status === 'absent' && r.absence_reason === 'rescheduled'))
-                .map(r => r.class_occurrence_id)
-        )
-
-        // Convert back to array, filter, and sort
-        const merged = Array.from(occurrenceMap.values()).filter(occ => {
-            // Filter by ID
-            if (rescheduledOccIds.has(occ.id)) return false
-            if (effectiveTransferTargets.value.some(target => target.is_effective_target && target.source_occurrence_id === occ.id)) return false
-            // Check if occ itself has a rescheduled status (though usually it's in the report)
-            if (occ.status === 'rescheduled') return false
-            return true
-        })
-        merged.sort((a, b) => {
-            const dateA = new Date(a.occurrenceDate).getTime()
-            const dateB = new Date(b.occurrenceDate).getTime()
-            if (dateA !== dateB) return dateA - dateB
-
-            const timeA = a.effectiveStartTime || ''
-            const timeB = b.effectiveStartTime || ''
-            return timeA.localeCompare(timeB)
-        })
-
-        occurrences.value = merged
-
-        // 6. A lesson date requested by the extension wins; otherwise auto-select the nearest occurrence.
-        const requested = requestedDate.value
-            ? pickOccurrenceForDate(merged, requestedDate.value, {
-                reportOccurrenceIds: new Set(allReports.value.map(r => r.class_occurrence_id).filter(Boolean)),
-                transferTargetIds: new Set(effectiveTransferTargets.value.filter(t => t.is_effective_target).map(t => t.target_occurrence_id)),
-                currentSessionId: enrollment.classSessionId,
-                requestedOccurrenceId: allReports.value.find(r => r.id === requestedReportId.value)?.class_occurrence_id ?? null,
-                requestedSessionId: requestedSessionId.value,
-                requestedStartTime: requestedStartTime.value,
-                formatDate: DateUtils.formatLocalDate,
-            })
-            : undefined
-        requestedDateMissing.value = Boolean(requestedDate.value && !requested)
-        if (requested) {
-            await selectOccurrence(requested, { allowCreatePrompt: isEnrollmentActive.value })
-        } else if (merged.length > 0) {
-
-            // Find the occurrence with the smallest absolute difference from today (Date + Time)
-            const now = new Date()
-            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-
-            const pastOccurrences = merged.filter(occ => occ.occurrenceDate.getTime() <= todayStart)
-            const futureOccurrences = merged.filter(occ => occ.occurrenceDate.getTime() > todayStart)
-
-            if (pastOccurrences.length > 0) {
-                // Find the latest occurrence that is today or in the past
-                // pastOccurrences is sorted descending (latest first)
-                // But verify sorting logic in merged list just in case
-                const sortedPast = [...pastOccurrences].sort((a, b) =>
-                    new Date(b.occurrenceDate).getTime() - new Date(a.occurrenceDate).getTime()
-                )
-
-                // Prefer the one closest to now but ONLY in the past/today
-                // Actually usually we just want "Latest Past" which is index 0 of sorted descending
-                const latestPast = sortedPast[0]
-
-                if (latestPast) {
-                    await selectOccurrence(latestPast, { allowCreatePrompt: isEnrollmentActive.value })
-                }
-            } else if (futureOccurrences.length > 0) {
-                // Only if no past history at all (new student?), revert to earliest upcoming
-                const earliestFuture = futureOccurrences[0]
-                if (earliestFuture) {
-                    await selectOccurrence(earliestFuture, { allowCreatePrompt: isEnrollmentActive.value })
-                }
-            }
-        }
-
+        await selectInitialLesson(sessionId)
     } catch (error) {
+        if (!load.isCurrent()) return
         console.error('Failed to load occurrences:', error)
         loadError.value = t('report.list_load_error')
     } finally {
-        loading.value = false
+        if (load.isLatest()) loading.value = false
     }
 }
 

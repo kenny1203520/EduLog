@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { createAggregateRouter } from './aggregateRouter.js'
 
 const source = readFileSync(resolve(process.cwd(), 'src/routes/pages/aggregateRouter.ts'), 'utf8')
 
@@ -112,5 +113,48 @@ describe('aggregate API contract', () => {
     expect(source).toContain('sessionTotal')
     expect(source).toContain('visibleSessionCount')
     expect(source).toContain('hiddenSessionCount')
+  })
+})
+
+describe('enrollment reports page', () => {
+  function pageRequest(allowed: boolean) {
+    const started: string[] = []
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => { release = resolve })
+    const db = {
+      rpc: async () => ({ data: allowed, error: null }),
+      from: (table: string) => {
+        const builder: any = {
+          select: () => builder, eq: () => builder, order: () => builder,
+          maybeSingle: () => builder, range: () => builder,
+          then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) => {
+            started.push(table)
+            return gate.then(() => ({ data: table === 'enrollments' ? { id: 'e' } : [], error: null, count: 0 })).then(resolve, reject)
+          },
+        }
+        return builder
+      },
+    }
+    const req: any = { params: { enrollmentId: '10000000-0000-4000-8000-000000000001' }, query: {}, db, user: { id: 'user-1' }, requestId: 'r', traceId: 't' }
+    const handler = createAggregateRouter().stack.find((layer: any) => layer.route?.path === '/pages/enrollments/:enrollmentId/reports')!.route!.stack[0]!.handle
+    const done = new Promise<{ error?: any }>((resolve) => {
+      const res: any = { status() { return this }, set() { return this }, setHeader() {}, json: () => resolve({}) }
+      handler(req, res, (error: unknown) => resolve({ error }))
+    })
+    return { started, release, done }
+  }
+
+  it('reads the enrollment and its reports together once access is confirmed', async () => {
+    const request = pageRequest(true)
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(request.started).toEqual(['enrollments', 'occurrence_reports'])
+    request.release()
+    expect((await request.done).error).toBeUndefined()
+  })
+
+  it('reads nothing without access', async () => {
+    const request = pageRequest(false)
+    expect((await request.done).error).toMatchObject({ status: 404 })
+    expect(request.started).toEqual([])
   })
 })

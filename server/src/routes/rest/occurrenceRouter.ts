@@ -83,9 +83,6 @@ async function generate(req: Request, res: Response) {
   const session = await req.db.from('class_sessions').select('id,user_id,start_date,end_date,time_zone,session_type,schedule_mode,class_session_schedule_rules(schedule_kind,day_of_week,day_of_month,occurrence_date,start_time,end_time)').eq('id', input.class_session_id).maybeSingle()
   if (session.error) throw mapDatabaseError(session.error)
   if (!session.data) throw new ApiError(404, 'NOT_FOUND', 'Class session was not found')
-  const existing = await req.db.from('class_occurrences').select('occurrence_date,teacher_attendance,time_zone').eq('class_session_id', input.class_session_id).gte('occurrence_date', input.start_date).lte('occurrence_date', input.end_date)
-  if (existing.error) throw mapDatabaseError(existing.error)
-  const existingByDate = new Map((existing.data ?? []).map((row) => [row.occurrence_date, row]))
   const rules = (session.data.class_session_schedule_rules ?? []) as ScheduleRule[]
   const skip = new Set(input.skip_existing_dates ?? [])
   const rows: Record<string, unknown>[] = []
@@ -93,15 +90,15 @@ async function generate(req: Request, res: Response) {
     if (skip.has(date) || (session.data.start_date && date < session.data.start_date) || (session.data.end_date && date > session.data.end_date)) continue
     const rule = matchScheduleRule(rules, date)
     if (!rule) continue
-    const previous = existingByDate.get(date)
-    rows.push({ class_session_id: input.class_session_id, occurrence_date: date, status: 'scheduled', original_start_time: rule.start_time, original_end_time: rule.end_time, time_zone: previous?.time_zone || session.data.time_zone || 'Asia/Taipei', is_conducted: true })
+    rows.push({ class_session_id: input.class_session_id, occurrence_date: date, status: 'scheduled', original_start_time: rule.start_time, original_end_time: rule.end_time, time_zone: session.data.time_zone || 'Asia/Taipei', is_conducted: true })
   }
   if (!rows.length) {
     const body = { data: [], meta: { generated: 0 }, request_id: req.requestId, trace_id: req.traceId }
     await complete(req, 200, body)
     return res.json(body)
   }
-  const result = await req.db.from('class_occurrences').upsert(rows, { onConflict: 'class_session_id,occurrence_date' }).select(fields)
+  // Existing lessons are never rewritten, even by a concurrent run; only new rows are returned.
+  const result = await req.db.from('class_occurrences').upsert(rows, { onConflict: 'class_session_id,occurrence_date', ignoreDuplicates: true }).select(fields)
   if (result.error) throw mapDatabaseError(result.error)
   const body = { data: result.data ?? [], meta: { generated: result.data?.length ?? 0 }, request_id: req.requestId, trace_id: req.traceId }
   await complete(req, 200, body)

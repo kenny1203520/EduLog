@@ -11,7 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The optional nginx TLS overlay, with the default Envoy gateway, let anyone reach Studio’s internal API (including its SQL endpoint) without a login, using a path such as `/sso/..\api/…`. Forwarded paths containing a backslash, an encoded slash or an encoded dot are now refused. If you use `supabase/docker-compose.nginx.yml`, update the config, recreate the `nginx` container and check its access log for such requests.
 - The Caddy and nginx overlays no longer forward `/sso/*`, which Envoy passed to Studio without a login.
 
+### Fixed
+- Opening a student’s report page no longer rewrites existing lessons. It used to set cancelled or changed lessons back to scheduled. Lessons already overwritten are not restored; `supabase/utils/find-overwritten-occurrences.sql` lists the ones on holidays.
+
 ### Changed
+- The report, quick edit, class and student pages load faster, most of all for teachers with roles in some classes only. Migration `2000014` replaces the slow access checks without changing who can see what; back up the database before upgrading.
+- The report page shows its list first and adds missing lessons in the background. If the date a link asks for has no lesson yet, the editor waits until it is created.
 - The Caddy and nginx overlays answer `/rest`, `/graphql`, `/realtime`, `/mcp` and `/sso` on `PROXY_DOMAIN` with 404, so application data is reachable only through EduLog’s own API. If you called one of these routes directly, move to the EduLog API. Studio’s Realtime inspector no longer works through the public domain. Sign-in (`/auth/v1/*`) and Studio’s file manager (`/storage/v1/*`) are still forwarded.
 
 ## [2.0.0-alpha.16] - 2026-12-26

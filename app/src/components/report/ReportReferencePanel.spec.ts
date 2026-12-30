@@ -93,3 +93,42 @@ describe('ReportReferencePanel linked lesson history', () => {
         wrapper.unmount()
     })
 })
+
+describe('ReportReferencePanel filter options', () => {
+    const open = (show: boolean) => mount(ReportReferencePanel, {
+        props: { show },
+        global: { mocks: { $t: (key: string) => key }, stubs: { Teleport: true, BaseDropdown: true } },
+    })
+
+    it('asks for nothing until the panel is shown, then loads them once', async () => {
+        vi.clearAllMocks()
+        const wrapper = open(false)
+        await flushPromises()
+        expect(services.getCourseOptions).not.toHaveBeenCalled()
+        expect(services.getAllClassroomsOverview).not.toHaveBeenCalled()
+        expect(services.getAllClassSessionOptions).not.toHaveBeenCalled()
+
+        for (const show of [true, false, true]) {
+            await wrapper.setProps({ show })
+            await flushPromises()
+        }
+        expect(services.getCourseOptions).toHaveBeenCalledTimes(1)
+        expect(services.getAllClassSessionOptions).toHaveBeenCalledTimes(1)
+        wrapper.unmount()
+    })
+
+    it('tries again the next time it is shown after a failure', async () => {
+        vi.clearAllMocks()
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        services.getCourseOptions.mockRejectedValueOnce(new Error('offline'))
+        const wrapper = open(true)
+        await flushPromises()
+        expect(services.reportError).toHaveBeenCalledTimes(1)
+        await wrapper.setProps({ show: false })
+        await wrapper.setProps({ show: true })
+        await flushPromises()
+        expect(services.getCourseOptions).toHaveBeenCalledTimes(2)
+        wrapper.unmount()
+        vi.restoreAllMocks()
+    })
+})

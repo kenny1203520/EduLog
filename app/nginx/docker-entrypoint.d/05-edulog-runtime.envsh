@@ -238,6 +238,16 @@ common_locations() {
 
   include $headers_include;
 
+  # Compression is opted into per static location. API responses stay uncompressed because they mix
+  # session data with reflected input (BREACH). gzip_proxied any also compresses for requests that
+  # arrive through an outer proxy, which is safe for these public files.
+  gzip off;
+  gzip_vary on;
+  gzip_proxied any;
+  gzip_comp_level 5;
+  gzip_min_length 1024;
+  gzip_types text/css text/plain text/xml text/javascript application/javascript application/json application/manifest+json application/xml image/svg+xml;
+
   location = /healthz {
     access_log off;
     default_type text/plain;
@@ -246,18 +256,21 @@ common_locations() {
   }
 
   location /assets/ {
+    gzip on;
     try_files \$uri =404;
     add_header Cache-Control "public, max-age=31536000, immutable" always;
     include $headers_include;
   }
 
   location = /sw.js {
+    gzip on;
     try_files \$uri =404;
     add_header Cache-Control "no-store" always;
     include $headers_include;
   }
 
   location = /index.html {
+    gzip on;
     root $SITE_DIR;
     try_files \$uri =404;
     add_header Cache-Control "no-store" always;
@@ -265,12 +278,14 @@ common_locations() {
   }
 
   location = /theme-init.js {
+    gzip on;
     try_files \$uri =404;
     add_header Cache-Control "no-store" always;
     include $headers_include;
   }
 
   location = /runtime-config.js {
+    gzip on;
     root $SITE_DIR;
     charset utf-8;
     try_files \$uri =404;
@@ -279,6 +294,7 @@ common_locations() {
   }
 
   location ~ ^/(robots\.txt|sitemap\.xml)$ {
+    gzip on;
     root $SITE_DIR;
     try_files \$uri =404;
     add_header Cache-Control "public, max-age=3600" always;
@@ -288,6 +304,7 @@ common_locations() {
 $(api_location)
 
   location / {
+    gzip on;
     try_files \$uri \$uri/ /index.html;
   }
 EOF
