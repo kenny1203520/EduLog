@@ -17,50 +17,7 @@
 BEGIN;
 
 -- ---- Reference -------------------------------------------------------------
--- The plain definitions of the two sets, resolving every grant one by one. When
--- a change means to alter who can read a class, change these with it.
-
-CREATE FUNCTION pg_temp.reference_class_session_ids(p_user_id uuid, p_permission_key text) RETURNS SETOF uuid
-    LANGUAGE plpgsql STABLE SECURITY DEFINER
-    SET search_path TO 'pg_catalog', 'public'
-    AS $$
-BEGIN
-  IF auth.role() <> 'service_role' AND (auth.uid() IS NULL OR auth.uid() <> p_user_id) THEN
-    RETURN;
-  END IF;
-  IF public.has_api_permission(p_user_id, p_permission_key, NULL, NULL) THEN
-    RETURN QUERY SELECT session.id FROM public.class_sessions session;
-    RETURN;
-  END IF;
-  RETURN QUERY
-    SELECT DISTINCT session.id
-    FROM private.teaching_grant_targets(p_user_id) target
-    JOIN public.class_sessions session
-      ON session.id = target.class_session_id
-      OR (target.class_session_id IS NULL AND session.classroom_id = target.classroom_id)
-    WHERE public.has_api_permission(p_user_id, p_permission_key, session.classroom_id, session.id);
-END;
-$$;
-
-CREATE FUNCTION pg_temp.reference_classroom_ids(p_user_id uuid, p_permission_key text) RETURNS SETOF uuid
-    LANGUAGE plpgsql STABLE SECURITY DEFINER
-    SET search_path TO 'pg_catalog', 'public'
-    AS $$
-BEGIN
-  IF auth.role() <> 'service_role' AND (auth.uid() IS NULL OR auth.uid() <> p_user_id) THEN
-    RETURN;
-  END IF;
-  IF public.has_api_permission(p_user_id, p_permission_key, NULL, NULL) THEN
-    RETURN QUERY SELECT classroom.id FROM public.classrooms classroom;
-    RETURN;
-  END IF;
-  RETURN QUERY
-    SELECT DISTINCT target.classroom_id
-    FROM private.teaching_grant_targets(p_user_id) target
-    WHERE target.classroom_id IS NOT NULL
-      AND public.has_api_permission(p_user_id, p_permission_key, target.classroom_id, target.class_session_id);
-END;
-$$;
+\ir fixtures/reference_access_sets.sql
 
 -- ---- Fixtures --------------------------------------------------------------
 -- Six accounts (the sixth disabled), five classrooms (the fifth without
@@ -151,8 +108,9 @@ $$;
 
 CREATE TEMP TABLE seen(kind text, id uuid);
 GRANT SELECT, INSERT ON seen TO authenticated;
-CREATE TEMP TABLE tally(sets integer, partial_sets integer, resolved_singly integer, partial_rows integer);
-INSERT INTO tally VALUES (0, 0, 0, 0);
+-- One row per comparison: 'set' or 'rows', whether access was partial, and
+-- whether the shared set left the answer to a check of each class.
+CREATE TEMP TABLE compared(kind text, is_partial boolean, resolved_singly boolean);
 
 -- The two sets, for the current claims, about one user.
 CREATE FUNCTION pg_temp.check_sets(p_label text, p_who uuid, p_keys text[]) RETURNS void LANGUAGE plpgsql AS $$
@@ -164,7 +122,7 @@ BEGIN
     IF v_actual IS DISTINCT FROM v_expected THEN
       RAISE EXCEPTION '%: classes for % are %, expected %', p_label, v_key, v_actual, v_expected;
     END IF;
-    UPDATE tally SET sets = sets + 1, partial_sets = partial_sets + (cardinality(v_expected) BETWEEN 1 AND 8)::integer;
+    INSERT INTO compared VALUES ('set', cardinality(v_expected) BETWEEN 1 AND 8, NULL);
     v_expected := ARRAY(SELECT id FROM pg_temp.reference_classroom_ids(p_who, v_key) id ORDER BY id);
     v_actual := ARRAY(SELECT id FROM public.accessible_classroom_ids(p_who, v_key) id ORDER BY id);
     IF v_actual IS DISTINCT FROM v_expected THEN
@@ -190,9 +148,7 @@ BEGIN
       WHERE public.has_api_permission(auth.uid(), v_keys[1], session.classroom_id, session.id)
         OR public.has_api_permission(auth.uid(), v_keys[2], session.classroom_id, session.id) ORDER BY session.id);
     v_set := private.readable_class_session_ids(v_keys);
-    IF v_set IS NULL THEN
-      UPDATE tally SET resolved_singly = resolved_singly + 1;
-    ELSIF ARRAY(SELECT session.id FROM public.class_sessions session WHERE session.id = ANY (v_set) ORDER BY session.id) <> v_expected THEN
+    IF v_set IS NOT NULL AND ARRAY(SELECT session.id FROM public.class_sessions session WHERE session.id = ANY (v_set) ORDER BY session.id) <> v_expected THEN
       RAISE EXCEPTION '%: the class set for % is %, expected %', p_label, v_kind, v_set, v_expected;
     END IF;
     v_expected := CASE v_kind
@@ -205,7 +161,7 @@ BEGIN
     IF v_actual <> v_expected THEN
       RAISE EXCEPTION '%: visible % are %, expected %', p_label, v_kind, v_actual, v_expected;
     END IF;
-    UPDATE tally SET partial_rows = partial_rows + (cardinality(v_actual) BETWEEN 1 AND 8)::integer;
+    INSERT INTO compared VALUES ('rows', cardinality(v_actual) BETWEEN 1 AND 8, v_set IS NULL);
   END LOOP;
 END;
 $$;
@@ -242,7 +198,9 @@ BEGIN
     DELETE FROM public.class_session_teacher_role_grants WHERE user_id IN (SELECT pg_temp.id(1, n) FROM generate_series(1, 6) n);
   END LOOP;
   -- Random states that never grant part of the classes would prove nothing.
-  SELECT * INTO v_tally FROM tally;
+  SELECT count(*) FILTER (WHERE kind = 'set') AS sets, count(*) FILTER (WHERE kind = 'set' AND is_partial) AS partial_sets,
+    count(*) FILTER (WHERE resolved_singly) AS resolved_singly, count(*) FILTER (WHERE kind = 'rows' AND is_partial) AS partial_rows
+  INTO v_tally FROM compared;
   RAISE NOTICE 'compared % sets: % partial, % resolved singly, % partial row lists',
     v_tally.sets, v_tally.partial_sets, v_tally.resolved_singly, v_tally.partial_rows;
   IF v_tally.partial_sets * 20 < v_tally.sets OR v_tally.resolved_singly = 0 OR v_tally.partial_rows = 0 THEN
