@@ -1,6 +1,6 @@
 \set ON_ERROR_STOP on
 
--- Rollback-only fixture for 2000014: for each kind of account, the rows RLS
+-- Rollback-only fixture for 2000014 and 2000015: for each kind of account, the rows RLS
 -- returns now must be exactly the rows the previous predicates allow. The old
 -- predicates are written out here from their 2000001/2000003 definitions.
 BEGIN;
@@ -47,6 +47,48 @@ CREATE FUNCTION pg_temp.old_can_access_enrollment(p_enrollment_id uuid, p_permis
           COALESCE(classroom.id, session.classroom_id), session.id)
       )
   );
+$$;
+
+CREATE FUNCTION pg_temp.old_accessible_class_session_ids(p_user_id uuid, p_permission_key text) RETURNS SETOF uuid
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'public'
+    AS $$
+BEGIN
+  IF auth.role() <> 'service_role' AND (auth.uid() IS NULL OR auth.uid() <> p_user_id) THEN
+    RETURN;
+  END IF;
+  IF public.has_api_permission(p_user_id, p_permission_key, NULL, NULL) THEN
+    RETURN QUERY SELECT session.id FROM public.class_sessions session;
+    RETURN;
+  END IF;
+  RETURN QUERY
+    SELECT DISTINCT session.id
+    FROM private.teaching_grant_targets(p_user_id) target
+    JOIN public.class_sessions session
+      ON session.id = target.class_session_id
+      OR (target.class_session_id IS NULL AND session.classroom_id = target.classroom_id)
+    WHERE public.has_api_permission(p_user_id, p_permission_key, session.classroom_id, session.id);
+END;
+$$;
+
+CREATE FUNCTION pg_temp.old_accessible_classroom_ids(p_user_id uuid, p_permission_key text) RETURNS SETOF uuid
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'public'
+    AS $$
+BEGIN
+  IF auth.role() <> 'service_role' AND (auth.uid() IS NULL OR auth.uid() <> p_user_id) THEN
+    RETURN;
+  END IF;
+  IF public.has_api_permission(p_user_id, p_permission_key, NULL, NULL) THEN
+    RETURN QUERY SELECT classroom.id FROM public.classrooms classroom;
+    RETURN;
+  END IF;
+  RETURN QUERY
+    SELECT DISTINCT target.classroom_id
+    FROM private.teaching_grant_targets(p_user_id) target
+    WHERE target.classroom_id IS NOT NULL
+      AND public.has_api_permission(p_user_id, p_permission_key, target.classroom_id, target.class_session_id);
+END;
 $$;
 
 -- ---- Fixtures --------------------------------------------------------------
@@ -163,6 +205,27 @@ SELECT pg_temp.id(303), pg_temp.id(823), role.id, CURRENT_DATE - 90 FROM public.
 CREATE TEMP TABLE seen(kind text, id uuid);
 GRANT SELECT, INSERT ON seen TO authenticated;
 
+-- The class and classroom sets are those of the previous functions, for the
+-- current claims, asked about the account itself and about another one.
+CREATE FUNCTION pg_temp.check_sets(p_user integer) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE v_key text; v_who uuid;
+BEGIN
+  FOREACH v_who IN ARRAY ARRAY[pg_temp.id(p_user), pg_temp.id(CASE p_user WHEN 5 THEN 6 ELSE 5 END)] LOOP
+    FOREACH v_key IN ARRAY ARRAY['teaching.class_sessions.read', 'teaching.class_sessions.list',
+      'teaching.classrooms.read', 'teaching.reports.read', 'teaching.reports.list', 'system.roles.read', NULL] LOOP
+      IF ARRAY(SELECT id FROM public.accessible_class_session_ids(v_who, v_key) id ORDER BY id)
+        IS DISTINCT FROM ARRAY(SELECT id FROM pg_temp.old_accessible_class_session_ids(v_who, v_key) id ORDER BY id) THEN
+        RAISE EXCEPTION 'account %: readable classes changed for %', p_user, v_key;
+      END IF;
+      IF ARRAY(SELECT id FROM public.accessible_classroom_ids(v_who, v_key) id ORDER BY id)
+        IS DISTINCT FROM ARRAY(SELECT id FROM pg_temp.old_accessible_classroom_ids(v_who, v_key) id ORDER BY id) THEN
+        RAISE EXCEPTION 'account %: readable classrooms changed for %', p_user, v_key;
+      END IF;
+    END LOOP;
+  END LOOP;
+END;
+$$;
+
 -- p_branch is how the set function must answer: 'all' classes, the granted
 -- 'targets' only, or 'row' (NULL: the policy checks each row). Visible counts
 -- are of the fixture rows.
@@ -259,6 +322,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'account %: can_access_student changed', p_user;
   END IF;
+  PERFORM pg_temp.check_sets(p_user);
 END;
 $$;
 
@@ -283,8 +347,32 @@ SELECT pg_temp.check_account(21, 'all', 8, 8);     -- exclusion ended
 SELECT pg_temp.check_account(22, 'all', 8, 8);     -- exclusion not started
 SELECT pg_temp.check_account(23, 'targets', 0, 2); -- a role that allows nothing; its class list still shows the reports
 
+-- A classroom without classes, and an assignment to a class that no longer exists.
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
+INSERT INTO public.classrooms(id, name) VALUES (pg_temp.id(104), 'Faster Classroom 4');
+SELECT pg_temp.assign(13, 'teacher', 'classroom', pg_temp.id(104));
+SELECT pg_temp.assign(13, 'teacher', 'class_session', pg_temp.id(399));
+SELECT set_config('request.jwt.claim.sub', pg_temp.id(13)::text, true), set_config('request.jwt.claim.role', 'authenticated', true);
+SELECT pg_temp.check_sets(13);
+DO $$
+BEGIN
+  IF ARRAY(SELECT public.accessible_classroom_ids(pg_temp.id(13), 'teaching.classrooms.read')) <> ARRAY[pg_temp.id(104)] THEN
+    RAISE EXCEPTION 'a granted classroom without classes must be readable';
+  END IF;
+END;
+$$;
+
+-- With an exclusion, each granted class is resolved on its own.
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
+SELECT pg_temp.assign(13, 'teacher', 'classroom', pg_temp.id(101));
+INSERT INTO public.user_role_assignment_exclusions(user_id, role_id, scope_type, scope_id, effective_from)
+SELECT pg_temp.id(13), role.id, 'class_session', pg_temp.id(302), DATE '2020-01-01'
+FROM public.roles role WHERE role.code = 'teacher' AND role.domain = 'teaching';
+SELECT pg_temp.check_account(13, 'row', 2, 2);
+
 -- A service_role claim leaves the answer to the old checks.
 SELECT set_config('request.jwt.claim.role', 'service_role', true);
+SELECT pg_temp.check_sets(6);
 DO $$
 BEGIN
   IF private.readable_class_session_ids(ARRAY['teaching.reports.read']) IS NOT NULL THEN
@@ -340,6 +428,14 @@ SELECT pg_temp.check_account(9, 'row', 4, 4);       -- classroom-scoped deny
 SELECT pg_temp.check_account(10, 'row', 2, 2);      -- scoped allow outside any grant
 SELECT pg_temp.check_account(11, 'row', 2, 2);      -- class assignment with class allow
 SELECT pg_temp.check_account(12, 'targets', 0, 0);
+
+-- Supabase's auth.role() is NULL without a role claim. Asking about another
+-- account must still give nothing, not the classes of the current one.
+CREATE OR REPLACE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS
+  $$ SELECT NULLIF(current_setting('request.jwt.claim.role', true), '') $$;
+SELECT set_config('request.jwt.claim.role', '', true);
+SELECT set_config('request.jwt.claim.sub', pg_temp.id(6)::text, true);
+SELECT pg_temp.check_sets(6);
 
 -- anon has no table access and cannot run the helpers.
 SELECT set_config('request.jwt.claim.sub', '', true);
