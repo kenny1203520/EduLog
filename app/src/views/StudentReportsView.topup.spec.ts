@@ -163,6 +163,30 @@ describe('StudentReportsView schedule top-up', () => {
         expect(state(wrapper).occurrences).toHaveLength(1)
     })
 
+    it.each([[[-28]], [[-28, 70]]])('waits for the current lesson when the schedule lapsed (lessons at %j)', async (offsets) => {
+        schedule = offsets.map(lesson)
+        vi.mocked(ReportQueryService.getReportsWithDetails).mockResolvedValue([])
+        const gate = Promise.withResolvers<void>()
+        generate.mockImplementation(async (_session, start, end) => { await gate.promise; return weekly(start, end) })
+        const wrapper = mountView()
+        await flushPromises()
+        expect(state(wrapper).occurrences).toHaveLength(offsets.length)
+        expect(state(wrapper).showCreateConfirm).toBe(false)
+        gate.resolve()
+        await flushPromises()
+        expect(state(wrapper).pendingOccurrence?.id).toBe('lesson-0')
+    })
+
+    it('stops waiting when there is still no lesson to select', async () => {
+        schedule = []
+        vi.mocked(ReportQueryService.getReportsWithDetails).mockResolvedValue([])
+        generate.mockResolvedValue([])
+        const wrapper = mountView()
+        await flushPromises()
+        expect(state(wrapper).occurrences).toEqual([])
+        expect(wrapper.find('[data-testid="report-loading"]').exists()).toBe(false)
+    })
+
     describe('when the link asks for a date without a lesson', () => {
         let gate: PromiseWithResolvers<void>
         beforeEach(() => {
@@ -205,6 +229,15 @@ describe('StudentReportsView schedule top-up', () => {
             expect(wrapper.find('[data-testid="report-loading"]').exists()).toBe(false)
         })
 
+        it('selects nothing when the route changed meanwhile', async () => {
+            const wrapper = mountView()
+            await flushPromises()
+            route.params.enrollmentId = 'other'
+            gate.resolve()
+            await flushPromises()
+            expect([state(wrapper).selectedOccurrence, state(wrapper).pendingOccurrence]).toEqual([null, null])
+        })
+
         it('does not move a user who picked another lesson meanwhile', async () => {
             const wrapper = mountView()
             await flushPromises()
@@ -214,6 +247,7 @@ describe('StudentReportsView schedule top-up', () => {
             await flushPromises()
             expect(state(wrapper).occurrences.length).toBeGreaterThan(1)
             expect(state(wrapper).selectedOccurrence?.id).toBe('lesson--7')
+            expect(state(wrapper).requestedDateMissing).toBe(false)
             expect(state(wrapper).showCreateConfirm).toBe(false)
             expect(wrapper.find('[data-testid="report-loading"]').exists()).toBe(false)
         })

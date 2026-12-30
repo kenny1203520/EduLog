@@ -50,10 +50,12 @@ describe('StudentReportPageLoader', () => {
         expect(range.mock.calls.map(call => call[2])).toEqual([['now']])
 
         range.mockClear()
+        range.mockImplementation(async (_start, _end, ids) => ids![0] === 'now'
+            ? [lesson('a', 'now', '2026-01-01'), lesson('b', 'now', '2026-01-08'), lesson('c', 'asked', '2026-01-15')] : [])
         reports.mockResolvedValue([reportIn('old', 'before', '2025-12-01'), reportIn('a', 'now', '2026-01-01')])
         const page = await new StudentReportPageLoader().load('e', request({ requestedSessionId: 'asked' })).page
         expect(range.mock.calls.map(call => call[2])).toEqual([['now', 'asked'], ['before']])
-        expect(page!.occurrences.map(o => o.id)).toEqual(['old', 'a', 'b'])
+        expect(page!.occurrences.map(o => o.id)).toEqual(['old', 'a', 'b', 'c'])
         expect([...page!.lessonDates]).toEqual(['2026-01-01', '2026-01-08'])
     })
 

@@ -1363,6 +1363,16 @@ async function topUpSchedule(enrollmentId: string, request: ScheduleTopUpRequest
     }
 }
 
+/** Whether the list has a lesson in the past week, so the one nearest to today is not an old one. */
+function hasRecentLesson() {
+    const today = DateUtils.formatLocalDate(new Date())
+    const weekAgo = DateUtils.formatLocalDate(DateUtils.addDays(new Date(), -7))
+    return occurrences.value.some(o => {
+        const date = DateUtils.formatLocalDate(o.occurrenceDate)
+        return date >= weekAgo && date <= today
+    })
+}
+
 /** Whether the link asked for a date on which the schedule has no lesson. */
 function isRequestedDateMissing(currentSessionId?: string | null) {
     return Boolean(requestedDate.value && !findRequestedLesson(currentSessionId))
@@ -1484,7 +1494,7 @@ async function loadOccurrences() {
             visibleFrom: page.visibleFrom,
         })
         requestedDateMissing.value = isRequestedDateMissing(sessionId)
-        if (requestedDateMissing.value || !occurrences.value.length) {
+        if (requestedDate.value ? requestedDateMissing.value : !hasRecentLesson()) {
             // The lesson to open may be about to be created. Opening another one first
             // would invite the user to write in the wrong report.
             const selection = reportSelectionRequest
