@@ -47,7 +47,20 @@ Supabase 元件對齊官方 self-hosted v0.8.4，但 Postgres 維持 15。API ga
 - 前端：`http://localhost:4173`（或 `EDULOG_PORT`）；啟用原生 HTTPS 時為 `https://localhost:4174`（或 `EDULOG_HTTPS_PORT`）。
 - API 健康檢查：`http://localhost:4173/api/healthz`。
 
-Supabase Studio 與 `/rest/v1/` 在 production 部署不對外。需要直接操作資料庫時，請在本機使用 `supabase/dev/docker-compose.dev.yml` 或另建只限本機的 override，不要在正式環境公開這些 port。
+Supabase Studio 與 `/rest/v1/` 在標準 production 部署（不含 overlay）不對外。應用資料只能透過 EduLog 自己的 `/api/*` 存取。
+
+加上 Caddy 或 nginx overlay 後，`PROXY_DOMAIN` 只轉送下列路由，Studio 本身仍需要帳號密碼：
+
+| 路由 | 用途 |
+| --- | --- |
+| `/auth/v1/*`、`/.well-known/oauth-authorization-server/auth/v1` | 登入回呼、OAuth 伺服器與 SAML |
+| `/storage/v1/*` | Studio 檔案管理的上傳與預覽；仍由 Storage 自行驗證權限 |
+
+`/rest`、`/graphql`、`/realtime`、`/mcp` 與 `/sso` 一律回應 404，因此 Studio 的 Realtime Inspector 無法透過公開網域使用。若有外部整合原本直接呼叫這些路由，請改用 EduLog API。SAML 端點位於 `/auth/v1/sso/saml/*`，不受影響。
+
+> **安全性：** 舊版 nginx overlay 搭配預設的 Envoy gateway，未登入者可用含反斜線的路徑繞過 Studio 登入，直接呼叫 Studio 的資料庫 API。使用 `supabase/docker-compose.nginx.yml` 的部署請儘快更新設定檔，並執行 `docker compose -f docker-compose.yml -f docker-compose.prod.yml -f supabase/docker-compose.nginx.yml up -d --force-recreate nginx`，同時檢查 nginx 存取記錄中是否有對 `/sso`、`/auth`、`/storage` 開頭且含 `\` 的請求。
+
+需要直接操作資料庫時，請在本機使用 `supabase/dev/docker-compose.dev.yml` 或另建只限本機的 override，不要在正式環境公開這些 port。
 
 ## 4. 更新與停止
 

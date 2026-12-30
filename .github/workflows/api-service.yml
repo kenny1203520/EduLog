@@ -123,6 +123,8 @@ jobs:
             (.services["api-gw"].networks.net.aliases | index("kong")) and
             (.services["api-gw"].networks.net.aliases | index("envoy"))
           ' "$RUNNER_TEMP/caddy-envoy-compose.json" >/dev/null
+      - name: Verify the TLS proxy overlays refuse data routes and forward sign-in
+        run: bash supabase/tests/tls_proxy_routes_test.sh
       - name: Assert Node 26 API runtime
         shell: bash
         run: |
