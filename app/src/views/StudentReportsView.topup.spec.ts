@@ -230,6 +230,7 @@ describe('StudentReportsView schedule top-up', () => {
         })
 
         it('selects nothing when the route changed meanwhile', async () => {
+            vi.mocked(ReportQueryService.getReportsWithDetails).mockResolvedValue([])
             const wrapper = mountView()
             await flushPromises()
             route.params.enrollmentId = 'other'
