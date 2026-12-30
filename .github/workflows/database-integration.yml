@@ -44,6 +44,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.ref }}
+      - name: Every database test is listed below
+        shell: bash
+        run: |
+          missing=0
+          for test in supabase/tests/*_integration.sql; do
+            if ! grep -qE "^ +psql .*-f $test\$" .github/workflows/database-integration.yml; then
+              echo "$test never runs: add it to the RLS and RPC integration gate" >&2
+              missing=1
+            fi
+          done
+          exit "$missing"
       - name: Bootstrap Supabase-compatible schemas
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/postgres_bootstrap.sql
       - name: Apply migrations with the startup runner
@@ -93,6 +104,9 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/extension_source_overwrite_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/reference_report_page_integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/faster_access_checks_integration.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/access_cost_integration.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/access_sets_random_integration.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/rate_limit_integration.sql
 
   # A fresh database built from the baseline and a database built by the
   # v2.0.0-alpha.12 chain plus the later changes must end with the same schema;
