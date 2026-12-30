@@ -49,47 +49,7 @@ CREATE FUNCTION pg_temp.old_can_access_enrollment(p_enrollment_id uuid, p_permis
   );
 $$;
 
-CREATE FUNCTION pg_temp.old_accessible_class_session_ids(p_user_id uuid, p_permission_key text) RETURNS SETOF uuid
-    LANGUAGE plpgsql STABLE SECURITY DEFINER
-    SET search_path TO 'pg_catalog', 'public'
-    AS $$
-BEGIN
-  IF auth.role() <> 'service_role' AND (auth.uid() IS NULL OR auth.uid() <> p_user_id) THEN
-    RETURN;
-  END IF;
-  IF public.has_api_permission(p_user_id, p_permission_key, NULL, NULL) THEN
-    RETURN QUERY SELECT session.id FROM public.class_sessions session;
-    RETURN;
-  END IF;
-  RETURN QUERY
-    SELECT DISTINCT session.id
-    FROM private.teaching_grant_targets(p_user_id) target
-    JOIN public.class_sessions session
-      ON session.id = target.class_session_id
-      OR (target.class_session_id IS NULL AND session.classroom_id = target.classroom_id)
-    WHERE public.has_api_permission(p_user_id, p_permission_key, session.classroom_id, session.id);
-END;
-$$;
-
-CREATE FUNCTION pg_temp.old_accessible_classroom_ids(p_user_id uuid, p_permission_key text) RETURNS SETOF uuid
-    LANGUAGE plpgsql STABLE SECURITY DEFINER
-    SET search_path TO 'pg_catalog', 'public'
-    AS $$
-BEGIN
-  IF auth.role() <> 'service_role' AND (auth.uid() IS NULL OR auth.uid() <> p_user_id) THEN
-    RETURN;
-  END IF;
-  IF public.has_api_permission(p_user_id, p_permission_key, NULL, NULL) THEN
-    RETURN QUERY SELECT classroom.id FROM public.classrooms classroom;
-    RETURN;
-  END IF;
-  RETURN QUERY
-    SELECT DISTINCT target.classroom_id
-    FROM private.teaching_grant_targets(p_user_id) target
-    WHERE target.classroom_id IS NOT NULL
-      AND public.has_api_permission(p_user_id, p_permission_key, target.classroom_id, target.class_session_id);
-END;
-$$;
+\ir fixtures/reference_access_sets.sql
 
 -- ---- Fixtures --------------------------------------------------------------
 -- Sessions 1 and 2 are in classroom 1, session 3 in classroom 2, session 4 in
@@ -214,11 +174,11 @@ BEGIN
     FOREACH v_key IN ARRAY ARRAY['teaching.class_sessions.read', 'teaching.class_sessions.list',
       'teaching.classrooms.read', 'teaching.reports.read', 'teaching.reports.list', 'system.roles.read', NULL] LOOP
       IF ARRAY(SELECT id FROM public.accessible_class_session_ids(v_who, v_key) id ORDER BY id)
-        IS DISTINCT FROM ARRAY(SELECT id FROM pg_temp.old_accessible_class_session_ids(v_who, v_key) id ORDER BY id) THEN
+        IS DISTINCT FROM ARRAY(SELECT id FROM pg_temp.reference_class_session_ids(v_who, v_key) id ORDER BY id) THEN
         RAISE EXCEPTION 'account %: readable classes changed for %', p_user, v_key;
       END IF;
       IF ARRAY(SELECT id FROM public.accessible_classroom_ids(v_who, v_key) id ORDER BY id)
-        IS DISTINCT FROM ARRAY(SELECT id FROM pg_temp.old_accessible_classroom_ids(v_who, v_key) id ORDER BY id) THEN
+        IS DISTINCT FROM ARRAY(SELECT id FROM pg_temp.reference_classroom_ids(v_who, v_key) id ORDER BY id) THEN
         RAISE EXCEPTION 'account %: readable classrooms changed for %', p_user, v_key;
       END IF;
     END LOOP;
