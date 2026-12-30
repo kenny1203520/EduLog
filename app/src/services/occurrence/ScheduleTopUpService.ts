@@ -38,10 +38,10 @@ export class ScheduleTopUpService {
         const resume = lastLesson
             ? DateUtils.addDays(lastLesson, 1)
             : DateUtils.parseLocalDate(request.enrollmentStart?.slice(0, 10)) ?? today
-        const starts = [lastLesson && resume > today ? today : resume]
+        const planned = lastLesson && resume > today ? today : resume
         // Lessons before visibleFrom are not shown, so there is no point in creating them.
-        if (missingDate && visibleFrom && missingDate >= visibleFrom.slice(0, 10)) starts.push(DateUtils.parseLocalDate(missingDate)!)
-        const earliest = starts.reduce((first, date) => date < first ? date : first)
+        const wanted = visibleFrom && missingDate && missingDate >= visibleFrom.slice(0, 10) ? DateUtils.parseLocalDate(missingDate) : undefined
+        const earliest = wanted && wanted < planned ? wanted : planned
         const start = earliest < oldest ? oldest : earliest
         const end = DateUtils.addDays(today, this.HORIZON_DAYS)
         return start > end ? null : { start, end }
