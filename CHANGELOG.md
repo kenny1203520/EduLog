@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The report, quick edit, class and student pages load faster, most of all for teachers with roles in some classes only. Migration `2000014` replaces the slow access checks without changing who can see what; back up the database before upgrading.
-- Reading classes and classrooms no longer checks every class in the system, so lists that show a class name, such as the report list that reloads after a save, open faster for teachers with roles in some classes only (migration `2000015`).
+- Reading classes and classrooms no longer checks every class in the system, so lists that show a class name, such as the report list that reloads after a save, open faster for teachers with roles in some classes only (migration `2000015`). Creating a report is faster for them too when the class has a holiday or suspension. Accounts with a role exclusion gain less, because each of their classes is still checked on its own.
 - The report page shows its list first and adds missing lessons in the background. If the date a link asks for has no lesson yet, the editor waits until it is created.
 - The Caddy and nginx overlays answer `/rest`, `/graphql`, `/realtime`, `/mcp` and `/sso` on `PROXY_DOMAIN` with 404, so application data is reachable only through EduLog’s own API. If you called one of these routes directly, move to the EduLog API. Studio’s Realtime inspector no longer works through the public domain. Sign-in (`/auth/v1/*`) and Studio’s file manager (`/storage/v1/*`) are still forwarded.
 
