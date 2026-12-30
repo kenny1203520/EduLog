@@ -698,7 +698,6 @@ import { inExtensionPanel } from '@/composables/useExtensionPanel'
 import { usePanelUiState } from '@/composables/usePanelUiState'
 import PanelOccurrenceBar from '@/components/report/PanelOccurrenceBar.vue'
 import { EnrollmentTransferQueryService } from '@/services/enrollment/EnrollmentTransferQueryService'
-import type { AutoSaveStatus } from '@/composables/useAutoSave'
 import { ScheduleTopUpService, type ScheduleTopUpRequest } from '@/services/occurrence/ScheduleTopUpService'
 import { ReportCommandService } from '@/services/report/ReportCommandService'
 import { ReportQueryService } from '@/services/report/ReportQueryService'
@@ -707,11 +706,7 @@ import { StudentReportPageLoader } from '@/services/report/StudentReportPageLoad
 type ReportEditorExpose = {
     saveNow: (options?: { reason?: 'manual' | 'switch' }) => Promise<boolean>
     replaceWithCanonicalReport: (report: OccurrenceReportDTO) => void
-    autoSaveStatus?: AutoSaveStatus
-    $el?: Element
 }
-/** Autosave states in which the editor holds something the server does not. */
-const UNSAVED_STATES: ReadonlySet<AutoSaveStatus> = new Set(['scheduled', 'dirty', 'saving', 'error', 'conflict', 'disabled'])
 
 const route = useRoute()
 const { t, locale } = useI18n()
@@ -816,8 +811,6 @@ const isCreatingReport = ref(false)
 const pendingOccurrence = ref<ClassOccurrence | null>(null)
 const showKodingCheckModal = ref(false)
 let reportSelectionRequest = 0
-/** Highest selection made by the page itself; a later one is the user's. */
-let automaticSelection = 0
 let disposed = false
 const pageLoader = new StudentReportPageLoader()
 
@@ -1359,32 +1352,20 @@ onBeforeUnmount(() => {
 })
 
 // Methods
-/**
- * Extends a short class schedule after the page is usable. The selected lesson and
- * the editor are left alone, unless the link asked for a lesson that did not exist
- * yet, or there was none to select, and the user has not picked one since.
- */
+/** Adds the lessons the class schedule lacks to the list. Never changes the selection, never rejects. */
 async function topUpSchedule(enrollmentId: string, request: ScheduleTopUpRequest) {
     try {
-        const hadLessons = occurrences.value.length > 0
         const added = await ScheduleTopUpService.topUp(request)
         if (!added.length || disposed || route.params.enrollmentId !== enrollmentId) return
         occurrences.value = StudentReportPageLoader.arrangeSchedule([...added, ...occurrences.value], allReports.value, effectiveTransferTargets.value)
-        const { sessionId } = request
-        const userHasSelected = reportSelectionRequest > automaticSelection
-        const foundRequested = requestedDateMissing.value && findRequestedLesson(sessionId)
-        if (!userHasSelected && !isEditingReport() && (!hadLessons || foundRequested)) await selectInitialLesson(sessionId)
     } catch (error) {
         console.error('Failed to top up the class schedule:', error)
     }
 }
 
-/** Whether the user is in the report editor or answering the create prompt. */
-function isEditingReport() {
-    const editor = reportEditorRef.value
-    return showCreateConfirm.value
-        || Boolean(editor?.$el?.contains(document.activeElement))
-        || UNSAVED_STATES.has(editor?.autoSaveStatus ?? 'idle')
+/** Whether the link asked for a date on which the schedule has no lesson. */
+function isRequestedDateMissing(currentSessionId?: string | null) {
+    return Boolean(requestedDate.value && !findRequestedLesson(currentSessionId))
 }
 
 /** The lesson on the date the link asked for, if the schedule has it. */
@@ -1404,9 +1385,8 @@ function findRequestedLesson(currentSessionId?: string | null) {
 
 /** Selects the lesson the link asked for, or else the one nearest to today. */
 async function selectInitialLesson(currentSessionId?: string | null) {
-    automaticSelection = reportSelectionRequest + 1
     const requested = findRequestedLesson(currentSessionId)
-    requestedDateMissing.value = Boolean(requestedDate.value && !requested)
+    requestedDateMissing.value = isRequestedDateMissing(currentSessionId)
     if (requested) {
         await selectOccurrence(requested, { allowCreatePrompt: isEnrollmentActive.value })
     } else if (occurrences.value.length > 0) {
@@ -1496,16 +1476,26 @@ async function loadOccurrences() {
         selectedReport.value = null
         loading.value = false
 
-        void topUpSchedule(enrollmentId, {
+        const sessionId = enrollment.classSessionId
+        const toppedUp = topUpSchedule(enrollmentId, {
             enrollmentStatus: enrollment.status,
-            sessionId: enrollment.classSessionId,
-            lastLesson: page.lastClassLesson,
-            enrollmentStart: enrollment.startDate,
+            sessionId,
+            lessonDates: page.lessonDates,
             visibleFrom: page.visibleFrom,
-            missingDate: requestedDate.value && !findRequestedLesson(enrollment.classSessionId) ? requestedDate.value : undefined,
         })
-
-        await selectInitialLesson(enrollment.classSessionId)
+        requestedDateMissing.value = isRequestedDateMissing(sessionId)
+        if (requestedDateMissing.value || !occurrences.value.length) {
+            // The lesson to open may be about to be created. Opening another one first
+            // would invite the user to write in the wrong report.
+            const selection = reportSelectionRequest
+            reportLoading.value = true
+            await toppedUp
+            if (!load.isCurrent()) return
+            requestedDateMissing.value = isRequestedDateMissing(sessionId)
+            if (selection !== reportSelectionRequest) return
+            reportLoading.value = false
+        }
+        await selectInitialLesson(sessionId)
     } catch (error) {
         if (!load.isCurrent()) return
         console.error('Failed to load occurrences:', error)

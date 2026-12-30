@@ -18,8 +18,8 @@ export interface StudentReportPage {
     suspensions: Suspension[]
     /** The merged schedule, oldest first. */
     occurrences: ClassOccurrence[]
-    /** Last lesson of the enrollment's current class, for the schedule top-up. */
-    lastClassLesson?: Date
+    /** Days (YYYY-MM-DD) on which the enrollment's current class has a lesson, for the schedule top-up. */
+    lessonDates: Set<string>
     /** First day the class schedule is shown from (YYYY-MM-DD). */
     visibleFrom?: string
 }
@@ -110,9 +110,7 @@ export class StudentReportPageLoader {
         ])
         if (!isCurrent()) return null
 
-        const lastClassLesson = classLessons
-            .filter(o => o.classSessionId === sessionId)
-            .reduce<Date | undefined>((last, o) => !last || o.occurrenceDate > last ? o.occurrenceDate : last, undefined)
+        const lessonDates = new Set(classLessons.filter(o => o.classSessionId === sessionId).map(o => o.formatDate(o.occurrenceDate)))
         const visibleFrom = sessionId ? this.visibleFrom(enrollment.startDate, historical) : undefined
         const schedule = [...classLessons, ...otherLessons]
             .filter(o => !visibleFrom || o.formatDate(o.occurrenceDate) >= visibleFrom)
@@ -125,7 +123,7 @@ export class StudentReportPageLoader {
             suspensions,
             // Report-based occurrences are confirmed attendance, so they come later and win.
             occurrences: StudentReportPageLoader.arrangeSchedule([...schedule, ...historical, ...transferred], reports, transferTargets),
-            lastClassLesson,
+            lessonDates,
             visibleFrom,
         }
     }

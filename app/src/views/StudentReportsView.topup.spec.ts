@@ -1,4 +1,4 @@
-import { defineComponent, h, onMounted, ref } from 'vue'
+import { defineComponent, h, onMounted } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import StudentReportsView from './StudentReportsView.vue'
@@ -34,27 +34,25 @@ const lesson = (offset: number) => new ClassOccurrence({
 let schedule: ClassOccurrence[] = []
 function weekly(start: Date, end: Date) {
     const added: ClassOccurrence[] = []
-    for (let offset = -7; offset <= 90; offset += 7) {
+    for (let offset = -28; offset <= 90; offset += 7) {
         const date = day(offset)
         if (date < DateUtils.formatLocalDate(start) || date > DateUtils.formatLocalDate(end)) continue
         if (!schedule.some(o => o.formatDate(o.occurrenceDate) === date)) added.push(lesson(offset))
     }
-    schedule = [...schedule, ...added]
+    schedule = [...schedule, ...added].sort((a, b) => a.occurrenceDate.getTime() - b.occurrenceDate.getTime())
     return added
 }
 
 let editorMounts = 0
-const autoSaveStatus = ref('idle')
 const ReportEditor = defineComponent({
     name: 'ReportEditor',
     setup(_, { expose }) {
         onMounted(() => editorMounts++)
-        expose({ saveNow: async () => true, autoSaveStatus })
-        return () => h('div', [h('input')])
+        expose({ saveNow: async () => true })
+        return () => h('div')
     },
 })
-const mountView = (attachTo?: HTMLElement) => mount(StudentReportsView, {
-    attachTo,
+const mountView = () => mount(StudentReportsView, {
     global: {
         mocks: { $t: (key: string) => key },
         stubs: { ReportEditor, OccurrenceCalendar: true, ConflictModal: true, ConfirmModal: true, KodingCodeCheckModal: true, UnscheduledReportDialog: true },
@@ -69,7 +67,6 @@ beforeEach(() => {
     route.params.enrollmentId = 'enrollment'
     route.query = {}
     editorMounts = 0
-    autoSaveStatus.value = 'idle'
     schedule = [lesson(-7)]
     enrollment = { id: 'enrollment', status: 'regular', classSessionId: 'session', startDate: day(-30) }
     vi.spyOn(CourseService, 'getEnrollmentById').mockImplementation(async () => enrollment as never)
@@ -110,7 +107,8 @@ describe('StudentReportsView schedule top-up', () => {
         gate.resolve()
         await flushPromises()
         const [sessionId, start, end] = generate.mock.calls[0]!
-        expect([sessionId, DateUtils.formatLocalDate(start), DateUtils.formatLocalDate(end)]).toEqual(['session', day(-6), day(90)])
+        expect([sessionId, DateUtils.formatLocalDate(start), DateUtils.formatLocalDate(end)]).toEqual(['session', day(-30), day(90)])
+        expect(generate.mock.calls[0]![3]).toEqual({ skipExistingDates: new Set([day(-7)]) })
         expect(state(wrapper).occurrences.map(o => o.id)).toEqual(schedule.map(o => o.id))
         expect(state(wrapper).selectedOccurrence).toBe(selected)
         expect(state(wrapper).showCreateConfirm).toBe(false)
@@ -128,41 +126,12 @@ describe('StudentReportsView schedule top-up', () => {
         expect(range).toHaveBeenCalledTimes(1)
     })
 
-    it('fills the weeks before a lesson that was created far ahead', async () => {
-        schedule = [lesson(-7), lesson(70)]
+    it('fills every gap since the enrollment began, whatever lessons exist', async () => {
+        schedule = [lesson(-7), lesson(0), lesson(70)]
         const wrapper = mountView()
         await flushPromises()
         expect(state(wrapper).occurrences.map(o => o.id)).toEqual(
-            [-7, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84].map(offset => `lesson-${offset}`))
-    })
-
-    it('creates a past lesson the link asked for', async () => {
-        schedule = [lesson(0), lesson(7)]
-        vi.mocked(ReportQueryService.getReportsWithDetails).mockResolvedValue([])
-        route.query = { date: day(-7) }
-        mountView()
-        await flushPromises()
-        expect(DateUtils.formatLocalDate(generate.mock.calls[0]![1])).toBe(day(-7))
-        expect(schedule.map(o => o.id)).toContain('lesson--7')
-    })
-
-    it.each(['unsaved changes', 'focus in the editor', 'an open create prompt'])('does not switch lessons under %s', async (reason) => {
-        route.query = { date: day(0) }
-        if (reason === 'an open create prompt') vi.mocked(ReportQueryService.getReportsWithDetails).mockResolvedValue([])
-        const gate = Promise.withResolvers<void>()
-        generate.mockImplementation(async (_session, start, end) => { await gate.promise; return weekly(start, end) })
-        const wrapper = mountView(document.body)
-        await flushPromises()
-        expect(state(wrapper).requestedDateMissing).toBe(true)
-        if (reason === 'unsaved changes') autoSaveStatus.value = 'dirty'
-        if (reason === 'focus in the editor') wrapper.get('input').element.focus()
-        const before = [state(wrapper).selectedOccurrence?.id, state(wrapper).pendingOccurrence?.id]
-        expect(before).toContain('lesson--7')
-        gate.resolve()
-        await flushPromises()
-        expect(state(wrapper).occurrences.length).toBeGreaterThan(1)
-        expect([state(wrapper).selectedOccurrence?.id, state(wrapper).pendingOccurrence?.id]).toEqual(before)
-        wrapper.unmount()
+            [-28, -21, -14, -7, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84].map(offset => `lesson-${offset}`))
     })
 
     it('does not refetch when nothing was generated', async () => {
@@ -194,28 +163,60 @@ describe('StudentReportsView schedule top-up', () => {
         expect(state(wrapper).occurrences).toHaveLength(1)
     })
 
-    it('opens the lesson the link asked for once the top-up has created it', async () => {
-        route.query = { date: day(0) }
-        const wrapper = mountView()
-        await flushPromises()
-        expect(state(wrapper).requestedDateMissing).toBe(false)
-        expect(state(wrapper).pendingOccurrence?.id).toBe('lesson-0')
-    })
+    describe('when the link asks for a date without a lesson', () => {
+        let gate: PromiseWithResolvers<void>
+        beforeEach(() => {
+            route.query = { date: day(0) }
+            gate = Promise.withResolvers<void>()
+            generate.mockImplementation(async (_session, start, end) => { await gate.promise; return weekly(start, end) })
+        })
 
-    it('does not move a user who picked another lesson while the requested one was created', async () => {
-        route.query = { date: day(0) }
-        const gate = Promise.withResolvers<void>()
-        generate.mockImplementation(async (_session, start, end) => { await gate.promise; return weekly(start, end) })
-        const wrapper = mountView()
-        await flushPromises()
-        expect(state(wrapper).requestedDateMissing).toBe(true)
-        wrapper.getComponent({ name: 'OccurrenceCalendar' }).vm.$emit('select-occurrence', schedule[0])
-        await flushPromises()
-        gate.resolve()
-        await flushPromises()
-        expect(state(wrapper).occurrences.length).toBeGreaterThan(1)
-        expect(state(wrapper).selectedOccurrence?.id).toBe('lesson--7')
-        expect(state(wrapper).showCreateConfirm).toBe(false)
+        it.each(['has', 'lacks'])('waits for that lesson when the previous one %s a report', async (previous) => {
+            if (previous === 'lacks') vi.mocked(ReportQueryService.getReportsWithDetails).mockResolvedValue([])
+            const wrapper = mountView()
+            await flushPromises()
+            expect(state(wrapper).loading).toBe(false)
+            expect(state(wrapper).occurrences).toHaveLength(1)
+            expect([state(wrapper).selectedOccurrence, state(wrapper).pendingOccurrence]).toEqual([null, null])
+            expect(wrapper.find('[data-testid="report-loading"]').exists()).toBe(true)
+            gate.resolve()
+            await flushPromises()
+            expect(state(wrapper).pendingOccurrence?.id).toBe('lesson-0')
+            expect(state(wrapper).requestedDateMissing).toBe(false)
+            expect(wrapper.find('[data-testid="report-loading"]').exists()).toBe(false)
+        })
+
+        it('opens a missing lesson in the past', async () => {
+            route.query = { date: day(-14) }
+            gate.resolve()
+            const wrapper = mountView()
+            await flushPromises()
+            expect(state(wrapper).pendingOccurrence?.id).toBe('lesson--14')
+        })
+
+        it.each(['day without class', 'failure'])('opens the nearest lesson after a %s', async (outcome) => {
+            vi.spyOn(console, 'error').mockImplementation(() => {})
+            if (outcome === 'failure') gate.reject(new Error('PERMISSION_DENIED'))
+            else { route.query = { date: day(-6) }; schedule = [lesson(-7)]; generate.mockResolvedValue([]) }
+            const wrapper = mountView()
+            await flushPromises()
+            expect(state(wrapper).selectedOccurrence?.id).toBe('lesson--7')
+            expect(state(wrapper).requestedDateMissing).toBe(true)
+            expect(wrapper.find('[data-testid="report-loading"]').exists()).toBe(false)
+        })
+
+        it('does not move a user who picked another lesson meanwhile', async () => {
+            const wrapper = mountView()
+            await flushPromises()
+            wrapper.getComponent({ name: 'OccurrenceCalendar' }).vm.$emit('select-occurrence', schedule[0])
+            await flushPromises()
+            gate.resolve()
+            await flushPromises()
+            expect(state(wrapper).occurrences.length).toBeGreaterThan(1)
+            expect(state(wrapper).selectedOccurrence?.id).toBe('lesson--7')
+            expect(state(wrapper).showCreateConfirm).toBe(false)
+            expect(wrapper.find('[data-testid="report-loading"]').exists()).toBe(false)
+        })
     })
 
     it('selects a lesson when the class had none before the top-up', async () => {

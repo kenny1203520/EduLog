@@ -54,7 +54,7 @@ describe('StudentReportPageLoader', () => {
         const page = await new StudentReportPageLoader().load('e', request({ requestedSessionId: 'asked' })).page
         expect(range.mock.calls.map(call => call[2])).toEqual([['now', 'asked'], ['before']])
         expect(page!.occurrences.map(o => o.id)).toEqual(['old', 'a', 'b'])
-        expect(page!.lastClassLesson).toEqual(new Date(2026, 0, 8))
+        expect([...page!.lessonDates]).toEqual(['2026-01-01', '2026-01-08'])
     })
 
     it('keeps a report whose lesson has no class joined', async () => {

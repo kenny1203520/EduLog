@@ -8,12 +8,9 @@ export interface ScheduleTopUpRequest {
     enrollmentStatus?: string
     /** The enrollment's current class. */
     sessionId?: string | null
-    /** Date of the last lesson that class already has. */
-    lastLesson?: Date
-    enrollmentStart?: string
-    /** A day (YYYY-MM-DD) the page was asked to open that has no lesson yet. */
-    missingDate?: string
-    /** Lessons before this day (YYYY-MM-DD) are not returned. */
+    /** Days (YYYY-MM-DD) on which that class already has a lesson. */
+    lessonDates?: Set<string>
+    /** First day (YYYY-MM-DD) the page shows lessons from. */
     visibleFrom?: string
 }
 
@@ -25,24 +22,15 @@ export class ScheduleTopUpService {
     private static readonly inFlight = new Map<string, Promise<ClassOccurrence[]>>()
 
     /**
-     * The dates to check, or null when the enrollment starts beyond the horizon.
-     * It always covers today onwards: one lesson created far ahead, by hand or by a
-     * transfer, says nothing about the weeks before it. It starts earlier when the
-     * lessons ended before today, when the class has none since the enrollment began,
-     * or to reach a past date the page was asked to open.
+     * The dates to check: everything the page shows, up to the horizon. Null when that
+     * starts beyond the horizon. The last lesson is no guide to where gaps begin: one
+     * created by hand or by a transfer says nothing about the weeks before it.
      */
-    static planRange(request: ScheduleTopUpRequest, now: Date): { start: Date; end: Date } | null {
+    static planRange(visibleFrom: string | undefined, now: Date): { start: Date; end: Date } | null {
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
         const oldest = new Date(now.getFullYear() - this.HISTORY_YEARS, now.getMonth(), now.getDate())
-        const { lastLesson, missingDate, visibleFrom } = request
-        const resume = lastLesson
-            ? DateUtils.addDays(lastLesson, 1)
-            : DateUtils.parseLocalDate(request.enrollmentStart?.slice(0, 10)) ?? today
-        const planned = lastLesson && resume > today ? today : resume
-        // Lessons before visibleFrom are not shown, so there is no point in creating them.
-        const wanted = visibleFrom && missingDate && missingDate >= visibleFrom.slice(0, 10) ? DateUtils.parseLocalDate(missingDate) : undefined
-        const earliest = wanted && wanted < planned ? wanted : planned
-        const start = earliest < oldest ? oldest : earliest
+        const shown = DateUtils.parseLocalDate(visibleFrom?.slice(0, 10)) ?? today
+        const start = shown < oldest ? oldest : shown
         const end = DateUtils.addDays(today, this.HORIZON_DAYS)
         return start > end ? null : { start, end }
     }
@@ -54,22 +42,21 @@ export class ScheduleTopUpService {
      * @throws ApiV1Error when generating or reading the lessons fails.
      */
     static async topUp(request: ScheduleTopUpRequest): Promise<ClassOccurrence[]> {
-        const { sessionId, visibleFrom } = request
+        const { sessionId } = request
         if (request.enrollmentStatus !== 'regular' || !sessionId) return []
-        const range = this.planRange(request, new Date())
+        const range = this.planRange(request.visibleFrom, new Date())
         if (!range) return []
         const key = `${sessionId}|${DateUtils.formatLocalDate(range.start)}`
         let run = this.inFlight.get(key)
         if (!run) {
-            run = this.generate(sessionId, range.start, range.end).finally(() => this.inFlight.delete(key))
+            run = this.generate(sessionId, range.start, range.end, request.lessonDates).finally(() => this.inFlight.delete(key))
             this.inFlight.set(key, run)
         }
-        const lessons = await run
-        return lessons.filter(o => !visibleFrom || o.formatDate(o.occurrenceDate) >= visibleFrom)
+        return run
     }
 
-    private static async generate(sessionId: string, start: Date, end: Date): Promise<ClassOccurrence[]> {
-        const added = await OccurrenceCommandService.generateOccurrences(sessionId, start, end)
+    private static async generate(sessionId: string, start: Date, end: Date, skipExistingDates?: Set<string>): Promise<ClassOccurrence[]> {
+        const added = await OccurrenceCommandService.generateOccurrences(sessionId, start, end, { skipExistingDates })
         // The created rows carry no class names, so read them back.
         return added.length ? OccurrenceQueryService.getOccurrencesByDateRange(start, end, [sessionId]) : []
     }
